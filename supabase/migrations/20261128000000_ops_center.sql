@@ -60,3 +60,6 @@ end $$;
 drop trigger if exists trg_ops_runs_guard on public.ops_runs;
 create trigger trg_ops_runs_guard before update or delete on public.ops_runs for each row execute function public.ops_runs_guard();
 revoke all on function public.ops_runs_guard() from public, anon, authenticated;
+
+-- defence in depth: the RLS policies only name `authenticated`, but anon should not even hold table privileges
+revoke all on public.ops_servers, public.ops_runs, public.ops_chat from anon;
