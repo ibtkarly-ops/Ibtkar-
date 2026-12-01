@@ -136,6 +136,7 @@ main{animation:in .4s cubic-bezier(.2,.7,.2,1) both}
 @media(max-width:900px){.ap-how{grid-template-columns:1fr}.ac-side{position:static}}
 .sitechat{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}.sitechat .ac-msgs{min-height:52vh;max-height:60vh}.sc-pv{padding:0;overflow:hidden;position:sticky;top:80px}.sc-pv iframe{width:100%;height:72vh;border:0;display:block;background:#fff;transition:opacity .25s}.sc-pv iframe.busy{opacity:.45}
 .ac-b .scu{display:block;margin-top:8px}.ac-b.t{align-self:flex-end;background:var(--bg2);color:var(--tx2)}.ac-b.t::after{content:"";display:inline-block;width:1.2em;text-align:start;animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.edcard{margin-top:10px;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--bg2,rgba(127,127,127,.06));display:grid;gap:8px;font-size:14px}.edl{list-style:none;margin:0;padding:0;display:grid;gap:4px}.edl li{display:flex;gap:6px;align-items:center}.edl li small{color:var(--tx2)}.edn{margin:0;color:var(--tx2);font-size:13px}.eda{flex-wrap:wrap;gap:6px}.sc-pv iframe[data-preview]{outline:3px dashed var(--wa,#f59e0b);outline-offset:-3px}
 @media(max-width:900px){.sitechat{grid-template-columns:1fr}.sc-pv{position:static}.sc-pv iframe{height:60vh}}
 .pwbox{position:relative}.pwbox input{padding-inline-end:46px}.pweye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--tx2);width:36px;height:36px;cursor:pointer;display:grid;place-items:center}
 .auth h2{font-size:26px}.auth-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13.5px}.auth-links a,.auth-alt a{color:var(--ac);font-weight:500}.auth-alt{text-align:center;margin-top:16px;font-size:14px}
@@ -680,6 +681,22 @@ Object.assign(T.ar,{rules_t:'قواعد IBTIKAR AI',rules_d:'تُرسل مع ك�
 Object.assign(T.en,{rules_t:'IBTIKAR AI rules',rules_d:'Sent with every AI request (design, edit, apps). The core version goes to capped free providers, the full text to uncapped ones.',rules_core:'Core version (always sent)',rules_core_ph:'Leave empty to use the built-in version',rules_full:'Full text'});
 Object.assign(T.ar,{tab_requests:'التعديلات',requests:'التعديلات',tab_chat:'شات الذكاء',bo_wait:'نكتب نصوص موقعك ونرسم تصميمه الفريد… ثوانٍ قليلة.',ed_ask:'اكتب التعديل الذي تريده',ed_ph:'مثال: غيّر اللون للأخضر، أضف قسم أسعار بثلاث باقات، اجعل العنوان «أفضل قهوة في طرابلس»',ed_hint:'ينفّذه الذكاء الاصطناعي فوراً، وتقدر تتراجع بضغطة.',ed_send:'نفّذ التعديل',ed_done:'تم',ed_pending:'لم يُنفّذ',ed_runnow:'نفّذ الآن',ed_ok:'تم تنفيذ التعديل',ed_undo:'تراجع',ed_undone:'تم التراجع',ed_working:'نعدّل موقعك الآن',ed_working_s:'الذكاء الاصطناعي ينفّذ طلبك… ثوانٍ قليلة.',ed_page_d:'كل تعديل يُنفَّذ فوراً بالذكاء الاصطناعي ويُحفظ كنسخة يمكن التراجع عنها.',ed_result:'النتيجة',edits_limit:'وصلت لحد التعديلات اليومي لهذا الموقع، جرّب غداً.',sc_hello:'شات الذكاء لهذا الموقع',sc_hello_d:'اكتب ما تريد تغييره وسترى النتيجة فوراً في المعاينة. كل رد يمكن التراجع عنه.',sc_ex1:'صمّم الموقع بشكل مختلف كلياً',sc_ex2:'غيّر الألوان لتكون أفخم',sc_ex3:'أضف قسم أسعار بثلاث باقات',sc_ex4:'اكتب عنواناً رئيسياً أقوى',sc_ph:'اكتب طلبك… (Enter للإرسال، Shift+Enter لسطر جديد)',sc_working:'يعدّل'});
 Object.assign(T.en,{tab_requests:'Edits',requests:'Edits',tab_chat:'AI chat',bo_wait:'Writing your copy and drawing your unique design… a few seconds.',ed_ask:'Describe the change you want',ed_ph:'e.g. make it green, add a pricing section with three plans, change the headline',ed_hint:'The AI applies it right away, and you can undo in one tap.',ed_send:'Apply change',ed_done:'Done',ed_pending:'Not applied',ed_runnow:'Run now',ed_ok:'Change applied',ed_undo:'Undo',ed_undone:'Undone',ed_working:'Editing your site',ed_working_s:'The AI is applying your request… a few seconds.',ed_page_d:'Every edit is applied instantly by AI and saved as a version you can undo.',ed_result:'Result',edits_limit:'Daily edit limit reached for this site, try tomorrow.',sc_hello:'AI chat for this site',sc_hello_d:'Type what to change and watch the preview update. Every reply can be undone.',sc_ex1:'Redesign the site completely',sc_ex2:'Make the colours more premium',sc_ex3:'Add a pricing section with three plans',sc_ex4:'Write a stronger headline',sc_ph:'Type your request… (Enter to send, Shift+Enter for a new line)',sc_working:'Editing'});
+Object.assign(T.ar,{ed_price:'سعر التعديل',ed_est:'السعر التقديري',ed_accept:'اعتمد التعديل',ed_apply_free:'طبّق التعديل (مجاني)',ed_apply_now:'طبّق التعديل الآن',ed_cancel:'إلغاء',ed_preview:'معاينة',ed_preview_only:'هذه معاينة فقط في الإطار المجاور — لن يتغير موقعك قبل أن تعتمد التعديل.',ed_wait_price:'تعديل كبير: سيؤكد فريق ابتكار سعره قريباً وسيصلك إشعار.',ed_wait_pay:'معتمد بانتظار الدفع — ادفع المبلغ عبر الدعم، وبعد اعتماد الدفعة يُطبَّق التعديل بضغطة.',ed_paid_ready:'تم اعتماد دفعتك — يمكنك تطبيق التعديل الآن.',ed_applying:'نطبّق التعديل على موقعك…',ed_applied:'تم تطبيق التعديل',ed_applied_pub:'تم تطبيق التعديل ونشره',ed_confirm_cancel:'إلغاء هذا التعديل؟',ed_confirm_reject:'رفض طلب التعديل هذا؟',
+eds_proposed:'معاينة جاهزة',eds_analyzing:'بانتظار تأكيد السعر',eds_quoted:'سعر مؤكد',eds_approved:'معتمد',eds_paid:'مدفوع',eds_done:'مطبّق',eds_cancelled:'ملغى',eds_rejected:'مرفوض',eds_submitted:'مستلم',eds_in_progress:'قيد التنفيذ',
+edk_text:'نصوص',edk_contact:'بيانات التواصل',edk_design:'الألوان والتصميم',edk_css:'تنسيق مخصص',edk_redesign:'تصميم جديد كلياً',edk_item_add:'صنف جديد',edk_item_change:'تعديل صنف',edk_item_remove:'حذف صنف',edk_banner:'بانر',edk_section:'قسم',
+ed_server_price:'سعر النظام',ed_a_price:'تأكيد السعر',ed_a_reject:'رفض',ed_a_note:'ملاحظة للعميل (اختياري)',ed_a_pay:'تسجيل دفعة',ed_a_pay_h:'بعد التسجيل يعتمد المدير العام الدفعة من صفحة المدفوعات فيُفتح التطبيق للعميل.',ed_pay_recorded:'سُجّلت الدفعة — اعتمدها من صفحة المدفوعات',ed_a_needs:'تعديلات بانتظار تأكيد السعر',ed_a_awaiting:'تعديلات معتمدة بانتظار الدفع',ed_pay_edit:'تعديل',
+ed_rules_t:'أسعار التعديلات بالذكاء الاصطناعي',ed_rules_d:'يحسب الخادم سعر كل تعديل مما تغيّر فعلاً في الموقع (لا الذكاء ولا المتصفح): سعر الوحدة × عدد التغييرات حتى الحد الأقصى للوحدات. الأرقام الحالية مبدئية — ضع أسعارك. ما يزيد عن حد الاعتماد التلقائي ينتظر تأكيدك.',ed_min:'الحد الأدنى لأي تعديل مدفوع (د.ل)',ed_automax:'أعلى سعر يُعتمد تلقائياً (د.ل)',ed_reqpay:'لا يُطبَّق تعديل مدفوع قبل اعتماد دفعته',ed_kind:'نوع التغيير',ed_unit:'سعر الوحدة (د.ل)',ed_cap:'أقصى عدد وحدات',
+edit_paid:'تم اعتماد دفعة التعديل — طبّقه الآن',edit_quoted:'تم تأكيد سعر طلب التعديل',edit_rejected:'تم رفض طلب التعديل',edit_needs_price:'تعديل بانتظار تأكيد السعر',edit_awaiting_payment:'تعديل معتمد بانتظار دفع العميل',ed_tap_open:'اضغط لفتح التعديلات',ed_tap_admin:'اضغط لفتح الطلبات',
+not_open:'هذا الطلب لم يعد مفتوحاً',price_pending:'السعر لم يُؤكد بعد',proposal_expired:'انتهت صلاحية هذه المعاينة (7 أيام) — اطلب التعديل من جديد',not_applicable:'لا يمكن تطبيق التعديل قبل اعتماده ودفعه',payment_in_progress:'توجد دفعة مسجلة لهذا التعديل — تواصل مع الدعم',not_awaiting_payment:'هذا التعديل لا ينتظر دفعة',already_paid:'هذا التعديل مدفوع — لا يمكن رفضه',bad_version:'نسخة غير صحيحة'});
+Object.assign(T.en,{ed_price:'Edit price',ed_est:'Estimated price',ed_accept:'Accept edit',ed_apply_free:'Apply edit (free)',ed_apply_now:'Apply the edit now',ed_cancel:'Cancel',ed_preview:'Preview',ed_preview_only:'This is only a preview in the frame beside — your site does not change until you accept.',ed_wait_price:'Large edit: the IBTIKAR team will confirm its price shortly and notify you.',ed_wait_pay:'Accepted, awaiting payment — pay through support; once the payment is approved you apply the edit in one click.',ed_paid_ready:'Your payment was approved — you can apply the edit now.',ed_applying:'Applying the edit to your site…',ed_applied:'Edit applied',ed_applied_pub:'Edit applied and published',ed_confirm_cancel:'Cancel this edit?',ed_confirm_reject:'Reject this edit request?',
+eds_proposed:'Preview ready',eds_analyzing:'Awaiting price',eds_quoted:'Price confirmed',eds_approved:'Accepted',eds_paid:'Paid',eds_done:'Applied',eds_cancelled:'Cancelled',eds_rejected:'Rejected',eds_submitted:'Received',eds_in_progress:'In progress',
+edk_text:'Text',edk_contact:'Contact details',edk_design:'Colours & design',edk_css:'Custom styling',edk_redesign:'Full redesign',edk_item_add:'New item',edk_item_change:'Item change',edk_item_remove:'Item removed',edk_banner:'Banner',edk_section:'Section',
+ed_server_price:'System price',ed_a_price:'Confirm price',ed_a_reject:'Reject',ed_a_note:'Note to the customer (optional)',ed_a_pay:'Record payment',ed_a_pay_h:'After recording, the Super Admin approves the payment on the Payments page, which unlocks the edit for the customer.',ed_pay_recorded:'Payment recorded — approve it on the Payments page',ed_a_needs:'Edits awaiting a price',ed_a_awaiting:'Accepted edits awaiting payment',ed_pay_edit:'Edit',
+ed_rules_t:'AI edit prices',ed_rules_d:'The server prices each edit from what actually changed on the site (never the AI or the browser): unit price × number of changes, up to the unit cap. The current numbers are placeholders — set yours. Anything above the auto-approval limit waits for your confirmation.',ed_min:'Minimum for any paid edit (LYD)',ed_automax:'Highest price approved automatically (LYD)',ed_reqpay:'A paid edit is applied only after its payment is approved',ed_kind:'Kind of change',ed_unit:'Unit price (LYD)',ed_cap:'Max units charged',
+edit_paid:'Your edit payment was approved — apply it now',edit_quoted:'The price of your edit request was confirmed',edit_rejected:'Your edit request was rejected',edit_needs_price:'An edit is waiting for a price',edit_awaiting_payment:'An accepted edit is waiting for the customer\'s payment',ed_tap_open:'Tap to open the edits',ed_tap_admin:'Tap to open the requests',
+not_open:'This request is no longer open',price_pending:'The price is not confirmed yet',proposal_expired:'This preview expired (7 days) — ask for the edit again',not_applicable:'The edit can only be applied after it is accepted and paid',payment_in_progress:'A payment is recorded for this edit — contact support',not_awaiting_payment:'This edit is not waiting for a payment',already_paid:'This edit is paid — it cannot be rejected',bad_version:'Invalid version'});
+Object.assign(T.ar,{sup_t:'مساعد الدعم الذكي',sup_d:'يفحص مواقعك فوراً (النشر، العقد، الدفع، النطاقات، التعديلات) ويشرح المشكلة وحلها بضغطة. وإن احتجت موظفاً يحوّل المحادثة كتذكرة.',sup_ph:'صف المشكلة… مثلاً: لماذا لا يظهر موقعي؟',sup_ex1:'لماذا لا يُنشر موقعي؟',sup_ex2:'موقعي لا يفتح',sup_ex3:'متى يُطبَّق تعديلي؟',sup_checking:'نفحص مواقعك…',sup_clear:'محادثة جديدة',sup_a_republish:'أعد النشر الآن',sup_a_open_contract:'افتح العقد',sup_a_open_edits:'افتح التعديلات',sup_a_open_domains:'افتح النطاقات',sup_a_open_items:'الأصناف والصور',sup_a_open_site:'افتح الموقع',sup_a_human:'حوّلني لموظف',sup_pub_ok:'تم النشر بنجاح',sup_ticket_subj:'طلب دعم من المساعد الذكي'});
+Object.assign(T.en,{sup_t:'Smart support assistant',sup_d:'Checks your sites instantly (publishing, contract, payment, domains, edits) and explains the problem and its one-click fix. If you need a person it turns the chat into a ticket.',sup_ph:'Describe the problem… e.g. why is my site not showing?',sup_ex1:'Why is my site not published?',sup_ex2:'My site does not open',sup_ex3:'When is my edit applied?',sup_checking:'Checking your sites…',sup_clear:'New chat',sup_a_republish:'Re-publish now',sup_a_open_contract:'Open the contract',sup_a_open_edits:'Open edits',sup_a_open_domains:'Open domains',sup_a_open_items:'Items & images',sup_a_open_site:'Open the site',sup_a_human:'Talk to a person',sup_pub_ok:'Published successfully',sup_ticket_subj:'Support request from the smart assistant'});
 Object.assign(T.en,{slow:'The connection is slow or stalled.',retry:'Try again',resetsession:'Clear session and reload',timeout:'Request timed out, please try again',network:'Could not reach the network',session_timeout:'Session is slow, please retry',not_signed_in:'Please sign in first',verify_failed:'Could not verify the publish',bo_tpl_note:'Published with a basic design because the AI was unavailable'});
 let L=localStorage.getItem('lang')||'ar';
 const t=k=>T[L][k]??k;
@@ -783,7 +800,7 @@ async function vPricing(){
   return `<div class="wrap sec"><h2>${t('pricing')}</h2><div class="sub">${t('plansD')}</div>${planCards(data)}</div>`;
 }
 const acBubble=(r,m)=>`<div class="ac-b ${r==='user'?'u':r==='err'?'e':'a'}">${esc(m)}</div>`;
-const scBubble=(m,id)=>m.role==='user'?`<div class="ac-b u">${esc(m.content)}</div>`:m.role==='err'?`<div class="ac-b e">${esc(m.content)}</div>`:`<div class="ac-b a">${esc(m.content)}${m.v?`<button type="button" class="btn s sm scu" data-act="edundo" data-site="${id}" data-v="${m.v}">${t('ed_undo')}</button>`:''}</div>`;
+const scBubble=(m,id)=>m.role==='user'?`<div class="ac-b u">${esc(m.content)}</div>`:m.role==='err'?`<div class="ac-b e">${esc(m.content)}</div>`:`<div class="ac-b a">${esc(m.content)}${m.v?`<button type="button" class="btn s sm scu" data-act="edundo" data-site="${id}" data-v="${m.v}">${t('ed_undo')}</button>`:''}${m.pid&&EDREQ[m.pid]?edCard(EDREQ[m.pid],id):''}</div>`;
 let LAST_EDIT=null;
 const canApps=()=>!!prof&&prof.status!=='disabled'&&(prof.role==='super_admin'||!!prof.apps_access);
 const loadJs=src=>new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.append(s)});
@@ -903,7 +920,7 @@ async function vHelp(){
 }
 
 /* ---------- customer ---------- */
-const CTN={contract_v2:['#/app/contracts/','ctr_tap_sign'],contract_approved_v2:['#/app/contracts/','ctr_tap_view'],contract_ready:['#/app/contracts',''],contract_approved:['#/app/contracts','ctr_tap_view'],contract_signed_admin:['#/admin/contracts',''],contract_delivered_admin:['#/admin/contracts',''],contract_rejected_admin:['#/admin/contracts',''],contract_delivery_failed:['#/admin/contracts',''],contract_signed:['#/admin/contracts',''],payment_approved:['#/app/sites',''],server_down:['#/admin/ops',''],server_recovered:['#/admin/ops',''],server_healed:['#/admin/ops',''],service_down:['#/admin/ops','']};
+const CTN={contract_v2:['#/app/contracts/','ctr_tap_sign'],contract_approved_v2:['#/app/contracts/','ctr_tap_view'],contract_ready:['#/app/contracts',''],contract_approved:['#/app/contracts','ctr_tap_view'],contract_signed_admin:['#/admin/contracts',''],contract_delivered_admin:['#/admin/contracts',''],contract_rejected_admin:['#/admin/contracts',''],contract_delivery_failed:['#/admin/contracts',''],contract_signed:['#/admin/contracts',''],payment_approved:['#/app/sites',''],edit_paid:['#/app/site/','ed_tap_open','/requests'],edit_quoted:['#/app/site/','ed_tap_open','/requests'],edit_rejected:['#/app/site/','ed_tap_open','/requests'],edit_needs_price:['#/admin/requests','ed_tap_admin'],edit_awaiting_payment:['#/admin/requests','ed_tap_admin'],server_down:['#/admin/ops',''],server_recovered:['#/admin/ops',''],server_healed:['#/admin/ops',''],service_down:['#/admin/ops','']};
 const SIDE_C=()=>[['#/app',t('dashT')],['#/app/sites',t('mysites')],['#/app/new',t('newsite')],['#/app/apps',t('apps')],['#/app/analytics',t('navAnalytics')],['#/app/requests',t('requests')],['#/app/support',t('support')],['#/app/notes',t('notes')],['#/app/billing',t('billing')],['#/app/contracts',t('contracts')],['#/app/settings',t('profile')]];
 const ICP={grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',plus:'M12 5v14M5 12h14',chat:'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',bell:'M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16zM10 20a2 2 0 0 0 4 0',card:'M3 6h18v12H3zM3 10h18',users:'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-2a4 4 0 0 0-3-3.9',flag:'M4 4v17M4 4h12l-2 4 2 4H4',price:'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',pulse:'M3 12h4l3-8 4 16 3-8h4',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',server:'M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',moon:'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3'};
 ICP.eye='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';ICP.menu='M4 6h16M4 12h16M4 18h16';ICP.moon='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z';ICP.home='M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10';ICP.login='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3';ICP.logout='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9';ICP.x='M6 6l12 12M18 6L6 18';ICP.shop='M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6';ICP.food='M6 3v8a2 2 0 0 0 2 2v8M10 3v6M6 7h4M17 3c-2 2-3 5-3 8h3v10';ICP.build='M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2M15 13h2M15 17h2';ICP.phone='M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2';ICP.check='M5 13l4 4L19 7';
@@ -953,20 +970,62 @@ function boDone(title,sub,btns,err){const el=$('#bo');if(!el)return;el.className
 function boClose(){const el=$('#bo');if(el)el.remove()}
 /* التعديل الفوري: الوصف ← الذكاء يرجع تعديلاً صغيراً على مواصفات الموقع ← نعيد الرسم ونحفظ نسخة (للتراجع) وننشر إن كان منشوراً */
 const dnaChoices=ty=>({hero:dnaList('hero',ty),feat:dnaList('feat',ty),font:FONTS.map(f=>f[0]),pal:DNA_OPT.pal,page:DNA_OPT.page,ht:DNA_OPT.ht,shape:DNA_OPT.shape,deco:DNA_OPT.deco,btn:DNA_OPT.btn,head:DNA_OPT.head});
+/* what the gateway returned (brief + items) -> the page; same DNA rules for a proposal's preview and its real apply */
+function specToHtml(j,s,seed){
+  const brief={...j.brief};delete brief._data;
+  brief.dna=j.redesign?newDNA(brief.type,seed):(cleanDNA(brief.dna,brief.type,seed)||s.brief.dna);
+  const data=j.items?{items:j.items}:s.data;
+  return{brief,data,html:genSite(data?{...brief,_data:data}:brief)};
+}
+async function pushChat(id,chat){const w=await sb.from('websites').select('config').eq('id',id).single();if(w.error)return;await sb.from('websites').update({config:{...(w.data.config||{}),ai_chat:chat}}).eq('id',id)}
 async function runEdit(id,instruction,history,onChat){
   const w0=await sb.from('websites').select('site_type').eq('id',id).single();if(w0.error)throw w0.error;
   const j=await fnPost('ai-gateway',{action:'edit',website_id:id,instruction,history:history||[],choices:dnaChoices(w0.data.site_type)},{ms:110000});
   if(!(j&&j.ok))return j||{ok:false,error:'err'};
   const w=await sb.from('websites').select('config,name,site_type,status').eq('id',id).single();if(w.error)throw w.error;
-  const s=specOf(w.data),brief={...j.brief};delete brief._data;
-  brief.dna=j.redesign?newDNA(brief.type):(cleanDNA(brief.dna,brief.type)||s.brief.dna);
-  const data=j.items?{items:j.items}:s.data;
+  const s=specOf(w.data);
+  /* nothing to change (a question / an impossible request): just the answer */
+  if(j.changed===false){if(onChat)await pushChat(id,onChat(j.reply,0));return{ok:true,reply:j.reply,html:w.data.config?.html||'',none:true}}
+  /* customer: a priced proposal. Only the preview is drawn; the site changes after acceptance (and payment when required) */
+  if(j.proposal){const pv=specToHtml(j,s,j.proposal.id);if(onChat)await pushChat(id,onChat(j.reply,0,j.proposal.id));return{ok:true,reply:j.reply,html:pv.html,proposal:j.proposal}}
+  /* staff: applied at once, with a version for undo */
+  const {brief,html}=specToHtml(j,s);
   const vv=await sb.from('website_versions').select('version').eq('website_id',id).order('version',{ascending:false}).limit(1);
-  const before=vv.data?.[0]?.version||0,html=genSite(data?{...brief,_data:data}:brief);
+  const before=vv.data?.[0]?.version||0;
   if(!before)await saveHtml(id,w.data.config?.html||html,'before-edit',{brief:s.brief});
   await saveHtml(id,html,'edit: '+instruction.slice(0,150),{brief,...(onChat?{ai_chat:onChat(j.reply,before||1)}:{})});
   const pub=w.data.status==='published'?await autoPublish(id):null;
   return{ok:true,reply:j.reply,html,before:before||1,pub};
+}
+/* apply an accepted (and paid, when required) proposal: the server replays its stored patch on the CURRENT site,
+   the browser draws and saves the version, then the request is marked applied (the server checks it is allowed) */
+async function applyEdit(rid){
+  const j=await fnPost('ai-gateway',{action:'edit_apply',request_id:rid},{ms:30000});
+  if(!(j&&j.ok))return j||{ok:false,error:'err'};
+  const m=await sb.from('modification_requests').select('website_id,description').eq('id',rid).single();if(m.error)throw m.error;
+  const id=m.data.website_id,w=await sb.from('websites').select('config,name,site_type,status').eq('id',id).single();if(w.error)throw w.error;
+  const s=specOf(w.data),{brief,html}=specToHtml(j,s,rid);
+  const vv=await sb.from('website_versions').select('version').eq('website_id',id).order('version',{ascending:false}).limit(1);
+  if(!(vv.data?.[0]?.version))await saveHtml(id,w.data.config?.html||html,'before-edit',{brief:s.brief});
+  const ver=await saveHtml(id,html,'edit: '+String(m.data.description||'').slice(0,150),{brief});
+  const mk=await sb.rpc('edit_mark_applied',{p_id:rid,p_version:ver});if(mk.error)throw mk.error;
+  const pub=w.data.status==='published'?await autoPublish(id):null;
+  return{ok:true,html,pub,site:id,version:ver};
+}
+const fmtLYD=v=>{const n=Number(v||0);return(Number.isInteger(n)?String(n):n.toFixed(2))+(L==='ar'?' د.ل':' LYD')};
+let EDREQ={};
+/* the price card under an AI proposal (chat bubble and history) */
+function edCard(r,site){
+  const price=r.final_price!=null?r.final_price:r.price,st=r.status,lines=r.price_breakdown||r.lines||[];
+  const btn=(act,cls,txt)=>`<button type="button" class="btn ${cls} sm" data-act="${act}" data-id="${r.id}" data-site="${site}">${txt}</button>`;
+  let act='',note='';
+  if(st==='proposed'||st==='quoted'){act=(Number(price)>0?btn('edaccept','p',t('ed_accept')+' · '+fmtLYD(price)):btn('edaccept','p',t('ed_apply_free')))+btn('edcancel','s',t('ed_cancel'));note=t('ed_preview_only')}
+  else if(st==='analyzing'){act=btn('edcancel','s',t('ed_cancel'));note=t('ed_wait_price')}
+  else if(st==='approved'){if(r.applicable)act=btn('edapply','p',t('ed_apply_now'));else{note=t('ed_wait_pay');act=btn('edcancel','s',t('ed_cancel'))}}
+  else if(st==='paid'){act=btn('edapply','p',t('ed_apply_now'));note=t('ed_paid_ready')}
+  if(['proposed','analyzing','quoted','approved','paid'].includes(st))act+=btn('edprev','s',t('ed_preview'));
+  return `<div class="edcard" id="edc-${r.id}"><div class="row2"><span class="chip ${st==='done'||st==='paid'?'ok':['cancelled','rejected'].includes(st)?'er':'wa'}">${t('eds_'+st)}</span><span class="sp"></span>${price!=null?`<b>${t('ed_price')}: <span dir="ltr">${fmtLYD(price)}</span></b>`:r.estimated_price!=null?`<small>${t('ed_est')}: <span dir="ltr">${fmtLYD(r.estimated_price)}</span></small>`:''}</div>
+  ${lines.length?`<ul class="edl">${lines.map(l=>`<li>${esc(t('edk_'+l.kind))} <small>×${Number(l.units)}</small><span class="sp"></span><span dir="ltr">${fmtLYD(l.amount)}</span></li>`).join('')}</ul>`:''}${note?`<p class="edn">${esc(note)}</p>`:''}${act?`<div class="row2 eda">${act}</div>`:''}</div>`;
 }
 
 /* ----- chart helpers ----- */
@@ -1070,7 +1129,26 @@ async function vCRequests(){
   const {data}=await sb.from('modification_requests').select('*,websites(name)').order('created_at',{ascending:false}).limit(100);
   return shell(SIDE_C(),'#/app/requests',`<div class="ph"><h1>${t('requests')}</h1></div><p style="color:var(--tx2);margin-bottom:14px">${t('ed_page_d')}</p>`+edTable(data,false));
 }
-const edTable=(data,adm)=>tbl([t('sname'),t('message'),t('ed_result'),t('when'),''],(data||[]).map(r=>`<tr><td>${esc(r.websites&&r.websites.name)}${adm&&r.profiles?`<br><small>${esc(r.profiles.full_name)}</small>`:''}</td><td>${esc(String(r.description).slice(0,120))}</td><td><span class="chip ${r.status==='done'?'ok':''}">${r.status==='done'?t('ed_done'):t('ed_pending')}</span>${r.ai_reason?`<br><small style="color:var(--tx2)">${esc(String(r.ai_reason).slice(0,160))}</small>`:''}</td><td>${fmtD(r.created_at)}</td><td><a class="btn s sm" href="#/app/site/${r.website_id}/requests">${t('open_')}</a></td></tr>`));
+/* admin actions on an AI edit: confirm/change the price of a large one (Super Admin), reject it, record the customer's payment */
+function edAdminCell(r){
+  if(r.kind!=='ai')return '';
+  const sup=isSuper(),money=v=>v==null?'—':fmtLYD(v);
+  let h=`<small style="color:var(--tx2)">${t('ed_server_price')}: <b dir="ltr">${money(r.estimated_price)}</b>${r.final_price!=null?` · ${t('ed_price')}: <b dir="ltr">${money(r.final_price)}</b>`:''}</small>`;
+  if(sup&&['analyzing','proposed','quoted'].includes(r.status))h+=`<div class="row2" data-edrow style="margin-top:6px;flex-wrap:wrap"><input name="edp" type="number" min="0" step="0.5" value="${esc(r.final_price!=null?r.final_price:r.estimated_price||0)}" style="width:100px" dir="ltr" aria-label="${esc(t('ed_price'))}"><input name="edn" maxlength="300" placeholder="${esc(t('ed_a_note'))}" style="width:180px"><button class="btn p sm" data-act="edaprice" data-id="${r.id}">${t('ed_a_price')}</button><button class="btn d sm" data-act="edareject" data-id="${r.id}">${t('ed_a_reject')}</button></div>`;
+  if(r.status==='approved'&&Number(r.final_price)>0)h+=`<div class="row2" data-edrow style="margin-top:6px;flex-wrap:wrap"><input name="edr" type="number" min="0" step="0.5" value="${esc(r.final_price)}" style="width:100px" dir="ltr" aria-label="${esc(t('ct_pay_received'))}"><input name="edm" maxlength="60" placeholder="${esc(t('ct_pay_method'))}" style="width:140px"><button class="btn p sm" data-act="edapay" data-id="${r.id}">${t('ed_a_pay')}</button></div><small style="color:var(--tx2)">${t('ed_a_pay_h')}</small>`;
+  return h;
+}
+const edTable=(data,adm)=>tbl([t('sname'),t('message'),t('ed_result'),t('when'),''],(data||[]).map(r=>`<tr><td>${esc(r.websites&&r.websites.name)}${adm&&r.profiles?`<br><small>${esc(r.profiles.full_name)}</small>`:''}</td><td>${esc(String(r.description).slice(0,120))}</td><td>${r.kind==='ai'?`<span class="chip ${r.status==='done'||r.status==='paid'?'ok':['cancelled','rejected'].includes(r.status)?'er':'wa'}">${t('eds_'+r.status)}</span>`:`<span class="chip ${r.status==='done'?'ok':''}">${r.status==='done'?t('ed_done'):t('ed_pending')}</span>`}${r.ai_reason?`<br><small style="color:var(--tx2)">${esc(String(r.ai_reason).slice(0,160))}</small>`:''}${adm?`<br>${edAdminCell(r)}`:''}</td><td>${fmtD(r.created_at)}</td><td><a class="btn s sm" href="#/app/site/${r.website_id}/requests">${t('open_')}</a></td></tr>`));
+/* ---------- AI support: the server diagnoses the customer's sites; buttons run existing, permission-checked paths ---------- */
+const SUP_KEY=()=>'sup:'+(me&&me.id);
+const supLoad=()=>{try{const v=JSON.parse(localStorage.getItem(SUP_KEY())||'[]');return Array.isArray(v)?v.slice(-20):[]}catch(e){return[]}};
+const supSave=m=>{try{localStorage.setItem(SUP_KEY(),JSON.stringify(m.slice(-20)))}catch(e){}};
+const supBtns=(acts)=>(acts||[]).map(a=>`<button type="button" class="btn ${a.type==='human'?'s':'p'} sm" data-act="supdo" data-k="${esc(a.type)}" data-site="${esc(a.site||'')}">${esc(t('sup_a_'+a.type))}</button>`).join('');
+const supBubble=m=>m.role==='user'?`<div class="ac-b u">${esc(m.content)}</div>`:`<div class="ac-b a">${esc(m.content).replace(/\n/g,'<br>')}${m.actions&&m.actions.length?`<div class="row2 eda" style="margin-top:8px">${supBtns(m.actions)}</div>`:''}</div>`;
+function aiSupportCard(){const msgs=supLoad();
+  return `<div class="card ac-chat supc" style="margin:14px 0;max-width:760px"><div class="row2"><h3 style="margin:0">${t('sup_t')}</h3><span class="sp"></span>${msgs.length?`<button type="button" class="btn s sm" data-act="supclear">${t('sup_clear')}</button>`:''}</div><p style="color:var(--tx2);font-size:13px;margin:6px 0 10px">${t('sup_d')}</p>
+  <div class="ac-msgs" id="supm" style="min-height:120px;max-height:46vh">${msgs.length?msgs.map(supBubble).join(''):`<div class="row2">${['sup_ex1','sup_ex2','sup_ex3'].map(k=>`<button type="button" class="chip pk" data-act="supex">${t(k)}</button>`).join('')}</div>`}</div>
+  <form data-form="supmsg" class="ac-in"><textarea name="m" required maxlength="1500" rows="2" placeholder="${esc(t('sup_ph'))}"></textarea><button class="btn p">${t('c_send')}</button></form></div>`}
 function vSettings(){
   return shell(SIDE_C(),'#/app/settings',`<div class="ph"><h1>${t('profile')}</h1></div><div class="grid">
   <form data-form="profile" class="card"><label style="margin-top:0">${t('name')}</label><input name="name" value="${esc(prof.full_name||'')}" required maxlength="80"><br><br><button class="btn p">${t('save')}</button></form>
@@ -1086,12 +1164,12 @@ async function vAPrompts(){
   ['master','company','store','landing','restaurant'].map(k=>{const p=(pr||[]).find(x=>x.key===k);return p?`<div class="card" style="margin-bottom:16px"><div class="row2"><h3>${esc(p.title)}</h3><span class="chip">${k}</span><span class="sp"></span><button class="btn p sm" data-act="saveprompt" data-key="${k}">${t('save')}</button></div><textarea id="pr_${k}" style="min-height:240px;margin-top:12px" maxlength="60000">${esc(p.body)}</textarea></div>`:''}).join('')+
   `<form data-form="aicfg" class="card"><h3>${t('aicfg')}</h3><p style="color:var(--tx2);font-size:13px;margin:0 0 10px">${t('aireq')}</p><label>${t('markup')}</label><input name="markup" type="number" min="1" step="0.1" value="${esc(sv('ai.cost_markup')||'4')}"><label>${t('freeb')}</label><input name="free" type="number" min="0" step="0.01" value="${esc(sv('ai.free_budget_usd')||'0.25')}"><label>${t('bounds')}</label><textarea name="bounds" dir="ltr" style="min-height:90px">${esc(sv('ai.quote_bounds'))}</textarea><br><br><button class="btn p">${t('save')}</button></form>`);
 }
-const KIND_L={gemini:'Gemini',openai:'OpenAI',anthropic:'Claude',groq:'Groq',deepseek:'DeepSeek',xai:'Grok',mistral:'Mistral',openrouter:'OpenRouter',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',nvidia:'NVIDIA NIM',cohere:'Cohere',llm7:'LLM7',ovh:'OVHcloud',ollama:'Ollama Cloud',zai:'Z AI',chutes:'Chutes',glhf:'Glhf',siliconflow:'SiliconFlow',modelscope:'ModelScope',kilo:'Kilo Code',opencode:'OpenCode Zen',aion:'Aion Labs',agnes:'Agnes AI',gonka:'Gonka',cloudflare:'Cloudflare AI',custom:''};
+const KIND_L={gemini:'Gemini',openai:'OpenAI',anthropic:'Claude',groq:'Groq',deepseek:'DeepSeek',xai:'Grok',mistral:'Mistral',openrouter:'OpenRouter',together:'Together',fireworks:'Fireworks',cerebras:'Cerebras',nvidia:'NVIDIA NIM',cohere:'Cohere',llm7:'LLM7',ovh:'OVHcloud',ollama:'Ollama Cloud',zai:'Z AI',chutes:'Chutes',siliconflow:'SiliconFlow',modelscope:'ModelScope',kilo:'Kilo Code',opencode:'OpenCode Zen',aion:'Aion Labs',agnes:'Agnes AI',gonka:'Gonka',cloudflare:'Cloudflare AI',custom:''};
 /* where to get each key + the provider's free limit (from awesome-freellm-apis); shown under the buttons so connecting is: pick, open, paste */
 const PROV_INFO={gemini:['https://aistudio.google.com/apikey','Free tier'],openai:['https://platform.openai.com/api-keys',''],anthropic:['https://console.anthropic.com/settings/keys',''],deepseek:['https://platform.deepseek.com/api_keys',''],xai:['https://console.x.ai',''],
   groq:['https://console.groq.com/keys','Free · fast'],mistral:['https://console.mistral.ai/api-keys','Free tier'],openrouter:['https://openrouter.ai/keys','Free models · 1K req/day after $10 top-up'],together:['https://api.together.xyz/settings/api-keys',''],fireworks:['https://fireworks.ai/account/api-keys',''],cerebras:['https://cloud.cerebras.ai','Free · 30 RPM'],
   nvidia:['https://build.nvidia.com/settings/api-keys','Free · 40 RPM'],cohere:['https://dashboard.cohere.com/api-keys','Trial key · 20 RPM'],llm7:['https://token.llm7.io','Free · 60 RPM · 250 req/h'],ovh:['https://endpoints.ai.cloud.ovh.net','Free anonymous · 2 RPM'],ollama:['https://ollama.com/settings/keys','Free tier'],zai:['https://open.bigmodel.cn/usercenter/apikeys','Free models'],
-  chutes:['https://chutes.ai','Free tier'],glhf:['https://glhf.chat','Free tier'],siliconflow:['https://cloud.siliconflow.cn/account/ak','Free models'],modelscope:['https://modelscope.cn/my/myaccesstoken','Free daily quota'],kilo:['https://app.kilo.ai','Free · 200 req/h'],opencode:['https://opencode.ai/zen','Free models'],aion:['https://www.aionlabs.ai','Free · 15 RPM · 20K tokens/day'],agnes:['https://agnes-ai.com','Free tier'],gonka:['https://gonkabroker.com','Free tier'],
+  chutes:['https://chutes.ai','Free tier'],siliconflow:['https://cloud.siliconflow.cn/account/ak','Free models'],modelscope:['https://modelscope.cn/my/myaccesstoken','Free daily quota'],kilo:['https://app.kilo.ai','Free · 200 req/h'],opencode:['https://opencode.ai/zen','Free models'],aion:['https://www.aionlabs.ai','Free · 15 RPM · 20K tokens/day'],agnes:['https://agnes-ai.com','Free tier'],gonka:['https://gonkabroker.com','Free tier'],
   cloudflare:['https://dash.cloudflare.com/profile/api-tokens','Free daily allowance · needs Account ID'],custom:['','']};
 const provInfo=k=>{const i=PROV_INFO[k];if(!i||!i[0]&&!i[1])return k==='custom'?`<span>${t('c_info_custom')}</span>`:'';return `<span>${i[1]?esc(i[1]):''}</span>${i[0]?` <a href="${esc(i[0])}" target="_blank" rel="noopener noreferrer">${t('c_getkey')} ↗</a>`:''}<small>${t('c_info_safe')}</small>`};
 const connectCard=()=>`<div class="card" style="margin-bottom:18px"><h3>${t('c_title')}</h3><p style="color:var(--tx2);font-size:13px;margin:6px 0 12px">${t('c_sub')}</p>
@@ -1322,10 +1400,14 @@ async function vSite(id,tab){
     /* التعديلات = شات مع الذكاء + معاينة حيّة: يكتب العميل طلبه فيُنفَّذ فوراً مع زر تراجع، وسجل الطلبات أسفله */
     const {data}=await sb.from('modification_requests').select('*').eq('website_id',id).order('created_at',{ascending:false}).limit(40);
     const chat=Array.isArray(w.config?.ai_chat)?w.config.ai_chat:[];
+    EDREQ={};for(const r of data||[])if(r.kind==='ai')EDREQ[r.id]=r;
+    /* an accepted, priced edit may be applied at once when the Super Admin does not require payment first: ask the server */
+    await Promise.all(Object.values(EDREQ).filter(r=>r.status==='approved').slice(0,8).map(async r=>{const a=await sb.rpc('edit_applicable',{p_id:r.id});r.applicable=a.data===true}));
     b=`<div class="appchat sitechat"><div class="card ac-chat"><div class="ac-msgs" id="scm">${chat.length?chat.map(m=>scBubble(m,id)).join(''):`<div class="ac-hello"><h3>${t('sc_hello')}</h3><p>${t('sc_hello_d')}</p><div class="row2">${['sc_ex1','sc_ex2','sc_ex3','sc_ex4'].map(k=>`<button type="button" class="chip pk" data-act="scex">${t(k)}</button>`).join('')}</div></div>`}</div>
       <form data-form="sitechat" data-id="${id}" class="ac-in"><textarea name="m" required maxlength="1500" placeholder="${esc(t('sc_ph'))}" rows="2"></textarea><button class="btn p">${t('c_send')}</button></form></div>
       <div class="card sc-pv"><iframe id="scprev" title="preview" sandbox="allow-scripts" srcdoc="${esc(html)}"></iframe></div></div>`+
-    ((data&&data.length)?`<details class="edhist" style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">${t('ed_hist')} (${data.length})</summary><div style="display:grid;gap:10px;margin-top:12px">`+data.map(r=>`<div class="card rq"><div class="row2"><b>${esc(r.description).slice(0,160)}</b><span class="sp"></span><span class="chip ${r.status==='done'?'ok':''}">${r.status==='done'?t('ed_done'):t('ed_pending')}</span></div>${r.status==='done'&&r.ai_reason?`<p style="color:var(--tx2);font-size:14px;margin-top:6px">${esc(r.ai_reason)}</p>`:''}${r.status!=='done'&&r.status!=='rejected'?`<button class="btn s sm" style="margin-top:10px" data-act="edrun" data-id="${id}" data-text="${esc(r.description)}">${t('ed_runnow')}</button>`:''}<small style="color:var(--tx2);display:block;margin-top:6px">${fmtD(r.created_at)}</small></div>`).join('')+`</div></details>`:'');
+    ((data&&data.length)?`<details class="edhist" style="margin-top:18px"${data.some(r=>r.kind==='ai'&&['proposed','analyzing','quoted','approved','paid'].includes(r.status))?' open':''}><summary style="cursor:pointer;font-weight:600">${t('ed_hist')} (${data.length})</summary><div style="display:grid;gap:10px;margin-top:12px">`+data.map(r=>r.kind==='ai'?`<div class="card rq"><div class="row2"><b>${esc(String(r.description).slice(0,160))}</b></div>${r.ai_reason?`<p style="color:var(--tx2);font-size:14px;margin-top:6px">${esc(r.ai_reason)}</p>`:''}${r.status==='done'&&!(Number(r.final_price)>0)&&!r.applied_version?'':edCard(r,id)}<small style="color:var(--tx2);display:block;margin-top:6px">${fmtD(r.created_at)}</small></div>`
+      :`<div class="card rq"><div class="row2"><b>${esc(String(r.description).slice(0,160))}</b><span class="sp"></span><span class="chip ${r.status==='done'?'ok':''}">${r.status==='done'?t('ed_done'):t('ed_pending')}</span></div>${r.status==='done'&&r.ai_reason?`<p style="color:var(--tx2);font-size:14px;margin-top:6px">${esc(r.ai_reason)}</p>`:''}${r.status!=='done'&&r.status!=='rejected'?`<button class="btn s sm" style="margin-top:10px" data-act="edrun" data-id="${id}" data-text="${esc(r.description)}">${t('ed_runnow')}</button>`:''}<small style="color:var(--tx2);display:block;margin-top:6px">${fmtD(r.created_at)}</small></div>`).join('')+`</div></details>`:'');
   }
   if(tab==='domains'){
     const {data}=await sb.from('domains').select('*').eq('website_id',id).order('created_at');
@@ -1396,9 +1478,12 @@ const DNA_KEYS=['hero','feat','font','pal','page','ht','shape','deco','order','b
 const dnaType=t=>['company','store','restaurant','landing'].includes(t)?t:'company';
 const dnaList=(k,ty)=>Array.isArray(DNA_OPT[k])?DNA_OPT[k]:DNA_OPT[k][dnaType(ty)];
 const rndN=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
-function newDNA(type){const o={v:1};DNA_KEYS.forEach(k=>{const l=dnaList(k,type);o[k]=l[rndN(l.length)]});return o}
+/* seed = the edit proposal id: its preview and its real apply (maybe days later, after payment) draw the SAME design */
+const seedN=(seed,k,n)=>{let h=2166136261;const s=seed+'|'+k;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)%n};
+const pickN=(seed,k,n)=>seed?seedN(seed,k,n):rndN(n);
+function newDNA(type,seed){const o={v:1};DNA_KEYS.forEach(k=>{const l=dnaList(k,type);o[k]=l[pickN(seed,k,l.length)]});return o}
 /* قيم غير صالحة (من الذكاء أو بيانات قديمة) تُستبدل بقيمة عشوائية صالحة، فلا يتعطّل الرسم أبداً */
-function cleanDNA(d,type){if(!d||typeof d!=='object')return null;const o={v:1};DNA_KEYS.forEach(k=>{const l=dnaList(k,type);o[k]=l.includes(d[k])?d[k]:l[rndN(l.length)]});return o}
+function cleanDNA(d,type,seed){if(!d||typeof d!=='object')return null;const o={v:1};DNA_KEYS.forEach(k=>{const l=dnaList(k,type);o[k]=l.includes(d[k])?d[k]:l[pickN(seed,k,l.length)]});return o}
 const dnaKey=(d,type)=>dnaType(type)+':'+[d.hero,d.feat,d.font,d.pal,d.page,d.ht].join('/');
 const hx2hsl=h=>{const r=parseInt(h.substr(1,2),16)/255,g=parseInt(h.substr(3,2),16)/255,b=parseInt(h.substr(5,2),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0;const Lm=(mx+mn)/2;if(mx!==mn){const d=mx-mn;S=Lm>.5?d/(2-mx-mn):d/(mx+mn);H=(mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4)*60}return[H,S*100,Lm*100]};
 const hsl2hx=(H,S,Lm)=>{H=((H%360)+360)%360;S=Math.max(0,Math.min(100,S))/100;Lm=Math.max(0,Math.min(100,Lm))/100;const k=n=>(n+H/30)%12,a=S*Math.min(Lm,1-Lm),f=n=>Lm-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
@@ -1924,7 +2009,7 @@ async function vApp(sub){
   if(sub==='settings')return vSettings();
   if(sub==='support'){
     const {data}=await sb.from('support_tickets').select('*').order('created_at',{ascending:false});
-    return shell(S,'#/app/support',`<h2>${t('support')}</h2><form data-form="ticket" class="card" style="margin:14px 0;max-width:560px"><label>${t('subject')}</label><input name="subject" required maxlength="140"><label>${t('message')}</label><textarea name="body" required maxlength="4000"></textarea><br><br><button class="btn p">${t('newticket')}</button></form>`+
+    return shell(S,'#/app/support',`<h2>${t('support')}</h2>${aiSupportCard()}<form data-form="ticket" class="card" style="margin:14px 0;max-width:560px"><label>${t('subject')}</label><input name="subject" required maxlength="140"><label>${t('message')}</label><textarea name="body" required maxlength="4000"></textarea><br><br><button class="btn p">${t('newticket')}</button></form>`+
       (data&&data.length?`<div class="grid">${data.map(x=>`<a class="card h" href="#/app/support/${x.id}"><h3>${esc(x.subject)}</h3><span class="chip">${t(x.status)}</span></a>`).join('')}</div>`:''));
   }
   if(sub&&sub.startsWith('support/'))return shell(S,'#/app/support',await thread(sub.slice(8),'#/app/support',false));
@@ -1932,7 +2017,7 @@ async function vApp(sub){
     const {data}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(50);
     return shell(S,'#/app/notes',`<div class="row2"><h2>${t('notes')}</h2><span class="sp"></span><button class="btn s sm" data-act="readall">${t('readall')}</button></div><br>`+
       (data&&data.length?`<div style="display:grid;gap:10px">${data.map(n=>{
-        const cn=CTN[n.type],href=cn?cn[0]+(cn[0].endsWith('/')?encodeURIComponent(n.body||''):''):null;
+        const cn=CTN[n.type],href=cn?cn[0]+(cn[0].endsWith('/')?encodeURIComponent(n.body||''):'')+(cn[2]||''):null;
         const bodyTxt=cn?(cn[1]?t(cn[1]):esc(n.body||'')):(n.body?esc(n.body):'');
         const inner=`<b>${esc(t(n.title))}</b> ${bodyTxt?'· '+bodyTxt:''}<br><small style="color:var(--tx2)">${fmtD(n.created_at)}</small>`;
         return href?`<a class="card" style="display:block;${n.read_at?'opacity:.6':''}" href="${href}">${inner}</a>`:`<div class="card" style="${n.read_at?'opacity:.6':''}">${inner}</div>`;
@@ -1979,7 +2064,9 @@ async function vAdmin(sub){
   if(sub&&sub.startsWith('tickets/'))return shell(S,'#/admin/tickets',await thread(sub.slice(8),'#/admin/tickets',true));
   if(sub==='requests'){
     const {data}=await sb.from('modification_requests').select('*,websites(name),profiles!user_id(full_name)').order('created_at',{ascending:false}).limit(200);
-    return shell(S,'#/admin/requests',`<h2>${t('requests')}</h2><p style="color:var(--tx2);margin:6px 0 14px">${t('ed_page_d')}</p>`+edTable(data,true));
+    const rows=data||[],needs=rows.filter(r=>r.kind==='ai'&&r.status==='analyzing').length,awaiting=rows.filter(r=>r.kind==='ai'&&r.status==='approved'&&Number(r.final_price)>0).length;
+    const urgent=r=>r.kind==='ai'&&(r.status==='analyzing'||(r.status==='approved'&&Number(r.final_price)>0))?0:1;
+    return shell(S,'#/admin/requests',`<h2>${t('requests')}</h2><p style="color:var(--tx2);margin:6px 0 14px">${t('ed_page_d')}</p>${needs||awaiting?`<div class="card row2" style="margin-bottom:14px;border-color:var(--wa)"><span>${t('ed_a_needs')}: <b>${needs}</b></span><span>${t('ed_a_awaiting')}: <b>${awaiting}</b></span></div>`:''}`+edTable([...rows].sort((a,b)=>urgent(a)-urgent(b)),true));
   }
   if(sub==='invoices'){
     const [{data},{data:us}]=await Promise.all([sb.from('invoices').select('*,profiles(full_name)').order('created_at',{ascending:false}).limit(200),sb.from('profiles').select('id,full_name').order('full_name').limit(500)]);
@@ -2041,7 +2128,7 @@ async function vAPayments(){
   const [pay,ws,us,st]=await Promise.all([sb.from('site_payments').select('*').order('created_at',{ascending:false}).limit(300),sb.from('websites').select('id,name,owner_id,status').neq('site_type','app').order('created_at',{ascending:false}).limit(500),sb.from('profiles').select('id,full_name').limit(2000),sup?sb.from('platform_settings').select('value').eq('key','publish.require_payment').maybeSingle():{data:null}]);
   const list=pay.data||[],wn=Object.fromEntries((ws.data||[]).map(w=>[w.id,w.name])),un=Object.fromEntries((us.data||[]).map(u=>[u.id,u.full_name])),req=!!(st.data&&st.data.value==='true');
   const chip=x=>`<span class="chip ${x==='approved'?'ok':x==='rejected'?'er':'wa'}">${t('pay_'+x)}</span>`;
-  const row=x=>`<tr><td>${esc(wn[x.website_id]||'')}</td><td>${esc(un[x.customer_id]||'')}</td><td dir="ltr" style="text-align:start">${esc(x.amount_received)} ${esc(x.currency)}</td><td dir="ltr" style="text-align:start">${x.approved_amount==null?'—':esc(x.approved_amount)+' '+esc(x.currency)}</td><td>${esc(x.method||'')}${x.reference?' · '+esc(x.reference):''}</td><td>${chip(x.status)}</td><td>${fmtD(x.created_at)}</td>
+  const row=x=>`<tr><td>${esc(wn[x.website_id]||'')}${x.modification_id?` <span class="chip">${t('ed_pay_edit')}</span>`:''}</td><td>${esc(un[x.customer_id]||'')}</td><td dir="ltr" style="text-align:start">${esc(x.amount_received)} ${esc(x.currency)}</td><td dir="ltr" style="text-align:start">${x.approved_amount==null?'—':esc(x.approved_amount)+' '+esc(x.currency)}</td><td>${esc(x.method||'')}${x.reference?' · '+esc(x.reference):''}</td><td>${chip(x.status)}</td><td>${fmtD(x.created_at)}</td>
   <td>${x.status==='pending'&&sup?`<div class="row2"><button class="btn p sm" data-act="payrev" data-k="approve" data-id="${x.id}" data-amt="${esc(x.amount_received)}">${t('ct_approve')}</button><button class="btn d sm" data-act="payrev" data-k="reject" data-id="${x.id}">${t('ct_reject_a')}</button></div>`:''}</td></tr>`;
   return shell(SIDE_A(),'#/admin/payments',`<h2>${t('ct_pay_title')}</h2><p style="color:var(--tx2);margin:6px 0 16px">${t('ct_pay_intro')}</p>
   <div class="card" style="margin-bottom:18px"><label class="apsw"><input type="checkbox" data-chg="payreq" ${req?'checked':''} ${sup?'':'disabled'}> ${t('ct_pay_require')}</label><p style="color:var(--tx2);font-size:13px;margin:8px 0 0">${t('ct_pay_require_h')}</p></div>
@@ -2053,15 +2140,21 @@ async function vAPayments(){
 }
 async function vAPricing(){
   if(!isSuper())return `<div class="empty">403</div>`;
-  const [r1,r2,r3,r4,r5,r6]=await Promise.all([sb.from('pricing_rules').select('*').order('sort'),sb.from('pricing_weights').select('*').order('sort'),sb.from('external_services').select('*').order('name_ar'),
-    sb.from('project_quotes').select('*,websites!website_id(name),profiles:customer_id(full_name)').order('created_at',{ascending:false}).limit(100),sb.from('pricing_rule_history').select('*').order('changed_at',{ascending:false}).limit(15),sb.from('websites').select('id,name').order('created_at',{ascending:false}).limit(300)]);
+  const [r1,r2,r3,r4,r5,r6,r7,r8]=await Promise.all([sb.from('pricing_rules').select('*').order('sort'),sb.from('pricing_weights').select('*').order('sort'),sb.from('external_services').select('*').order('name_ar'),
+    sb.from('project_quotes').select('*,websites!website_id(name),profiles:customer_id(full_name)').order('created_at',{ascending:false}).limit(100),sb.from('pricing_rule_history').select('*').order('changed_at',{ascending:false}).limit(15),sb.from('websites').select('id,name').order('created_at',{ascending:false}).limit(300),
+    sb.from('edit_price_rules').select('*'),sb.from('platform_settings').select('key,value').in('key',['edit.min_lyd','edit.auto_max_lyd','edit.require_payment'])]);
   const rules=r1.data||[],wts=r2.data||[],ext=r3.data||[],qs=r4.data||[],hist=r5.data||[],sites=r6.data||[];
+  const EK=['text','contact','design','css','redesign','item_add','item_change','item_remove','banner','section'],er=Object.fromEntries((r7.data||[]).map(x=>[x.kind,x])),es=Object.fromEntries((r8.data||[]).map(x=>[x.key,x.value]));
+  const editCard=`<div class="card" style="margin-bottom:16px" id="edrules"><h3>${t('ed_rules_t')}</h3><p style="color:var(--tx2);font-size:13px">${t('ed_rules_d')}</p>
+    <form data-form="edset" class="row2" style="flex-wrap:wrap;align-items:end;margin:10px 0 14px"><label style="margin:0">${t('ed_min')}<br><input name="min" type="number" min="0" step="0.5" value="${esc(es['edit.min_lyd']??'10')}" style="width:110px" dir="ltr"></label><label style="margin:0">${t('ed_automax')}<br><input name="max" type="number" min="0" step="1" value="${esc(es['edit.auto_max_lyd']??'100')}" style="width:110px" dir="ltr"></label><label class="apsw" style="margin:0"><input type="checkbox" name="pay" ${es['edit.require_payment']!=='false'?'checked':''}> ${t('ed_reqpay')}</label><button class="btn p sm">${t('save')}</button></form>
+    ${tbl([t('ed_kind'),t('ed_unit'),t('ed_cap'),''],EK.map(k=>{const x=er[k]||{};return `<tr><td>${esc(t('edk_'+k))}</td><td colspan="3"><form data-form="edprice" data-k="${k}" class="row2"><input name="unit" type="number" min="0" step="0.5" value="${esc(x.unit??'')}" style="width:100px" dir="ltr" required aria-label="${esc(t('ed_unit'))}"><input name="cap" type="number" min="0" step="1" value="${esc(x.cap??'')}" style="width:90px" dir="ltr" placeholder="∞" aria-label="${esc(t('ed_cap'))}"><button class="btn s sm">${t('save')}</button></form></td></tr>`}))}</div>`;
   const money=v=>esc(Number(v||0).toFixed(2))+' د.ل';
   const ruleRows=rules.map(r=>`<tr><td><b>${esc(r.name_ar)}</b><br><small style="color:var(--tx2)">${esc(r.code)}${r.ai_fee_is_minimum?' · رسوم الذكاء تبدأ من هذا المبلغ وتزيد حسب العمل الفعلي':''}${r.needs_review?' · يُقيَّم ويعتمده المدير':''}</small></td>
     <td colspan="3"><form data-form="pricerule" data-code="${esc(r.code)}" class="row2"><input name="ib" type="number" min="0" step="1" value="${esc(r.ibtkar_fee)}" style="width:110px" title="رسوم IBTIKAR"><input name="ai" type="number" min="0" step="1" value="${esc(r.ai_fee)}" style="width:110px" title="رسوم الذكاء"><span class="chip">= ${money(Number(r.ibtkar_fee)+Number(r.ai_fee))}</span><button class="btn p sm">${t('save')}</button></form></td></tr>`);
   const qRows=qs.map(q=>{const rule=rules.find(x=>x.code===q.rule_code)||{};return `<tr><td>${esc((q.websites&&q.websites.name)||'—')}<br><small>${esc((q.profiles&&q.profiles.full_name)||'')}</small></td><td>${esc(rule.name_ar||q.rule_code)}</td><td>${money(q.ibtkar_fee)} + ${money(q.ai_fee)}${q.suggested_total!=null?`<br><small>مقترح بالتقييم: ${money(q.suggested_total)}</small>`:''}</td><td><span class="chip ${q.status==='approved'?'ok':'wa'}">${q.status==='approved'?'معتمد':'بانتظار الاعتماد'}</span></td><td>${q.status==='approved'?fmtD(q.approved_at):`<button class="btn p sm" data-act="quoteapprove" data-id="${q.id}" data-review="${rule.needs_review?1:0}" data-ib="${esc(q.ibtkar_fee)}" data-ai="${esc(q.ai_fee)}" data-sug="${esc(q.suggested_total||0)}">اعتماد</button>`}</td></tr>`});
   return shell(SIDE_A(),'#/admin/pricing',`<div class="ph"><h1>التسعير الرسمي</h1></div><p style="color:var(--tx2);margin-bottom:14px">كل الأسعار بالدينار الليبي وتعدّلها أنت فقط؛ كل تغيير يُسجَّل، ولا يتغير سعر عرض معتمد سابقاً. الخدمات الخارجية (سيرفر، دومين، تخزين، بريد…) منفصلة عن رسوم الإنشاء ويختارها العميل بنفسه. الذكاء الاصطناعي لا يغيّر السعر النهائي.</p>
   <div class="card" style="margin-bottom:16px"><h3>قواعد الأسعار</h3>${tbl(['القاعدة','IBTIKAR / الذكاء','',''],ruleRows)}</div>
+  ${editCard}
   <div class="card" style="margin-bottom:16px"><h3>تقييم المشاريع المتوسطة والمعقدة (أوزان قابلة للتعديل)</h3><p style="color:var(--tx2);font-size:13px">أوزان ابتدائية مقترحة تحتاج مراجعتك. الناتج يظهر كسعر مقترح فقط ثم تعتمد الرقم النهائي بنفسك.</p>
     <div class="row2" style="flex-wrap:wrap">${wts.map(w=>`<form data-form="pweight" data-f="${esc(w.factor)}" class="row2" style="gap:6px"><label style="min-width:150px">${esc(PW_L[w.factor]||w.label_ar)}</label><input name="v" type="number" min="0" step="1" value="${esc(w.unit_price)}" style="width:90px"><button class="btn s sm">${t('save')}</button></form>`).join('')}</div></div>
   <div class="card" style="margin-bottom:16px"><h3>عرض سعر جديد لمشروع</h3><form data-form="quotenew" class="row2" style="flex-wrap:wrap;align-items:end">
@@ -2368,7 +2461,44 @@ document.addEventListener('click',async e=>{
       const w=await sb.from('websites').select('status').eq('id',sid).single();if(w.data&&w.data.status==='published'){const p=await autoPublish(sid);if(!p.ok)throw new Error(t('pubfail')+': '+errText(p.error))}
       if(b.closest('#scm')){const pv=$('#scprev'),w2=await sb.from('websites').select('config').eq('id',sid).single();if(pv&&w2.data)pv.srcdoc=w2.data.config.html||'';b.remove();toast(t('ed_undone'));return}
       toast(t('ed_undone'));render({keep:true});return}
+    if(a==='supex'){const ta=document.querySelector('form[data-form="supmsg"] textarea');ta.value=b.textContent;ta.focus();b.disabled=false;return}
+    if(a==='supclear'){supSave([]);render({keep:true});return}
+    if(a==='supdo'){
+      const k=b.dataset.k,sid=b.dataset.site;
+      if(k==='republish'){const r=await autoPublish(sid);toast(r.ok?t('sup_pub_ok'):errText(r.error||'err'),r.ok?0:1);b.disabled=false;return}
+      if(k==='open_contract'){location.hash='#/app/contracts';return}
+      if(k==='open_edits'){location.hash='#/app/site/'+sid+'/requests';return}
+      if(k==='open_domains'){location.hash='#/app/site/'+sid+'/domains';return}
+      if(k==='open_items'){location.hash='#/app/site/'+sid+'/items';return}
+      if(k==='open_site'){location.hash='#/app/site/'+sid;return}
+      if(k==='human'){const msgs=supLoad(),tx=msgs.map(x=>(x.role==='user'?'👤 ':'🤖 ')+x.content).join('\n\n').slice(-3800);
+        const r=await sb.from('support_tickets').insert({user_id:me.id,subject:t('sup_ticket_subj')}).select().single();if(r.error)throw r.error;
+        const mm=await sb.from('ticket_messages').insert({ticket_id:r.data.id,author_id:me.id,body:tx||t('sup_ticket_subj')});if(mm.error)throw mm.error;location.hash='#/app/support/'+r.data.id;return}
+      b.disabled=false;return}
     if(a==='edrun'){const f=document.querySelector('form[data-form="sitechat"]');if(f){f.elements.m.value=b.dataset.text;f.requestSubmit()}b.disabled=false;return}
+    /* AI edit proposal: accept (the server checks the price, the requester and the expiry), then apply when allowed */
+    if(a==='edaccept'||a==='edapply'){
+      const rid=b.dataset.id;
+      if(a==='edaccept'){const r=await sb.rpc('edit_accept',{p_id:rid});if(r.error)throw new Error(errText(r.error.message));
+        if(r.data!=='ready'){toast(t('ed_wait_pay'));render({keep:true});return}}
+      boOpen(t('ed_applying'),'',[]);
+      const ap=await applyEdit(rid);
+      if(!ap.ok){boDone(t('err'),errText(ap.error||'err'),[`<button class="btn s lg" data-act="boclose">×</button>`],true);return}
+      boClose();toast(ap.pub&&ap.pub.ok?t('ed_applied_pub'):t('ed_applied'));render({keep:true});return}
+    if(a==='edcancel'){if(!confirm(t('ed_confirm_cancel'))){b.disabled=false;return}const r=await sb.rpc('edit_cancel',{p_id:b.dataset.id});if(r.error)throw new Error(errText(r.error.message));toast(t('saved'));render({keep:true});return}
+    if(a==='edprev'){
+      const j=await fnPost('ai-gateway',{action:'edit_apply',request_id:b.dataset.id,preview:true},{ms:30000});
+      if(!(j&&j.ok))throw new Error(errText(j&&j.error||'err'));
+      const w=await sb.from('websites').select('config,name,site_type,status').eq('id',b.dataset.site).single();if(w.error)throw w.error;
+      const pv=$('#scprev'),{html}=specToHtml(j,specOf(w.data),b.dataset.id);if(pv){pv.srcdoc=html;pv.dataset.preview='1';pv.scrollIntoView({block:'nearest'})}
+      b.disabled=false;return}
+    /* admin: confirm the price of a large edit / reject it / record the customer's payment for it */
+    if(a==='edaprice'){const row=b.closest('[data-edrow]'),v=parseFloat(row.querySelector('[name=edp]').value);if(!(v>=0))throw new Error(t('err'));
+      const r=await sb.rpc('edit_admin_price',{p_id:b.dataset.id,p_price:v,p_note:(row.querySelector('[name=edn]').value||'').trim()||null});if(r.error)throw new Error(errText(r.error.message));toast(t('saved'));render({keep:true});return}
+    if(a==='edareject'){if(!confirm(t('ed_confirm_reject'))){b.disabled=false;return}const row=b.closest('[data-edrow]');
+      const r=await sb.rpc('edit_admin_reject',{p_id:b.dataset.id,p_note:(row.querySelector('[name=edn]')?.value||'').trim()||null});if(r.error)throw new Error(errText(r.error.message));toast(t('saved'));render({keep:true});return}
+    if(a==='edapay'){const row=b.closest('[data-edrow]'),v=parseFloat(row.querySelector('[name=edr]').value);if(!(v>=0))throw new Error(t('err'));
+      const r=await sb.rpc('admin_record_edit_payment',{p_mod:b.dataset.id,p_received:v,p_method:(row.querySelector('[name=edm]').value||'').trim()||null,p_ref:null,p_note:null});if(r.error)throw new Error(errText(r.error.message));toast(t('ed_pay_recorded'));render({keep:true});return}
     if(a==='scex'){const ta=document.querySelector('form[data-form="sitechat"] textarea');ta.value=b.textContent;ta.focus();b.disabled=false;return}
     if(a==='saveprompt'){const ta=$('#pr_'+b.dataset.key);if(!ta||ta.value.trim().length<20)throw new Error(t('err'));const r=await sb.from('ai_prompts').update({body:ta.value,updated_by:me.id,updated_at:new Date().toISOString()}).eq('key',b.dataset.key);if(r.error)throw r.error;await audit('prompt.update','ai_prompts',{key:b.dataset.key});toast(t('saved'));b.disabled=false;return}
     if(a==='theme'){document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');b.disabled=false;return}
@@ -2492,7 +2622,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('dr-open')});
 /* الشات: Enter يرسل، Shift+Enter سطر جديد */
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.target.tagName!=='TEXTAREA')return;const f=e.target.closest('form[data-form="sitechat"],form[data-form="appmsg"]');if(f){e.preventDefault();f.requestSubmit()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.target.tagName!=='TEXTAREA')return;const f=e.target.closest('form[data-form="sitechat"],form[data-form="appmsg"],form[data-form="supmsg"]');if(f){e.preventDefault();f.requestSubmit()}});
 document.addEventListener('click',e=>{if(e.target.closest('.dr-i:not([data-act="logout"])'))document.body.classList.remove('dr-open')});
 document.addEventListener('submit',async e=>{
   const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
@@ -2503,6 +2633,15 @@ document.addEventListener('submit',async e=>{
     if(k==='login'){const r=await sb.auth.signInWithPassword({email:d.email,password:d.pass});if(r.error)throw r.error;await loadMe();location.hash='#/app'}
     if(k==='newsite'){const r=await sb.from('websites').insert({owner_id:me.id,name:d.name,site_type:d.type}).select().single();if(r.error)throw r.error;location.hash='#/app/site/'+r.data.id;return}
     if(k==='banner'){const r=await sb.from('banners').insert({placement:d.placement,title_ar:d.ar,title_en:d.en,link:d.link||null});if(r.error)throw r.error;await audit('banner.add','banners',{});toast(t('saved'));render({keep:true});return}
+    if(k==='supmsg'){
+      const m=(d.m||'').trim();if(!m)return;const box=$('#supm'),msgs=supLoad();
+      if(!msgs.length)box.innerHTML='';
+      box.insertAdjacentHTML('beforeend',supBubble({role:'user',content:m})+`<div class="ac-b t" id="suptyping">${esc(t('sup_checking'))}</div>`);box.scrollTop=box.scrollHeight;f.elements.m.value='';
+      const j=await fx('ai-gateway',{action:'support',message:m,lang:L,history:msgs.slice(-6).map(x=>({role:x.role,content:x.content}))},60000);
+      const ty=$('#suptyping');if(ty)ty.remove();
+      if(!j.ok){box.insertAdjacentHTML('beforeend',`<div class="ac-b e">${esc(errText(j.error||'err'))}</div>`);f.elements.m.value=m;btn.disabled=false;return}
+      const a={role:'assistant',content:j.reply,actions:j.actions||[]};supSave([...msgs,{role:'user',content:m},a]);
+      box.insertAdjacentHTML('beforeend',supBubble(a));box.scrollTop=box.scrollHeight;btn.disabled=false;return}
     if(k==='ticket'){const r=await sb.from('support_tickets').insert({user_id:me.id,subject:d.subject}).select().single();if(r.error)throw r.error;const m=await sb.from('ticket_messages').insert({ticket_id:r.data.id,author_id:me.id,body:d.body});if(m.error)throw m.error;location.hash='#/app/support/'+r.data.id;return}
     if(k==='reply'){const r=await sb.from('ticket_messages').insert({ticket_id:f.dataset.id,author_id:me.id,body:d.body});if(r.error)throw r.error;toast(t('sent'));render({keep:true});return}
     if(k==='edreq'){
@@ -2510,16 +2649,20 @@ document.addEventListener('submit',async e=>{
       boOpen(t('ed_working'),t('ed_working_s'),[]);
       const r=await runEdit(id,m,[]);
       if(!r.ok){boDone(t('err'),errText(r.error)+(r.detail?' ('+String(r.detail).slice(0,120)+')':''),[`<button class="btn s lg" data-act="boclose">×</button>`],true);btn.disabled=false;return}
-      boClose();LAST_EDIT={id,reply:r.reply,before:r.before,pub:r.pub};toast(t('ed_ok'));render({keep:true});return}
+      boClose();if(r.proposal||r.none){location.hash='#/app/site/'+id+'/requests';return}
+      LAST_EDIT={id,reply:r.reply,before:r.before,pub:r.pub};toast(t('ed_ok'));render({keep:true});return}
     if(k==='sitechat'){
       const id=f.dataset.id,m=(d.m||'').trim();if(!m)return;
       const box=$('#scm'),hello=box.querySelector('.ac-hello'),pv=$('#scprev');if(hello)hello.remove();
       box.insertAdjacentHTML('beforeend',scBubble({role:'user',content:m},id)+`<div class="ac-b t" id="sctyping">${esc(t('sc_working'))}</div>`);box.scrollTop=box.scrollHeight;f.elements.m.value='';if(pv)pv.classList.add('busy');
       const w=await sb.from('websites').select('config').eq('id',id).single(),chat=Array.isArray(w.data?.config?.ai_chat)?w.data.config.ai_chat:[];
-      const r=await runEdit(id,m,chat.slice(-6).map(x=>({role:x.role,content:x.content})),(reply,v)=>[...chat,{role:'user',content:m},{role:'assistant',content:reply,v}].slice(-40));
+      const r=await runEdit(id,m,chat.slice(-6).map(x=>({role:x.role,content:x.content})),(reply,v,pid)=>[...chat,{role:'user',content:m},{role:'assistant',content:reply,...(v?{v}:{}),...(pid?{pid}:{})}].slice(-40));
       const ty=$('#sctyping');if(ty)ty.remove();if(pv)pv.classList.remove('busy');
       if(!r.ok){box.insertAdjacentHTML('beforeend',scBubble({role:'err',content:errText(r.error||'err')+(r.detail?' ('+String(r.detail).slice(0,140)+')':'')},id));box.scrollTop=box.scrollHeight;btn.disabled=false;f.elements.m.value=m;return}
-      box.insertAdjacentHTML('beforeend',scBubble({role:'assistant',content:r.reply,v:r.before},id));box.scrollTop=box.scrollHeight;if(pv)pv.srcdoc=r.html;btn.disabled=false;f.elements.m.focus();return}
+      if(r.none){box.insertAdjacentHTML('beforeend',scBubble({role:'assistant',content:r.reply},id));box.scrollTop=box.scrollHeight;btn.disabled=false;f.elements.m.focus();return}
+      if(r.proposal){const p=r.proposal;EDREQ[p.id]={id:p.id,status:p.status,price:p.price,lines:p.lines,needs_admin:p.needs_admin,final_price:p.needs_admin?null:p.price,estimated_price:p.price};
+        box.insertAdjacentHTML('beforeend',scBubble({role:'assistant',content:r.reply,pid:p.id},id));box.scrollTop=box.scrollHeight;if(pv){pv.srcdoc=r.html;pv.dataset.preview='1'}btn.disabled=false;return}
+      box.insertAdjacentHTML('beforeend',scBubble({role:'assistant',content:r.reply,v:r.before},id));box.scrollTop=box.scrollHeight;if(pv){pv.srcdoc=r.html;delete pv.dataset.preview}btn.disabled=false;f.elements.m.focus();return}
     if(k==='invoice'){const r=await sb.from('invoices').insert({user_id:d.user,amount:parseFloat(d.amount)});if(r.error)throw r.error;await audit('invoice.create','invoices',{user:d.user});toast(t('saved'));render({keep:true});return}
     if(k==='forgot'){const r=await sb.auth.resetPasswordForEmail(d.email,{redirectTo:location.origin+location.pathname});if(r.error&&r.error.status===429)throw new Error('rate_limited');f.innerHTML=`<div class="card" style="border-color:var(--ok)">${t('forgot_sent')}</div>`;return}
     if(k==='reset'){const r=await sb.auth.updateUser({password:d.pass});if(r.error)throw r.error;toast(t('reset_ok'));await loadMe();location.hash='#/app';return}
@@ -2532,6 +2675,14 @@ document.addEventListener('submit',async e=>{
       const ups=[repo&&{key:'apps.build_repo',value:repo,updated_by:me.id},ref&&{key:'apps.build_ref',value:ref,updated_by:me.id}].filter(Boolean);
       if(ups.length){const r=await sb.from('platform_settings').upsert(ups);if(r.error)throw r.error}
       await audit('settings.eas','platform_settings',{});toast(t('saved'));render({keep:true});return}
+    if(k==='edprice'){
+      const unit=parseFloat(d.unit),cap=String(d.cap??'').trim()===''?null:parseInt(d.cap,10);
+      if(!(unit>=0)||(cap!==null&&!(cap>=0)))throw new Error(t('err'));
+      const r=await sb.rpc('admin_set_edit_price',{p_kind:f.dataset.k,p_unit:unit,p_cap:cap});if(r.error)throw new Error(errText(r.error.message));toast(t('saved'));return}
+    if(k==='edset'){
+      const mn=parseFloat(d.min),mx=parseFloat(d.max);if(!(mn>=0)||!(mx>=0))throw new Error(t('err'));
+      const r=await sb.from('platform_settings').upsert([{key:'edit.min_lyd',value:String(mn),updated_by:me.id},{key:'edit.auto_max_lyd',value:String(mx),updated_by:me.id},{key:'edit.require_payment',value:f.elements.pay.checked?'true':'false',updated_by:me.id}]);if(r.error)throw r.error;
+      await audit('settings.edit_pricing','platform_settings',{min:mn,max:mx,pay:f.elements.pay.checked});toast(t('saved'));return}
     if(k==='payrec'){
       const amt=parseFloat(d.amount);if(!d.site||!(amt>=0))throw new Error(t('err'));
       const r=await sb.rpc('admin_record_payment',{p_site:d.site,p_received:amt,p_method:(d.method||'').trim()||null,p_ref:(d.ref||'').trim()||null,p_note:(d.note||'').trim()||null});if(r.error)throw r.error;

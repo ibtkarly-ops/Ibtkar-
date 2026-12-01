@@ -111,6 +111,33 @@ export function applyPatch(spec: Spec, patch: unknown, img: (u: unknown) => bool
   return { brief, items: items && items.length ? items : null, redesign: p.redesign === true };
 }
 
+/** Only the validated parts of an AI patch, so a stored proposal can be re-applied later without trusting the model again. */
+export function cleanPatch(patch: unknown, img: (u: unknown) => boolean): Record<string, any> {
+  const p = obj(patch), out: Record<string, any> = {};
+  const b = cleanBriefFields(p.brief);
+  if (Object.keys(b).length) out.brief = b;
+  if ("copy" in p) { const c = cleanCopy(p.copy, img); if (Object.keys(c).length) out.copy = c; }
+  if ("banners" in p) out.banners = cleanBanners(p.banners, img);
+  if ("dna" in p) { const d = cleanDna(p.dna); if (Object.keys(d).length) out.dna = d; }
+  if ("custom_css" in p) out.custom_css = cleanCss(p.custom_css);
+  if ("items" in p) { const it = cleanItems(p.items, img); if (it.length) out.items = it; }
+  if (p.redesign === true) out.redesign = true;
+  return out;
+}
+
+const keyOf = (x: any) => String(x?.n ?? "").trim().toLowerCase();
+/** 3-way merge of the item list: what the AI added / changed / removed (base -> patched) is replayed on the CURRENT list,
+ *  so items the owner edited by hand after the request are kept. Matching is by name, like the price. */
+export function mergeItems(base: any[], patched: any[], current: any[]): any[] {
+  const B = new Map(base.map((x) => [keyOf(x), x])), P = new Map(patched.map((x) => [keyOf(x), x]));
+  const same = (a: any, b: any) => JSON.stringify([a?.c, a?.p, a?.d, a?.img]) === JSON.stringify([b?.c, b?.p, b?.d, b?.img]);
+  let out = current.filter((x) => !(B.has(keyOf(x)) && !P.has(keyOf(x))));                 // removed by the AI
+  out = out.map((x) => { const k = keyOf(x), b = B.get(k), p = P.get(k); return b && p && !same(b, p) ? p : x; });   // changed by the AI
+  const have = new Set(out.map(keyOf));
+  for (const [k, p] of P) if (!B.has(k) && !have.has(k)) out.push(p);                       // added by the AI
+  return out.slice(0, 60);
+}
+
 export const DESIGN_PROMPT = `أنت كاتب محتوى ومدير إبداعي لمواقع الأعمال الصغيرة. من بيانات النشاط اكتب نصوص موقعه بأسلوب احترافي مقنع.
 أعد JSON فقط بهذا الشكل (بلا أي نص خارجه):
 {"copy":{"hero":{"t":"عنوان رئيسي قوي (حتى 8 كلمات)","s":"جملة داعمة واضحة"},"about":"فقرة من نحن (3-4 جمل)","items_title":"عنوان قسم الأصناف/الخدمات","highlights":["نقطة قوة قصيرة"],"why":[{"t":"ميزة","d":"شرحها"}],"steps":[{"t":"خطوة","d":"شرحها"}],"faq":[{"q":"سؤال","a":"جواب"}],"band":{"t":"دعوة ختامية","s":"جملة"},"sections":[]},"items":[]}

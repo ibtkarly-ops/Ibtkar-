@@ -131,7 +131,7 @@ Deno.test("curl: OpenAI, Anthropic, Gemini, Groq and an unknown OpenAI-compatibl
 });
 
 Deno.test("free providers from the awesome-freellm list are presets; OpenRouter keeps only :free models", () => {
-  for (const id of ["nvidia", "cohere", "llm7", "ovh", "ollama", "zai", "chutes", "glhf", "siliconflow", "modelscope", "kilo", "opencode", "aion", "agnes", "gonka"]) {
+  for (const id of ["nvidia", "cohere", "llm7", "ovh", "ollama", "zai", "chutes", "siliconflow", "modelscope", "kilo", "opencode", "aion", "agnes", "gonka"]) {
     const t = resolveTarget(id);
     eq(!!t && t.kind === "custom" && /^https:\/\//.test(t.endpoint!), true, id + " preset");
   }
@@ -175,4 +175,96 @@ Deno.test("free-tier limits: a new provider gets its preset requests-per-minute;
   eq(presetRpm("https://api.groq.com/openai/v1"), undefined, "groq keeps the default");
   eq(presetRpm("https://example.com/v1"), undefined, "unknown");
   eq(presetRpm(null), undefined, "native kinds");
+});
+
+// ---------------------------------------------------------------------------
+// Fixtures below are trimmed copies of the REAL /models answers of the free hosts (fetched 2026-12-01). Each one reproduces a wrong
+// pick the old rules made: an embedding model as primary, paid models on a free key, a music model enabled, a base checkpoint chosen.
+// ---------------------------------------------------------------------------
+Deno.test("real lists: Gonka's embedding model (bge-m3) is never chosen; GLM flash becomes primary", () => {
+  const f = parseModels("custom", { object: "list", data: [
+    { id: "deepseek-ai/DeepSeek-V4-Flash-0731", created: 1786704795, output_modalities: ["text"] },
+    { id: "MiniMaxAI/MiniMax-M2.7", created: 1786704795, output_modalities: ["text"] },
+    { id: "BAAI/bge-m3", created: 1786704795 },
+    { id: "zai-org/GLM-5.3-Flash", created: 1786704795, output_modalities: ["text"] },
+  ] });
+  const r = rk("custom", f);
+  eq(r.some((x) => x.id === "BAAI/bge-m3"), false, "embedding dropped");
+  eq(r.length, 3, "three chat models left");
+});
+
+Deno.test("real lists: OpenCode Zen keeps only its free models (cost 0 or -free), a paid Claude is never enabled on a free key", () => {
+  const paid = { text: { input: { price: 10 }, output: { price: 50 } } }, free = { text: { input: { price: 0 }, output: { price: 0 } } };
+  const f = parseModels("custom", { data: [
+    { id: "claude-opus-5-5", type: "chat", cost: paid, modalities: { output: ["text"] } },
+    { id: "big-pickle", type: "chat", cost: free, modalities: { output: ["text"] } },
+    { id: "flint-40b-free", type: "chat", cost: free, modalities: { output: ["text"] } },
+    { id: "deepseek-v4.1-flash-free", type: "chat", cost: free, modalities: { output: ["text"] } },
+    { id: "text-embedding-3-large", type: "embedding", cost: paid, modalities: { output: ["embedding"] } },
+    { id: "grok-imagine-video-1.5", type: "video", cost: paid, modalities: { output: ["video"] } },
+  ] });
+  eq(f.find((x) => x.id === "big-pickle")?.free, true, "cost 0 = free");
+  eq(f.find((x) => x.id === "claude-opus-5-5")?.free, false, "priced = not free");
+  const r = rk("custom", f);
+  eq(r.map((x) => x.id).sort(), ["big-pickle", "deepseek-v4.1-flash-free", "flint-40b-free"], "only free chat models");
+  eq(r[0].id, "flint-40b-free", "40b is primary");
+});
+
+Deno.test("real lists: OpenRouter's free music model (lyria, output text+audio) and Kilo's paid models are dropped", () => {
+  const f = parseModels("custom", { data: [
+    { id: "google/lyria-3-pro-preview", architecture: { modality: "text+image->text+audio", output_modalities: ["text", "audio"] }, pricing: { prompt: "0", completion: "0" } },
+    { id: "nvidia/nemotron-3-ultra-550b-a55b:free", architecture: { output_modalities: ["text"] }, pricing: { prompt: "0", completion: "0" } },
+    { id: "google/gemma-4-31b-it:free", architecture: { modality: "text+image+video->text", output_modalities: ["text"] }, pricing: { prompt: "0", completion: "0" } },
+    { id: "anthropic/claude-sonnet-5-5", architecture: { output_modalities: ["text"] }, pricing: { prompt: "0.000003", completion: "0.000015" } },
+  ] });
+  eq(f[0].chat, false, "lyria outputs audio");
+  const r = rk("custom", f);
+  eq(r.map((x) => x.id), ["nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemma-4-31b-it:free"], "free chat models only, lyria gone");
+  const k = parseModels("custom", { data: [{ id: "kilo-auto/free", isFree: true }, { id: "openai/gpt-6-sol", isFree: false }, { id: "recursive/flint-v1.0:free", isFree: true }] });
+  eq(rk("custom", k).some((x) => x.id === "openai/gpt-6-sol"), false, "kilo isFree:false dropped");
+});
+
+Deno.test("real lists: NVIDIA NIM drops embeddings, guards, safety, CLIP, PII, detectors, translators and code-completion; keeps Kimi (vlm)", () => {
+  const ids = ["bigcode/starcoder2-15b", "fastino/gliner2-pii", "moonshotai/kimi-k3.1-pro", "nvidia/ai-synthetic-video-detector", "nvidia/embed-qa-4",
+    "nvidia/ising-calibration-1.5-31b", "nvidia/llama-3.1-nemoguard-8b-topic-control", "nvidia/nemotron-3.5-content-safety", "nvidia/nvclip",
+    "nvidia/riva-translate-4b-instruct-v2", "snowflake/arctic-embed-l", "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-super-vl-120b-a12b", "z-ai/glm-5.3-flash"];
+  const f = parseModels("custom", { data: ids.map((id) => id.includes("kimi") ? { id, created: 735790403, model_type: "vlm" } : { id, created: 735790403 }) });
+  eq(f.find((x) => x.id.includes("kimi"))?.chat, true, "vlm = chat");
+  const r = rk("custom", f);
+  eq(r.map((x) => x.id).sort(), ["moonshotai/kimi-k3.1-pro", "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-super-vl-120b-a12b", "z-ai/glm-5.3-flash"], "only chat models");
+  eq(r[0].id, "nvidia/nemotron-3-ultra-550b-a55b", "same release day: the biggest model is primary");
+  eq(sel(r), ["nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-super-vl-120b-a12b", "z-ai/glm-5.3-flash"], "primary, big fallback, fast fallback");
+});
+
+Deno.test("real lists: base checkpoints (-PT), de-aligned fine-tunes and summarisers are never used for a customer's site", () => {
+  for (const id of ["PaddlePaddle/ERNIE-4.5-300B-A47B-PT", "dealignai/GLM-5.3-Flash-UNCENSORED-TEE", "coder3101/gemma-4-31B-it-heretic-TEE", "huihui/qwen3-72b-abliterated",
+    "Olala-v1.0-summarise", "XGenerationLab/XiYanSQL-QwenCoder-32B-2504", "Qwen3Guard-Gen-8B", "mistralai/voxtral-mini-latest", "deepseek-v4-base"]) {
+    eq(rk("custom", [{ id, created: 1 }]).length, 0, id + " dropped");
+  }
+});
+
+Deno.test("real lists: zero-priced niche models on OVH do NOT hide its metered chat models; newest big model is primary", () => {
+  const z = { prompt: "0", completion: "0" }, p = { prompt: "0.0000001", completion: "0.0000004" };
+  const f = parseModels("custom", { data: [
+    { id: "Olala-v1.0-mini-7A1B", created: 1794960000, pricing: z }, { id: "whisper-large-v3", created: 1754956800, pricing: z },
+    { id: "gpt-oss-120b", created: 1756339200, pricing: p }, { id: "Qwen3.5-397B-A17B", created: 1779062400, pricing: p },
+    { id: "Meta-Llama-3_3-70B-Instruct", created: 1743465600, pricing: p }, { id: "DeepSeek-V4.1-Flash-1017", created: 1794873600, pricing: p },
+  ] });
+  eq(f.every((x) => x.free === undefined), true, "a zero price alone is not a free marker");
+  const r = rk("custom", f);
+  eq(r[0].id, "Qwen3.5-397B-A17B", "newest tier-4 model is primary (not the zero-priced 7B)");
+  eq(r.some((x) => x.id === "whisper-large-v3"), false, "speech model dropped");
+});
+
+Deno.test("native kinds: Gemini's music (lyria), image (nano-banana) and agent (deep-research) models are not text models", () => {
+  const m = (name: string) => ({ name: "models/" + name, supportedGenerationMethods: ["generateContent"] });
+  const r = rankModels("gemini", parseModels("gemini", { models: [m("lyria-3-pro-preview"), m("nano-banana-pro-preview"), m("deep-research-pro-preview-12-2025"), m("gemini-3.8-flash"), m("gemini-3.8-flash-lite")] }));
+  eq(r.map((x) => x.id), ["gemini-3.8-flash", "gemini-3.8-flash-lite"], "only the two text models");
+});
+
+Deno.test("free-tier limits from the list: Mistral 1 req/s, Agnes 30 RPM; Glhf (dead endpoint) is no longer offered", () => {
+  eq(presetRpm("https://api.mistral.ai/v1"), 60, "mistral ~1 RPS");
+  eq(presetRpm("https://apihub.agnes-ai.com/v1"), 30, "agnes");
+  eq(resolveTarget("glhf"), null, "glhf removed");
+  eq(resolveTarget("chutes")?.endpoint, "https://llm.chutes.ai/v1", "chutes keeps the live endpoint (api.chutes.ai is 404)");
 });

@@ -5,7 +5,9 @@ type CodeCheck = typeof import("./codecheck.ts");
 let ccLoad: Promise<CodeCheck | null> | null = null;
 /** The JSX-aware code checker. Loaded on first use; if it ever fails to load the builder keeps working with the basic checks. */
 const codeCheck = (): Promise<CodeCheck | null> => (ccLoad ??= import("./codecheck.ts").catch(() => null));
-import { CORE_RULES, DESIGN_PROMPT, EDIT_PROMPT, SITE_CHAT_PROMPT, applyPatch, cleanCopy, cleanItems, draftMissing, mergeDraft, ownImage, parseJSON } from "./spec.ts";
+import { CORE_RULES, DESIGN_PROMPT, EDIT_PROMPT, SITE_CHAT_PROMPT, applyPatch, cleanCopy, cleanItems, cleanPatch, draftMissing, mergeDraft, mergeItems, ownImage, parseJSON } from "./spec.ts";
+import { DEFAULT_RULES, changed, diffScope, levelFor, priceEdit, type Rule, type Scope } from "./editprice.ts";
+import { SUPPORT_PROMPT, cleanActions, diagnose, fallbackReply, type SiteFacts } from "./support.ts";
 
 // Public publishable key (same one shipped in the browser app). Used only as the `apikey` header when we act
 // *as the signed-in admin* (their JWT goes in Authorization), e.g. to call admin_set_provider_key.
@@ -153,6 +155,14 @@ async function budget(siteId: string, ownerId: string) {
 async function setting(key: string): Promise<string | null> {
   const { data } = await db.from("platform_settings").select("value").eq("key", key).maybeSingle();
   return data?.value ?? null;
+}
+
+/** The Super Admin's unit prices (table edit_price_rules); a kind missing from the table falls back to the code default. */
+async function priceRules(): Promise<Partial<Record<keyof Scope, Rule>>> {
+  const { data } = await db.from("edit_price_rules").select("kind,unit,cap");
+  const out: Partial<Record<keyof Scope, Rule>> = {};
+  for (const r of data ?? []) if (r.kind in DEFAULT_RULES) out[r.kind as keyof Scope] = { unit: Number(r.unit), cap: r.cap == null ? null : Number(r.cap) };
+  return out;
 }
 
 class AIError extends Error { constructor(public code: string, public status = 502, public detail = "") { super(code); } }
@@ -688,18 +698,23 @@ Deno.serve(async (req) => {
     }
 
     // ---- Read a site's spec (brief + items) for the design/edit actions ----
+    const specFrom = (site: any) => {
+      const { _data, ...brief } = { name: site.name, type: site.site_type, ...(site.config?.brief ?? {}) };
+      const sdm = /<script[^>]*id=["']site-data["'][^>]*>([\s\S]*?)<\/script>/i.exec(site.config?.html ?? "");
+      let sd: any = null;
+      try { sd = sdm ? JSON.parse(sdm[1]) : null; } catch { /* no items */ }
+      return { brief: brief as Record<string, any>, sd };
+    };
     const loadSpec = async (id: unknown) => {
       const { data: site } = await db.from("websites").select("id,owner_id,org_id,name,site_type,status,config").eq("id", id).maybeSingle();
       if (!site || site.site_type === "app") return { error: json({ error: "website_not_found" }, 404) };
       if (!(await canAccess(user.id, prof.role, site))) return { error: json({ error: "forbidden" }, 403) };
       const bd = await budget(site.id, site.owner_id);
       if (!bd.ok) return { error: json({ error: "budget_exceeded" }, 402) };
-      const { _data, ...brief } = { name: site.name, type: site.site_type, ...(site.config?.brief ?? {}) };
-      const sdm = /<script[^>]*id=["']site-data["'][^>]*>([\s\S]*?)<\/script>/i.exec(site.config?.html ?? "");
-      let sd: any = null;
-      try { sd = sdm ? JSON.parse(sdm[1]) : null; } catch { /* no items */ }
-      return { site, brief, sd };
+      return { site, ...specFrom(site) };
     };
+    const compactItems = (sd: any) => sd && Array.isArray(sd.items) ? sd.items.slice(0, 60).map((x: any) => ({ n: x.n, c: x.c, p: x.p, d: x.d, ...(x.img ? { img: x.img } : {}) })) : [];
+    const STAFF = ["super_admin", "admin", "technical_manager", "developer"];
     const img = ownImage(Deno.env.get("SUPABASE_URL") ?? "https://invalid.local");
     const siteLang = (b: any) => (b.lang === "en" ? "English" : "العربية");
 
@@ -758,34 +773,121 @@ Deno.serve(async (req) => {
       return json({ ok: true, copy, items: items.length >= 3 ? items : null, model: r.model });
     }
 
-    // ---- Instant edit: the customer (or the admin chat) describes a change, the AI returns a small patch,
-    //      validated here; the browser re-renders, saves a version (undo) and re-publishes ----
+    // ---- Edit: the owner (or the admin chat) describes a change, the AI returns a small patch, validated here.
+    //      Staff edits apply at once. A customer gets a PROPOSAL: the preview plus a price the SERVER computes from
+    //      what actually changed (diffScope x the Super Admin's unit prices); above edit.auto_max_lyd the Super
+    //      Admin confirms the price first. Nothing is applied until the customer accepts (and pays, when required). ----
     if (body.action === "edit") {
       const instruction = String(body.instruction ?? "").trim().slice(0, 1500);
       if (instruction.length < 2) return json({ error: "invalid_messages" }, 400);
       const L0 = await loadSpec(body.website_id);
       if (L0.error) return L0.error;
       const { site, brief, sd } = L0;
-      const staff = ["super_admin", "admin", "technical_manager", "developer"].includes(prof.role);
+      const staff = STAFF.includes(prof.role);
       if (!staff) {
         const perDay = Number(await setting("ai.edits_per_day") ?? 20) || 20;
         const day = new Date(); day.setUTCHours(0, 0, 0, 0);
-        const { count } = await db.from("modification_requests").select("id", { count: "exact", head: true }).eq("website_id", site.id).eq("status", "done").gte("created_at", day.toISOString());
+        const { count } = await db.from("modification_requests").select("id", { count: "exact", head: true }).eq("website_id", site.id).eq("kind", "ai").gte("created_at", day.toISOString());
         if ((count ?? 0) >= perDay) return json({ error: "edits_limit", limit: perDay }, 429);
       }
       const history = (cleanMessages(body.history) ?? []).filter((m) => m.role !== "system").slice(-6).map((m) => ({ role: m.role, content: m.content.slice(0, 1200) }));
-      const items = sd && Array.isArray(sd.items) ? sd.items.slice(0, 60).map((x: any) => ({ n: x.n, c: x.c, p: x.p, d: x.d, ...(x.img ? { img: x.img } : {}) })) : [];
+      const items = compactItems(sd);
       const { aud, goal, insp, notes, items: _txt, ...specBrief } = brief;
       const choices = JSON.stringify(body.choices ?? {}).slice(0, 1500);
       const user0 = JSON.stringify({ spec: { brief: specBrief, items, sample_items: !!(sd && sd.sample) }, choices: JSON.parse(choices.length < 1500 ? choices : "{}"), request: instruction });
       const r = await runAI({ task: "ui", json: true, userId: user.id, siteId: site.id, maxTokens: 3000, deadlineMs: 100_000, rules: true, messages: [{ role: "system", content: EDIT_PROMPT }, ...history, { role: "user", content: user0 }] });
       const out = parseJSON(r.text);
       if (!out || typeof out !== "object") return json({ ok: false, error: "invalid_output", detail: "edit_unparseable" });
-      const res = applyPatch({ brief, items }, out.patch, img);
+      const patch = cleanPatch(out.patch, img);
+      const res = applyPatch({ brief, items }, patch, img);
       const reply = String(out.reply ?? "").trim().slice(0, 600) || "تم";
-      await db.from("modification_requests").insert({ website_id: site.id, user_id: user.id, description: instruction, status: "done", level: "simple", estimated_price: 0, final_price: 0, ai_reason: reply.slice(0, 300) });
-      await db.from("audit_logs").insert({ actor_id: user.id, action: "website.ai_edit", entity: "websites", meta: { id: site.id, model: r.model, redesign: res.redesign, items: !!res.items } });
-      return json({ ok: true, reply, brief: res.brief, items: res.items, redesign: res.redesign, model: r.model });
+      const scope = diffScope({ brief, items }, { brief: res.brief, items: res.items, redesign: res.redesign });
+      const did = changed(scope);
+      const row = { website_id: site.id, user_id: user.id, description: instruction, kind: "ai", ai_model: r.model, ai_reason: reply.slice(0, 300), scope };
+      const audit = (extra: Record<string, unknown>) => db.from("audit_logs").insert({ actor_id: user.id, action: "website.ai_edit", entity: "websites", meta: { id: site.id, model: r.model, redesign: res.redesign, items: !!res.items, ...extra } });
+      if (staff || !did) {
+        // staff apply on the spot (free); a reply that changes nothing (a question, an impossible request) costs nothing either
+        await db.from("modification_requests").insert({ ...row, status: "done", level: "simple", estimated_price: 0, final_price: 0 });
+        await audit({ staff, changed: did });
+        return json({ ok: true, reply, brief: res.brief, items: res.items, redesign: res.redesign, model: r.model, changed: did });
+      }
+      const autoMax = Number(await setting("edit.auto_max_lyd") ?? 100);
+      const priced = priceEdit(scope, await priceRules(), Number(await setting("edit.min_lyd") ?? 0) || 0);
+      const needsAdmin = priced.total > (Number.isFinite(autoMax) ? autoMax : 100);
+      const status = needsAdmin ? "analyzing" : "proposed";
+      const ins = await db.from("modification_requests").insert({
+        ...row, status, level: levelFor(priced.total, autoMax), estimated_price: priced.total, final_price: needsAdmin ? null : priced.total,
+        needs_admin: needsAdmin, price_breakdown: priced.lines, proposal: { patch, base_items: items },
+      }).select("id").single();
+      if (ins.error || !ins.data) return json({ ok: false, error: "save_failed" });
+      if (needsAdmin) {
+        const { data: sup } = await db.from("profiles").select("id").eq("role", "super_admin").eq("status", "active");
+        if (sup?.length) await db.from("notifications").insert(sup.map((p: any) => ({ user_id: p.id, type: "edit_needs_price", title: "edit_needs_price", body: site.id })));
+      }
+      await audit({ proposal: ins.data.id, price: priced.total, needs_admin: needsAdmin });
+      return json({ ok: true, reply, brief: res.brief, items: res.items, redesign: res.redesign, model: r.model, changed: true,
+        proposal: { id: ins.data.id, status, price: priced.total, lines: priced.lines, needs_admin: needsAdmin, currency: "LYD" } });
+    }
+
+    // ---- Apply an accepted (and, when required, paid) proposal: the stored, re-validated patch is replayed on the
+    //      CURRENT site (items by 3-way merge, so hand edits made since the request survive). The browser renders,
+    //      saves the version and then calls edit_mark_applied. No AI call, so no budget is used. ----
+    if (body.action === "edit_apply") {
+      const { data: mr } = await db.from("modification_requests").select("id,website_id,user_id,kind,status,final_price,proposal,ai_reason").eq("id", String(body.request_id ?? "")).maybeSingle();
+      if (!mr || mr.kind !== "ai" || !mr.proposal) return json({ error: "not_found" }, 404);
+      if (mr.user_id !== user.id && !STAFF.includes(prof.role)) return json({ error: "forbidden" }, 403);
+      const { data: site } = await db.from("websites").select("id,owner_id,org_id,name,site_type,status,config").eq("id", mr.website_id).maybeSingle();
+      if (!site || !(await canAccess(user.id, prof.role, site))) return json({ error: "forbidden" }, 403);
+      // preview = the same merge for an open proposal the owner comes back to (its patch is already readable by the owner)
+      if (body.preview === true) { if (!["proposed", "analyzing", "quoted", "approved", "paid"].includes(mr.status)) return json({ ok: false, error: "not_open", status: mr.status }); }
+      else { const { data: can } = await db.rpc("edit_applicable", { p_id: mr.id }); if (can !== true) return json({ ok: false, error: "not_applicable", status: mr.status }); }
+      const { brief, sd } = specFrom(site);
+      const current = compactItems(sd);
+      const { items: pItems, ...rest } = cleanPatch(mr.proposal.patch, img);
+      const res = applyPatch({ brief, items: current }, rest, img);
+      const items = Array.isArray(pItems) ? mergeItems(cleanItems(mr.proposal.base_items, img), pItems, current) : null;
+      return json({ ok: true, brief: res.brief, items: items && items.length ? items : null, redesign: res.redesign, reply: mr.ai_reason ?? "", request_id: mr.id });
+    }
+
+    // ---- Customer AI support: code diagnoses the customer's own sites, the AI explains it and picks buttons from a fixed
+    //      list; with no AI answering, the diagnosis itself is the reply (support never waits for a human) ----
+    if (body.action === "support") {
+      const message = String(body.message ?? "").trim().slice(0, 1500);
+      if (message.length < 2) return json({ error: "invalid_messages" }, 400);
+      const en = body.lang === "en";
+      const { data: ws } = await db.from("websites").select("id,name,status,site_type,updated_at").eq("owner_id", user.id).neq("site_type", "app").order("updated_at", { ascending: false }).limit(8);
+      const sites: SiteFacts[] = [];
+      for (const w of ws ?? []) {
+        const [blk, dep, ctr, eds, dms] = await Promise.all([
+          db.rpc("site_publish_block", { p_site: w.id }),
+          db.from("deployments").select("status,verified_live,log,created_at").eq("website_id", w.id).order("created_at", { ascending: false }).limit(1),
+          db.from("project_contracts").select("status").eq("website_id", w.id).order("created_at", { ascending: false }).limit(1),
+          db.from("modification_requests").select("status,final_price").eq("website_id", w.id).eq("kind", "ai").in("status", ["proposed", "analyzing", "quoted", "approved", "paid"]).limit(10),
+          db.from("domains").select("hostname,status").eq("website_id", w.id).limit(5),
+        ]);
+        sites.push({ id: w.id, name: w.name, status: w.status, block: w.status === "published" ? null : (blk.data ?? null), deploy: dep.data?.[0] ?? null, contract: ctr.data?.[0]?.status ?? null, edits: eds.data ?? [], domains: dms.data ?? [] });
+      }
+      let quota: { used: number; limit: number } | undefined;
+      if (prof.role === "customer") {
+        const limit = await monthlyLimit(user.id);
+        const { count } = await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "ok").gte("created_at", monthStart());
+        quota = { used: count ?? 0, limit };
+      }
+      const findings = diagnose(sites, quota), ids = sites.map((s) => s.id);
+      const fb = fallbackReply(findings, en);
+      if (quota && quota.used >= quota.limit) return json({ ok: true, reply: fb.reply, actions: fb.actions, findings, ai: false });
+      const history = (cleanMessages(body.history) ?? []).filter((m) => m.role !== "system").slice(-6).map((m) => ({ role: m.role, content: m.content.slice(0, 800) }));
+      try {
+        const r = await runAI({ task: "classify", json: true, userId: user.id, siteId: null, maxTokens: 900, deadlineMs: 45_000, messages: [{ role: "system", content: SUPPORT_PROMPT }, ...history,
+          { role: "user", content: JSON.stringify({ message, language: en ? "English" : "العربية", sites: sites.map((s) => ({ id: s.id, name: s.name, status: s.status })), diagnosis: findings }) }] });
+        const out = parseJSON(r.text) ?? {};
+        const reply = String(out.reply ?? "").trim().slice(0, 1200);
+        if (!reply) return json({ ok: true, reply: fb.reply, actions: fb.actions, findings, ai: false });
+        const actions = cleanActions(out.actions, ids);
+        return json({ ok: true, reply, actions: actions.length ? actions : fb.actions, findings, ai: true, model: r.model });
+      } catch {
+        return json({ ok: true, reply: fb.reply, actions: fb.actions, findings, ai: false });
+      }
     }
 
     // ---- Legacy plain chat (kept for internal use) ----

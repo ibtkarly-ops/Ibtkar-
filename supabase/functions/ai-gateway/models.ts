@@ -11,7 +11,9 @@
 export type Kind = "openai" | "gemini" | "anthropic" | "deepseek" | "xai" | "custom";
 export const KINDS: Kind[] = ["openai", "gemini", "anthropic", "deepseek", "xai", "custom"];
 
-export interface Found { id: string; created: number }
+/** free / chat come from the provider's own metadata when it has any (OpenRouter, Kilo, OpenCode, LLM7, Chutes, Gonka, Aion);
+ *  undefined = the list does not say, the id-based rules decide. */
+export interface Found { id: string; created: number; free?: boolean; chat?: boolean }
 export interface Ranked {
   id: string;
   tier: number;            // 1 nano/cheap, 2 fast, 3 balanced, 4 premium
@@ -53,13 +55,40 @@ export function parseModels(kind: Kind, data: any): Found[] {
       .map((m: any) => ({ id: String(m.name).replace(/^models\//, ""), created: 0 }));
   }
   if (Array.isArray(data?.result)) return data.result.map((m: any) => ({ id: String(m.name ?? m.id), created: Date.parse(m.created_at) || 0 })).filter((m: Found) => m.id && m.id !== "undefined");   // Cloudflare
-  return (data?.data ?? []).map((m: any) => ({ id: String(m.id), created: Number(m.created) || 0 }));
+  return (data?.data ?? []).map((m: any) => ({ id: String(m.id), created: Number(m.created) || 0, ...metaOf(m) }));
 }
 
-const NOT_TEXT = /(embed|tts|whisper|audio|realtime|transcribe|image|imagen|veo|video|speech|moderation|dall-e|aqa|learnlm|robotics|computer-use|\blive\b|guard|rerank|search|davinci|babbage|instruct|^ft:|gemma)/i;
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+/** Read "is it free" and "does it answer in text" from the fields the free hosts publish (checked against their real lists). */
+export function metaOf(m: any): { free?: boolean; chat?: boolean } {
+  const out: { free?: boolean; chat?: boolean } = {};
+  const id = String(m?.id ?? "");
+  // chat or not: explicit type (OpenCode "type", LLM7 "model_type"), then the output modalities (text only = can write a page)
+  // (NVIDIA marks Kimi "vlm": a chat model that also reads images; unknown words leave the decision to the id rules)
+  const type = [m?.type, m?.model_type].find((t) => typeof t === "string" && t !== "model");
+  if (type && /^(chat|text|llm|vlm|mllm|multimodal|language|completion|text-generation|reasoning|instruct)$/i.test(type)) out.chat = true;
+  else if (type && /^(embeddings?|image|video|audio|speech|tts|transcription|.*_to_.*|rerank|moderation|realtime|decision|systemone|classifier|classification)$/i.test(type)) out.chat = false;
+  const outs = m?.output_modalities ?? m?.architecture?.output_modalities ?? m?.modalities?.output;
+  const modality = m?.architecture?.modality;
+  if (Array.isArray(outs) && outs.length) out.chat = (out.chat ?? true) && outs.includes("text") && !outs.some((x: unknown) => /image|audio|video|speech|music|embed/i.test(String(x)));
+  else if (typeof modality === "string" && modality.includes("->")) out.chat = (out.chat ?? true) && /->\s*text\s*$/i.test(modality);
+  // free or not: Kilo "isFree", ":free"/"-free" ids, OpenCode cost.text. A zero price alone is NOT a free marker: OVH prices a few
+  // niche models (summariser, guard, TTS) at 0 while its real chat models are metered, and OpenRouter's free ones already end in ":free".
+  const cost = m?.cost?.text;
+  if (typeof m?.isFree === "boolean") out.free = m.isFree;
+  else if (/(?::|-)free$/i.test(id)) out.free = true;
+  else if (cost && isNum(cost?.input?.price) && isNum(cost?.output?.price)) out.free = cost.input.price === 0 && cost.output.price === 0;
+  return out;
+}
+
+// lyria = music, nano-banana = images, deep-research = agent: all three were auto-enabled once from real lists, never again
+const NOT_TEXT = /(embed|tts|whisper|audio|realtime|transcribe|image|imagen|veo|video|speech|moderation|dall-e|aqa|learnlm|robotics|computer-use|\blive\b|guard|rerank|search|research|davinci|babbage|instruct|^ft:|gemma|lyria|banana|music|clip)/i;
 const DATED = /-(\d{8}|\d{4}-\d{2}-\d{2})$/;
 // OpenAI-compatible third parties (Groq, Mistral, OpenRouter, ...): their ids are free-form, so only drop what clearly cannot chat.
-const NOT_CHAT_COMPAT = /(embed|tts|whisper|audio|transcribe|speech|moderation|guard|rerank|image|diffusion|flux|stable|dall|ocr|vision-preview|orpheus|playai|compound)/i;
+// Built from the real lists of 11 free hosts (Dec 2026): embeddings (bge, arctic-embed), safety/PII/judge classifiers, music/video/image
+// generators, base checkpoints (-PT, -Base), code-completion-only models, and de-aligned fine-tunes (uncensored/abliterated/heretic) that
+// must never write a customer's public site.
+const NOT_CHAT_COMPAT = /(embed|tts|whisper|audio|transcri|speech|moderation|guard|safety|rerank|retriever|image|diffusion|flux|stable|dall|ocr|vision-preview|orpheus|playai|compound|video|veo|lyria|music|banana|voxtral|nvclip|\bclip\b|\bbge\b|gliner|\bpii\b|detector|judge|translate|summari[sz]|starcoder|calibration|realtime|\blive\b|toolcall|sql|uncensored|abliterat|heretic|dealign|-pt$|\bbase\b)/i;
 
 /** Parameter count in billions from an open-model id ("gpt-oss-120b" -> 120, "qwen3.8-27b" -> 27), 0 when unknown. */
 export function sizeOf(id: string): number {
@@ -133,14 +162,17 @@ export function rankModels(kind: Kind, found: Found[]): Ranked[] {
       seen.add(f.id);
       // keep a dated snapshot only when its undated alias is not listed
       if (DATED.test(f.id) && ids.has(f.id.replace(DATED, ""))) return false;
+      if (f.chat === false) return false;                              // the provider itself says it does not answer in text
       return tierOf(kind, f.id) > 0;
     })
-    .map((f) => ({ ...f, tier: tierOf(kind, f.id), ver: versionOf(f.id), pre: /(preview|exp|beta|thinking)/i.test(f.id) }))
-    // hosts that mark free models (OpenRouter ":free"): only those, a paid one would fail on a free key
-    .filter((f, _i, all) => kind !== "custom" || !all.some((x) => /:free$/i.test(x.id)) || /:free$/i.test(f.id));
+    .map((f) => ({ ...f, free: f.free ?? (/(?::|-)free$/i.test(f.id) || undefined), tier: tierOf(kind, f.id), ver: versionOf(f.id), pre: /(preview|exp|beta|thinking)/i.test(f.id), day: Math.floor(f.created / 86400), size: sizeOf(f.id) }))
+    // hosts that mark free models (OpenRouter ":free", Kilo isFree, OpenCode cost 0): only those, a paid one would fail or bill a free key
+    .filter((f, _i, all) => kind !== "custom" || !all.some((x) => x.free === true) || f.free === true);
 
+  // Custom hosts mix model families, so "version 4.5 > version 4" means nothing across them: newer release day first
+  // (several hosts stamp every model with "now", which ties on the day and falls through), then the bigger model.
   const best = (list: typeof usable) =>
-    [...list].sort((a, b) => Number(a.pre) - Number(b.pre) || cmpVersion(b.ver, a.ver) || b.created - a.created)[0];
+    [...list].sort((a, b) => Number(a.pre) - Number(b.pre) || (kind === "custom" ? b.day - a.day || b.size - a.size : 0) || cmpVersion(b.ver, a.ver) || b.created - a.created)[0];
 
   const byTier = (t: number) => usable.filter((u) => u.tier === t);
   const fallbacks: typeof usable = [];
@@ -236,13 +268,16 @@ export function orderModels<T extends { model_id: string }>(task: string, kind: 
 /** rpm = the provider's free-tier requests per minute (from awesome-freellm-apis); the router never exceeds it.
  *  needs = extra value the admin must give (Cloudflare puts the account id inside the URL). */
 export const PRESETS: Record<string, { name: string; endpoint: string; host: string; rpm?: number; needs?: "account_id" }> = {
+  // Groq limits each MODEL (30 RPM each), so a provider-wide cap would be stricter than reality: it keeps the default
   groq: { name: "Groq", endpoint: "https://api.groq.com/openai/v1", host: "api.groq.com" },
-  mistral: { name: "Mistral", endpoint: "https://api.mistral.ai/v1", host: "api.mistral.ai" },
+  mistral: { name: "Mistral", endpoint: "https://api.mistral.ai/v1", host: "api.mistral.ai", rpm: 60 },
   openrouter: { name: "OpenRouter", endpoint: "https://openrouter.ai/api/v1", host: "openrouter.ai" },
   together: { name: "Together", endpoint: "https://api.together.xyz/v1", host: "api.together.xyz" },
   fireworks: { name: "Fireworks", endpoint: "https://api.fireworks.ai/inference/v1", host: "api.fireworks.ai" },
   cerebras: { name: "Cerebras", endpoint: "https://api.cerebras.ai/v1", host: "api.cerebras.ai", rpm: 30 },
-  // free tiers from github.com/open-free-llm-api/awesome-freellm-apis (all OpenAI-compatible)
+  // free tiers from github.com/open-free-llm-api/awesome-freellm-apis (all OpenAI-compatible). Every base URL below was probed on
+  // 2026-12-01 (GET /models answered 200 or 401). Not listed: Glhf (glhf.chat answers 526, dead), Perch and Cline (no public API),
+  // and the README's api.chutes.ai (404; the live endpoint is llm.chutes.ai).
   nvidia: { name: "NVIDIA NIM", endpoint: "https://integrate.api.nvidia.com/v1", host: "integrate.api.nvidia.com", rpm: 40 },
   cohere: { name: "Cohere", endpoint: "https://api.cohere.ai/compatibility/v1", host: "api.cohere.ai", rpm: 20 },
   llm7: { name: "LLM7", endpoint: "https://api.llm7.io/v1", host: "api.llm7.io", rpm: 60 },
@@ -250,13 +285,12 @@ export const PRESETS: Record<string, { name: string; endpoint: string; host: str
   ollama: { name: "Ollama Cloud", endpoint: "https://ollama.com/v1", host: "ollama.com" },
   zai: { name: "Z AI", endpoint: "https://open.bigmodel.cn/api/paas/v4", host: "open.bigmodel.cn" },
   chutes: { name: "Chutes", endpoint: "https://llm.chutes.ai/v1", host: "llm.chutes.ai" },
-  glhf: { name: "Glhf", endpoint: "https://glhf.chat/api/openai/v1", host: "glhf.chat" },
   siliconflow: { name: "SiliconFlow", endpoint: "https://api.siliconflow.cn/v1", host: "api.siliconflow.cn" },
   modelscope: { name: "ModelScope", endpoint: "https://api-inference.modelscope.cn/v1", host: "api-inference.modelscope.cn" },
   kilo: { name: "Kilo Code", endpoint: "https://api.kilo.ai/api/gateway", host: "api.kilo.ai", rpm: 3 },
   opencode: { name: "OpenCode Zen", endpoint: "https://opencode.ai/zen/v1", host: "opencode.ai" },
   aion: { name: "Aion Labs", endpoint: "https://api.aionlabs.ai/v1", host: "api.aionlabs.ai", rpm: 15 },
-  agnes: { name: "Agnes AI", endpoint: "https://apihub.agnes-ai.com/v1", host: "apihub.agnes-ai.com" },
+  agnes: { name: "Agnes AI", endpoint: "https://apihub.agnes-ai.com/v1", host: "apihub.agnes-ai.com", rpm: 30 },
   gonka: { name: "Gonka", endpoint: "https://proxy.gonkabroker.com/v1", host: "proxy.gonkabroker.com" },
   // Workers AI through the OpenAI-compatible endpoint; the account id is part of the URL
   cloudflare: { name: "Cloudflare Workers AI", endpoint: "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1", host: "api.cloudflare.com", needs: "account_id" },
