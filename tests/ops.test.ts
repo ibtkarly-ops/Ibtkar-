@@ -2,7 +2,7 @@
 // The operations centre: command risk classes, output redaction, write-only encryption, a REAL SSH exec against an in-process SSH server
 // (password auth, exit codes, output cap, time limit, host-key pinning) and the model↔server loop with approvals.
 import { classify, redact } from "../supabase/functions/ops-ai/risk.ts";
-import { decrypt, encrypt } from "../supabase/functions/ops-ai/crypto.ts";
+import { decrypt, encrypt, open, seal } from "../supabase/functions/ops-ai/crypto.ts";
 import { runSsh } from "../supabase/functions/ops-ai/ssh.ts";
 import { converse, healthCheck, parseAi, runCommand, type Deps, type RunRow, type Srv } from "../supabase/functions/ops-ai/core.ts";
 import { Server, utils } from "npm:ssh2@1.16.0";
@@ -38,6 +38,26 @@ Deno.test("crypto: write-only storage — round trip works, wrong key / wrong se
   const t = atob(c).split(""); t[20] = String.fromCharCode(t[20].charCodeAt(0) ^ 1);
   assert(await bad(() => decrypt(btoa(t.join("")), "server-1", key)), "tampered");
   assert(await bad(() => encrypt("x", "a", btoa("short"))), "weak key refused");
+});
+
+Deno.test("crypto: tagged key sources — vault key and env key coexist; old servers keep working when the env key is added later", async () => {
+  const mk = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  const vaultKey = mk(), envKey = mk(), calls = { n: 0 };
+  const vaultOnly = { vault: async () => { calls.n++; return vaultKey; } };
+  const a = await seal("root-password", "srv-1", vaultOnly);
+  assert(a.startsWith("v1:vault:") && !a.includes("root-password"), "sealed with the vault key: " + a.slice(0, 12));
+  assert(await open(a, "srv-1", vaultOnly) === "root-password", "round trip with the vault key");
+  const both = { env: envKey, vault: vaultOnly.vault };
+  assert(await open(a, "srv-1", both) === "root-password", "an old vault-sealed secret still opens after the env key is added");
+  const b = await seal("new-password", "srv-2", both);
+  assert(b.startsWith("v1:env:"), "new secrets use the env key once it exists");
+  assert(await open(b, "srv-2", both) === "new-password", "round trip with the env key");
+  const bad = async (f: () => Promise<unknown>) => { try { await f(); return false; } catch { return true; } };
+  assert(await bad(() => open(b, "srv-2", vaultOnly)), "an env-sealed secret cannot be opened with only the vault key");
+  assert(await bad(() => open(a, "srv-2", both)), "still bound to its server id");
+  assert(await bad(() => seal("x", "srv-3", {})), "no key at all → ops_key_missing, nothing sealed");
+  const legacy = await encrypt("legacy", "srv-9", envKey);
+  assert(await open(legacy, "srv-9", { env: envKey }) === "legacy", "the original untagged format still opens (env key)");
 });
 
 // ---------- a real SSH server in-process ----------

@@ -20,3 +20,20 @@ export async function decrypt(blob: string, aad: string, rawKey: string): Promis
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12), additionalData: new TextEncoder().encode(aad) }, await key(rawKey), all.slice(12));
   return new TextDecoder().decode(pt);
 }
+
+// ---- key sources: the OPS_ENC_KEY edge secret (stronger: lives outside the database) or the Vault key generated in SQL (ops_get_key()).
+// Every new ciphertext is tagged with the key that sealed it, so both can coexist and adding the edge secret later never breaks old servers.
+export type KeySource = { env?: string | null; vault?: () => Promise<string | null> };
+export async function seal(plain: string, aad: string, ks: KeySource): Promise<string> {
+  if (ks.env) return "v1:env:" + await encrypt(plain, aad, ks.env);
+  const k = ks.vault ? await ks.vault() : null;
+  if (!k) throw new Error("ops_key_missing");
+  return "v1:vault:" + await encrypt(plain, aad, k);
+}
+export async function open(blob: string, aad: string, ks: KeySource): Promise<string> {
+  const m = /^v1:(env|vault):([\s\S]+)$/.exec(blob);
+  const tag = m ? m[1] : "env", body = m ? m[2] : blob;   // an untagged blob is the original format (env key)
+  const k = tag === "env" ? ks.env : ks.vault ? await ks.vault() : null;
+  if (!k) throw new Error("ops_key_missing");
+  return await decrypt(body, aad, k);
+}

@@ -3,7 +3,7 @@
 // unless that server was switched to full autonomy. A scheduled sweep checks the servers, restarts watched services that died, and raises alerts.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { clip, redact } from "./risk.ts";
-import { decrypt, encrypt } from "./crypto.ts";
+import { open, seal, type KeySource } from "./crypto.ts";
 import { runSsh, type Target } from "./ssh.ts";
 import { converse, healthCheck, runCommand, type Deps, type ExecOut, type Msg, type RunRow, type Srv } from "./core.ts";
 
@@ -13,6 +13,13 @@ const SUPA = Deno.env.get("SUPABASE_URL")!, ANON = Deno.env.get("SUPABASE_ANON_K
 const db = createClient(SUPA, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SVC = /^[A-Za-z0-9@._-]{1,60}$/;
+
+/** Key sources: the edge secret when present, else the Vault key (read through a service-role-only RPC and cached in memory). */
+let vaultKeyCache: string | null = null;
+const keys: KeySource = {
+  get env() { return Deno.env.get("OPS_ENC_KEY") ?? null; },
+  vault: async () => { if (vaultKeyCache) return vaultKeyCache; const { data } = await db.rpc("ops_get_key"); vaultKeyCache = typeof data === "string" && data ? data : null; return vaultKeyCache; },
+};
 
 const hits = new Map<string, number[]>();
 function limited(k: string, max = 60): boolean { const n = Date.now(), a = (hits.get(k) ?? []).filter((t) => n - t < 300_000); a.push(n); hits.set(k, a); return a.length > max; }
@@ -38,11 +45,9 @@ export async function safeHost(host: string): Promise<string | null> {
 }
 
 async function loadTarget(s: { id: string; host: string; port: number; ssh_user: string; auth_type: string; host_fingerprint: string | null }): Promise<Target> {
-  const k = Deno.env.get("OPS_ENC_KEY");
-  if (!k) throw new Error("ops_key_missing");
   const { data } = await db.from("ops_server_secrets").select("ciphertext").eq("server_id", s.id).maybeSingle();
   if (!data) throw new Error("secret_missing");
-  const secret = await decrypt(data.ciphertext, s.id, k);
+  const secret = await open(data.ciphertext, s.id, keys);
   return { host: s.host, port: s.port, user: s.ssh_user, ...(s.auth_type === "key" ? { privateKey: secret } : { password: secret }), fingerprint: s.host_fingerprint };
 }
 async function execOn(id: string, cmd: string, timeoutMs = 60_000): Promise<ExecOut> {
@@ -120,12 +125,13 @@ Deno.serve(async (req) => {
       if (auth === "key") { secret = secret.replace(/\r\n/g, "\n").trim() + "\n"; if (!/^-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(secret)) return json({ error: "bad_key_format" }, 400); if (/ENCRYPTED/.test(secret.split("\n", 3).join(" "))) return json({ error: "key_has_passphrase" }, 400); }
       const host = await safeHost(String(b.host ?? ""));
       if (!host) return json({ error: "bad_host" }, 400);
-      const key = Deno.env.get("OPS_ENC_KEY");
-      if (!key) return json({ error: "ops_key_missing" }, 500);
       const watch = (Array.isArray(b.watch_services) ? b.watch_services : []).map(String).filter((x: string) => SVC.test(x)).slice(0, 12);
-      const { data: ins, error } = await db.from("ops_servers").insert({ name, host, port, ssh_user: user_, auth_type: auth, watch_services: watch, created_by: user.id }).select("id").single();
+      const newId = crypto.randomUUID();   // the id is part of the encryption context, so it must exist before we seal
+      let sealed: string;
+      try { sealed = await seal(secret, newId, keys); } catch { return json({ error: "ops_key_missing" }, 500); }   // nothing is stored if no key is available
+      const { data: ins, error } = await db.from("ops_servers").insert({ id: newId, name, host, port, ssh_user: user_, auth_type: auth, watch_services: watch, created_by: user.id }).select("id").single();
       if (error) return json({ error: /duplicate/.test(error.message) ? "name_taken" : "save_failed" }, error.message.includes("duplicate") ? 409 : 500);
-      await db.from("ops_server_secrets").insert({ server_id: ins.id, ciphertext: await encrypt(secret, ins.id, key) });
+      await db.from("ops_server_secrets").insert({ server_id: ins.id, ciphertext: sealed });
       secret = "";
       await audit("ops.server_added", { id: ins.id, name, host });
       return json({ ok: true, server_id: ins.id, ...(await probe(ins.id)) });
@@ -138,10 +144,11 @@ Deno.serve(async (req) => {
       if (!s) return json({ error: "not_found" }, 404);
       if (b.action === "test") return json({ ok: true, ...(await probe(id)) });
       if (b.action === "update_secret") {
-        const secret = String(b.secret ?? ""); const key = Deno.env.get("OPS_ENC_KEY");
-        if (!key) return json({ error: "ops_key_missing" }, 500);
+        const secret = String(b.secret ?? "");
         if (!secret || secret.length > 8000) return json({ error: "bad_secret" }, 400);
-        await db.from("ops_server_secrets").upsert({ server_id: id, ciphertext: await encrypt(secret.replace(/\r\n/g, "\n"), id, key), updated_at: new Date().toISOString() });
+        let sealed: string;
+        try { sealed = await seal(secret.replace(/\r\n/g, "\n"), id, keys); } catch { return json({ error: "ops_key_missing" }, 500); }
+        await db.from("ops_server_secrets").upsert({ server_id: id, ciphertext: sealed, updated_at: new Date().toISOString() });
         await audit("ops.secret_updated", { id, name: s.name });
         return json({ ok: true, ...(await probe(id)) });
       }
