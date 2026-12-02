@@ -224,14 +224,16 @@ write('assets/OFL.txt', fs.readFileSync(path.join(FONTS, 'OFL.txt')));
 const fontFace = Object.entries(FONT_RANGES).map(([sub, r]) =>
   `@font-face{font-family:'Readex Pro';font-style:normal;font-weight:300 700;font-display:swap;src:url(${fontUrl[sub]}) format('woff2');unicode-range:${r}}`).join('');
 
-// vendor libraries: hashed copies for the new page, original paths kept for pages cached before a deploy
+// vendor libraries: hashed copies for the new page. The lazy ones also keep their original path, for a tab
+// opened before a deploy that loads them later (loadJs('vendor/x.js')). supabase.js is only ever loaded by the
+// page itself, and HTML is revalidated on every load, so no old page can ask for it: no legacy copy (−220 KB).
 const vendorUrl = {};
 for (const v of ['supabase', ...LAZY_VENDOR]) {
   const raw = fs.readFileSync(path.join(SRC, 'vendor', v + '.js'), 'utf8');
   let out = raw;
   if (v === 'qrcode') out = '/*! QR Code Generator for JavaScript (c) 2009 Kazuhiko Arase, MIT license — http://www.d-project.com/ */\n' + minJs(raw, 'vendor/qrcode.js');
   vendorUrl[v] = emit(v, 'js', out);
-  write('vendor/' + v + '.js', out);
+  if (LAZY_VENDOR.includes(v)) write('vendor/' + v + '.js', out);
 }
 const relinkVendor = (code) => code.replace(/(["'`])vendor\/(fflate|qrcode)\.js\1/g, (m, q, v) => q + vendorUrl[v] + q);
 
