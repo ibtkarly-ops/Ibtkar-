@@ -57,15 +57,16 @@ function cardArgs(stamps){return{name:shop.name,emoji:shop.emoji,color:shop.colo
 
 function showCard(c){app.textContent='';
  const card=el('div','kcard');drawCard(card,cardArgs(c.stamps));tilt(card);
- const hi=el('div','hi','أهلا '+c.name+' 👋'),sub=el('div','sub'),gift=el('div','gift','🎁 كمّلت! وريه للكاشير وخذ: '+shop.reward);
+ const hi=el('div','hi','أهلا '+c.name+' 👋'),sub=el('div','sub'),wait=el('div','small'),gift=el('div','gift','🎁 كمّلت! وريه للكاشير وخذ: '+shop.reward);
  const refresh=el('button','btn line sm','🔄 حدّث بطاقتي'),out=el('button','small','مش أنا؟ غيّر الرقم');out.style.textDecoration='underline';
  const tip=el('div','small','💡 أضف الصفحة لشاشة جوالك الرئيسية (من قائمة المتصفح) وتفتح بنقرة.');
- app.append(hi,card,sub,gift,refresh,tip,out);
+ app.append(hi,card,sub,wait,gift,refresh,tip,out);
+ let nextAt=null;const tickW=()=>{const ms=nextAt?nextAt-Date.now():0;if(ms>0){wait.textContent='⏳ الختم الجاي بعد '+fmtWait(Math.ceil(ms/60000))}else{wait.textContent=nextAt?'✅ تقدر تنختم توّا':'';nextAt=null}};setInterval(tickW,30000);
  let first=true;
  const paint=cc=>{
   if(!first&&cc.stamps>last){drawCard(card,cardArgs(cc.stamps));const on=card.querySelectorAll('.gr span.on');on[on.length-1]&&on[on.length-1].classList.add('slam');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');thud();buzz(60);toast('✅ ختم جديد!')}
   else drawCard(card,cardArgs(cc.stamps));
-  last=cc.stamps;first=false;
+  last=cc.stamps;first=false;nextAt=cc.next_at?new Date(cc.next_at).getTime():null;tickW();
   const left=cc.needed-cc.stamps;sub.textContent=left>0?`باقي لك ${left} ${left===1?'ختم':'أختام'} وتاخذ ${shop.reward}`:'';
   const full=left<=0;gift.style.display=full?'block':'none';if(full&&!paint.won){paint.won=1;win();confetti(150,shop.color);buzz([80,40,80,40,200])}if(!full)paint.won=0;
   if(cc.rewards)sub.textContent+=(sub.textContent?' · ':'')+`🎁 خذت ${cc.rewards} ${cc.rewards===1?'هدية':'هدايا'} قبل`};

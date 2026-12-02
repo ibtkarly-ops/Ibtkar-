@@ -70,6 +70,7 @@ td.ph{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
     <div class="field"><label>الرمز</label><div class="sw" id="fe"></div></div>
     <div class="field"><label>كم ختم للهدية؟ <b id="fnv">6</b></label><input type="range" id="fk" min="3" max="12" value="6"></div>
     <div class="field"><label>ختم ترحيبي للزبون الجديد: <b id="fwv">1</b></label><input type="range" id="fw" min="0" max="3" value="1"></div>
+    <div class="field"><label>المدة بين ختم وختم: <b id="fcv">5</b> ساعات <small style="color:var(--mut)">(0 = بدون)</small></label><input type="range" id="fc2" min="0" max="24" value="5"></div>
     <div class="field"><label>الهدية</label><input class="inp" id="fr" maxlength="60" value="قهوة ببلاش"></div>
     <div class="field"><label>رسالة ترحيب للزبون (اختياري)</label><input class="inp" id="fm" maxlength="140" placeholder="مرحبا بيك! كل زيارة ختم 🎉"></div>
     <button class="btn main" id="sGo" style="width:100%">احفظ</button>
@@ -127,15 +128,15 @@ async function boot(){const{data}=await sb.auth.getSession();user=data.session&&
 
 /* ---- إعداد ---- */
 function openSetup(edit){$('#sTitle').textContent=edit?'عدّل بطاقتك':'سوّي بطاقة محلك';msg('#sMsg','');
- if(edit&&shop){$('#fn').value=shop.name;$('#fs').value=shop.slug;$('#fs').disabled=true;$('#fk').value=shop.stamps_needed;$('#fw').value=shop.welcome_stamps;$('#fr').value=shop.reward;$('#fm').value=shop.message||'';col=shop.color;emo=shop.emoji;logo=shop.logo_url}
+ if(edit&&shop){$('#fn').value=shop.name;$('#fs').value=shop.slug;$('#fs').disabled=true;$('#fk').value=shop.stamps_needed;$('#fw').value=shop.welcome_stamps;$('#fc2').value=shop.cooldown_hours;$('#fr').value=shop.reward;$('#fm').value=shop.message||'';col=shop.color;emo=shop.emoji;logo=shop.logo_url}
  else{$('#fs').disabled=false;if(!$('#fs').value)$('#fs').value='shop-'+Math.random().toString(36).slice(2,7)}
- $('#fnv').textContent=$('#fk').value;$('#fwv').textContent=$('#fw').value;buildSw();sPrev();show('vSetup')}
+ $('#fnv').textContent=$('#fk').value;$('#fwv').textContent=$('#fw').value;$('#fcv').textContent=$('#fc2').value;buildSw();sPrev();show('vSetup')}
 function buildSw(){const c=$('#fc');c.textContent='';COLORS.forEach(x=>{const b=document.createElement('button');b.style.background=x;if(x===col)b.className='on';b.onclick=()=>{col=x;buildSw();sPrev()};c.append(b)});
  const e=$('#fe');e.textContent='';['☕','🍔','💈','🚗','🧁','🌸','🍕','💪'].forEach(x=>{const b=document.createElement('button');b.textContent=x;b.style.fontSize='19px';if(x===emo)b.className='on';b.onclick=()=>{emo=x;buildSw();sPrev()};e.append(b)});
  const p=$('#lp');if(logo){p.src=logo;p.hidden=false}else p.hidden=true}
 const sPrev=()=>drawCard($('#sCard'),{name:$('#fn').value||'اسم محلك',emoji:emo,color:col,logo,needed:+$('#fk').value,stamps:Math.min(2,+$('#fk').value),reward:$('#fr').value});
 ['fn','fr'].forEach(i=>$('#'+i).oninput=sPrev);$('#fk').oninput=()=>{$('#fnv').textContent=$('#fk').value;sPrev()};
-$('#fw').oninput=()=>$('#fwv').textContent=$('#fw').value;
+$('#fw').oninput=()=>$('#fwv').textContent=$('#fw').value;$('#fc2').oninput=()=>$('#fcv').textContent=$('#fc2').value;
 tilt($('#sCard'));
 
 /* رفع الشعار: تصغير 256px ثم Cloudflare Worker (R2) لو متاح، وإلا Supabase Storage */
@@ -149,7 +150,7 @@ $('#fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;msg('#sMsg','
 
 $('#sGo').onclick=async()=>{msg('#sMsg','');const slug=$('#fs').value.trim().toLowerCase();
  if(!/^[a-z0-9-]{3,30}$/.test(slug))return msg('#sMsg','الرابط: حروف إنجليزية صغيرة وأرقام وشرطة (3 لين 30)');
- const row={name:$('#fn').value.trim(),emoji:emo,color:col,stamps_needed:+$('#fk').value,welcome_stamps:Math.min(+$('#fw').value,+$('#fk').value-1),reward:$('#fr').value.trim()||'هدية',message:$('#fm').value.trim(),logo_url:logo};
+ const row={name:$('#fn').value.trim(),emoji:emo,color:col,stamps_needed:+$('#fk').value,cooldown_hours:+$('#fc2').value,welcome_stamps:Math.min(+$('#fw').value,+$('#fk').value-1),reward:$('#fr').value.trim()||'هدية',message:$('#fm').value.trim(),logo_url:logo};
  if(row.name.length<2)return msg('#sMsg','اكتب اسم المحل');$('#sGo').disabled=true;
  try{let r;if(shop)r=await sb.from('khatm_shops').update(row).eq('id',shop.id).select().single();else r=await sb.from('khatm_shops').insert({...row,slug}).select().single();
   if(r.error)throw r.error;shop=r.data;confetti(120,col);toast('🎉 بطاقتك جاهزة');openDash()}catch(e){msg('#sMsg',errText(e))}$('#sGo').disabled=false};
@@ -172,7 +173,7 @@ $('#sq').oninput=renderRows;
 $('#csv').onclick=()=>{const rows=[['الاسم','الرقم','الأختام','الهدايا','آخر زيارة'],...CS.map(c=>[c.name,c.phone,c.stamps,c.rewards,c.last_visit||''])];const esc=v=>'"'+String(v).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';const blob=new Blob(['\ufeff'+rows.map(r=>r.map(esc).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='khatm-customers.csv';a.click()};
 async function act(claim){const ph=$('#pn').value.trim();if(!ph)return $('#res').textContent='اكتب رقم الزبون';const r=$('#res');r.textContent='...';
  const{data,error}=await sb.rpc('khatm_stamp',{p_phone:ph,p_claim:claim,p_name:$('#pnm').value.trim()||null});if(error){r.textContent='❌ '+errText(error);buzz(200);return}
- r.textContent=claim?`🎁 تم صرف الهدية لـ ${data.name}`:`✅ ${data.name}: ${data.stamps}/${data.needed}${data.created?' (زبون جديد اتسجّل)':''}`;if(!claim)$('#pnm').value='';thud();buzz(50);
+ r.textContent=claim?`🎁 تم صرف الهدية لـ ${data.name}`:`✅ ${data.name}: ${data.stamps}/${data.needed}${data.created?' (زبون جديد اتسجّل)':''}${data.next_at?' — الختم الجاي بعد '+fmtWait(Math.round((new Date(data.next_at)-Date.now())/60000)):''}`;if(!claim)$('#pnm').value='';thud();buzz(50);
  if(!claim&&data.stamps>=data.needed){win();confetti(100,'#fbbf24');r.textContent+=' — كمّل! اصرف له الهدية 🎉'}if(claim){win();confetti(160)}
  const dc=$('#dCard');dc.classList.remove('shake');void dc.offsetWidth;dc.classList.add('shake');load()}
 $('#bs').onclick=()=>act(false);$('#bg').onclick=()=>act(true);$('#pn').onkeydown=e=>{if(e.key==='Enter')act(false)};
