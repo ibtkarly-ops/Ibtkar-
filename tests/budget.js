@@ -22,7 +22,7 @@ const BUDGET = {                    // brotli bytes
   'font arabic': 24 * KB,
   'font latin-core': 20 * KB,
   critical: 175 * KB,               // everything the home page needs before it becomes interactive
-  chunk: 25 * KB,                   // each lazy chunk
+  chunk: 30 * KB,                   // each lazy chunk (gen carries the site generator and the booking widget of service sites)
   worker: 12 * KB,
 };
 const sizes = {

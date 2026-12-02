@@ -54,7 +54,7 @@ const html = '<html><body>' + 'x'.repeat(40) + '</body></html>';
     const { page } = h;
     await h.open('#/app/new/form'); await page.waitForSelector('form[data-form="wizard"]');
     const next = async () => { await page.click('[data-act="wznext"]'); await page.waitForTimeout(120); };
-    await page.fill('textarea[name=desc]', 'شركة استشارات'); await page.click('.tc:nth-child(2)'); await next();
+    await page.fill('textarea[name=desc]', 'شركة استشارات'); await page.click('.tc:has(input[value=store])'); await next();
     await page.fill('input[name=name]', 'شركتي'); await page.fill('#sl', 'mycoxx'); await page.waitForTimeout(700); await next();
     await page.fill('input[name=phone]', '0912345678'); await next(); await next(); await next(); await next();
     await page.click('#wzgo'); await page.waitForSelector('#bo.ok, #bo.err', { timeout: 15000 });

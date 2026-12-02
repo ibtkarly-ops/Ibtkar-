@@ -27,7 +27,7 @@ const RESERVED = ['app', 'admin', 'vendor', 'assets', 's', 'c'];
 const SLUG_RE = /^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])(\/?)$/;
 // نفس صلاحيات iframe الموقع في المنصة (showSite) — بلا allow-same-origin
 const SANDBOX = 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-to-custom-protocols';
-const HOOK_V = 1;            // غيّره إذا تغيّر ناتج siteHook (جزء من ETag)
+const HOOK_V = 2;            // غيّره إذا تغيّر ناتج siteHook (جزء من ETag)
 const CACHE_V = 1;           // غيّره لإبطال كل النسخ المخزنة
 const FRESH = 15e3;          // عمر النسخة قبل التحقق من القاعدة (نشر جديد يظهر خلال 15 ثانية كحد أقصى)
 const NEG_FRESH = 60e3;      // «لا يوجد موقع بهذا الاسم» يُحفظ دقيقة (يحمي القاعدة من الروابط العشوائية)
@@ -44,6 +44,8 @@ function siteHook(sbUrl, site, view) {
    + 'window.__ibk=function(ev,it,v){if(!off)P("/track",{site:S,ev:ev,item:it||null,value:v==null?null:v,sid:sid,path:location.pathname})};'
    + 'window.__ibkOrder=function(o){return P("/orders",{site:S,sid:sid,items:o.items,name:o.name||"",note:o.note||"",ref:o.ref||""})};'
    + 'window.__ibkStock=function(){return fetch(A+"/orders?site="+S).then(function(r){return r.json()}).then(function(j){return j&&j.stock||{}}).catch(function(){return{}})};'
+   + 'window.__ibkBook=function(b){b.site=S;b.sid=sid;return fetch(A+"/bookings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()})};'
+   + 'window.__ibkSlots=function(date,svc){return fetch(A+"/bookings?site="+S+"&date="+encodeURIComponent(date)+"&service="+encodeURIComponent(svc)).then(function(r){return r.json()})};'
    + (view ? 'if(!off)P("/track",{site:S,ev:"view",sid:sid,path:location.pathname,ref:document.referrer});' : '')
    + '})()<\/script>';
 }
