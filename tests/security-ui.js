@@ -30,6 +30,7 @@ const rpc = {
   sec_db_matrix: [{ table: 'profiles', rls: true, policies: 4, anon: '', authenticated: 'SU', rows: 9 }, { table: 'plans', rls: true, policies: 1, anon: 'S', authenticated: 'S', rows: 4 }],
   sec_report_pack: { period_days: 30, generated_at: now, overview, events_by_severity: { medium: 3 }, events_by_day: [], top_kinds: [{ kind: 'waf.probe', n: 3 }], top_ips: [{ ip: '203.0.113.9', n: 3 }],
     events: [{ id: 1, at: now, kind: 'waf.probe', severity: 'low', source: 'waf', ip: '1.2.3.4', path: '/x', status: 'open', hits: 1, summary: '=HYPERLINK("http://evil","x")' }], findings: [], actions: [], blocks: [], backups: [], scans: [], admin_changes: [] },
+  sec_sites_overview: [{ id: SITE, name: 'متجر سالم', status: 'published', site_type: 'store', owner_id: CUST, owner_name: 'سالم العميل', published: true, events_7d: 2, quarantined: false }],
   sec_run_scan: 7, sec_event_update: null, sec_block_ip: 1, sec_action_propose: 5, sec_action_decide: 'executed', admin_set_user: null, sec_audit_sites: { scan: 1, sites: 6, findings: 0, new: 0, fixed: 0 },
 };
 const tables = (extra = {}) => ({
@@ -122,6 +123,8 @@ const SECTIONS = ['', 'threats', 'scanner', 'code', 'firewall', 'access', 'api',
     check('auditor sees incident history without approve/rollback', await h.page.locator('[data-act="sec_dec"], [data-act="sec_rb"], [data-act="sec_prop_form"]').count() === 0);
     await h.open('#/admin/security/settings'); await h.page.waitForSelector('.secp', { timeout: 8000 });
     check('auditor cannot edit settings', await h.page.locator('[data-act="sec_set"]').count() === 0);
+    await h.open('#/admin/security/isolation'); await h.page.waitForSelector('.secp table td', { timeout: 8000 });
+    check('isolation lists sites for the auditor through sec_sites_overview (RLS hides websites from non-admins)', /متجر سالم/.test(await h.page.locator('.secp').innerText()) && h.calls.some((c) => /rpc\/sec_sites_overview/.test(c.url)) && !h.calls.some((c) => /\/rest\/v1\/websites/.test(c.url)));
     await h.open('#/admin'); await h.page.waitForTimeout(700);
     check('auditor going to #/admin lands in the security console', await h.page.locator('.secp h1').count() === 1);
     await h.close();
