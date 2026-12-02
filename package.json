@@ -1,0 +1,16 @@
+{
+  "name": "ibtikar",
+  "private": true,
+  "description": "IBTIKAR | ابتكار — public/index.html is the editable app; `npm run build` makes the deployable dist/.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "icons": "node scripts/icons.mjs",
+    "test": "node tests/run.js",
+    "test:dist": "node scripts/build.mjs && IBK_DIR=dist IBK_HTTP=1 node tests/run.js",
+    "perf": "node scripts/perf.mjs"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.0",
+    "esbuild": "^0.28.2"
+  }
+}

@@ -9,7 +9,9 @@
 <link rel="canonical" href="https://ibtkar.ly/">
 <meta name="theme-color" content="#0f1b4c">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="ابتكار">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ابتكار | IBTIKAR">
@@ -17,14 +19,35 @@
 <meta property="og:description" content="ابتكر موقعك بمحادثة: صف ما تريد بكلماتك، ونجهّز لك موقعاً كاملاً تعدّله وتنشره وتتابعه من مكان واحد.">
 <meta property="og:url" content="https://ibtkar.ly/">
 <meta property="og:locale" content="ar_AR">
-<meta name="twitter:card" content="summary">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://ibtkar.ly/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ابتكار — ابتكر موقعك بمحادثة">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ibtkar.ly/og-image.jpg">
 <meta name="twitter:title" content="ابتكار | IBTIKAR">
 <meta name="twitter:description" content="ابتكر موقعك بمحادثة: صف ما تريد بكلماتك، ونجهّز لك موقعاً كاملاً تعدّله وتنشره وتتابعه من مكان واحد.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://ibtkar.ly/#org","name":"ابتكار | IBTIKAR","alternateName":"IBTIKAR","url":"https://ibtkar.ly/","logo":"https://ibtkar.ly/icons/icon-512.png"},{"@type":"WebSite","@id":"https://ibtkar.ly/#site","url":"https://ibtkar.ly/","name":"ابتكار | IBTIKAR","inLanguage":["ar","en"],"publisher":{"@id":"https://ibtkar.ly/#org"}},{"@type":"WebApplication","name":"ابتكار | IBTIKAR","url":"https://ibtkar.ly/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":["ar","en"],"description":"ابتكر موقعك بمحادثة: صف ما تريد بكلماتك، ونجهّز لك موقعاً كاملاً تعدّله وتنشره وتتابعه من مكان واحد.","publisher":{"@id":"https://ibtkar.ly/#org"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"></noscript>
-<script src="vendor/supabase.js"></script>
+<script>
+/* يعمل قبل أي ملف آخر. موقع منشور على مسار (…/اسم-الموقع): نبدأ جلب صفحته الآن بالتوازي مع تحميل ملفات المنصة
+   (showSite تستعمل النتيجة) ونُخفي واجهة المنصة حتى يظهر الموقع. نفس شرط PATH_SLUG ونفس الرابط/المفتاح (SB_URL/SB_KEY) في السكربت الرئيسي.
+   والشرطة الأخيرة (/اسم-الموقع/) تُحذف حتى لا تُحلّ الروابط النسبية (vendor/…) داخل مجلد غير موجود.
+   الصفحة الرئيسية المرسومة مسبقاً (في dist فقط) تُخفى إن لم تكن هي ما سيظهر: رابط داخلي (#/…) أو الواجهة الإنجليزية. */
+try{var h0=location.hash;if((h0&&h0!=='#'&&h0!=='#/')||localStorage.getItem('lang')==='en')document.documentElement.classList.add('ibk-nopre')}catch(e){document.documentElement.classList.add('ibk-nopre')}
+(function(){var p=location.pathname,m=p.match(/^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/),k='sb_publishable_5Ch9XW29qSLTxPuqvVVBnA_jjHsHtu0';
+if(!m||['app','admin','vendor','assets','s','c'].indexOf(m[1])>=0)return;
+if(p.slice(-1)==='/')try{history.replaceState(history.state,'','/'+m[1]+location.search+location.hash)}catch(e){}
+document.documentElement.classList.add('ibk-site');
+try{window.__ibkPre={slug:m[1],p:fetch('https://ppegbmqkcdwopakewetl.supabase.co/rest/v1/rpc/get_published_site',{method:'POST',headers:{apikey:k,authorization:'Bearer '+k,'content-type':'application/json'},body:JSON.stringify({p_slug:m[1]})}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}catch(e){}})();
+</script>
 <style>
+.ibk-site body>*{display:none!important}
+.ibk-nopre #v[data-pre]{display:none}
 .skip-link{position:absolute;inset-inline-start:-9999px;top:auto;background:var(--ac);color:#fff;padding:10px 18px;border-radius:0 0 12px 12px;z-index:100;font-weight:500}
 .skip-link:focus{inset-inline-start:12px;top:0}
 :root{--bg:#fff;--bg2:#F7F8FA;--tx:#171717;--tx2:#6b7280;--bd:#EAECEF;--ac:#2433ff;--ac2:#00c2a8;--navy:#0f1b4c;--ok:#16a34a;--wa:#f59e0b;--er:#dc2626;--g:linear-gradient(115deg,#2433ff 0%,#5b4bff 48%,#00c2a8 100%);--sh:0 1px 2px rgba(23,23,23,.04),0 14px 34px -18px rgba(23,23,23,.22)}
@@ -526,6 +549,7 @@ body::before{background:radial-gradient(32vmax 32vmax at 18% 12%,rgba(109,92,255
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <a class="skip-link" href="#v">تخطي إلى المحتوى / Skip to content</a>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2433ff"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs></svg>
 <div id="bar" hidden></div>
@@ -537,10 +561,11 @@ body::before{background:radial-gradient(32vmax 32vmax at 18% 12%,rgba(109,92,255
   <span id="auth"></span>
 </div></nav>
 <aside class="dr" id="pubdr"></aside><div class="dr-bg" id="pubbg" data-act="menu"></div><nav class="btm-nav" id="pubbtm"></nav>
-<main id="v"></main>
+<main id="v"><noscript><div class="wrap sec" style="text-align:center"><h1>ابتكر موقعك بمحادثة</h1><p>صف ما تريد بكلماتك، ونجهّز لك موقعاً كاملاً تعدّله وتنشره وتتابعه من مكان واحد: متاجر، مطاعم، شركات وصفحات تعريفية، مع لوحة تحكم وطلبات واتساب ونطاق خاص.</p><p>Describe your website in your own words and get a complete site you can edit, publish and track from one place.</p><p><b>يحتاج هذا التطبيق إلى تفعيل JavaScript في المتصفح.</b></p></div></noscript></main>
 <footer><div class="wrap" id="foot"></div></footer>
 <div id="toast"></div>
 
+<script src="vendor/supabase.js"></script>
 <script>
 const SB_URL='https://ppegbmqkcdwopakewetl.supabase.co';
 const SB_KEY='sb_publishable_5Ch9XW29qSLTxPuqvVVBnA_jjHsHtu0';
@@ -703,6 +728,10 @@ Object.assign(T.en,{slow:'The connection is slow or stalled.',retry:'Try again',
 let L=localStorage.getItem('lang')||'ar';
 const t=k=>T[L][k]??k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* روابط مصدرها البيانات (رابط موقع العميل، روابط البانر، روابط البناء...): http(s)/mailto/tel أو رابط داخلي فقط — يمنع javascript: */
+const safeUrl=u=>{u=String(u??'').trim();const m=/^([a-z][a-z0-9+.-]*):/i.exec(u.replace(/[\u0000- ]+/g,''));return !m||/^(https?|mailto|tel)$/i.test(m[1])?u:'#'};
+/* أجزاء التطبيق التي تُحمَّل عند الحاجة: في هذا الملف كل شيء محمَّل أصلاً؛ نسخة البناء (scripts/build.mjs) تعرّف __ibkNeed */
+const ibkNeed=(...n)=>window.__ibkNeed?window.__ibkNeed(...n.filter(Boolean)).catch(()=>{}):Promise.resolve();
 const $=s=>document.querySelector(s);
 const ROLES=['customer','super_admin','admin','technical_manager','developer','ai_supervisor','support_manager','support_agent','billing_manager','content_manager','marketing_manager'];
 const STAFF_ADMIN=['super_admin','admin'];
@@ -720,6 +749,7 @@ async function loadMe(){
     const {data}=await withTimeout(sb.auth.getSession(),10000,'session');me=data.session?.user||null;prof=null;
     if(me){const r=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=r.data}
   }catch(e){/* جلسة بطيئة: نكمل كزائر ولا نعلّق الصفحة */}
+  if(me)ibkNeed('dash',isAdm()&&'admin');   // نبدأ تحميل لوحة العميل/الإدارة مبكراً (بلا انتظار)
 }
 const isAdm=()=>prof&&STAFF_ADMIN.includes(prof.role);
 const isSuper=()=>prof&&prof.role==='super_admin';
@@ -743,7 +773,7 @@ async function banner(){
   const b=(data||[]).find(x=>(!x.starts_at||x.starts_at<=now)&&(!x.ends_at||x.ends_at>=now));
   const el=$('#bar');
   if(!b){el.hidden=true;return}
-  el.hidden=false;el.innerHTML=b.link?`<a href="${esc(b.link)}" data-bid="${b.id}">${esc(L==='ar'?b.title_ar:b.title_en)||''}</a>`:esc(L==='ar'?b.title_ar:b.title_en);
+  el.hidden=false;el.innerHTML=b.link?`<a href="${esc(safeUrl(b.link))}" data-bid="${b.id}">${esc(L==='ar'?b.title_ar:b.title_en)||''}</a>`:esc(L==='ar'?b.title_ar:b.title_en);
   if(b.bg&&/^#[0-9a-f]{3,8}$/i.test(b.bg))el.style.background=b.bg;
   sb.from('banners').update({views:b.views+1}).eq('id',b.id).then(()=>{});
 }
@@ -766,11 +796,11 @@ function mountFrame(fr,html,scripts){const f=document.createElement('iframe');f.
 function fxAfter(v){
   const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(FXIO)FXIO.disconnect();
-  const lazy=[...v.querySelectorAll('[data-demo],[data-thumb]')];
+  const lazy=[...v.querySelectorAll('[data-demo],[data-thumb]')];if(lazy.some(x=>x.dataset.demo))ibkNeed('gen');
   // المعاينات (أمثلة حيّة + صور مواقعي) ثابتة بلا جافاسكربت: الحركات البصرية (CSS) تبقى، لكن لا مؤقّتات
   // ولا مستمعات ولا مراقبين تعمل داخلها إلى الأبد — هذا ما كان يسبّب تجمّد الصفحة عند التمرير.
   let pending=0;
-  const load=fr=>{if(fr._m)return;fr._m=1;const i=pending++;setTimeout(()=>{if(fr.dataset.demo){const b=DEMOS()[fr.dataset.demo];if(b)mountFrame(fr,genSite(demoSite(fr.dataset.demo)),false)}else{const h=THUMBS[fr.dataset.thumb];if(h)mountFrame(fr,h,false)}},i*70)};
+  const load=fr=>{if(fr._m)return;fr._m=1;const i=pending++;setTimeout(async()=>{if(fr.dataset.demo){const b=DEMOS()[fr.dataset.demo];if(b){await ibkNeed('gen');mountFrame(fr,genSite(demoSite(fr.dataset.demo)),false)}}else{const h=THUMBS[fr.dataset.thumb];if(h)mountFrame(fr,h,false)}},i*70)};
   const rv=RM?[]:[...v.querySelectorAll('.lp-sec h2,.lp-sec .sub,.lp-card,.lp-why>div,.steps>.card,.plan,.demo,.lp-sec details,.cta')];
   rv.forEach((el,i)=>{el.classList.add('prv');el.style.setProperty('--d',((i%4)*90)+'ms')});
   if(!('IntersectionObserver' in window)){lazy.forEach(load);rv.forEach(el=>el.classList.add('in'));return}
@@ -855,7 +885,7 @@ async function appChat(id,base){
     <ol class="apsteps"><li>${t('ap_s1')} <a href="https://apps.apple.com/app/expo-go/id982107779" target="_blank" rel="noopener">App Store</a> · <a href="https://play.google.com/store/apps/details?id=host.exp.exponent" target="_blank" rel="noopener">Google Play</a></li><li>${t('ap_s2')}</li><li>${t('ap_s3')}</li></ol><p class="apnote">${t('ap_note')}</p></div></div>
   <div class="appane" data-k="files" ${tab==='files'?'':'hidden'}>${paths.length?`<div class="apfiles"><div class="row2" style="margin-bottom:8px"><b>${paths.length} ${t('ap_files_n')}</b><span class="sp"></span><button class="btn s sm" data-act="apzip" data-id="${id}" data-name="${esc(ap.slug||w.name)}">${t('ap_zip')}</button></div><div class="aptree">${paths.map((p,i)=>`<button type="button" class="${i===0?'on':''}" data-act="apfile" data-p="${esc(p)}" dir="ltr">${esc(p)}</button>`).join('')}</div><textarea id="apcode" class="code" readonly dir="ltr" spellcheck="false">${esc(files[paths[0]]||'')}</textarea></div><script type="application/json" id="apfilesdata">${JSON.stringify(files).replace(/</g,'\\u003c')}<\/script>`:`<p style="color:var(--tx2)">${t('apps_nocode')}</p>`}</div>
   <div class="appane" data-k="build" ${tab==='build'?'':'hidden'}><div class="apbuild"><p style="color:var(--tx2);font-size:13.5px">${t('ap_build_d')}</p>${isSuper()?`<div class="row2" style="margin:12px 0"><button class="btn p sm" data-act="apeas" data-id="${id}" data-pf="android" data-pr="preview" ${built?'':'disabled'}>${t('ap_eas_apk')}</button><button class="btn s sm" data-act="apeas" data-id="${id}" data-pf="android" data-pr="production" ${built?'':'disabled'}>${t('ap_eas_aab')}</button><button class="btn s sm" data-act="apeas" data-id="${id}" data-pf="ios" data-pr="production" ${built?'':'disabled'}>${t('ap_eas_ios')}</button></div>`:`<p>${t('ap_build_admin')}</p>`}
-    ${builds.length?tbl([t('ap_platform'),t('status'),t('when'),''],builds.map(b=>`<tr><td>${esc(b.platform)} ${esc(b.profile||'')}</td><td><span class="chip ${b.status==='finished'?'ok':b.status==='errored'?'er':'wa'}">${esc(b.status)}</span></td><td>${fmtD(b.at)}</td><td>${b.url?`<a class="btn s sm" href="${esc(b.url)}" target="_blank" rel="noopener">${t('ap_download')}</a>`:''}${b.page?` <a href="${esc(b.page)}" target="_blank" rel="noopener">expo.dev</a>`:''}</td></tr>`)):`<div class="empty" style="padding:18px">${t('ap_nobuilds')}</div>`}</div></div>
+    ${builds.length?tbl([t('ap_platform'),t('status'),t('when'),''],builds.map(b=>`<tr><td>${esc(b.platform)} ${esc(b.profile||'')}</td><td><span class="chip ${b.status==='finished'?'ok':b.status==='errored'?'er':'wa'}">${esc(b.status)}</span></td><td>${fmtD(b.at)}</td><td>${b.url?`<a class="btn s sm" href="${esc(safeUrl(b.url))}" target="_blank" rel="noopener">${t('ap_download')}</a>`:''}${b.page?` <a href="${esc(safeUrl(b.page))}" target="_blank" rel="noopener">expo.dev</a>`:''}</td></tr>`)):`<div class="empty" style="padding:18px">${t('ap_nobuilds')}</div>`}</div></div>
   </div></div>`;
 }
 let AP_TAB={};
@@ -982,7 +1012,7 @@ function specToHtml(j,s,seed){
 async function pushChat(id,chat){const w=await sb.from('websites').select('config').eq('id',id).single();if(w.error)return;await sb.from('websites').update({config:{...(w.data.config||{}),ai_chat:chat}}).eq('id',id)}
 async function runEdit(id,instruction,history,onChat){
   const w0=await sb.from('websites').select('site_type').eq('id',id).single();if(w0.error)throw w0.error;
-  const j=await fnPost('ai-gateway',{action:'edit',website_id:id,instruction,history:history||[],choices:dnaChoices(w0.data.site_type)},{ms:110000});
+  const [j]=await Promise.all([fnPost('ai-gateway',{action:'edit',website_id:id,instruction,history:history||[],choices:dnaChoices(w0.data.site_type)},{ms:110000}),ibkNeed('gen')]);
   if(!(j&&j.ok))return j||{ok:false,error:'err'};
   const w=await sb.from('websites').select('config,name,site_type,status').eq('id',id).single();if(w.error)throw w.error;
   const s=specOf(w.data);
@@ -1006,7 +1036,7 @@ async function applyEdit(rid){
   if(!(j&&j.ok))return j||{ok:false,error:'err'};
   const m=await sb.from('modification_requests').select('website_id,description').eq('id',rid).single();if(m.error)throw m.error;
   const id=m.data.website_id,w=await sb.from('websites').select('config,name,site_type,status').eq('id',id).single();if(w.error)throw w.error;
-  const s=specOf(w.data),{brief,html}=specToHtml(j,s,rid);
+  await ibkNeed('gen');const s=specOf(w.data),{brief,html}=specToHtml(j,s,rid);
   const vv=await sb.from('website_versions').select('version').eq('website_id',id).order('version',{ascending:false}).limit(1);
   if(!(vv.data?.[0]?.version))await saveHtml(id,w.data.config?.html||html,'before-edit',{brief:s.brief});
   const ver=await saveHtml(id,html,'edit: '+String(m.data.description||'').slice(0,150),{brief});
@@ -1245,7 +1275,7 @@ async function vApp0(sub){
     const id=sub.slice(5);const {data:w}=await sb.from('websites').select('*').eq('id',id).maybeSingle();
     if(!w)return `<div class="wrap sec">404</div>`;
     const html=w.config?.html;
-    return shell(SIDE_C(),'',`<div class="row2"><h2>${esc(w.name)}</h2>${stChip(w.status)}<span class="sp"></span>${w.status==='published'&&w.url?`<a class="btn s" href="${esc(w.url)}" target="_blank" rel="noopener">${t('openlive')}</a><button class="btn d" data-act="unpublish" data-id="${id}">${t('unpublish')}</button>`:''}<button class="btn p" data-act="publish" data-id="${id}" ${hostOk&&html?'':'disabled'} title="${esc(hostOk?'':t('hostna'))}">${t('publish')}</button></div>
+    return shell(SIDE_C(),'',`<div class="row2"><h2>${esc(w.name)}</h2>${stChip(w.status)}<span class="sp"></span>${w.status==='published'&&w.url?`<a class="btn s" href="${esc(safeUrl(w.url))}" target="_blank" rel="noopener">${t('openlive')}</a><button class="btn d" data-act="unpublish" data-id="${id}">${t('unpublish')}</button>`:''}<button class="btn p" data-act="publish" data-id="${id}" ${hostOk&&html?'':'disabled'} title="${esc(hostOk?'':t('hostna'))}">${t('publish')}</button></div>
     <p style="color:var(--tx2);font-size:13px;margin:4px 0 14px">${t('pubna')}</p>
     <form data-form="build" data-id="${w.id}"><label>${t('desc')}</label><textarea name="prompt" required maxlength="4000"></textarea><br><br><button class="btn p" id="bb">${t('build')}</button></form>
     <br><h3>${t('preview')}</h3><br>${html?`<iframe sandbox srcdoc="${esc(html)}"></iframe>`:`<div class="empty">—</div>`}`);
@@ -1332,7 +1362,7 @@ function specOf(w){
   return{brief:bf,data:sd&&Array.isArray(sd.items)&&sd.items.length?sd:null};
 }
 /* يرسم الصفحة ويحفظها مع الـbrief في نفس النسخة، فيستعيد «تراجع» الاثنين معاً */
-const renderSave=(id,brief,data,note)=>saveHtml(id,genSite(data?{...brief,_data:data}:brief),note,{brief});
+const renderSave=async(id,brief,data,note)=>{await ibkNeed('gen');return saveHtml(id,genSite(data?{...brief,_data:data}:brief),note,{brief})};
 /* استدعاء دالة Edge بمهلة. لا يرمي أبداً: عند الفشل يرجع {ok:false,error:'timeout'|'network'|...} */
 async function fx(name,body,ms){
   let tok;
@@ -1399,7 +1429,7 @@ async function vSite(id,tab){
   if(needsCtr){const cr=await sb.rpc('site_is_contract_cleared',{p_site:id});ctrCleared=!!cr.data;if(ctrCleared){const pr=await sb.rpc('site_payment_cleared',{p_site:id});payOk=pr.data!==false}}
   const canPub=hostOk&&!!html&&ctrCleared&&payOk;
   const pubTitle=!hostOk?t('hostna'):(!ctrCleared?t('ctr_pending_tip'):(!payOk?t('payment_pending'):''));
-  const head=`<div class="ph"><div><h1>${esc(w.name)}</h1><p>${esc(w.site_type||'')}</p></div>${stChip(w.status)}<span class="sp"></span>${w.status==='published'&&w.url?`<a class="btn s" href="${esc(w.url)}" target="_blank" rel="noopener">${t('openlive')}</a><button class="btn d" data-act="unpublish" data-id="${id}">${t('unpublish')}</button>`:''}<button class="btn p" data-act="publish" data-id="${id}" ${canPub?'':'disabled'} title="${esc(pubTitle)}">${t('publish')}</button></div>
+  const head=`<div class="ph"><div><h1>${esc(w.name)}</h1><p>${esc(w.site_type||'')}</p></div>${stChip(w.status)}<span class="sp"></span>${w.status==='published'&&w.url?`<a class="btn s" href="${esc(safeUrl(w.url))}" target="_blank" rel="noopener">${t('openlive')}</a><button class="btn d" data-act="unpublish" data-id="${id}">${t('unpublish')}</button>`:''}<button class="btn p" data-act="publish" data-id="${id}" ${canPub?'':'disabled'} title="${esc(pubTitle)}">${t('publish')}</button></div>
   <div class="tabs">${tabs.map(x=>`<a href="#/app/site/${id}/${x}" class="${x===tab?'on':''}">${t('tab_'+x)}</a>`).join('')}</div>`;
   let b='';
   if(tab==='overview'){
@@ -2010,14 +2040,14 @@ async function createSite(brief,slug,files){
           const u2=await sb.from('websites').update({config:{brief}}).eq('id',sid);if(u2.error)throw u2.error}
         const imf=files.items||[];let gd=null;
         if(imf.some(Boolean)){const its=siteItems({type:brief.type,lang:brief.lang,items:brief.items}).items.map(x=>({...x}));for(let i=0;i<its.length;i++)if(imf[i])its[i].img=await uploadAsset(sid,imf[i],1000);gd={items:its}}
-        await saveHtml(sid,genSite(gd?{...brief,_data:gd}:brief),'initial',{brief});let how='tpl',why='',det='';
+        await ibkNeed('gen');await saveHtml(sid,genSite(gd?{...brief,_data:gd}:brief),'initial',{brief});let how='tpl',why='',det='';
         boStage(1);boSet(t('bo_building'),t('bo_wait'));
         const j=await aiDesign(sid,brief,gd);
         if(j.ok)how='ai';else{why=j.error||'';det=j.detail||''}
         boStage(3);
         const pub=await autoPublish(sid);
         const note=how==='ai'?'':t('bo_tpl_note')+(why&&why!=='service_not_configured'?' ('+errText(why)+(det?': '+String(det).slice(0,90):'')+')':'');
-        if(pub.ok)boDone(t('bo_live'),(note?note+' · ':'')+pub.url,[`<a class="btn p lg" href="${esc(pub.url)}" target="_blank" rel="noopener">${t('openlive')}</a>`,`<button class="btn s lg" data-act="boview" data-id="${sid}">${t('bo_manage')}</button>`]);
+        if(pub.ok)boDone(t('bo_live'),(note?note+' · ':'')+pub.url,[`<a class="btn p lg" href="${esc(safeUrl(pub.url))}" target="_blank" rel="noopener">${t('openlive')}</a>`,`<button class="btn s lg" data-act="boview" data-id="${sid}">${t('bo_manage')}</button>`]);
         else if(pub.error==='contract_pending'){
           boDone(t('bo_ctr_t'),(how==='ai'?t('bo_ready_ai'):t('bo_ready_tpl'))+(note&&how!=='ai'?' ('+note+')':'')+' · '+t('bo_ctr_d'),[`<button class="btn s lg" data-act="boview" data-id="${sid}">${t('bo_manage')}</button>`]);
         }
@@ -2377,11 +2407,16 @@ function siteHook(site,view){
    +(view?'if(!off)P("/track",{site:S,ev:"view",sid:sid,path:location.pathname,ref:document.referrer});':'')
    +'})()<\/script>';
 }
-const withHook=(html,tag)=>/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+tag):tag+html;
+const withHook=(html,tag)=>/<head(?:\s[^>]*)?>/i.test(html)?html.replace(/<head(?:\s[^>]*)?>/i,m=>m+tag):tag+html;
 /* ---------- public site host: the same app serves <name>.ibtkar.ly ---------- */
 const ROOT_DOMAIN='ibtkar.ly';
 async function showSite(slug,boxed){
-  const r=await sb.rpc('get_published_site',{p_slug:slug}),row=r.data&&r.data[0];
+  const pre=window.__ibkPre;window.__ibkPre=null;
+  let rows=pre&&pre.slug===slug?await pre.p:null;
+  if(!Array.isArray(rows))rows=(await sb.rpc('get_published_site',{p_slug:slug})).data;
+  const row=rows&&rows[0];
+  /* لو وصلت الصفحة قبل انتهاء قراءة HTML، فإن document.open() تُتجاهل وتُكتب الصفحة داخل المنصة نفسها: ننتظر */
+  if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
   if(!row){document.open();document.write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;display:grid;place-items:center;min-height:100vh;margin:0">404</body>');document.close();return}
   const hit=()=>{try{if(navigator.doNotTrack!=="1")fetch(SB_URL+'/functions/v1/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({site:row.website_id,path:location.pathname,ref:document.referrer}),keepalive:true})}catch(e){}};
   const tr=siteHook(row.website_id,!boxed);
@@ -2419,7 +2454,11 @@ function wireSignPad(cv){
 let busy=0;
 function paintUnread(){document.querySelectorAll('a.ib[href="#/app/notes"]').forEach(a=>{let em=a.querySelector('em');if(UNREAD){if(!em){em=document.createElement('em');a.append(em)}em.textContent=UNREAD}else if(em)em.remove()})}
 async function render(opts){
-  opts=opts||{};const keep=!!opts.keep;const sy=keep?window.scrollY:0;
+  opts=opts||{};
+  /* الصفحة الرئيسية المرسومة مسبقاً (dist): أول رسم يستبدلها في مكانها — بلا هيكل رمادي ولا وميض، ويبقى موضع التمرير */
+  const v0=$('#v'),pre=v0.dataset.pre;
+  if(pre){delete v0.dataset.pre;if(pre==='home'&&!(location.hash||'#/').slice(2)&&L==='ar'&&!document.documentElement.classList.contains('ibk-nopre'))opts={...opts,keep:true,pre:true}}
+  const keep=!!opts.keep;const sy=keep?window.scrollY:0;
   const n=++busy;document.body.classList.remove('dr-open');chrome();const v=$('#v');
   const h=(location.hash||'#/').slice(2),[a,...r]=h.split('/'),sub=r.join('/');
   const am=!!me&&!!prof&&(a==='app'||(a==='admin'&&isAdm()));
@@ -2436,13 +2475,23 @@ async function render(opts){
   }catch(e){html=`<div class="wrap sec"><div class="empty">${e&&e.message==='slow'?t('slow'):t('err')}<br><br><button class="btn p" data-act="retry">${t('retry')}</button> <button class="btn s" data-act="resetsession">${t('resetsession')}</button></div></div>`}
   if(n!==busy)return;
   if(!keep){v.style.animation='none';v.offsetHeight;v.style.animation=''}
-  v.innerHTML=html;paintUnread();fxAfter(v);
+  if(opts.pre)swapIn(v,html);else v.innerHTML=html;
+  paintUnread();fxAfter(v);
+  if(opts.pre)v.querySelectorAll('.prv').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add('in')});   // ما كان ظاهراً يبقى ظاهراً
   v.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,t0=performance.now();(function f(now){const p=Math.min((now-t0)/700,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
   const cv=$('#esigncv');if(cv&&!cv._wired){cv._wired=true;wireSignPad(cv)}
   ctWire();
-  if(keep)scrollTo(0,sy);else scrollTo(0,0);
+  if(opts.pre){/* نفس العناصر: لا نلمس التمرير (الزائر ربما ما زال يمرّر) */}else if(keep)scrollTo(0,sy);else scrollTo(0,0);
 }
 addEventListener('hashchange',render);
+/* استبدال الصفحة المرسومة مسبقاً بالحية: القسم المطابق يبقى هو نفسه (لا رسم جديد ولا وميض ولا تغيّر LCP)، والمختلف فقط يُستبدل */
+function swapIn(v,html){
+  const tp=document.createElement('template');tp.innerHTML=html;
+  const nw=[...tp.content.children],old=[...v.children].filter(x=>x.tagName!=='NOSCRIPT');
+  if(nw.length!==old.length){v.innerHTML=html;return}
+  nw.forEach((n,i)=>{if(old[i].outerHTML!==n.outerHTML)old[i].replaceWith(n)});
+  v.querySelectorAll(':scope>noscript').forEach(x=>x.remove());
+}
 
 /* ---------- actions ---------- */
 async function audit(action,entity,meta){await sb.from('audit_logs').insert({actor_id:me.id,action,entity,meta})}
@@ -2451,7 +2500,7 @@ document.addEventListener('click',async e=>{
   const lk=e.target.closest('[data-bid]');if(lk)sb.rpc&&sb.from('banners').select('clicks').eq('id',lk.dataset.bid).maybeSingle().then(r=>r.data&&sb.from('banners').update({clicks:r.data.clicks+1}).eq('id',lk.dataset.bid));
   if(!b)return;const a=b.dataset.act,id=b.dataset.id;b.disabled=true;
   try{
-    if(a==='lang'){L=L==='ar'?'en':'ar';localStorage.setItem('lang',L);await banner();return render({keep:true})}
+    if(a==='lang'){const nl=L==='ar'?'en':'ar';if(nl==='en'){await ibkNeed('en');if(!T.en.home){b.disabled=false;return toast(t('slow'),1)}}L=nl;localStorage.setItem('lang',L);await banner();await render({keep:true});b.disabled=false;return}   // زر اللغة ثابت في الشريط (لا يُعاد رسمه) فيجب إعادة تفعيله
     if(a==='logout'){await sb.auth.signOut();me=prof=null;location.hash='#/';return render({keep:true})}
     if(a==='ustatus'){const r=await sb.from('profiles').update({status:b.dataset.to}).eq('id',id);if(r.error)throw r.error;await audit('user.status','profiles',{id,to:b.dataset.to})}
     if(a==='btoggle'){const r=await sb.from('banners').update({active:b.dataset.to==='true'}).eq('id',id);if(r.error)throw r.error;await audit('banner.toggle','banners',{id})}
@@ -2474,7 +2523,7 @@ document.addEventListener('click',async e=>{
     if(a==='apzip'){await loadJs('vendor/fflate.js');const fs=JSON.parse(($('#apfilesdata')||{}).textContent||'{}'),z={};Object.entries(fs).forEach(([k,v])=>z[k]=fflate.strToU8(v));const blob=new Blob([fflate.zipSync(z,{level:6})],{type:'application/zip'}),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=(b.dataset.name||'app').replace(/[^\w-]+/g,'-')+'.zip';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);b.disabled=false;return}
     if(a==='apexpo'){const j=await fnPost('ai-gateway',{action:'app_snack',website_id:b.dataset.id},{ms:30000});if(!(j&&j.ok))throw new Error(errText(j&&j.error||'err'));
       await loadJs('vendor/qrcode.js');const q=qrcode(0,'M');q.addData(j.go);q.make();
-      $('#apqr').innerHTML=`<div class="qrbox">${q.createSvgTag({cellSize:5,margin:2,scalable:true})}</div><p style="font-size:13px;color:var(--tx2);margin:8px 0">${t('ap_scan')}</p><div class="row2" style="justify-content:center"><a class="btn p sm" href="${esc(j.go)}" target="_blank" rel="noopener">${t('ap_open_phone')}</a><a class="btn s sm" href="${esc(j.url)}" target="_blank" rel="noopener">${t('ap_open_snack')}</a></div>`;return}
+      $('#apqr').innerHTML=`<div class="qrbox">${q.createSvgTag({cellSize:5,margin:2,scalable:true})}</div><p style="font-size:13px;color:var(--tx2);margin:8px 0">${t('ap_scan')}</p><div class="row2" style="justify-content:center"><a class="btn p sm" href="${esc(safeUrl(j.go))}" target="_blank" rel="noopener">${t('ap_open_phone')}</a><a class="btn s sm" href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">${t('ap_open_snack')}</a></div>`;return}
     if(a==='apeas'){const j=await fnPost('ai-gateway',{action:'app_build',website_id:b.dataset.id,platform:b.dataset.pf,profile:b.dataset.pr},{ms:30000});if(!(j&&j.ok))throw new Error(j&&j.error==='build_not_configured'?t('ap_eas_cfg'):errText(j&&j.error||'err')+(j&&j.detail?' ('+j.detail+')':''));toast(t('ap_eas_started'))}
     if(a==='nsex'){const ta=document.querySelector('form[data-form="nsmsg"] textarea');ta.value=b.textContent;ta.focus();b.disabled=false;return}
     if(a==='nsreset'){if(!confirm(t('ns_reset')+'?')){b.disabled=false;return}try{localStorage.removeItem(nsKey())}catch(e){}NS_LOGO=null;return render()}
@@ -2520,7 +2569,7 @@ document.addEventListener('click',async e=>{
     if(a==='boview'){boClose();const hh='#/app/site/'+id+'/overview';if(!id){location.hash='#/app/sites';render({keep:true});return}if(location.hash===hh)render({keep:true});else location.hash=hh;return}
     if(a==='bopublish'){const sid=id;boOpen(t('bo_publishing'),'',[]);
       const r=await autoPublish(sid);
-      if(r.ok)boDone(t('bo_live'),r.url,[`<a class="btn p lg" href="${esc(r.url)}" target="_blank" rel="noopener">${t('openlive')}</a>`,`<button class="btn s lg" data-act="boview" data-id="${sid}">${t('bo_manage')}</button>`]);
+      if(r.ok)boDone(t('bo_live'),r.url,[`<a class="btn p lg" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${t('openlive')}</a>`,`<button class="btn s lg" data-act="boview" data-id="${sid}">${t('bo_manage')}</button>`]);
       else boDone(t('pubfail'),errText(r.error),[`<button class="btn p lg" data-act="bopublish" data-id="${sid}">${t('send')}</button>`,`<button class="btn s lg" data-act="boview" data-id="${sid}">${t('bo_manage')}</button>`],true);
       return}
     if(a==='edundo'){const sid=b.dataset.site;if(!confirm(t('ed_undo')+'?')){b.disabled=false;return}const r=await sb.rpc('restore_version',{p_site:sid,p_version:+b.dataset.v});if(r.error)throw r.error;
@@ -2556,7 +2605,7 @@ document.addEventListener('click',async e=>{
       const j=await fnPost('ai-gateway',{action:'edit_apply',request_id:b.dataset.id,preview:true},{ms:30000});
       if(!(j&&j.ok))throw new Error(errText(j&&j.error||'err'));
       const w=await sb.from('websites').select('config,name,site_type,status').eq('id',b.dataset.site).single();if(w.error)throw w.error;
-      const pv=$('#scprev'),{html}=specToHtml(j,specOf(w.data),b.dataset.id);if(pv){pv.srcdoc=html;pv.dataset.preview='1';pv.scrollIntoView({block:'nearest'})}
+      await ibkNeed('gen');const pv=$('#scprev'),{html}=specToHtml(j,specOf(w.data),b.dataset.id);if(pv){pv.srcdoc=html;pv.dataset.preview='1';pv.scrollIntoView({block:'nearest'})}
       b.disabled=false;return}
     /* admin: confirm the price of a large edit / reject it / record the customer's payment for it */
     if(a==='edaprice'){const row=b.closest('[data-edrow]'),v=parseFloat(row.querySelector('[name=edp]').value);if(!(v>=0))throw new Error(t('err'));
@@ -2608,7 +2657,7 @@ document.addEventListener('click',async e=>{
     if(a==='ctreject'){const why=prompt(t('ct_reject_why'));if(why===null){b.disabled=false;return}const r=await sb.rpc('ct_admin_action',{p_contract:id,p_action:'reject_customer',p_reason:why});if(r.error)throw r.error;toast(t('saved'));return render({keep:false})}
     if(a==='ctact'){const k=b.dataset.k;let why=null;if(k==='reject'||k==='cancel'){why=prompt(t('ct_reason'));if(why===null){b.disabled=false;return}}else if(k==='approve'&&!confirm(t('ct_approve_q'))){b.disabled=false;return}
       const r=await sb.rpc('ct_admin_action',{p_contract:id,p_action:k,p_reason:why});if(r.error)throw r.error}
-    if(a==='ctfinal'){const j=await fx('contract-center',{action:'urls',contract_id:id},30000);if(!j.ok||!j.final_url)throw new Error(ctErr(j.error||'not_found'));window.open(j.final_url,'_blank','noopener');b.disabled=false;return}
+    if(a==='ctfinal'){const j=await fx('contract-center',{action:'urls',contract_id:id},30000);if(!j.ok||!j.final_url)throw new Error(ctErr(j.error||'not_found'));window.open(safeUrl(j.final_url),'_blank','noopener');b.disabled=false;return}
     if(a==='ctlog'){
       const [ev,sg]=await Promise.all([sb.from('contract_events').select('*').eq('contract_id',id).order('created_at'),sb.from('contract_signatures').select('*').eq('contract_id',id).maybeSingle()]),s=sg.data;
       ctModal(`<h3 style="margin-top:0">${t('ct_log')}</h3>${s?`<div class="card" style="margin-bottom:12px"><b>${esc(s.signer_name)}</b> · ${fmtD(s.signed_at)}<br><small dir="ltr" style="color:var(--tx2);word-break:break-all">IP ${esc(s.ip||'—')}<br>original SHA-256 ${esc(s.original_sha256)}<br>final SHA-256 ${esc(s.final_sha256)}</small></div>`:''}`+tbl([t('ct_when'),t('ct_event')],(ev.data||[]).map(x=>`<tr><td>${fmtD(x.created_at)}</td><td>${esc(T[L]['cev_'+x.type]||x.type)}</td></tr>`)));
@@ -2818,6 +2867,7 @@ document.addEventListener('submit',async e=>{
       const osd=readSD(cur_html),nd={items:rows};if(osd&&osd.layout)nd.layout=osd.layout;if(logo)nd.logo=logo;if(cur)nd.cur=cur;if(banners.length)nd.banners=banners;
       const cfg0=(w.data&&w.data.config)||{},nb={...(cfg0.brief||{}),logo,cur,banners};{const so=$('#secOrd');if(so&&so.dataset.dirty==='1'){try{nb.sec_order=normSec(JSON.parse(so.value))}catch(e){}}}
       /* pages made from our template are re-generated so the logo and banners appear in the hero too; AI pages keep their design */
+      if(/name="ibtikar-tpl"/.test(cur_html))await ibkNeed('gen');
       const base=/name="ibtikar-tpl"/.test(cur_html)?genSite({...nb,_data:nd}):cur_html;
       await saveHtml(f.dataset.id,writeSD(base,nd),'items');
       {const w2=await sb.from('websites').select('config').eq('id',f.dataset.id).single(),c2=(w2.data&&w2.data.config)||{};await sb.from('websites').update({config:{...c2,brief:nb}}).eq('id',f.dataset.id)}
@@ -2884,6 +2934,8 @@ if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark');
 (async()=>{
   const hosted=await resolveHosted();if(hosted){await showSite(hosted);return}
   if(PATH_SLUG){await showSite(PATH_SLUG,true);return}
+  document.documentElement.classList.remove('ibk-site');
+  if(L==='en'){await ibkNeed('en');if(!T.en.home)L='ar'}
   await loadMe();
   /* مهم: callback غير async ولا يستدعي Supabase مباشرةً. supabase-js يمسك قفل المصادقة أثناء إطلاق الأحداث
      (SIGNED_IN عند الرجوع للتطبيق، TOKEN_REFRESHED عند التجديد)، وأي await لدالة Supabase هنا = deadlock

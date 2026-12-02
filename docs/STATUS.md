@@ -92,13 +92,16 @@
 - مواقع قديمة: زر «تحديث التصميم الآن» يطبّق التصميم الجديد مع الحفاظ على الأصناف.
 
 ## ما عليك فعله أنت
-1. **ارفع مجلد `public/` كاملاً (مع `vendor/`)** إلى Cloudflare بدل القديم.
+1. **ابنِ ثم ارفع:** `npm install && npm run build` ثم ارفع محتوى مجلد **`dist/`** كاملاً إلى مشروع Cloudflare Pages `ibtkar-app` (Create deployment ← اسحب الملف `ibtikar-worker-upload.zip` أو المجلد). رفع `public/` مباشرة ما زال يعمل لكنه أثقل.
+   - الملف `_worker.js` داخل dist هو «حافة» ابتكار: المواقع المنشورة تُخدم منه مباشرة (أسرع ×3، بلا JavaScript للزائر، تظهر لمحركات البحث وواتساب). Pages يشغّله تلقائياً مع الرفع بالسحب والإفلات.
+   - للإيقاف الفوري إن احتجت: Settings ← Variables ← أضف `EDGE_SITES` = `off` ثم أعد النشر (يرجع السلوك القديم حرفياً).
+   - الخطة المجانية: 100 ألف طلب صفحة يومياً تمر بالـ Worker (الملفات الثابتة لا تُحسب، `_routes.json` يستثنيها).
 2. من **الإدارة ← المحرك**: اختر المزوّد، الصق مفتاح API الصحيح، اضغط «ربط واكتشاف الموديلات».
    - المزودان القديمان (Claude و«ا») كان مفتاحاهما مرفوضين (401)؛ إن بقيا في القائمة احذفهما أو استبدل مفتاحيهما.
 3. بعد ربط المزود: أنشئ موقعاً تجريبياً وتأكد أنه يخرج بتصميم الذكاء الاصطناعي لا القالب الأساسي.
 4. **نشر المواقع (بدون نطاق):** المواقع تُنشر الآن على `…workers.dev/اسم-الموقع` (حُدّث `sites_root_domain` ليكون فارغاً). الناقص رفع المشروع على الـ Worker:
-   - Cloudflare ← Workers & Pages ← `ibtikar-sites-staging` ← رفع ملفات `public/` كاملة (مع `vendor/`) ← فعّل «Single-page application»؛ أو اربط المستودع من GitHub (يوجد `wrangler.jsonc` جاهز في الجذر).
-   - ثم اضغط «نشر» على الموقع. الصفحة تُعرض داخل iframe معزول لحماية جلسة المنصة.
+   - Cloudflare ← Workers & Pages ← `ibtikar-sites-staging` ← رفع محتوى `dist/` كاملاً ← فعّل «Single-page application»؛ أو اربط المستودع من GitHub (`wrangler.jsonc` يبني `dist/` تلقائياً بـ`npm run build`؛ في Pages: أمر البناء `npm ci && npm run build` ومجلد الإخراج `dist`).
+   - ثم اضغط «نشر» على الموقع. مع `_worker.js` تُرسل صفحة الموقع نفسها معزولة بترويسة `Content-Security-Policy: sandbox` (لا تصل لجلسة المنصة)؛ وبدونه تُعرض داخل iframe معزول كما كانت.
    - إذا امتلكت نطاقاً لاحقاً: أضفه في Cloudflare، سجل `*` + مسار `*.النطاق/*` للـ Worker، ثم ضع النطاق في `public.sites_root_domain` (وعدّل التعبير `HOSTED` في `public/index.html` ليطابق النطاق).
 5. **من لوحة Supabase (Authentication ← Passwords):** فعّل Leaked Password Protection (لا يمكن تفعيله من الكود).
 6. **ترحيل RLS الموحّد (اختياري، أداء فقط):** الملف `supabase/migrations/20261121000000_consolidate_rls_policies_and_drop_dup_indexes.sql` يحتوي حذف سياسات فيحتاج أن تشغّله أنت من SQL Editor (أداة Supabase هنا تطلب تأكيداً يدوياً للحذف).

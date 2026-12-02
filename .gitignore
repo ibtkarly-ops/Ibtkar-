@@ -1,2 +1,4 @@
 ibtikar-worker-upload.zip
 ibtikar-project.zip
+node_modules/
+dist/

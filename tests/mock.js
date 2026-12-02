@@ -9,7 +9,31 @@
 // `calls` records every mocked request ({method,url,body}) for assertions.
 
 const path = require('path');
+const http = require('http');
+const fs = require('fs');
 const { chromium } = require('playwright');
+
+// Which build to test: IBK_DIR=dist runs the same tests against the optimized build
+// (scripts/build.mjs). IBK_HTTP=1 serves that folder over http with the same
+// "single-page-application" fallback as Cloudflare, instead of file:// URLs.
+const DIR = path.resolve(__dirname, '..', process.env.IBK_DIR || 'public');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+let serverP = null;
+function serve(dir) {
+  if (serverP) return serverP;
+  serverP = new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      const u = decodeURIComponent(req.url.split('?')[0]);
+      let f = path.join(dir, u);
+      if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(dir, 'index.html');
+      res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
+      fs.createReadStream(f).pipe(res);
+    });
+    srv.unref();
+    srv.listen(0, '127.0.0.1', () => resolve('http://127.0.0.1:' + srv.address().port));
+  });
+  return serverP;
+}
 
 const REF = 'ppegbmqkcdwopakewetl';
 const UID = '11111111-2222-3333-4444-555555555555';
@@ -132,12 +156,13 @@ async function launch(opts = {}) {
     return json(200, {});
   });
 
-  const file = opts.file || path.resolve(__dirname, '..', 'public', 'index.html');
-  const url = 'file://' + file + (opts.hash || '');
-  const open = async (hash = '') => { await page.goto('file://' + file + hash); };
+  const file = opts.file || path.join(DIR, 'index.html');
+  const base = process.env.IBK_HTTP ? (await serve(path.dirname(file))) + '/' + path.basename(file) : 'file://' + file;
+  const url = base + (opts.hash || '');
+  const open = async (hash = '') => { await page.goto(base + hash); };
 
   return { browser, context, page, calls, errors, T, session, open, url, close: () => browser.close() };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-module.exports = { launch, sleep, UID, REF };
+module.exports = { launch, sleep, serve, UID, REF, DIR };

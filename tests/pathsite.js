@@ -2,7 +2,7 @@
 // Publishing without a domain: https://<worker>/<slug> must render the published page inside an isolated iframe.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { launch } = require('./mock');
-const PUB = path.resolve(__dirname, '..', 'public');
+const PUB = path.resolve(__dirname, '..', process.env.IBK_DIR || 'public');
 let fails = 0; const check = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + '  ' + n); if (!c) fails++; };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.css': 'text/css' };
 // same behaviour as the Worker's "single-page-application" fallback

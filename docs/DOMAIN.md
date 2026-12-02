@@ -13,6 +13,7 @@ Workers & Pages ← مشروع `ibtkar-app` ← Custom domains ← Set up a doma
 ## 3) الـ Worker الذي يخدم الروابط الفرعية
 1. Workers & Pages ← Create ← Create Worker ← سمّه `sites-proxy` ← Deploy ← Edit code.
 2. الصق محتوى الملف `worker/sites-proxy.js` (غيّر `ibtkar-app.pages.dev` إلى رابط مشروعك إن اختلف) ← Deploy.
+   (يمرّر اسم النطاق الذي طلبه الزائر في `x-ibk-host`، فتخدم حافة المنصة `_worker.js` الموقع مباشرة.)
 3. من إعدادات الـ Worker ← Settings ← Domains & Routes ← Add ← Route:
    - Route: `*.mysite.com/*`
    - Zone: `mysite.com`
@@ -32,3 +33,9 @@ update public.platform_settings set value = 'mysite.com' where key = 'public.sit
 
 ## لماذا لا يمكن `اسم.ibtkar-app.pages.dev`؟
 Cloudflare لا تسمح بنطاقات فرعية عشوائية تحت `pages.dev`؛ تحتاج نطاقاً تملكه.
+
+## نطاق خاص لعميل (`shop.com`)
+الحافة (`dist/_worker.js`) تخدم أي نطاق مسجّل في جدول `domains` بحالة `verified` (الدالة `get_published_by_host`):
+يكفي أن يصل طلب ذلك النطاق إلى مشروع المنصة على Cloudflare — إضافته في Pages ← Custom domains، أو لعدد كبير من العملاء
+Cloudflare for SaaS (Custom Hostnames) ومصدره الاحتياطي مشروع المنصة. نطاق غير معروف يعرض المنصة نفسها.
+
