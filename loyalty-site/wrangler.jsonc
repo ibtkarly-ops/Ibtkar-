@@ -1,0 +1,6 @@
+{
+  // موقع ختم (ملفات ثابتة فقط — بدون سيرفر):  cd loyalty-site && npx wrangler deploy
+  "name": "khatm-site",
+  "compatibility_date": "2025-01-01",
+  "assets": { "directory": ".", "not_found_handling": "404-page" }
+}

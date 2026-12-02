@@ -1,0 +1,13 @@
+{
+  // نشر:  cd loyalty-site/worker && npx wrangler deploy
+  // قبلها: فعّل R2 من لوحة كلاودفلير ثم  npx wrangler r2 bucket create khatm-logos
+  "name": "khatm-logos",
+  "main": "logo-worker.js",
+  "compatibility_date": "2025-01-01",
+  "r2_buckets": [{ "binding": "LOGOS", "bucket_name": "khatm-logos" }],
+  "vars": {
+    "SUPABASE_URL": "https://ppegbmqkcdwopakewetl.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_5Ch9XW29qSLTxPuqvVVBnA_jjHsHtu0",
+    "ALLOW_ORIGIN": "*"
+  }
+}
