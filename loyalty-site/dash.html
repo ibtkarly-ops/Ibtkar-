@@ -69,6 +69,7 @@ td.ph{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
     <div class="field"><label>اللون</label><div class="sw" id="fc"></div></div>
     <div class="field"><label>الرمز</label><div class="sw" id="fe"></div></div>
     <div class="field"><label>كم ختم للهدية؟ <b id="fnv">6</b></label><input type="range" id="fk" min="3" max="12" value="6"></div>
+    <div class="field"><label>ختم ترحيبي للزبون الجديد: <b id="fwv">1</b></label><input type="range" id="fw" min="0" max="3" value="1"></div>
     <div class="field"><label>الهدية</label><input class="inp" id="fr" maxlength="60" value="قهوة ببلاش"></div>
     <div class="field"><label>رسالة ترحيب للزبون (اختياري)</label><input class="inp" id="fm" maxlength="140" placeholder="مرحبا بيك! كل زيارة ختم 🎉"></div>
     <button class="btn main" id="sGo" style="width:100%">احفظ</button>
@@ -82,10 +83,10 @@ td.ph{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
   <div class="two">
     <div>
       <div class="stampbox"><h3>اختم زبون</h3>
-        <div class="row"><input class="inp" id="pn" inputmode="tel" placeholder="رقم الزبون"><button class="btn" id="bs">اختم 🔨</button><button class="btn gift" id="bg">اصرف الهدية 🎁</button></div>
+        <div class="row"><input class="inp" id="pn" inputmode="tel" placeholder="رقم الزبون" autocomplete="off"><input class="inp" id="pnm" placeholder="اسمه (لو جديد)" style="direction:rtl;font-size:15px"><button class="btn" id="bs">اختم 🔨</button><button class="btn gift" id="bg">اصرف الهدية 🎁</button></div>
         <div class="res" id="res"></div></div>
-      <div class="box"><h3 style="margin-bottom:10px">زبائنك</h3>
-        <div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الأختام</th><th>هدايا</th><th style="text-align:end">الرقم</th></tr></thead><tbody id="cb"></tbody></table></div>
+      <div class="box"><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><h3 style="flex:1">زبائنك</h3><input class="inp" id="sq" placeholder="🔎 ابحث بالاسم أو الرقم" style="max-width:200px;padding:8px 14px"><button class="btn line sm" id="csv">⬇️ تصدير</button></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الأختام</th><th>هدايا</th><th style="text-align:end">الرقم</th><th></th></tr></thead><tbody id="cb"></tbody></table></div>
         <p id="ce" style="color:var(--mut);padding:18px 0">ما فيش زبائن لسا — اطبع الكود وحطه عند الكاشير 👇</p></div>
     </div>
     <div>
@@ -126,14 +127,15 @@ async function boot(){const{data}=await sb.auth.getSession();user=data.session&&
 
 /* ---- إعداد ---- */
 function openSetup(edit){$('#sTitle').textContent=edit?'عدّل بطاقتك':'سوّي بطاقة محلك';msg('#sMsg','');
- if(edit&&shop){$('#fn').value=shop.name;$('#fs').value=shop.slug;$('#fs').disabled=true;$('#fk').value=shop.stamps_needed;$('#fr').value=shop.reward;$('#fm').value=shop.message||'';col=shop.color;emo=shop.emoji;logo=shop.logo_url}
+ if(edit&&shop){$('#fn').value=shop.name;$('#fs').value=shop.slug;$('#fs').disabled=true;$('#fk').value=shop.stamps_needed;$('#fw').value=shop.welcome_stamps;$('#fr').value=shop.reward;$('#fm').value=shop.message||'';col=shop.color;emo=shop.emoji;logo=shop.logo_url}
  else{$('#fs').disabled=false;if(!$('#fs').value)$('#fs').value='shop-'+Math.random().toString(36).slice(2,7)}
- $('#fnv').textContent=$('#fk').value;buildSw();sPrev();show('vSetup')}
+ $('#fnv').textContent=$('#fk').value;$('#fwv').textContent=$('#fw').value;buildSw();sPrev();show('vSetup')}
 function buildSw(){const c=$('#fc');c.textContent='';COLORS.forEach(x=>{const b=document.createElement('button');b.style.background=x;if(x===col)b.className='on';b.onclick=()=>{col=x;buildSw();sPrev()};c.append(b)});
  const e=$('#fe');e.textContent='';['☕','🍔','💈','🚗','🧁','🌸','🍕','💪'].forEach(x=>{const b=document.createElement('button');b.textContent=x;b.style.fontSize='19px';if(x===emo)b.className='on';b.onclick=()=>{emo=x;buildSw();sPrev()};e.append(b)});
  const p=$('#lp');if(logo){p.src=logo;p.hidden=false}else p.hidden=true}
 const sPrev=()=>drawCard($('#sCard'),{name:$('#fn').value||'اسم محلك',emoji:emo,color:col,logo,needed:+$('#fk').value,stamps:Math.min(2,+$('#fk').value),reward:$('#fr').value});
 ['fn','fr'].forEach(i=>$('#'+i).oninput=sPrev);$('#fk').oninput=()=>{$('#fnv').textContent=$('#fk').value;sPrev()};
+$('#fw').oninput=()=>$('#fwv').textContent=$('#fw').value;
 tilt($('#sCard'));
 
 /* رفع الشعار: تصغير 256px ثم Cloudflare Worker (R2) لو متاح، وإلا Supabase Storage */
@@ -147,7 +149,7 @@ $('#fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;msg('#sMsg','
 
 $('#sGo').onclick=async()=>{msg('#sMsg','');const slug=$('#fs').value.trim().toLowerCase();
  if(!/^[a-z0-9-]{3,30}$/.test(slug))return msg('#sMsg','الرابط: حروف إنجليزية صغيرة وأرقام وشرطة (3 لين 30)');
- const row={name:$('#fn').value.trim(),emoji:emo,color:col,stamps_needed:+$('#fk').value,reward:$('#fr').value.trim()||'هدية',message:$('#fm').value.trim(),logo_url:logo};
+ const row={name:$('#fn').value.trim(),emoji:emo,color:col,stamps_needed:+$('#fk').value,welcome_stamps:Math.min(+$('#fw').value,+$('#fk').value-1),reward:$('#fr').value.trim()||'هدية',message:$('#fm').value.trim(),logo_url:logo};
  if(row.name.length<2)return msg('#sMsg','اكتب اسم المحل');$('#sGo').disabled=true;
  try{let r;if(shop)r=await sb.from('khatm_shops').update(row).eq('id',shop.id).select().single();else r=await sb.from('khatm_shops').insert({...row,slug}).select().single();
   if(r.error)throw r.error;shop=r.data;confetti(120,col);toast('🎉 بطاقتك جاهزة');openDash()}catch(e){msg('#sMsg',errText(e))}$('#sGo').disabled=false};
@@ -162,11 +164,15 @@ async function load(){const{data:cs}=await sb.from('khatm_customers').select('*'
  const wk=new Date(Date.now()-7*864e5).toISOString();
  const[{count:vs},{count:rw}]=await Promise.all([sb.from('khatm_visits').select('*',{count:'exact',head:true}).eq('shop_id',shop.id).eq('kind','stamp').gte('at',wk),sb.from('khatm_visits').select('*',{count:'exact',head:true}).eq('shop_id',shop.id).eq('kind','reward')]);
  $('#n1').textContent=(cs||[]).length;$('#n2').textContent=vs||0;$('#n3').textContent=rw||0;
- const tb=$('#cb');tb.textContent='';(cs||[]).forEach(c=>{const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=c.name;const b=document.createElement('td');const p=document.createElement('span');p.className='pill';p.textContent=c.stamps+'/'+shop.stamps_needed;b.append(p);const d=document.createElement('td');d.textContent=c.rewards;const e=document.createElement('td');e.className='ph';e.textContent=c.phone;tr.append(a,b,d,e);tr.style.cursor='pointer';tr.onclick=()=>{$('#pn').value=c.phone;scrollTo({top:0,behavior:'smooth'})};tb.append(tr)});
- $('#ce').style.display=(cs||[]).length?'none':'block'}
+ CS=cs||[];renderRows()}
+let CS=[];
+function renderRows(){const q=($('#sq').value||'').trim().toLowerCase(),tb=$('#cb');tb.textContent='';CS.filter(c=>!q||c.name.toLowerCase().includes(q)||c.phone.includes(q.replace(/[^0-9]/g,'')||'§')).forEach(c=>{const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=c.name;const b=document.createElement('td');const p=document.createElement('span');p.className='pill';p.textContent=c.stamps+'/'+shop.stamps_needed;b.append(p);const d=document.createElement('td');d.textContent=c.rewards;const e=document.createElement('td');e.className='ph';e.textContent=c.phone;const w=document.createElement('td');const wa=document.createElement('a');wa.textContent='💬';wa.title='ابعتله البطاقة واتساب';wa.target='_blank';wa.rel='noopener';wa.href='https://wa.me/'+c.phone+'?text='+encodeURIComponent('هلا '+c.name+'! هذي بطاقة ولائك في '+shop.name+': '+joinUrl());wa.onclick=ev=>ev.stopPropagation();w.append(wa);tr.append(a,b,d,e,w);tr.style.cursor='pointer';tr.onclick=()=>{$('#pn').value=c.phone;scrollTo({top:0,behavior:'smooth'})};tb.append(tr)});
+ $('#ce').style.display=CS.length?'none':'block'}
+$('#sq').oninput=renderRows;
+$('#csv').onclick=()=>{const rows=[['الاسم','الرقم','الأختام','الهدايا','آخر زيارة'],...CS.map(c=>[c.name,c.phone,c.stamps,c.rewards,c.last_visit||''])];const esc=v=>'"'+String(v).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';const blob=new Blob(['\ufeff'+rows.map(r=>r.map(esc).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='khatm-customers.csv';a.click()};
 async function act(claim){const ph=$('#pn').value.trim();if(!ph)return $('#res').textContent='اكتب رقم الزبون';const r=$('#res');r.textContent='...';
- const{data,error}=await sb.rpc('khatm_stamp',{p_phone:ph,p_claim:claim});if(error){r.textContent='❌ '+errText(error);buzz(200);return}
- r.textContent=claim?`🎁 تم صرف الهدية لـ ${data.name}`:`✅ ${data.name}: ${data.stamps}/${data.needed}`;thud();buzz(50);
+ const{data,error}=await sb.rpc('khatm_stamp',{p_phone:ph,p_claim:claim,p_name:$('#pnm').value.trim()||null});if(error){r.textContent='❌ '+errText(error);buzz(200);return}
+ r.textContent=claim?`🎁 تم صرف الهدية لـ ${data.name}`:`✅ ${data.name}: ${data.stamps}/${data.needed}${data.created?' (زبون جديد اتسجّل)':''}`;if(!claim)$('#pnm').value='';thud();buzz(50);
  if(!claim&&data.stamps>=data.needed){win();confetti(100,'#fbbf24');r.textContent+=' — كمّل! اصرف له الهدية 🎉'}if(claim){win();confetti(160)}
  const dc=$('#dCard');dc.classList.remove('shake');void dc.offsetWidth;dc.classList.add('shake');load()}
 $('#bs').onclick=()=>act(false);$('#bg').onclick=()=>act(true);$('#pn').onkeydown=e=>{if(e.key==='Enter')act(false)};

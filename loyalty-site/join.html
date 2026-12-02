@@ -43,13 +43,14 @@ function showForm(){app.textContent='';
  if(shop.message)f.append(el('p','sub',shop.message));
  const m=el('div','msg');
  const mkField=(l,t,ph,inp)=>{const w=el('div','field');w.append(el('label','',l));const i=el('input','inp');i.type=t;i.placeholder=ph;if(inp)i.inputMode=inp;w.append(i);return[w,i]};
- const[w1,n]=mkField('اسمك','text','مثلا: أحمد');n.maxLength=40;
- const[w2,p]=mkField('رقم هاتفك','tel','09XXXXXXXX','tel');p.dir='ltr';
- const b=el('button','btn main','سجّلني وهات البطاقة');b.style.width='100%';
+ const[w1,n]=mkField('اسمك','text','مثلا: أحمد');n.maxLength=40;n.autocomplete='name';
+ const[w2,p]=mkField('رقم هاتفك','tel','09XXXXXXXX','tel');p.dir='ltr';p.autocomplete='tel';
+ const b=el('button','btn main','سجّلني وهات البطاقة ✅');b.style.width='100%';
  b.onclick=async()=>{m.classList.remove('show');if(!n.value.trim()||!p.value.trim()){m.textContent='اكتب اسمك ورقمك';m.classList.add('show');return}
   b.disabled=true;const{data,error}=await sb.rpc('khatm_join',{p_slug:slug,p_name:n.value.trim(),p_phone:p.value});b.disabled=false;
   if(error){m.textContent=errText(error);m.classList.add('show');return}
-  phone=p.value.replace(/[^0-9+]/g,'');localStorage.setItem(KEY,phone);confetti(90,shop.color);win();buzz([60,40,60]);showCard(data)};
+  phone=p.value;localStorage.setItem(KEY,phone);confetti(90,shop.color);win();buzz([60,40,60]);showCard(data);if(data.welcome)setTimeout(()=>toast('🎁 هدية ترحيب: ختم أول عليّنا!'),500)};
+ [n,p].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')b.click()});
  f.append(m,w1,w2,b);app.append(card,f)}
 
 function cardArgs(stamps){return{name:shop.name,emoji:shop.emoji,color:shop.color,logo:shop.logo_url,needed:shop.stamps_needed,stamps,reward:shop.reward}}
