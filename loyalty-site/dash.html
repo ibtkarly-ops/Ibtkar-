@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة ختم</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="khatm.css">
+<style>
+body{background:#f8fafc}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.view{display:none;padding:36px 0 80px}.view.on{display:block;animation:up .5s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}
+.auth{max-width:440px;margin:40px auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--gs);border-radius:99px;padding:4px;margin-bottom:22px}
+.tabs button{padding:10px;border-radius:99px;font-weight:800;color:var(--mut)}
+.tabs button.on{background:var(--g);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.prevbox{display:grid;place-items:center;position:sticky;top:90px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.stat b{display:block;font-size:34px;font-weight:900;color:var(--g)}
+.stat span{color:var(--mut);font-size:14px;font-weight:700}
+.stampbox{background:var(--g);color:#fff;border-radius:var(--r);padding:26px;margin-bottom:22px}
+.stampbox h3{margin-bottom:12px}
+.stampbox .row{display:flex;gap:10px;flex-wrap:wrap}
+.stampbox .inp{flex:1;min-width:160px;border-color:transparent;direction:ltr;text-align:center;font-size:18px;font-weight:800}
+.stampbox .btn{background:#fff;color:var(--g2)}
+.stampbox .btn.gift{background:#fbbf24;color:#422006}
+.res{margin-top:14px;font-weight:800;min-height:26px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:11px 8px;text-align:start;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:13px}
+td.ph{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+.pill{background:var(--gs);color:var(--g2);padding:2px 10px;border-radius:99px;font-weight:800;font-size:13px}
+.linkbox{display:flex;gap:8px;margin:10px 0}.linkbox .inp{direction:ltr;font-size:13px}
+.qrbox{display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}
+.up{display:flex;align-items:center;gap:12px}
+.up img{width:52px;height:52px;border-radius:14px;object-fit:cover;background:var(--gs);border:1px solid var(--line)}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;inset:0;display:grid!important;place-items:center;text-align:center}}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><a href="index.html" class="logo"><i>✓</i> ختم</a><div><span id="who" style="color:var(--mut);margin-inline-end:12px;font-size:14px"></span><button class="btn line sm" id="out" style="display:none">خروج</button></div></div></div>
+<div class="wrap">
+
+<!-- دخول -->
+<div class="view on" id="vAuth"><div class="box auth">
+  <div class="tabs"><button class="on" data-t="in">دخول</button><button data-t="up">حساب جديد</button></div>
+  <div class="msg" id="aMsg"></div>
+  <div class="field"><label>الإيميل</label><input class="inp" id="em" type="email" dir="ltr" autocomplete="email"></div>
+  <div class="field"><label>كلمة السر</label><input class="inp" id="pw" type="password" dir="ltr" autocomplete="current-password" placeholder="6 حروف على الأقل"></div>
+  <button class="btn main" id="aGo" style="width:100%">ادخل</button>
+</div></div>
+
+<!-- إعداد المحل -->
+<div class="view" id="vSetup"><div class="two">
+  <div class="box">
+    <h2 style="font-size:28px" id="sTitle">سوّي بطاقة محلك</h2>
+    <div class="msg" id="sMsg"></div>
+    <div class="field"><label>اسم المحل</label><input class="inp" id="fn" maxlength="40" value="قهوة الميناء"></div>
+    <div class="field"><label>الرابط (إنجليزي صغير وأرقام وشرطة)</label><input class="inp" id="fs" dir="ltr" maxlength="30" placeholder="my-shop"></div>
+    <div class="field"><label>الشعار (اختياري)</label><div class="up"><img id="lp" alt="" hidden><input type="file" id="fl" accept="image/png,image/jpeg,image/webp"></div></div>
+    <div class="field"><label>اللون</label><div class="sw" id="fc"></div></div>
+    <div class="field"><label>الرمز</label><div class="sw" id="fe"></div></div>
+    <div class="field"><label>كم ختم للهدية؟ <b id="fnv">6</b></label><input type="range" id="fk" min="3" max="12" value="6"></div>
+    <div class="field"><label>الهدية</label><input class="inp" id="fr" maxlength="60" value="قهوة ببلاش"></div>
+    <div class="field"><label>رسالة ترحيب للزبون (اختياري)</label><input class="inp" id="fm" maxlength="140" placeholder="مرحبا بيك! كل زيارة ختم 🎉"></div>
+    <button class="btn main" id="sGo" style="width:100%">احفظ</button>
+  </div>
+  <div class="prevbox"><div class="kcard" id="sCard"></div></div>
+</div></div>
+
+<!-- اللوحة -->
+<div class="view" id="vDash">
+  <div class="stats"><div class="stat"><b id="n1">0</b><span>زبون</span></div><div class="stat"><b id="n2">0</b><span>ختم هالأسبوع</span></div><div class="stat"><b id="n3">0</b><span>هدية انصرفت</span></div></div>
+  <div class="two">
+    <div>
+      <div class="stampbox"><h3>اختم زبون</h3>
+        <div class="row"><input class="inp" id="pn" inputmode="tel" placeholder="رقم الزبون"><button class="btn" id="bs">اختم 🔨</button><button class="btn gift" id="bg">اصرف الهدية 🎁</button></div>
+        <div class="res" id="res"></div></div>
+      <div class="box"><h3 style="margin-bottom:10px">زبائنك</h3>
+        <div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الأختام</th><th>هدايا</th><th style="text-align:end">الرقم</th></tr></thead><tbody id="cb"></tbody></table></div>
+        <p id="ce" style="color:var(--mut);padding:18px 0">ما فيش زبائن لسا — اطبع الكود وحطه عند الكاشير 👇</p></div>
+    </div>
+    <div>
+      <div class="box" style="text-align:center">
+        <div class="kcard" id="dCard" style="margin-inline:auto"></div>
+        <h3 style="margin-top:22px">كود التسجيل</h3>
+        <div class="qrbox" id="qr"></div>
+        <div class="linkbox"><input class="inp" id="lk" readonly><button class="btn main sm" id="cp">انسخ</button></div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="btn line sm" id="pr">🖨️ اطبع الكود</button><button class="btn line sm" id="ed">✏️ عدّل البطاقة</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div id="printArea"><h1 id="pa1" style="font-size:54px"></h1><p style="font-size:26px;margin:10px 0">امسح الكود واستلم بطاقة ولائك 🎁</p><div id="pq"></div><p id="pa2" style="font-size:22px;margin-top:10px"></p></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="khatm.js"></script>
+<script>
+let user=null,shop=null,mode='in',logo=null,col=COLORS[0],emo='☕';
+const show=id=>{$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));scrollTo(0,0)};
+const msg=(id,t,ok)=>{const m=$(id);m.textContent=t||'';m.classList.toggle('show',!!t);m.classList.toggle('ok',!!ok)};
+
+/* ---- دخول ---- */
+$$('.tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.t;$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#aGo').textContent=mode==='in'?'ادخل':'سوّي حساب';msg('#aMsg','')});
+$('#aGo').onclick=async()=>{msg('#aMsg','');const email=$('#em').value.trim(),password=$('#pw').value;if(!email||!password)return msg('#aMsg','اكتب الإيميل وكلمة السر');
+ $('#aGo').disabled=true;try{
+  if(mode==='in'){const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
+  else{const{data,error}=await sb.auth.signUp({email,password});if(error)throw error;if(!data.session){msg('#aMsg','وصلتك رسالة على إيميلك، اضغط عليها وبعدين ادخل',true);$('#aGo').disabled=false;return}}
+  await boot()}catch(e){msg('#aMsg',errText(e))}$('#aGo').disabled=false};
+$('#out').onclick=async()=>{await sb.auth.signOut();user=shop=null;$('#out').style.display='none';$('#who').textContent='';show('vAuth')};
+
+async function boot(){const{data}=await sb.auth.getSession();user=data.session&&data.session.user;if(!user)return show('vAuth');
+ $('#who').textContent=user.email;$('#out').style.display='';
+ const{data:s}=await sb.from('khatm_shops').select('*').eq('owner',user.id).maybeSingle();shop=s;
+ if(!shop){openSetup(false)}else openDash()}
+
+/* ---- إعداد ---- */
+function openSetup(edit){$('#sTitle').textContent=edit?'عدّل بطاقتك':'سوّي بطاقة محلك';msg('#sMsg','');
+ if(edit&&shop){$('#fn').value=shop.name;$('#fs').value=shop.slug;$('#fs').disabled=true;$('#fk').value=shop.stamps_needed;$('#fr').value=shop.reward;$('#fm').value=shop.message||'';col=shop.color;emo=shop.emoji;logo=shop.logo_url}
+ else{$('#fs').disabled=false;if(!$('#fs').value)$('#fs').value='shop-'+Math.random().toString(36).slice(2,7)}
+ $('#fnv').textContent=$('#fk').value;buildSw();sPrev();show('vSetup')}
+function buildSw(){const c=$('#fc');c.textContent='';COLORS.forEach(x=>{const b=document.createElement('button');b.style.background=x;if(x===col)b.className='on';b.onclick=()=>{col=x;buildSw();sPrev()};c.append(b)});
+ const e=$('#fe');e.textContent='';['☕','🍔','💈','🚗','🧁','🌸','🍕','💪'].forEach(x=>{const b=document.createElement('button');b.textContent=x;b.style.fontSize='19px';if(x===emo)b.className='on';b.onclick=()=>{emo=x;buildSw();sPrev()};e.append(b)});
+ const p=$('#lp');if(logo){p.src=logo;p.hidden=false}else p.hidden=true}
+const sPrev=()=>drawCard($('#sCard'),{name:$('#fn').value||'اسم محلك',emoji:emo,color:col,logo,needed:+$('#fk').value,stamps:Math.min(2,+$('#fk').value),reward:$('#fr').value});
+['fn','fr'].forEach(i=>$('#'+i).oninput=sPrev);$('#fk').oninput=()=>{$('#fnv').textContent=$('#fk').value;sPrev()};
+tilt($('#sCard'));
+
+/* رفع الشعار: تصغير 256px ثم Cloudflare Worker (R2) لو متاح، وإلا Supabase Storage */
+function shrink(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=256,r=Math.min(1,s/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/webp',.85)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+$('#fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;msg('#sMsg','');try{
+ const blob=await shrink(f);if(blob.size>400000)throw new Error('big');
+ const{data:{session}}=await sb.auth.getSession();
+ if(KHATM.LOGO_WORKER){const r=await fetch(KHATM.LOGO_WORKER+'/upload',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'image/webp'},body:blob});if(!r.ok)throw new Error('worker');logo=(await r.json()).url}
+ else{const path=user.id+'/logo-'+Date.now()+'.webp';const{error}=await sb.storage.from('khatm-logos').upload(path,blob,{contentType:'image/webp',upsert:true});if(error)throw error;logo=sb.storage.from('khatm-logos').getPublicUrl(path).data.publicUrl}
+ buildSw();sPrev();toast('✅ الشعار انرفع')}catch(err){msg('#sMsg','ما قدرناش نرفعو الشعار، جرّب صورة أصغر')}};
+
+$('#sGo').onclick=async()=>{msg('#sMsg','');const slug=$('#fs').value.trim().toLowerCase();
+ if(!/^[a-z0-9-]{3,30}$/.test(slug))return msg('#sMsg','الرابط: حروف إنجليزية صغيرة وأرقام وشرطة (3 لين 30)');
+ const row={name:$('#fn').value.trim(),emoji:emo,color:col,stamps_needed:+$('#fk').value,reward:$('#fr').value.trim()||'هدية',message:$('#fm').value.trim(),logo_url:logo};
+ if(row.name.length<2)return msg('#sMsg','اكتب اسم المحل');$('#sGo').disabled=true;
+ try{let r;if(shop)r=await sb.from('khatm_shops').update(row).eq('id',shop.id).select().single();else r=await sb.from('khatm_shops').insert({...row,slug}).select().single();
+  if(r.error)throw r.error;shop=r.data;confetti(120,col);toast('🎉 بطاقتك جاهزة');openDash()}catch(e){msg('#sMsg',errText(e))}$('#sGo').disabled=false};
+$('#ed').onclick=()=>openSetup(true);
+
+/* ---- لوحة ---- */
+const joinUrl=()=>new URL('join.html?s='+shop.slug,location.href).href;
+function qrInto(el,url,size){const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:size,margin:2,scalable:true});const s=el.querySelector('svg');if(s){s.style.width='100%';s.style.maxWidth=(size*40)+'px';s.style.height='auto'}}
+function openDash(){drawCard($('#dCard'),{name:shop.name,emoji:shop.emoji,color:shop.color,logo:shop.logo_url,needed:shop.stamps_needed,stamps:Math.min(3,shop.stamps_needed),reward:shop.reward});tilt($('#dCard'));
+ $('#lk').value=joinUrl();qrInto($('#qr'),joinUrl(),6);show('vDash');load()}
+async function load(){const{data:cs}=await sb.from('khatm_customers').select('*').eq('shop_id',shop.id).order('last_visit',{ascending:false,nullsFirst:false}).limit(200);
+ const wk=new Date(Date.now()-7*864e5).toISOString();
+ const[{count:vs},{count:rw}]=await Promise.all([sb.from('khatm_visits').select('*',{count:'exact',head:true}).eq('shop_id',shop.id).eq('kind','stamp').gte('at',wk),sb.from('khatm_visits').select('*',{count:'exact',head:true}).eq('shop_id',shop.id).eq('kind','reward')]);
+ $('#n1').textContent=(cs||[]).length;$('#n2').textContent=vs||0;$('#n3').textContent=rw||0;
+ const tb=$('#cb');tb.textContent='';(cs||[]).forEach(c=>{const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=c.name;const b=document.createElement('td');const p=document.createElement('span');p.className='pill';p.textContent=c.stamps+'/'+shop.stamps_needed;b.append(p);const d=document.createElement('td');d.textContent=c.rewards;const e=document.createElement('td');e.className='ph';e.textContent=c.phone;tr.append(a,b,d,e);tr.style.cursor='pointer';tr.onclick=()=>{$('#pn').value=c.phone;scrollTo({top:0,behavior:'smooth'})};tb.append(tr)});
+ $('#ce').style.display=(cs||[]).length?'none':'block'}
+async function act(claim){const ph=$('#pn').value.trim();if(!ph)return $('#res').textContent='اكتب رقم الزبون';const r=$('#res');r.textContent='...';
+ const{data,error}=await sb.rpc('khatm_stamp',{p_phone:ph,p_claim:claim});if(error){r.textContent='❌ '+errText(error);buzz(200);return}
+ r.textContent=claim?`🎁 تم صرف الهدية لـ ${data.name}`:`✅ ${data.name}: ${data.stamps}/${data.needed}`;thud();buzz(50);
+ if(!claim&&data.stamps>=data.needed){win();confetti(100,'#fbbf24');r.textContent+=' — كمّل! اصرف له الهدية 🎉'}if(claim){win();confetti(160)}
+ const dc=$('#dCard');dc.classList.remove('shake');void dc.offsetWidth;dc.classList.add('shake');load()}
+$('#bs').onclick=()=>act(false);$('#bg').onclick=()=>act(true);$('#pn').onkeydown=e=>{if(e.key==='Enter')act(false)};
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(joinUrl());toast('✅ اننسخ الرابط')}catch(e){$('#lk').select()}};
+$('#pr').onclick=()=>{$('#pa1').textContent=shop.name;$('#pa2').textContent=shop.reward+' بعد '+shop.stamps_needed+' زيارات';qrInto($('#pq'),joinUrl(),8);$('#pq').style.width='360px';$('#pq').style.margin='0 auto';setTimeout(()=>print(),150)};
+
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')show('vAuth')});
+boot();
+</script>
+</body>
+</html>
