@@ -546,6 +546,19 @@ body::before{background:radial-gradient(32vmax 32vmax at 18% 12%,rgba(109,92,255
 .ctov{position:fixed;inset:0;z-index:90;background:rgba(10,15,40,.6);display:grid;place-items:center;padding:16px}.ctmd{max-width:640px;width:100%;max-height:86vh;overflow:auto}
 .oprun{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--soft)}.oprun code{font-size:12.5px;word-break:break-all;direction:ltr;text-align:left}.oprun pre{max-height:240px;overflow:auto;font-size:12px;direction:ltr;text-align:left;white-space:pre-wrap;margin:8px 0 0}
 .opschat{max-height:480px;overflow:auto;display:grid;gap:10px}.opb{padding:10px 14px;border-radius:14px;max-width:94%;line-height:1.8}.opb.u{background:var(--ac);color:#fff;margin-inline-start:auto}.opb.a{background:var(--soft)}
+.secg{--p:0;--c:var(--ok);width:104px;height:104px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--bg2) 0);display:grid;place-items:center;position:relative;flex:none}
+.secg::before{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff}
+.secg b{position:relative;font-size:26px}
+.secp .row2{display:flex;align-items:center;gap:10px}.secp .sp{flex:1}
+.secp .secmono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
+.secp .secmini{width:100%;border-collapse:collapse}.secp .secmini td{padding:5px 8px;border-bottom:1px solid var(--bd);font-size:13.5px}
+.secp .secact{white-space:nowrap}.secp .secact .btn{margin:2px 3px}
+.secp .secc h3{margin:0 0 10px}
+.secp .chip.pk{cursor:pointer}.secp .chip.pk.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.secp .stat{text-decoration:none;color:inherit}.secp a.stat:hover{border-color:var(--ac)}
+.secp .tw{overflow-x:auto}
+.secp input,.secp select{max-width:100%}
+@media print{.secrep,.secrep *{visibility:visible}.secrep{position:absolute;inset:0;max-width:none!important;margin:0!important;padding:14mm!important;border:0!important;box-shadow:none!important}.secnoprint{display:none!important}}
 </style>
 </head>
 <body>
@@ -737,6 +750,7 @@ not_open:'This request is no longer open',price_pending:'The price is not confir
 Object.assign(T.ar,{sup_t:'مساعد الدعم الذكي',sup_d:'يفحص مواقعك فوراً (النشر، العقد، الدفع، النطاقات، التعديلات) ويشرح المشكلة وحلها بضغطة. وإن احتجت موظفاً يحوّل المحادثة كتذكرة.',sup_ph:'صف المشكلة… مثلاً: لماذا لا يظهر موقعي؟',sup_ex1:'لماذا لا يُنشر موقعي؟',sup_ex2:'موقعي لا يفتح',sup_ex3:'متى يُطبَّق تعديلي؟',sup_checking:'نفحص مواقعك…',sup_clear:'محادثة جديدة',sup_a_republish:'أعد النشر الآن',sup_a_open_contract:'افتح العقد',sup_a_open_edits:'افتح التعديلات',sup_a_open_domains:'افتح النطاقات',sup_a_open_items:'الأصناف والصور',sup_a_open_site:'افتح الموقع',sup_a_human:'حوّلني لموظف',sup_pub_ok:'تم النشر بنجاح',sup_ticket_subj:'طلب دعم من المساعد الذكي'});
 Object.assign(T.en,{sup_t:'Smart support assistant',sup_d:'Checks your sites instantly (publishing, contract, payment, domains, edits) and explains the problem and its one-click fix. If you need a person it turns the chat into a ticket.',sup_ph:'Describe the problem… e.g. why is my site not showing?',sup_ex1:'Why is my site not published?',sup_ex2:'My site does not open',sup_ex3:'When is my edit applied?',sup_checking:'Checking your sites…',sup_clear:'New chat',sup_a_republish:'Re-publish now',sup_a_open_contract:'Open the contract',sup_a_open_edits:'Open edits',sup_a_open_domains:'Open domains',sup_a_open_items:'Items & images',sup_a_open_site:'Open the site',sup_a_human:'Talk to a person',sup_pub_ok:'Published successfully',sup_ticket_subj:'Support request from the smart assistant'});
 Object.assign(T.en,{slow:'The connection is slow or stalled.',retry:'Try again',resetsession:'Clear session and reload',timeout:'Request timed out, please try again',network:'Could not reach the network',session_timeout:'Session is slow, please retry',not_signed_in:'Please sign in first',verify_failed:'Could not verify the publish',bo_tpl_note:'Published with a basic design because the AI was unavailable'});
+Object.assign(T.ar,{"role_security_admin":"مسؤول الأمان","role_auditor":"مدقق (قراءة فقط)","sec_center":"مركز الأمان","sec_panel":"الأمان","sec_panel_d":"لوحة الأمان لهذا الحساب","sec_idle_out":"أُغلقت الجلسة لعدم النشاط (30 دقيقة)"});Object.assign(T.en,{"role_security_admin":"Security Admin","role_auditor":"Auditor (read-only)","sec_center":"Security Center","sec_panel":"Security","sec_panel_d":"Security panel for this account","sec_idle_out":"Signed out after 30 minutes of inactivity"});
 let L=localStorage.getItem('lang')||'ar';
 const t=k=>T[L][k]??k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -745,7 +759,7 @@ const safeUrl=u=>{u=String(u??'').trim();const m=/^([a-z][a-z0-9+.-]*):/i.exec(u
 /* أجزاء التطبيق التي تُحمَّل عند الحاجة: في هذا الملف كل شيء محمَّل أصلاً؛ نسخة البناء (scripts/build.mjs) تعرّف __ibkNeed */
 const ibkNeed=(...n)=>window.__ibkNeed?window.__ibkNeed(...n.filter(Boolean)).catch(()=>{}):Promise.resolve();
 const $=s=>document.querySelector(s);
-const ROLES=['customer','super_admin','admin','technical_manager','developer','ai_supervisor','support_manager','support_agent','billing_manager','content_manager','marketing_manager'];
+const ROLES=['customer','super_admin','admin','technical_manager','developer','ai_supervisor','support_manager','support_agent','billing_manager','content_manager','marketing_manager','security_admin','auditor'];
 const STAFF_ADMIN=['super_admin','admin'];
 let me=null,prof=null;
 
@@ -761,10 +775,37 @@ async function loadMe(){
     const {data}=await withTimeout(sb.auth.getSession(),10000,'session');me=data.session?.user||null;prof=null;
     if(me){const r=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=r.data}
   }catch(e){/* جلسة بطيئة: نكمل كزائر ولا نعلّق الصفحة */}
-  if(me)ibkNeed('dash',isAdm()&&'admin');   // نبدأ تحميل لوحة العميل/الإدارة مبكراً (بلا انتظار)
+  if(me){ibkNeed('dash',(isAdm()||isSec())&&'admin');idleGuard()}   // نبدأ تحميل لوحة العميل/الإدارة مبكراً (بلا انتظار)
 }
 const isAdm=()=>prof&&STAFF_ADMIN.includes(prof.role);
 const isSuper=()=>prof&&prof.role==='super_admin';
+/* الأمان: المالك ومسؤول الأمان والمدقق يرون «مركز الأمان»؛ الصلاحية الفعلية تفرضها قاعدة البيانات (sec_read/sec_write) لا هذه الدالة */
+const isSec=()=>!!prof&&prof.status==='active'&&['super_admin','security_admin','auditor'].includes(prof.role);
+const admHome=()=>isAdm()?'#/admin':'#/admin/security';
+
+/* الأمان على جهة المتصفح: (1) بلاغ دخول فاشل — البريد يُرسَل مُجزَّأً (SHA-256) فلا يُخزَّن عنوان أحد؛ الخادم يحدد الخطورة ويعدّ المحاولات
+   (2) إغلاق جلسة الإدارة تلقائياً بعد 30 دقيقة بلا نشاط (يشمل كل التبويبات عبر localStorage) */
+async function secFailedLogin(email){
+  try{
+    const e=String(email||'').trim().toLowerCase();let hex;
+    if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e));hex=[...new Uint8Array(h)].map(v=>v.toString(16).padStart(2,'0')).join('').slice(0,16)}
+    else{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<e.length;i++){const c=e.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}   // صفحة غير آمنة (بلا crypto.subtle): تجزئة بسيطة تكفي لعدّ العناوين المختلفة
+      a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);hex=(b>>>0).toString(16).padStart(8,'0')+(a>>>0).toString(16).padStart(8,'0')}
+    await sb.rpc('sec_report',{p_kind:'auth.failed',p_path:'/login',p_detail:{email_hash:hex}})
+  }catch(e){/* البلاغ اختياري: لا يؤثر على الدخول */}
+}
+let IDLE_ON=false;
+function idleGuard(){
+  if(IDLE_ON)return;IDLE_ON=true;
+  const LIM=30*60e3,KEY='ibk-act';let last=0;
+  const bump=()=>{const n=Date.now();if(n-last<15e3)return;last=n;try{localStorage.setItem(KEY,String(n))}catch(e){}};
+  ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,bump,{passive:true}));bump();
+  setInterval(async()=>{
+    if(!me||!prof||prof.role==='customer')return;
+    let at=0;try{at=+localStorage.getItem(KEY)||0}catch(e){}
+    if(at&&Date.now()-at>LIM){try{await sb.auth.signOut()}catch(e){}me=prof=null;toast(t('sec_idle_out'),1);location.hash='#/login';render()}
+  },60e3);
+}
 
 function chrome(){
   document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
@@ -772,9 +813,9 @@ function chrome(){
   const h=location.hash||'#/';
   $('#links').innerHTML=[['#/',t('home')],['#/pricing',t('pricing')],['#/apps',t('apps')]].map(([a,n])=>`<a href="${a}" class="${h===a?'on':''}">${n}</a>`).join('');
   $('#mbtn').innerHTML=ic('menu');
-  $('#pubdr').innerHTML=drawer([['#/',t('home')],['#/pricing',t('pricing')],['#/apps',t('apps')],...(me?[['#/app',t('dash')],...(isAdm()?[['#/admin',t('admin')]]:[])]:[['#/login',t('login')],['#/signup',t('signup')]])],h,null,true);
+  $('#pubdr').innerHTML=drawer([['#/',t('home')],['#/pricing',t('pricing')],['#/apps',t('apps')],...(me?[['#/app',t('dash')],...((isAdm()||isSec())?[[admHome(),t('admin')]]:[])]:[['#/login',t('login')],['#/signup',t('signup')]])],h,null,true);
   $('#pubbtm').innerHTML=bottomTabs([['#/',t('home'),'home'],['#/pricing',t('pricing'),'price'],['#/apps',t('apps'),'phone'],me?['#/app',t('dash'),'grid']:['#/login',t('login'),'login']],h,false);
-  $('#auth').innerHTML=me?`<a class="btn s sm" href="#/app">${t('dash')}</a> ${isAdm()?`<a class="btn s sm" href="#/admin">${t('admin')}</a>`:''} <button class="btn s sm" data-act="logout">${t('logout')}</button>`
+  $('#auth').innerHTML=me?`<a class="btn s sm" href="#/app">${t('dash')}</a> ${(isAdm()||isSec())?`<a class="btn s sm" href="${admHome()}">${t('admin')}</a>`:''} <button class="btn s sm" data-act="logout">${t('logout')}</button>`
     :`<a class="btn p sm" href="#/login">${t('login')}</a>`;
   $('nav .logo').innerHTML=LOGO+'<span>ابتكار<small>IBTIKAR</small></span>';
   $('#foot').innerHTML=`<div class="fcols"><div><b>ابتكار IBTIKAR</b>${t('svcD')}</div><div><b>${t('colSite')}</b><a href="#/">${t('home')}</a><a href="#/pricing">${t('pricing')}</a><a href="#/apps">${t('apps')}</a></div><div><b>${t('colAcc')}</b><a href="#/login">${t('login')}</a><a href="#/signup">${t('signup')}</a></div></div><p style="margin-top:22px">© ${new Date().getFullYear()} ابتكار IBTIKAR — ${t('rights')}</p>`;
@@ -971,7 +1012,8 @@ ICP.eye='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 
 const ICH={'#/app/apps':'phone','#/admin/apps':'phone','#/':'home','#/pricing':'price','#/apps':'phone','#/login':'login','#/signup':'plus','#/app':'grid','#/app/sites':'globe','#/app/new':'plus','#/app/analytics':'chart','#/app/requests':'list','#/app/support':'chat','#/app/notes':'bell','#/app/billing':'card','#/app/contracts':'card','#/app/settings':'gear','#/admin':'grid','#/admin/analytics':'chart','#/admin/users':'users','#/admin/sites':'globe','#/admin/requests':'list','#/admin/tickets':'chat','#/admin/invoices':'card','#/admin/contracts':'card','#/admin/banners':'flag','#/admin/plans':'price','#/admin/servers':'server','#/admin/monitor':'pulse','#/admin/engine':'bolt','#/admin/audit':'list','#/admin/settings':'gear','#/admin/prompts':'list'};
 const DAY=864e5;let ST={},UNREAD=0;
 const LOGO=`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M3 3 33 3 24 13 3 13Z" fill="var(--ac)"/><path d="M3 16 25 16 16 26 3 26Z" fill="var(--ac)"/><path d="M3 29 19 29 10 39 3 39Z" fill="var(--ac)" opacity=".82"/></svg>`;
-ICP.arrow='M5 12h14M13 6l6 6-6 6';
+ICP.arrow='M5 12h14M13 6l6 6-6 6';ICP.shield='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4';
+Object.assign(ICH,{'#/admin/security':'shield','#/admin/security/threats':'bolt','#/admin/security/scanner':'pulse','#/admin/security/code':'list','#/admin/security/firewall':'shield','#/admin/security/access':'users','#/admin/security/api':'server','#/admin/security/database':'server','#/admin/security/backup':'card','#/admin/security/incident':'bell','#/admin/security/isolation':'globe','#/admin/security/audit':'list','#/admin/security/reports':'chart','#/admin/security/settings':'gear'});
 const ic=n=>`<svg viewBox="0 0 24 24" class="ics"><path d="${ICP[n]}"/></svg>`;
 let SHEET_EXTRA=null;
 const TYPE4=[['company','🏢'],['services','🛠️'],['store','🛍️'],['landing','✨'],['restaurant','🍽️']];
@@ -1316,7 +1358,7 @@ async function vApp0(sub){
 }
 
 /* ---------- admin ---------- */
-const SIDE_A=()=>[['#/admin',t('dashT')],['#/admin/analytics',t('navAnalytics')],['#/admin/users',t('users')],['#/admin/sites',t('allsites')],['#/admin/apps',t('apps')],['#/admin/requests',t('requests')],['#/admin/tickets',t('tickets')],['#/admin/invoices',t('invs')],['#/admin/contracts',t('contracts')],['#/admin/payments',t('ct_pay_title')],['#/admin/ops',t('ops_title')],['#/admin/banners',t('banners')],['#/admin/plans',t('plans')],['#/admin/pricing','التسعير'],['#/admin/servers',t('servers')],['#/admin/monitor',t('monitor')],['#/admin/engine',t('engine')],['#/admin/prompts',t('prompts')],['#/admin/settings',t('settingsT')],['#/admin/audit',t('audit')]].filter(x=>isSuper()||!['#/admin/plans','#/admin/pricing','#/admin/engine','#/admin/settings','#/admin/prompts','#/admin/ops'].includes(x[0]));
+const SIDE_A=()=>[['#/admin',t('dashT')],['#/admin/analytics',t('navAnalytics')],['#/admin/users',t('users')],['#/admin/sites',t('allsites')],['#/admin/apps',t('apps')],['#/admin/requests',t('requests')],['#/admin/tickets',t('tickets')],['#/admin/invoices',t('invs')],['#/admin/contracts',t('contracts')],['#/admin/payments',t('ct_pay_title')],['#/admin/ops',t('ops_title')],['#/admin/banners',t('banners')],['#/admin/plans',t('plans')],['#/admin/pricing','التسعير'],['#/admin/servers',t('servers')],['#/admin/monitor',t('monitor')],['#/admin/engine',t('engine')],['#/admin/prompts',t('prompts')],['#/admin/settings',t('settingsT')],['#/admin/security',t('sec_center')],['#/admin/audit',t('audit')]].filter(x=>isSuper()||!['#/admin/security','#/admin/plans','#/admin/pricing','#/admin/engine','#/admin/settings','#/admin/prompts','#/admin/ops'].includes(x[0]));
 const tbl=(h,rows)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${h.length}" style="text-align:center;color:var(--tx2)">—</td></tr>`}</tbody></table></div>`;
 
 async function vAdmin0(sub){
@@ -1335,11 +1377,11 @@ async function vAdmin0(sub){
     <td><select data-chg="role" ${isSuper()?'':'disabled title="'+t('superonly')+'"'} data-id="${p.id}">${ROLES.map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select></td>
     <td><span class="chip ${p.status==='active'?'ok':'er'}">${p.status}</span></td>
     <td>${p.role==='super_admin'?`<span class="chip ok">${t('apps_enabled')}</span>`:`<label class="apsw"><input type="checkbox" data-chg="appsacc" data-id="${p.id}" ${p.apps_access?'checked':''} ${isSuper()?'':'disabled title="'+t('superonly')+'"'}> ${t('apps_enabled')}</label>`}</td>
-    <td><button class="btn s sm" data-act="ustatus" data-id="${p.id}" data-to="${p.status==='active'?'suspended':'active'}">${p.status==='active'?t('suspend'):t('activate')}</button></td></tr>`));
+    <td><a class="btn s sm" href="#/admin/security/user/${p.id}" title="${t('sec_panel_d')}">${ic('shield')} ${t('sec_panel')}</a> <button class="btn s sm" data-act="ustatus" data-id="${p.id}" data-to="${p.status==='active'?'suspended':'active'}">${p.status==='active'?t('suspend'):t('activate')}</button></td></tr>`));
   }
   if(sub==='sites'){
     const {data}=await sb.from('websites').select('*,profiles(full_name)').order('created_at',{ascending:false}).limit(200);
-    body=tbl([t('sname'),t('name'),t('status'),t('when')],(data||[]).map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(w.profiles?.full_name)}</td><td>${stChip(w.status)}</td><td>${fmtD(w.updated_at)}</td></tr>`));
+    body=tbl([t('sname'),t('name'),t('status'),t('when'),''],(data||[]).map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(w.profiles?.full_name)}</td><td>${stChip(w.status)}</td><td>${fmtD(w.updated_at)}</td><td>${w.owner_id?`<a class="btn s sm" href="#/admin/security/user/${w.owner_id}">${ic('shield')} ${t('sec_panel')}</a>`:''}</td></tr>`));
   }
   if(sub==='banners'){
     const {data}=await sb.from('banners').select('*').order('sort');
@@ -1450,7 +1492,7 @@ async function vSite(id,tab){
   let adminBanner='';
   if(asAdmin){
     const {data:op}=await sb.from('profiles').select('full_name').eq('id',w.owner_id).maybeSingle();
-    adminBanner=`<div class="card" style="margin-bottom:14px;border-color:var(--ac);display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>${t('admin_viewing')}<b>${esc(w.name)}${op?.full_name?' — '+esc(op.full_name):''}</b>${t('admin_viewing_s')}</span><span class="sp"></span><a class="btn s sm" href="#/admin/sites">${t('admin_back')}</a></div>`;
+    adminBanner=`<div class="card" style="margin-bottom:14px;border-color:var(--ac);display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>${t('admin_viewing')}<b>${esc(w.name)}${op?.full_name?' — '+esc(op.full_name):''}</b>${t('admin_viewing_s')}</span><span class="sp"></span>${w.owner_id?`<a class="btn s sm" href="#/admin/security/user/${w.owner_id}">${ic('shield')} ${t('sec_panel')}</a>`:''}<a class="btn s sm" href="#/admin/sites">${t('admin_back')}</a></div>`;
   }
   const html=w.config?.html||'',sdv=readSD(html),isSvc=w.site_type==='services'||!!(sdv&&(sdv.book||sdv.quote)),tabs=['overview','items',isSvc?'bookings':'orders','requests','details','analytics','versions','domains'];
   const TI={overview:'globe',items:'shop',orders:'card',bookings:'card',details:'list',analytics:'chart',versions:'pulse',requests:'bolt',chat:'chat',domains:'server'};SHEET_EXTRA={title:w.name,cur:'#/app/site/'+id+'/'+tab,items:tabs.map(x=>['#/app/site/'+id+'/'+x,t('tab_'+x),TI[x]])};
@@ -2416,6 +2458,8 @@ async function supportBlock(){
   <h3 style="margin:24px 0 10px">${t('help_reqs')}</h3>${tbl([t('help_code'),t('when'),''],(h||[]).map(x=>`<tr><td dir="ltr" style="text-align:start;font-weight:700;letter-spacing:.1em">${esc(x.code)}</td><td>${fmtD(x.created_at)}</td><td>${x.handled?`<span class="chip ok">${t('help_done')}</span>`:`<button class="btn s sm" data-act="helpdone" data-id="${x.id}">${t('help_mark')}</button>`}</td></tr>`))}`;
 }
 async function vAdmin(sub){
+  if(me&&/^security(\/|$)/.test(sub||''))return vASec((sub||'').replace(/^security\/?/,''));
+  if(me&&!isAdm()&&isSec())return vASec('');
   if(!me||!isAdm())return vAdmin0(sub);
   const S=SIDE_A();
   if(!sub)return vADash();
@@ -2463,6 +2507,341 @@ async function vAdmin(sub){
   if(sub==='ops')return vAOps();
   return vAdmin0(sub);
 }
+/* ===== مركز قيادة الأمان (Super Admin / Security Admin / Auditor) + لوحة الأمان لكل عميل =====
+   كل رقم هنا تحسبه دوال القاعدة sec_* وتتحقق فيها من الصلاحية على الخادم؛ الواجهة عرض فقط ولا تفرض شيئاً بنفسها. */
+/* نصوص مركز الأمان تُحمَّل مع جزء الإدارة فقط (لا يدفع الزائر ثمنها) */
+const SEC_I18N={ar:{"sec_s_overview":"نظرة عامة","sec_s_threats":"التهديدات الحية","sec_s_scanner":"فاحص الثغرات","sec_s_code":"مدقق الكود","sec_s_firewall":"جدار الحماية","sec_s_access":"التحكم بالوصول","sec_s_api":"أمان الـ API","sec_s_database":"أمان قاعدة البيانات","sec_s_backup":"النسخ الاحتياطي","sec_s_incident":"الاستجابة للحوادث","sec_s_isolation":"عزل المواقع","sec_s_audit":"سجل التدقيق","sec_s_reports":"التقارير","sec_s_settings":"الإعدادات","sec_d_overview":"مستوى المخاطر الحالي محسوب من بيانات حقيقية في قاعدة البيانات: أحداث مفتوحة، ثغرات، آخر نسخة موثقة.","sec_d_threats":"كل حدث أمني مسجّل (دخول فاشل، محاولات جدار الحماية، كشف التسلل). يتحدّث تلقائياً كل 20 ثانية.","sec_d_scanner":"فحص قاعدة البيانات (RLS، الصلاحيات، الدوال) واستيراد نتائج Trivy / npm audit / OSV / ZAP.","sec_d_code":"فحص ثابت للصفحات المنشورة بحثاً عن مفاتيح مكشوفة وأنماط خطرة. للقراءة فقط: لا يعدّل أي ملف.","sec_d_firewall":"قواعد الجدار على حافة Cloudflare، الهجمات المرصودة، قائمة حظر الـ IP.","sec_d_access":"الأدوار، المصادقة الثنائية، الجلسات، وآخر تغييرات الصلاحيات.","sec_d_api":"ما الذي يستطيع الزائر المجهول الوصول إليه فعلاً، وحدود الاستخدام لكل خدمة.","sec_d_database":"مصفوفة RLS والصلاحيات لكل جدول، مقاسة من كتالوج PostgreSQL.","sec_d_backup":"نسخ مشفّرة ومفحوصة: لا تُعدّ ناجحة إلا بعد فك التشفير ومطابقة البصمة واختبار استعادة.","sec_d_incident":"إجراءات الاستجابة: اقتراح ← موافقة ← تنفيذ ← تراجع. الإجراءات الحرجة تحتاج المالك.","sec_d_isolation":"إيقاف أو عزل موقع واحد دون التأثير على بقية العملاء.","sec_d_audit":"من فعل ماذا ومتى: تغييرات الأدوار والصلاحيات والنسخ والإعدادات.","sec_d_reports":"تقرير أمني قابل للطباعة (PDF) والتصدير (CSV) من بيانات حقيقية.","sec_d_settings":"اشتراط التحقق بخطوتين، قائمة IP المسموحة، مفاتيح الربط، والمهام المجدولة.","sec_now":"الآن","sec_min":"د","sec_hr":"س","sec_day":"يوم","sec_sev":"الخطورة","sec_sev_critical":"حرج","sec_sev_high":"عالٍ","sec_sev_medium":"متوسط","sec_sev_low":"منخفض","sec_sev_info":"معلومة","sec_st_open":"مفتوح","sec_st_investigating":"قيد التحقيق","sec_st_handled":"تمت المعالجة","sec_st_false_positive":"إنذار كاذب","sec_st_fixed":"تم الإصلاح","sec_st_accepted":"مقبول","sec_st_proposed":"بانتظار الموافقة","sec_st_approved":"موافق عليه","sec_st_executed":"نُفّذ","sec_st_rejected":"مرفوض","sec_st_failed":"فشل","sec_st_rolled_back":"تم التراجع","sec_st_ok":"سليم","sec_st_running":"قيد التنفيذ","sec_st_active":"فعّال","sec_lvl_low":"منخفض","sec_lvl_medium":"متوسط","sec_lvl_high":"عالٍ","sec_lvl_critical":"حرج","sec_risk":"مستوى المخاطر","sec_risk_note":"الدرجة من 100: أقل = أفضل. تقدير مبني على ما تم قياسه فقط، وليست ضماناً بعدم الاختراق.","sec_no_reasons":"لا توجد عناصر مفتوحة ترفع المخاطر","sec_run_scan":"فحص قاعدة البيانات الآن","sec_run_sites":"فحص المواقع المنشورة","sec_backup_now":"نسخة احتياطية الآن","sec_k_ev24":"أحداث (24 ساعة)","sec_k_fail":"دخول فاشل (24 ساعة)","sec_k_waf":"حجب الجدار (24 ساعة)","sec_k_find":"ثغرات مفتوحة","sec_k_blocks":"عناوين محظورة","sec_k_appr":"بانتظار الموافقة","sec_k_quar":"مواقع معزولة","sec_k_down":"مواقع متوقفة الآن","sec_posture":"الوضع الحالي","sec_p_rls":"جداول بحماية RLS","sec_p_backup":"آخر نسخة موثّقة","sec_p_scan":"آخر فحص","sec_p_uptime":"التوفّر (24 ساعة)","sec_p_users":"المستخدمون","sec_p_priv":"بصلاحيات عليا","sec_p_susp":"موقوفون","sec_p_find":"الثغرات المفتوحة","sec_restore_ok":"اختبار الاستعادة نجح","sec_none":"لا يوجد","sec_hot":"أحداث تحتاج انتباهاً","sec_none_open":"لا أحداث مفتوحة بخطورة متوسطة أو أعلى","sec_pending":"إجراءات بانتظار موافقة المالك","sec_event":"الحدث","sec_unverified":"غير موثّق المصدر","sec_block":"حظر IP","sec_all":"الكل","sec_live":"مباشر","sec_threats_note":"الأحداث القادمة من المتصفح غير موثّقة المصدر (قد يرسلها أي أحد)، ولذلك لا يُحظر أي IP تلقائياً إلا بدليل موثّق من الخادم أو الجدار.","sec_rule":"القاعدة","sec_object":"الكائن","sec_detail":"التفاصيل","sec_kind":"النوع","sec_source":"المصدر","sec_summary":"الملخص","sec_scans":"آخر عمليات الفحص","sec_findings":"الثغرات","sec_import":"استيراد نتائج فاحص خارجي (SARIF / JSON)","sec_import_d":"شغّل الفاحص على جهازك أو في GitHub Actions ثم ارفع ملف SARIF هنا. نتائج Semgrep وGitleaks تظهر في «مدقق الكود».","sec_import_go":"استيراد","sec_scanner_note":"الفحص الداخلي يعمل تلقائياً كل ليلة. الفاحصات الثقيلة (ZAP، Trivy…) تعمل خارج الخادم وتُستورد نتائجها.","sec_code_d":"يفحص الصفحات المنشورة بقواعد ثابتة ويبلّغ فقط، لا يُصلح ولا يعدّل أي ملف إنتاج:","sec_code_nofix":"الإصلاح يتم يدوياً من صاحب الموقع أو الدعم بعد المراجعة.","sec_waf_rules":"قواعد جدار الحماية","sec_waf_r_traversal":"تجاوز المسارات ../","sec_waf_r_probe":"مسارات حساسة (.env، .git، wp-admin…)","sec_waf_r_sqli":"حقن SQL في الرابط","sec_waf_r_xss":"XSS في الرابط","sec_waf_r_ssrf":"SSRF / عناوين داخلية","sec_waf_r_cmd":"حقن أوامر","sec_waf_r_len":"رابط طويل جداً","sec_waf_r_rate":"تجاوز حد الطلبات لكل IP","sec_hits":"المرات","sec_top_ips":"أكثر العناوين","sec_top_paths":"أكثر المسارات","sec_blocks":"قائمة الحظر","sec_active":"فعّال","sec_minutes":"دقائق","sec_reason":"السبب","sec_expires":"ينتهي","sec_auto":"تلقائي","sec_unblock":"رفع الحظر","sec_blocked":"تم الحظر","sec_unblocked":"رُفع الحظر","sec_nokey":"مفتاح الربط بين الجدار وقاعدة البيانات غير مضبوط: الجدار يحجب لكن لا يُوثَّق بلاغه ولا يطبّق قائمة الحظر. اضبطه من «الإعدادات».","sec_fw_note":"الجدار يفحص المسار والاستعلام فقط على حافة المواقع المنشورة؛ طلبات Supabase API لا تمر به وتحميها RLS وحدود الاستخدام. يعمل بوضع fail-open: عطل الجدار لا يُسقط الموقع.","sec_my":"حسابي","sec_mfa":"التحقق بخطوتين","sec_mfa_on":"مفعّل","sec_mfa_off":"غير مفعّل","sec_mfa_enroll":"تفعيل التحقق بخطوتين","sec_mfa_scan":"امسح الرمز بتطبيق المصادقة (Google Authenticator / Authy) ثم أدخل الرمز المكوّن من 6 أرقام.","sec_verify_code":"تحقق","sec_code_bad":"أدخل رمزاً من 6 أرقام","sec_mfa_done":"تم التحقق بخطوتين","sec_logout_all":"تسجيل الخروج من كل الأجهزة","sec_logout_all_q":"تسجيل الخروج من كل الأجهزة؟","sec_idle_note":"حسابات الإدارة تُغلق تلقائياً بعد 30 دقيقة من عدم النشاط. مفاتيح Passkeys غير مدعومة في نظام الدخول الحالي (التطبيق يدعم TOTP).","sec_matrix":"مصفوفة الصلاحيات الأمنية","sec_m_read":"عرض","sec_m_write":"إدارة","sec_m_crit":"إجراءات حرجة","sec_m_export":"تصدير النسخ","sec_m_roles":"تغيير الأدوار","sec_matrix_note":"الأدوار الأخرى (الدعم، الفوترة…) لا ترى هذا المركز إطلاقاً. التنفيذ الفعلي يفرضه قاعدة البيانات لا الواجهة.","sec_staff":"فريق الإدارة","sec_required":"إلزامي","sec_optional":"اختياري","sec_last_in":"آخر دخول","sec_sessions":"الجلسات","sec_recent_changes":"آخر تغييرات الصلاحيات","sec_anon_fn":"دوال متاحة للزائر المجهول","sec_anon_fn_d":"هذه هي كل الدوال التي يمكن لأي شخص بلا حساب استدعاؤها. كل واحدة مقيّدة بحدود استخدام داخلها.","sec_anon_tb":"جداول يصل إليها الزائر المجهول","sec_none_anon":"لا جدول متاح للزائر المجهول","sec_table":"الجدول","sec_priv":"الصلاحيات","sec_definer":"دوال SECURITY DEFINER","sec_definer_d":"دالة مرتفعة الصلاحية يستدعيها المستخدمون؛ كلٌّ منها يتحقق من الهوية داخلياً وتُفحص ليلاً.","sec_edge":"الدوال الطرفية (Edge Functions)","sec_auth":"المصادقة","sec_protect":"الحماية","sec_auth_public":"عامة","sec_auth_jwt":"تسجيل دخول","sec_auth_super":"المالك فقط","sec_fn_bk":"حد حجوزات لكل IP ولكل موقع، تحقق من المدخلات، لا تُرجع بيانات الآخرين","sec_fn_od":"حد طلبات لكل IP، تحقق من المنتجات والأسعار من الخادم","sec_fn_tr":"حد تتبّع لكل IP، يرجع الحالة فقط برمز التتبع","sec_fn_ai":"حصص استخدام لكل خطة، JWT إلزامي","sec_fn_cc":"JWT إلزامي، حد استخدام، تحقق من الملكية","sec_fn_op":"المالك فقط، حد استخدام، سجل لكل أمر","sec_7d":"آخر 7 أيام","sec_k_auth":"دخول","sec_k_client":"المتصفح","sec_k_app":"التطبيق","sec_api_note":"الأرقام مجمّعة من سجل الأحداث. غياب الأحداث لا يعني غياب الهجمات، بل أنها لم تُرصد.","sec_anon_write":"جداول تقبل كتابة مجهولة","sec_matrix_db":"مصفوفة الجداول","sec_policies":"السياسات","sec_rows":"الصفوف","sec_db_note":"الصفوف تقدير من إحصاءات PostgreSQL. الفحص الليلي يتحقق أن كل جدول RLS مفعّل وأن الزائر المجهول لا يملك كتابة.","sec_backup":"نسخة احتياطية","sec_last_ok":"آخر نسخة موثّقة","sec_schedule":"الجدول","sec_verify_last":"أعد التحقق من آخر نسخة","sec_export":"تنزيل نسخة مشفّرة","sec_key":"مفتاح فك التشفير","sec_trigger":"السبب","sec_tables":"جداول","sec_size":"الحجم","sec_verified":"موثّقة","sec_restore_test":"اختبار استعادة","sec_dur":"المدة","sec_working":"جارٍ العمل…","sec_bk_ok":"تم وتم التحقق","sec_backup_q":"إنشاء نسخة احتياطية الآن والتحقق منها؟","sec_export_q":"تنزيل نسخة مشفّرة؟ تُسجَّل العملية في سجل التدقيق.","sec_export_done":"تم التنزيل","sec_key_q":"إظهار مفتاح فك التشفير؟ تُسجَّل العملية. احفظه بعيداً عن النسخة.","sec_key_d":"أي شخص يملك النسخة والمفتاح معاً يستطيع قراءة البيانات. احتفظ بكل منهما في مكان مختلف.","sec_bk_how":"كيف تعمل النسخ وما حدودها","sec_bk_1":"كل جدول يُشفَّر (AES-256) ويُحسب له SHA-256؛ لا تُحسب النسخة ناجحة إلا بعد فك التشفير ومطابقة البصمة والصفوف واستعادة تجريبية في جدول مؤقت.","sec_bk_2":"النسخة داخل مشروع Supabase نفسه: لا تحميك من فقدان المشروع كاملاً. نزّل النسخة المشفّرة والمفتاح واحفظهما خارجه.","sec_bk_3":"لا تشمل ملفات التخزين (الصور المرفوعة) ولا حسابات الدخول (auth.users).","sec_bk_4":"تعمل تلقائياً كل ليلة 02:30 UTC، ويُنبَّه المالك إن فشلت أو تأخرت.","sec_propose":"اقتراح إجراء استجابة","sec_act_block_ip":"حظر IP","sec_act_suspend_site":"إيقاف الموقع","sec_act_quarantine_site":"عزل الموقع","sec_act_lock_user":"قفل المستخدم","sec_act_revoke_sessions":"إنهاء الجلسات","sec_target_ph":"الهدف: IP أو معرّف الموقع أو المستخدم","sec_propose_go":"اقتراح","sec_propose_note":"إيقاف أو عزل موقع وقفل مستخدم تحتاج موافقة المالك. لا يُحظر حساب المالك أبداً، ولا يتأثر عميل آخر بإجراء على موقع واحد.","sec_proposed":"تم الاقتراح — بانتظار الموافقة","sec_executed":"نُفّذ","sec_exec_now_q":"أنت المالك: تنفيذ الإجراء الآن؟ (إلغاء = يبقى مقترحاً)","sec_actions":"الإجراءات","sec_action":"الإجراء","sec_target":"الهدف","sec_result":"النتيجة","sec_approve":"موافقة","sec_reject":"رفض","sec_rollback":"تراجع","sec_approve_q":"الموافقة على الإجراء وتنفيذه الآن؟","sec_rollback_q":"التراجع عن هذا الإجراء؟","sec_note_q":"ملاحظة (اختياري)","sec_reason_q":"سبب الإجراء (إلزامي)","sec_minutes_q":"مدة الحظر بالدقائق","sec_quarantine":"نسخ المواقع المعزولة","sec_ir_note":"كل إجراء يُسجَّل بالأدلة ويمكن التراجع عنه. لا يُحظر شيء بإشارة ضعيفة واحدة، ولا تُوقف المنصة كلها بسبب موقع واحد.","sec_iso_d":"عزل موقع يوقف نشره ويحفظ نسخة منه للتحقيق ويمكن استعادته؛ بقية العملاء لا يتأثرون.","sec_events7":"أحداث (7 أيام)","sec_quar":"معزول","sec_admin_log":"تغييرات الإدارة","sec_csv":"تصدير CSV","sec_platform_log":"سجل المنصة","sec_audit_note":"سجل التغييرات الأمنية لا يُعدَّل ولا يُحذف من الواجهة. تُنظَّف الأحداث القديمة تلقائياً بعد فترة الاحتفاظ.","sec_gen":"إنشاء التقرير","sec_print":"طباعة / PDF","sec_csv_ev":"الأحداث CSV","sec_csv_fi":"الثغرات CSV","sec_csv_ac":"الإجراءات CSV","sec_rep_empty":"اختر المدة ثم «إنشاء التقرير».","sec_rep_title":"تقرير الأمان","sec_rep_events":"الأحداث حسب الخطورة","sec_rep_disclaimer":"هذا التقرير يعرض ما قيس وما رُصد فعلاً. لا يعني أن المنصة محصّنة بالكامل أو غير قابلة للاختراق.","sec_set_mfa":"اشتراط التحقق بخطوتين","sec_set_mfa_l":"إلزام كل المشرفين بالتحقق بخطوتين","sec_set_mfa_d":"عند التفعيل ترفض قاعدة البيانات أي عملية إدارية من جلسة بلا تحقق ثنائي. لا يمكن تفعيله إلا من جلسة تحققت بخطوتين، حتى لا تُقفل خارج حسابك.","sec_set_allow":"IP مسموح بها","sec_set_allow_d":"عناوين لا تُحظر أبداً (مكتبك مثلاً)، مفصولة بفواصل.","sec_set_wkey":"مفتاح ربط الجدار (Cloudflare)","sec_set_wkey_d":"ضع القيمة نفسها كمتغير SEC_REPORT_KEY في Cloudflare. بدونها تبقى بلاغات الجدار «غير موثّقة» ولا تُطبَّق قائمة الحظر على الحافة. القيمة لا تُعرض بعد الحفظ.","sec_set_ikey":"مفتاح رفع نتائج الفحص (CI)","sec_set_ikey_d":"يستخدمه GitHub Actions لرفع نتائج Trivy/Semgrep/Gitleaks. أضفه كسر في المستودع باسم SECURITY_INGEST_KEY. لا يُعرض بعد الحفظ.","sec_set_on":"مضبوط","sec_set_off":"غير مضبوط","sec_set_newkey":"مفتاح جديد","sec_set_clear":"مسح","sec_jobs":"المهام المجدولة","sec_job":"المهمة","sec_last_run":"آخر تشغيل","sec_set_notify":"الإشعارات","sec_set_notify_d":"التنبيهات الحرجة تظهر للمالك داخل المركز (بانتظار الموافقة، فشل النسخ، موقع متوقف). إرسالها بالبريد أو SMS يحتاج مزوّد خدمة ومفاتيحه منك ولم يُفعَّل بعد.","sec_gate_t":"مطلوب التحقق بخطوتين","sec_gate_d":"المالك فعّل اشتراط التحقق بخطوتين. أدخل رمز تطبيق المصادقة لمتابعة العمل في مركز الأمان.","sec_user_d":"لوحة أمان هذا الحساب: المخاطر، المواقع، الأحداث، الثغرات، الإجراءات، وتغييرات الإدارة. للعرض؛ الإجراءات تحتاج صلاحية أمنية.","sec_email_ok":"البريد مؤكَّد","sec_susp_sites":"مواقع موقوفة","sec_sites":"المواقع","sec_type":"النوع","sec_pub":"منشور","sec_uptime":"التوفّر","sec_down":"متوقف","sec_done":"تم","sec_pick_file":"اختر ملفاً","sec_too_big":"الملف كبير (الحد 5 ميغابايت)","sec_e_forbidden":"غير مسموح لك بهذه العملية (صلاحية أو تحقق ثنائي)","sec_e_super_admin_required":"هذا الإجراء يحتاج المالك (Super Admin)","sec_e_protected_account":"حساب المالك محمي من القفل","sec_e_allow_listed":"العنوان في قائمة المسموح ولا يُحظر","sec_e_private_ip":"عنوان داخلي لا يُحظر","sec_e_bad_ip":"عنوان IP أو هدف غير صالح","sec_e_bad_action":"إجراء غير معروف","sec_e_already_decided":"تم البتّ في هذا الإجراء مسبقاً","sec_e_not_found":"غير موجود","sec_e_not_reversible":"لا يمكن التراجع عن هذا الإجراء","sec_e_not_executed":"الإجراء لم يُنفَّذ بعد","sec_e_key_too_short":"المفتاح قصير","sec_e_bad_value":"قيمة غير صالحة","sec_e_mfa_required_to_enable":"فعّل التحقق بخطوتين لحسابك وسجّل الدخول به أولاً","sec_e_run_not_verified":"هذه النسخة لم تُوثَّق بعد","sec_e_user_not_found":"المستخدم غير موجود","sec_e_site_not_found":"الموقع غير موجود","sec_e_too_long":"النص طويل","sec_e_auto_block_cap":"بلغ حد الحظر التلقائي","sec_kind_auth.failed":"دخول فاشل","sec_kind_auth.locked":"حساب مقفول","sec_kind_waf.block":"حجب من الجدار","sec_kind_waf.probe":"فحص مسارات حساسة","sec_kind_waf.rate":"تجاوز حد الطلبات","sec_kind_client.denied":"رفض صلاحية","sec_kind_client.error":"خطأ في المتصفح","sec_kind_csp.violation":"مخالفة سياسة المحتوى","sec_kind_ids.bruteforce":"تخمين كلمات المرور","sec_kind_ids.credential_stuffing":"حشو بيانات الدخول","sec_kind_ids.priv_escalation":"محاولة رفع صلاحيات","sec_kind_ids.scanner_probe":"أداة فحص تهاجم الموقع","sec_kind_ids.traffic_spike":"ارتفاع غير عادي في الطلبات","sec_kind_abuse.mass_signup":"تسجيل جماعي مشبوه","sec_kind_abuse.ai_usage":"استهلاك ذكاء اصطناعي غير معتاد","sec_kind_monitor.site_down":"موقع متوقف","sec_kind_backup.ok":"نسخة احتياطية ناجحة","sec_kind_backup.failed":"فشل النسخ الاحتياطي","sec_kind_backup.stale":"لا نسخة حديثة موثّقة","sec_kind_incident.proposed":"اقتراح إجراء","sec_kind_incident.executed":"تنفيذ إجراء","sec_kind_incident.rejected":"رفض إجراء","sec_kind_incident.failed":"فشل إجراء","sec_kind_incident.rolled_back":"تراجع عن إجراء","sec_kind_incident.block_ip":"حظر IP","sec_kind_incident.unblock_ip":"رفع حظر IP","sec_kind_scan.new_findings":"ثغرات جديدة من فاحص","sec_kind_scan.bad_key":"رفع نتائج بمفتاح خاطئ","sec_kind_admin.role_change":"تغيير دور","sec_kind_admin.user_status":"تغيير حالة مستخدم","sec_kind_admin.apps_access":"تغيير صلاحية التطبيقات","sec_kind_admin.permission":"تغيير صلاحية","sec_kind_admin.setting":"تغيير إعداد","sec_kind_admin.secret_change":"تغيير سر","sec_kind_admin.payment":"تغيير دفعة","sec_kind_admin.site_status":"تغيير حالة موقع","sec_kind_admin.backup_export":"تنزيل نسخة احتياطية","sec_kind_admin.backup_key_export":"إظهار مفتاح النسخ","sec_kind_admin.event_status":"معالجة حدث","sec_kind_admin.finding_status":"معالجة ثغرة"},en:{"sec_s_overview":"Security overview","sec_s_threats":"Live threats","sec_s_scanner":"Vulnerability scanner","sec_s_code":"Code auditor","sec_s_firewall":"Firewall","sec_s_access":"Access control","sec_s_api":"API security","sec_s_database":"Database security","sec_s_backup":"Backup center","sec_s_incident":"Incident response","sec_s_isolation":"Website isolation","sec_s_audit":"Audit logs","sec_s_reports":"Security reports","sec_s_settings":"Security settings","sec_d_overview":"Current risk level, computed from real database data: open events, findings, last verified backup.","sec_d_threats":"Every recorded security event (failed logins, firewall hits, intrusion detection). Refreshes every 20 seconds.","sec_d_scanner":"Database audit (RLS, privileges, functions) plus imported Trivy / npm audit / OSV / ZAP results.","sec_d_code":"Static audit of published pages for exposed keys and dangerous patterns. Read-only: it never edits a file.","sec_d_firewall":"Edge WAF rules, observed attacks and the IP block list.","sec_d_access":"Roles, two-factor authentication, sessions and recent permission changes.","sec_d_api":"What an anonymous visitor can actually reach, and the rate limits per service.","sec_d_database":"RLS and privilege matrix for every table, measured from the PostgreSQL catalog.","sec_d_backup":"Encrypted, verified backups: counted successful only after decrypt + checksum + a restore test.","sec_d_incident":"Response actions: propose → approve → execute → roll back. Critical actions need the Super Admin.","sec_d_isolation":"Suspend or quarantine one site without affecting any other customer.","sec_d_audit":"Who did what and when: role, permission, backup and setting changes.","sec_d_reports":"Printable (PDF) and exportable (CSV) security report from real data.","sec_d_settings":"Require two-factor, IP allow-list, integration keys and scheduled jobs.","sec_now":"now","sec_min":"min","sec_hr":"h","sec_day":"day","sec_sev":"Severity","sec_sev_critical":"Critical","sec_sev_high":"High","sec_sev_medium":"Medium","sec_sev_low":"Low","sec_sev_info":"Info","sec_st_open":"Open","sec_st_investigating":"Investigating","sec_st_handled":"Handled","sec_st_false_positive":"False positive","sec_st_fixed":"Fixed","sec_st_accepted":"Accepted","sec_st_proposed":"Awaiting approval","sec_st_approved":"Approved","sec_st_executed":"Executed","sec_st_rejected":"Rejected","sec_st_failed":"Failed","sec_st_rolled_back":"Rolled back","sec_st_ok":"OK","sec_st_running":"Running","sec_st_active":"Active","sec_lvl_low":"Low","sec_lvl_medium":"Medium","sec_lvl_high":"High","sec_lvl_critical":"Critical","sec_risk":"Risk level","sec_risk_note":"Score out of 100: lower is better. An estimate from what was measured, not a guarantee of being unbreakable.","sec_no_reasons":"No open items raising the risk","sec_run_scan":"Run database audit","sec_run_sites":"Audit published sites","sec_backup_now":"Back up now","sec_k_ev24":"Events (24h)","sec_k_fail":"Failed logins (24h)","sec_k_waf":"WAF blocks (24h)","sec_k_find":"Open findings","sec_k_blocks":"Blocked IPs","sec_k_appr":"Awaiting approval","sec_k_quar":"Quarantined sites","sec_k_down":"Sites down now","sec_posture":"Current posture","sec_p_rls":"Tables with RLS","sec_p_backup":"Last verified backup","sec_p_scan":"Last scan","sec_p_uptime":"Uptime (24h)","sec_p_users":"Users","sec_p_priv":"privileged","sec_p_susp":"suspended","sec_p_find":"Open findings","sec_restore_ok":"restore test passed","sec_none":"none","sec_hot":"Events needing attention","sec_none_open":"No open events of medium severity or above","sec_pending":"Actions awaiting Super Admin approval","sec_event":"Event","sec_unverified":"unverified source","sec_block":"Block IP","sec_all":"All","sec_live":"Live","sec_threats_note":"Events reported from browsers are unverified (anyone can send them), so no IP is auto-blocked unless the evidence is verified by the server or the WAF.","sec_rule":"Rule","sec_object":"Object","sec_detail":"Detail","sec_kind":"Kind","sec_source":"Source","sec_summary":"Summary","sec_scans":"Recent scans","sec_findings":"Findings","sec_import":"Import external scanner results (SARIF / JSON)","sec_import_d":"Run the scanner locally or in GitHub Actions, then upload its SARIF file here. Semgrep and Gitleaks results appear under “Code auditor”.","sec_import_go":"Import","sec_scanner_note":"The internal audit runs nightly. Heavy scanners (ZAP, Trivy…) run outside the server and their results are imported.","sec_code_d":"Checks published pages with static rules and only reports; it never fixes or edits a production file:","sec_code_nofix":"Fixing is manual by the site owner or support after review.","sec_waf_rules":"WAF rules","sec_waf_r_traversal":"Path traversal ../","sec_waf_r_probe":"Sensitive paths (.env, .git, wp-admin…)","sec_waf_r_sqli":"SQL injection in the URL","sec_waf_r_xss":"XSS in the URL","sec_waf_r_ssrf":"SSRF / internal addresses","sec_waf_r_cmd":"Command injection","sec_waf_r_len":"Oversized URL","sec_waf_r_rate":"Per-IP rate limit","sec_hits":"Hits","sec_top_ips":"Top IPs","sec_top_paths":"Top paths","sec_blocks":"Block list","sec_active":"active","sec_minutes":"minutes","sec_reason":"Reason","sec_expires":"Expires","sec_auto":"auto","sec_unblock":"Unblock","sec_blocked":"Blocked","sec_unblocked":"Unblocked","sec_nokey":"The WAF ↔ database key is not set: the WAF blocks, but its reports are unverified and the block list is not enforced. Set it under “Settings”.","sec_fw_note":"The WAF inspects path and query only, at the edge for published sites; Supabase API calls do not pass through it and are protected by RLS and rate limits. It fails open: a WAF fault never takes a site down.","sec_my":"My account","sec_mfa":"Two-factor authentication","sec_mfa_on":"Enabled","sec_mfa_off":"Not enabled","sec_mfa_enroll":"Enable two-factor","sec_mfa_scan":"Scan the code with an authenticator app (Google Authenticator / Authy), then enter the 6-digit code.","sec_verify_code":"Verify","sec_code_bad":"Enter a 6-digit code","sec_mfa_done":"Two-factor verified","sec_logout_all":"Sign out of all devices","sec_logout_all_q":"Sign out of all devices?","sec_idle_note":"Staff sessions close automatically after 30 idle minutes. Passkeys are not supported by the current auth system (TOTP is).","sec_matrix":"Security permission matrix","sec_m_read":"View","sec_m_write":"Manage","sec_m_crit":"Critical actions","sec_m_export":"Export backups","sec_m_roles":"Change roles","sec_matrix_note":"Other roles (support, billing…) never see this center. The database enforces it, not the UI.","sec_staff":"Staff","sec_required":"required","sec_optional":"optional","sec_last_in":"Last sign-in","sec_sessions":"Sessions","sec_recent_changes":"Recent permission changes","sec_anon_fn":"Functions callable anonymously","sec_anon_fn_d":"Every function anyone without an account can call. Each one is rate-limited internally.","sec_anon_tb":"Tables reachable anonymously","sec_none_anon":"No table reachable anonymously","sec_table":"Table","sec_priv":"Privileges","sec_definer":"SECURITY DEFINER functions","sec_definer_d":"elevated-privilege functions users can call; each checks identity internally and is audited nightly.","sec_edge":"Edge Functions","sec_auth":"Authentication","sec_protect":"Protection","sec_auth_public":"Public","sec_auth_jwt":"Signed-in","sec_auth_super":"Super Admin only","sec_fn_bk":"Per-IP and per-site booking limit, input validation, never returns others’ data","sec_fn_od":"Per-IP order limit, products and prices validated server-side","sec_fn_tr":"Per-IP tracking limit, returns status only for the tracking code","sec_fn_ai":"Per-plan usage quotas, JWT required","sec_fn_cc":"JWT required, rate limit, ownership checks","sec_fn_op":"Super Admin only, rate limit, every command logged","sec_7d":"Last 7 days","sec_k_auth":"Auth","sec_k_client":"Browser","sec_k_app":"App","sec_api_note":"Numbers are aggregated from the event log. No events does not mean no attacks, only that none were observed.","sec_anon_write":"Tables writable anonymously","sec_matrix_db":"Table matrix","sec_policies":"Policies","sec_rows":"Rows","sec_db_note":"Row counts are PostgreSQL estimates. The nightly audit checks RLS is on everywhere and anonymous visitors cannot write.","sec_backup":"Backup","sec_last_ok":"Last verified backup","sec_schedule":"Schedule","sec_verify_last":"Re-verify last backup","sec_export":"Download encrypted copy","sec_key":"Decryption key","sec_trigger":"Trigger","sec_tables":"Tables","sec_size":"Size","sec_verified":"Verified","sec_restore_test":"Restore test","sec_dur":"Duration","sec_working":"Working…","sec_bk_ok":"Done and verified","sec_backup_q":"Create and verify a backup now?","sec_export_q":"Download an encrypted copy? The action is written to the audit log.","sec_export_done":"Downloaded","sec_key_q":"Reveal the decryption key? The action is logged. Store it away from the backup.","sec_key_d":"Anyone holding both the backup and the key can read the data. Keep each in a different place.","sec_bk_how":"How backups work and their limits","sec_bk_1":"Each table is AES-256 encrypted with a SHA-256 checksum; a backup only counts after decrypt + checksum + row count + a trial restore into a temp table.","sec_bk_2":"The copy lives in the same Supabase project, so it does not protect against losing the whole project. Download the encrypted export and the key and keep them elsewhere.","sec_bk_3":"It does not include Storage files (uploaded images) or login accounts (auth.users).","sec_bk_4":"Runs nightly at 02:30 UTC; the owner is alerted if it fails or goes stale.","sec_propose":"Propose a response action","sec_act_block_ip":"Block IP","sec_act_suspend_site":"Suspend site","sec_act_quarantine_site":"Quarantine site","sec_act_lock_user":"Lock user","sec_act_revoke_sessions":"Revoke sessions","sec_target_ph":"Target: IP, site id or user id","sec_propose_go":"Propose","sec_propose_note":"Suspending/quarantining a site and locking a user need Super Admin approval. The owner account can never be locked, and an action on one site never affects another customer.","sec_proposed":"Proposed — awaiting approval","sec_executed":"Executed","sec_exec_now_q":"You are the owner: execute now? (Cancel = leave it as a proposal)","sec_actions":"Actions","sec_action":"Action","sec_target":"Target","sec_result":"Result","sec_approve":"Approve","sec_reject":"Reject","sec_rollback":"Roll back","sec_approve_q":"Approve and execute now?","sec_rollback_q":"Roll this action back?","sec_note_q":"Note (optional)","sec_reason_q":"Reason (required)","sec_minutes_q":"Block duration in minutes","sec_quarantine":"Quarantined site copies","sec_ir_note":"Every action is logged with evidence and can be rolled back. Nothing is blocked on one weak signal, and the whole platform is never stopped for one site.","sec_iso_d":"Quarantining a site stops it, keeps a copy for investigation and can be restored; other customers are unaffected.","sec_events7":"Events (7d)","sec_quar":"Quarantined","sec_admin_log":"Admin changes","sec_csv":"Export CSV","sec_platform_log":"Platform log","sec_audit_note":"The security change log cannot be edited or deleted from the UI. Old events are purged automatically after retention.","sec_gen":"Generate report","sec_print":"Print / PDF","sec_csv_ev":"Events CSV","sec_csv_fi":"Findings CSV","sec_csv_ac":"Actions CSV","sec_rep_empty":"Pick a period, then “Generate report”.","sec_rep_title":"Security report","sec_rep_events":"Events by severity","sec_rep_disclaimer":"This report shows what was measured and observed. It does not mean the platform is fully hardened or unbreakable.","sec_set_mfa":"Require two-factor","sec_set_mfa_l":"Require two-factor for all staff","sec_set_mfa_d":"When on, the database refuses any admin operation from a session without two-factor. It can only be switched on from a two-factor session so you cannot lock yourself out.","sec_set_allow":"IP allow-list","sec_set_allow_d":"Addresses that are never blocked (your office, for example), comma-separated.","sec_set_wkey":"WAF link key (Cloudflare)","sec_set_wkey_d":"Put the same value in Cloudflare as SEC_REPORT_KEY. Without it WAF reports stay “unverified” and the block list is not enforced at the edge. The value is never shown again.","sec_set_ikey":"Scanner upload key (CI)","sec_set_ikey_d":"Used by GitHub Actions to upload Trivy/Semgrep/Gitleaks results. Add it as the repository secret SECURITY_INGEST_KEY. Never shown after saving.","sec_set_on":"Set","sec_set_off":"Not set","sec_set_newkey":"New key","sec_set_clear":"Clear","sec_jobs":"Scheduled jobs","sec_job":"Job","sec_last_run":"Last run","sec_set_notify":"Notifications","sec_set_notify_d":"Critical alerts show to the owner inside the center (awaiting approval, backup failed, site down). Email/SMS delivery needs a provider and its keys from you and is not enabled yet.","sec_gate_t":"Two-factor required","sec_gate_d":"The owner has required two-factor. Enter your authenticator code to continue in the Security Center.","sec_user_d":"Security panel for this account: risk, sites, events, findings, actions and admin changes. Read-only; actions need a security role.","sec_email_ok":"Email confirmed","sec_susp_sites":"Suspended sites","sec_sites":"Sites","sec_type":"Type","sec_pub":"Published","sec_uptime":"Uptime","sec_down":"down","sec_done":"Done","sec_pick_file":"Pick a file","sec_too_big":"File too large (limit 5 MB)","sec_e_forbidden":"Not allowed (permission or two-factor required)","sec_e_super_admin_required":"This action needs the Super Admin","sec_e_protected_account":"The owner account is protected from locking","sec_e_allow_listed":"The address is allow-listed and cannot be blocked","sec_e_private_ip":"Private address cannot be blocked","sec_e_bad_ip":"Invalid IP or target","sec_e_bad_action":"Unknown action","sec_e_already_decided":"This action was already decided","sec_e_not_found":"Not found","sec_e_not_reversible":"This action cannot be rolled back","sec_e_not_executed":"The action has not been executed","sec_e_key_too_short":"Key too short","sec_e_bad_value":"Invalid value","sec_e_mfa_required_to_enable":"Enable two-factor on your account and sign in with it first","sec_e_run_not_verified":"This backup is not verified","sec_e_user_not_found":"User not found","sec_e_site_not_found":"Site not found","sec_e_too_long":"Text too long","sec_e_auto_block_cap":"Automatic block cap reached","sec_kind_auth.failed":"Failed sign-in","sec_kind_auth.locked":"Account locked","sec_kind_waf.block":"WAF block","sec_kind_waf.probe":"Sensitive path probe","sec_kind_waf.rate":"Rate limit hit","sec_kind_client.denied":"Access denied","sec_kind_client.error":"Browser error","sec_kind_csp.violation":"CSP violation","sec_kind_ids.bruteforce":"Brute force","sec_kind_ids.credential_stuffing":"Credential stuffing","sec_kind_ids.priv_escalation":"Privilege escalation attempt","sec_kind_ids.scanner_probe":"Scanner probing the site","sec_kind_ids.traffic_spike":"Traffic spike","sec_kind_abuse.mass_signup":"Mass signup","sec_kind_abuse.ai_usage":"Unusual AI usage","sec_kind_monitor.site_down":"Site down","sec_kind_backup.ok":"Backup succeeded","sec_kind_backup.failed":"Backup failed","sec_kind_backup.stale":"No recent verified backup","sec_kind_incident.proposed":"Action proposed","sec_kind_incident.executed":"Action executed","sec_kind_incident.rejected":"Action rejected","sec_kind_incident.failed":"Action failed","sec_kind_incident.rolled_back":"Action rolled back","sec_kind_incident.block_ip":"IP blocked","sec_kind_incident.unblock_ip":"IP unblocked","sec_kind_scan.new_findings":"New scanner findings","sec_kind_scan.bad_key":"Findings upload with a wrong key","sec_kind_admin.role_change":"Role changed","sec_kind_admin.user_status":"User status changed","sec_kind_admin.apps_access":"Apps access changed","sec_kind_admin.permission":"Permission changed","sec_kind_admin.setting":"Setting changed","sec_kind_admin.secret_change":"Secret changed","sec_kind_admin.payment":"Payment changed","sec_kind_admin.site_status":"Site status changed","sec_kind_admin.backup_export":"Backup exported","sec_kind_admin.backup_key_export":"Backup key revealed","sec_kind_admin.event_status":"Event handled","sec_kind_admin.finding_status":"Finding handled"}};
+function secI18n(){if(secI18n.d)return;secI18n.d=1;Object.assign(T.ar,SEC_I18N.ar);Object.assign(T.en,SEC_I18N.en)}
+const SEC_SECTIONS=['overview','threats','scanner','code','firewall','access','api','database','backup','incident','isolation','audit','reports','settings'];
+const SIDE_SEC=()=>SEC_SECTIONS.map(k=>['#/admin/security'+(k==='overview'?'':'/'+k),t('sec_s_'+k)]);
+const secRpc=async(fn,args)=>{const r=await sb.rpc(fn,args||{});if(r.error)throw r.error;return r.data};
+const secQ=async q=>{const r=await q;if(r.error)throw r.error;return r.data||[]};
+const secErr=e=>{const m=(e&&e.message)||'';return T[L]['sec_e_'+m]||T[L][m]||(m==='forbidden'?t('noaccess'):m)||t('err')};
+const secAgo=d=>{if(!d)return '—';const m=Math.round((Date.now()-new Date(d))/6e4);return m<1?t('sec_now'):m<60?m+' '+t('sec_min'):m<1440?Math.round(m/60)+' '+t('sec_hr'):Math.round(m/1440)+' '+t('sec_day')};
+const secSev=s=>`<span class="chip ${s==='critical'||s==='high'?'er':s==='medium'?'wa':s==='info'?'ok':''}">${esc(T[L]['sec_sev_'+s]||s)}</span>`;
+const secSt=s=>`<span class="chip ${['handled','fixed','executed','ok','approved','active'].includes(s)?'ok':['open','proposed','failed','investigating','running'].includes(s)?'wa':''}">${esc(T[L]['sec_st_'+s]||s)}</span>`;
+const secYes=(v,bad)=>`<span class="chip ${v?(bad?'er':'ok'):(bad?'ok':'er')}">${v?'✓':'✗'}</span>`;
+const secLvl=l=>l==='low'?'var(--ok)':l==='medium'?'var(--wa)':'var(--er)';
+const secCard=(title,inner,extra)=>`<section class="card secc"${extra||''}><h3>${title}</h3>${inner}</section>`;
+const secBtn=(act,label,attrs,cls)=>`<button class="btn ${cls||'s'} sm" data-act="${act}" ${attrs||''}>${label}</button>`;
+const secW=()=>!!prof&&['super_admin','security_admin'].includes(prof.role);
+const secKind=k=>T[L]['sec_kind_'+k]||k;
+const SECF={sev:'',st:'open'};
+const SECST={rep:null,tmr:0};
+
+function secGauge(r){return `<div class="secg" style="--p:${Math.max(2,r.score)};--c:${secLvl(r.level)}"><b>${r.score}</b></div>`}
+function secKpi(n,label,href){return `<a class="card stat" href="#/admin/security${href?'/'+href:''}"><b data-count="${Number(n)||0}">0</b><span>${t(label)}</span></a>`}
+function secEvRows(rows,opts){
+  opts=opts||{};
+  return rows.map(e=>`<tr><td>${fmtD(e.at)}<br><small style="color:var(--tx2)">${secAgo(e.at)}</small></td><td>${secSev(e.severity)}</td><td><b>${esc(secKind(e.kind))}</b><br><small style="color:var(--tx2)">${esc(e.summary||(e.detail&&e.detail.summary)||'')}</small></td>
+    <td dir="ltr" style="text-align:start"><span class="secmono">${esc(e.ip||'—')}</span>${e.verified===false?`<br><small style="color:var(--tx2)">${t('sec_unverified')}</small>`:''}</td><td dir="ltr" style="text-align:start"><span class="secmono">${esc(e.path||'')}</span></td><td>${e.hits>1?'×'+e.hits:''}</td><td>${secSt(e.status||'open')}</td>
+    ${opts.act&&secW()?`<td class="secact">${['investigating','handled','false_positive'].map(s=>e.status===s?'':secBtn('sec_ev',t('sec_st_'+s),`data-id="${e.id}" data-st="${s}"`)).join('')}${e.ip?secBtn('sec_blk',t('sec_block'),`data-ip="${esc(e.ip)}" data-ev="${e.id}"`,'d'):''}</td>`:opts.act?'<td></td>':''}</tr>`).join('');
+}
+const secEvHead=act=>[t('when'),t('sec_sev'),t('sec_event'),'IP','Path','',t('status')].concat(act?['']:[]);
+
+/* ---------- 1) نظرة عامة ---------- */
+async function secOverview(){
+  const [o,pend,hot]=await Promise.all([secRpc('sec_overview'),secQ(sb.from('security_actions').select('*').eq('status','proposed').order('at',{ascending:false}).limit(5)),
+    secQ(sb.from('security_events').select('*').in('severity',['critical','high','medium']).in('status',['open','investigating']).order('at',{ascending:false}).limit(6))]);
+  const r=o.risk,b=o.backup,bk=b.last_verified_at?`${secAgo(b.last_verified_at)} · ${b.last_restore_ok?'✓ '+t('sec_restore_ok'):'✗'}`:`<span class="chip er">${t('sec_none')}</span>`;
+  return `<div class="card secrisk"><div class="row2" style="gap:22px;flex-wrap:wrap">${secGauge(r)}<div style="flex:1;min-width:240px"><h2 style="margin:0">${t('sec_risk')}: <span style="color:${secLvl(r.level)}">${t('sec_lvl_'+r.level)}</span></h2>
+    <p style="margin:6px 0;color:var(--tx2)">${r.reasons.length?r.reasons.map(x=>`<span class="chip wa" style="margin-inline-end:6px">${esc(x)}</span>`).join(''):t('sec_no_reasons')}</p>
+    <small style="color:var(--tx2)">${t('sec_risk_note')}</small></div>${secW()?`<div class="secact" style="display:flex;gap:8px;flex-wrap:wrap">${secBtn('sec_scan',t('sec_run_scan'),'','p')}${secBtn('sec_sites',t('sec_run_sites'))}${secBtn('sec_backup',t('sec_backup_now'))}</div>`:''}</div></div>
+  <div class="stats" style="margin:16px 0">${secKpi(o.events.total_24h,'sec_k_ev24','threats')}${secKpi(o.events.failed_logins_24h,'sec_k_fail','threats')}${secKpi(o.events.waf_blocks_24h,'sec_k_waf','firewall')}${secKpi(o.findings.open,'sec_k_find','scanner')}${secKpi(o.blocks.active,'sec_k_blocks','firewall')}${secKpi(o.actions.awaiting_approval,'sec_k_appr','incident')}${secKpi(o.sites.quarantined,'sec_k_quar','isolation')}${secKpi(o.sites.down_now,'sec_k_down','isolation')}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  ${secCard(t('sec_posture'),`<table class="secmini"><tr><td>${t('sec_p_rls')}</td><td><b>${o.database.tables_rls}/${o.database.tables}</b> ${secYes(o.database.tables_rls===o.database.tables)}</td></tr>
+    <tr><td>${t('sec_p_backup')}</td><td>${bk}</td></tr><tr><td>${t('sec_p_scan')}</td><td>${o.findings.last_scan_at?secAgo(o.findings.last_scan_at):`<span class="chip er">${t('sec_none')}</span>`}</td></tr>
+    <tr><td>${t('sec_p_uptime')}</td><td>${o.uptime.ok_ratio_24h==null?'—':o.uptime.ok_ratio_24h+'%'} <small style="color:var(--tx2)">(${o.sites.monitored_24h}/${o.sites.published})</small></td></tr>
+    <tr><td>${t('sec_p_users')}</td><td>${o.users.total} · ${t('sec_p_priv')} ${o.users.privileged} · ${t('sec_p_susp')} ${o.users.suspended}</td></tr>
+    <tr><td>${t('sec_p_find')}</td><td>${secSev('critical')} ${o.findings.critical} ${secSev('high')} ${o.findings.high} ${secSev('medium')} ${o.findings.medium}</td></tr></table>`)}
+  ${secCard(t('sec_hot'),hot.length?tbl([t('when'),t('sec_sev'),t('sec_event'),'IP','','',t('status')],[secEvRows(hot)]):`<p style="color:var(--tx2)">${t('sec_none_open')}</p>`)}
+  ${pend.length?secCard(t('sec_pending'),pend.map(a=>`<div class="row2" style="padding:6px 0;border-bottom:1px solid var(--bd)"><b>${esc(T[L]['sec_act_'+a.action]||a.action)}</b><span dir="ltr" class="secmono">${esc(a.target_id.slice(0,40))}</span><span class="sp"></span><a class="btn s sm" href="#/admin/security/incident">${t('open')}</a></div>`).join('')):''}</div>`;
+}
+
+/* ---------- 2) التهديدات الحية ---------- */
+async function secThreats(){
+  let q=sb.from('security_events').select('*').order('at',{ascending:false}).limit(120);
+  if(SECF.sev==='high')q=q.in('severity',['critical','high']);else if(SECF.sev)q=q.eq('severity',SECF.sev);
+  if(SECF.st)q=q.eq('status',SECF.st);
+  const rows=await secQ(q);
+  const chip=(k,v,l)=>`<button class="chip pk${SECF[k]===v?' on':''}" data-act="sec_f" data-k="${k}" data-v="${v}">${l}</button>`;
+  return `<div class="row2" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"><small>${t('sec_sev')}:</small>${chip('sev','',t('sec_all'))}${chip('sev','high',t('sec_sev_high')+'+')}${chip('sev','medium',t('sec_sev_medium'))}${chip('sev','low',t('sec_sev_low'))}${chip('sev','info',t('sec_sev_info'))}
+    <span style="width:14px"></span><small>${t('status')}:</small>${chip('st','',t('sec_all'))}${chip('st','open',t('sec_st_open'))}${chip('st','investigating',t('sec_st_investigating'))}${chip('st','handled',t('sec_st_handled'))}${chip('st','false_positive',t('sec_st_false_positive'))}
+    <span class="sp"></span><span class="chip ok" id="seclive">● ${t('sec_live')}</span></div>`+
+    tbl(secEvHead(true),[secEvRows(rows,{act:true})])+`<p style="color:var(--tx2);font-size:13px;margin-top:10px">${t('sec_threats_note')}</p>`;
+}
+
+/* ---------- 3) فاحص الثغرات ---------- */
+const SEC_SCAN_KINDS=['db','deps','dast'];
+async function secFindingsTable(kinds,withSite){
+  const rows=await secQ(sb.from('security_findings').select('*').in('kind',kinds).in('status',['open','accepted']).order('last_seen',{ascending:false}).limit(150));
+  const ord={critical:0,high:1,medium:2,low:3,info:4};rows.sort((a,b)=>(ord[a.severity]??9)-(ord[b.severity]??9));
+  return tbl([t('sec_sev'),t('sec_rule'),t('sec_object'),t('sec_detail'),t('status'),secW()?'':null].filter(x=>x!==null),rows.map(f=>`<tr><td>${secSev(f.severity)}</td><td><b>${esc(f.rule)}</b><br><small style="color:var(--tx2)">${esc(f.kind)}</small></td><td>${esc(f.object||'')}${withSite&&f.website_id?`<br><a href="#/app/site/${esc(f.website_id)}"><small>${t('open_')}</small></a>`:''}</td>
+    <td>${esc(f.detail||'')}${f.suggestion?`<br><small style="color:var(--tx2)">→ ${esc(f.suggestion)}</small>`:''}</td><td>${secSt(f.status)}</td>
+    ${secW()?`<td class="secact">${['fixed','accepted','false_positive'].filter(s=>s!==f.status).map(s=>secBtn('sec_fi',t('sec_st_'+s),`data-id="${f.id}" data-st="${s}"`)).join('')}</td>`:''}</tr>`));
+}
+async function secScans(kinds){
+  const rows=await secQ(sb.from('security_scans').select('*').in('kind',kinds).order('id',{ascending:false}).limit(8));
+  return tbl([t('when'),t('sec_kind'),t('sec_source'),t('status'),t('sec_summary')],rows.map(s=>`<tr><td>${fmtD(s.started_at)}</td><td>${esc(s.kind)}</td><td>${esc(s.source)}</td><td>${secSt(s.status)}</td><td><small>${esc(s.summary?Object.entries(s.summary).map(([k,v])=>k+': '+v).join(' · '):'')}</small></td></tr>`));
+}
+async function secScanner(){
+  const [f,sc]=await Promise.all([secFindingsTable(SEC_SCAN_KINDS),secScans(SEC_SCAN_KINDS)]);
+  const imp=secW()?secCard(t('sec_import'),`<p style="color:var(--tx2);margin-top:0">${t('sec_import_d')}</p><div class="row2" style="flex-wrap:wrap"><select id="secTool"><option value="trivy">Trivy</option><option value="npm-audit">npm audit</option><option value="osv">OSV-Scanner</option><option value="zap">OWASP ZAP</option><option value="semgrep">Semgrep</option><option value="gitleaks">Gitleaks</option></select><input type="file" id="secSarif" accept=".sarif,.json,application/json">${secBtn('sec_sarif',t('sec_import_go'),'','p')}</div>`):'';
+  return `<div class="row2" style="margin-bottom:14px;flex-wrap:wrap">${secW()?secBtn('sec_scan',t('sec_run_scan'),'','p'):''}<span class="sp"></span><small style="color:var(--tx2)">${t('sec_scanner_note')}</small></div>${f}<h3 style="margin:22px 0 8px">${t('sec_scans')}</h3>${sc}<br>${imp}`;
+}
+
+/* ---------- 4) مدقق الكود (قواعد ثابتة، لا يعدّل أي ملف) ---------- */
+const SEC_SITE_RULES=['site.service_role_key','site.private_key','site.secret_token','site.eval','site.javascript_url','site.form_external','site.script_untrusted_host','site.mixed_content','site.cookie_write','site.document_write','site.oversized'];
+async function secCode(){
+  const kinds=['site','code','secrets'];
+  const [f,sc]=await Promise.all([secFindingsTable(kinds,true),secScans(['site','code','secrets'])]);
+  return `<div class="card" style="margin-bottom:14px"><p style="margin-top:0">${t('sec_code_d')}</p><div class="row2" style="flex-wrap:wrap;gap:6px">${SEC_SITE_RULES.map(r=>`<span class="chip">${esc(r.slice(5))}</span>`).join('')}</div>
+    <p style="color:var(--tx2);font-size:13px;margin-bottom:0">${t('sec_code_nofix')}</p>${secW()?`<div class="row2" style="margin-top:10px">${secBtn('sec_sites',t('sec_run_sites'),'','p')}</div>`:''}</div>${f}<h3 style="margin:22px 0 8px">${t('sec_scans')}</h3>${sc}`;
+}
+
+/* ---------- 5) جدار الحماية ---------- */
+const SEC_WAF_RULES=[['traversal','waf_r_traversal'],['probe','waf_r_probe'],['sqli','waf_r_sqli'],['xss','waf_r_xss'],['ssrf','waf_r_ssrf'],['cmd','waf_r_cmd'],['url_length','waf_r_len'],['rate','waf_r_rate']];
+async function secFirewall(){
+  const [ev,bl,st]=await Promise.all([secQ(sb.from('security_events').select('kind,ip,path,hits,at,verified,detail').like('kind','waf.%').order('at',{ascending:false}).limit(300)),
+    secQ(sb.from('security_blocks').select('*').order('created_at',{ascending:false}).limit(40)),secRpc('sec_settings_get')]);
+  const top=(k,n)=>{const m={};ev.forEach(e=>{const v=e[k];if(v)m[v]=(m[v]||0)+(e.hits||1)});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n)};
+  const byRule={};ev.forEach(e=>{const r=(e.detail&&e.detail.rule)||e.kind;byRule[r]=(byRule[r]||0)+(e.hits||1)});
+  const now=Date.now(),act=bl.filter(b=>!b.lifted_at&&new Date(b.expires_at)>now);
+  return `${st.report_key_set?'':`<div class="card" style="border-color:var(--wa);margin-bottom:14px">⚠ ${t('sec_nokey')}</div>`}
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+  ${secCard(t('sec_waf_rules'),tbl([t('sec_rule'),t('sec_detail'),t('sec_hits')],SEC_WAF_RULES.map(([k,d])=>`<tr><td><b>${k}</b></td><td><small>${t('sec_'+d)}</small></td><td>${byRule[k]||0}</td></tr>`)))}
+  ${secCard(t('sec_top_ips'),tbl(['IP',t('sec_hits')],top('ip',8).map(([k,n])=>`<tr><td dir="ltr" style="text-align:start"><span class="secmono">${esc(k)}</span></td><td>${n}</td></tr>`)))}
+  ${secCard(t('sec_top_paths'),tbl(['Path',t('sec_hits')],top('path',8).map(([k,n])=>`<tr><td dir="ltr" style="text-align:start"><span class="secmono">${esc(k)}</span></td><td>${n}</td></tr>`)))}</div>
+  <h3 style="margin:22px 0 8px">${t('sec_blocks')} <small style="color:var(--tx2)">(${act.length} ${t('sec_active')})</small></h3>
+  ${secW()?`<div class="row2" style="flex-wrap:wrap;margin-bottom:10px"><input id="secIp" placeholder="IP" dir="ltr" style="width:170px"><input id="secMin" type="number" min="1" max="10080" value="60" style="width:100px" title="${t('sec_minutes')}"><input id="secWhy" placeholder="${t('sec_reason')}" style="flex:1;min-width:160px">${secBtn('sec_blk_form',t('sec_block'),'','d')}</div>`:''}
+  ${tbl(['IP',t('sec_reason'),t('when'),t('sec_expires'),t('status'),secW()?'':null].filter(x=>x!==null),bl.map(b=>{const live=!b.lifted_at&&new Date(b.expires_at)>now;return `<tr><td dir="ltr" style="text-align:start"><span class="secmono">${esc(b.ip)}</span></td><td>${esc(b.reason||'')}${b.automatic?` <span class="chip">${t('sec_auto')}</span>`:''}</td><td>${fmtD(b.created_at)}</td><td>${fmtD(b.expires_at)}</td><td>${secSt(live?'active':'handled')}</td>${secW()?`<td>${live?secBtn('sec_unblk',t('sec_unblock'),`data-id="${b.id}"`):''}</td>`:''}</tr>`}))}
+  <p style="color:var(--tx2);font-size:13px;margin-top:10px">${t('sec_fw_note')}</p>`;
+}
+
+/* ---------- 6) التحكم بالوصول (IAM) ---------- */
+const SEC_MATRIX=[['super_admin',1,1,1,1,1],['security_admin',1,1,0,0,0],['auditor',1,0,0,0,0],['admin',0,0,0,0,0],['support_agent',0,0,0,0,0]];
+async function secAccess(){
+  const d=await secRpc('sec_access_overview');
+  let mfa=null;try{const l=await sb.auth.mfa.listFactors();mfa=l.data&&l.data.totp||[]}catch(e){mfa=[]}
+  const mine=mfa.find(f=>f.status==='verified');
+  return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  ${secCard(t('sec_my'),`<p>${t('sec_mfa')}: ${mine?`<span class="chip ok">${t('sec_mfa_on')}</span>`:`<span class="chip er">${t('sec_mfa_off')}</span>`}</p>
+    ${mine?'':`<div id="secEnroll">${secBtn('sec_mfa_enroll',t('sec_mfa_enroll'),'','p')}</div>`}
+    <div class="row2" style="margin-top:12px;flex-wrap:wrap">${secBtn('sec_logout_all',t('sec_logout_all'))}</div><small style="color:var(--tx2);display:block;margin-top:8px">${t('sec_idle_note')}</small>`)}
+  ${secCard(t('sec_matrix'),tbl([t('role'),t('sec_m_read'),t('sec_m_write'),t('sec_m_crit'),t('sec_m_export'),t('sec_m_roles')],SEC_MATRIX.map(r=>`<tr><td>${esc(ROLE(r[0]))}</td>${r.slice(1).map(v=>`<td>${v?'✓':'—'}</td>`).join('')}</tr>`))+`<small style="color:var(--tx2)">${t('sec_matrix_note')}</small>`)}</div>
+  <h3 style="margin:22px 0 8px">${t('sec_staff')} <small style="color:var(--tx2)">(MFA: ${d.mfa_required==='on'?t('sec_required'):t('sec_optional')})</small></h3>
+  ${tbl([t('name'),t('role'),t('status'),'MFA',t('sec_last_in'),t('sec_sessions'),''],d.staff.map(p=>`<tr><td>${esc(p.name)}</td><td>${isSuper()&&p.role!=='super_admin'?`<select data-chg="role" data-id="${p.id}">${ROLES.map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select>`:esc(ROLE(p.role))}</td><td>${secSt(p.status)}</td><td>${secYes(p.mfa_enrolled)}</td><td>${p.last_sign_in_at?secAgo(p.last_sign_in_at):'—'}</td><td>${p.sessions}</td>
+    <td class="secact"><a class="btn s sm" href="#/admin/security/user/${p.id}">${t('sec_panel')}</a></td></tr>`))}
+  <h3 style="margin:22px 0 8px">${t('sec_recent_changes')}</h3>${tbl([t('when'),t('sec_sev'),t('sec_detail')],d.recent_changes.map(c=>`<tr><td>${fmtD(c.at)}</td><td>${secSev(c.severity)}</td><td>${esc(c.summary||c.kind)}</td></tr>`))}`;
+}
+
+/* ---------- 7) أمان الـ API ---------- */
+const SEC_EDGE_FN=[['bookings','public','bk'],['orders','public','od'],['track','public','tr'],['ai-gateway','jwt','ai'],['contract-center','jwt','cc'],['ops-ai','super','op']];
+async function secApi(){
+  const d=await secRpc('sec_api_overview');
+  return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  ${secCard(t('sec_anon_fn'),`<p style="color:var(--tx2);margin-top:0">${t('sec_anon_fn_d')}</p><div class="row2" style="flex-wrap:wrap;gap:6px">${d.anon_functions.map(f=>`<span class="chip secmono">${esc(f)}</span>`).join('')||'—'}</div>`)}
+  ${secCard(t('sec_anon_tb'),d.anon_tables.length?tbl([t('sec_table'),t('sec_priv')],d.anon_tables.map(x=>`<tr><td><span class="secmono">${esc(x.table)}</span></td><td><span class="chip ${/[IUD]/.test(x.priv)?'er':'ok'}">${esc(x.priv)}</span></td></tr>`)):`<p>${t('sec_none_anon')}</p>`)}
+  ${secCard(t('sec_definer'),`<p><b>${d.definer_for_users}</b> ${t('sec_definer_d')}</p>`)}</div>
+  <h3 style="margin:22px 0 8px">${t('sec_edge')}</h3>${tbl(['Function',t('sec_auth'),t('sec_protect')],SEC_EDGE_FN.map(([n,a,k])=>`<tr><td><span class="secmono">${n}</span></td><td><span class="chip ${a==='public'?'wa':'ok'}">${t('sec_auth_'+a)}</span></td><td><small>${t('sec_fn_'+k)}</small></td></tr>`))}
+  <h3 style="margin:22px 0 8px">${t('sec_7d')}</h3>${tbl([t('when'),t('sec_k_auth'),'WAF',t('sec_k_client'),t('sec_k_app')],d.by_day.map(x=>`<tr><td>${esc(x.day)}</td><td>${x.auth}</td><td>${x.waf}</td><td>${x.client}</td><td>${x.app}</td></tr>`))}
+  <p style="color:var(--tx2);font-size:13px">${t('sec_api_note')}</p>`;
+}
+
+/* ---------- 8) أمان قاعدة البيانات ---------- */
+async function secDatabase(){
+  const [m,f]=await Promise.all([secRpc('sec_db_matrix'),secFindingsTable(['db'])]);
+  const bad=r=>!r.rls||/[IUD]/.test(r.anon);
+  return `<div class="row2" style="margin-bottom:12px;flex-wrap:wrap"><span class="chip ${m.every(r=>r.rls)?'ok':'er'}">RLS ${m.filter(r=>r.rls).length}/${m.length}</span><span class="chip ${m.some(r=>/[IUD]/.test(r.anon))?'er':'ok'}">${t('sec_anon_write')}: ${m.filter(r=>/[IUD]/.test(r.anon)).length}</span><span class="sp"></span>${secW()?secBtn('sec_scan',t('sec_run_scan'),'','p'):''}</div>
+  <h3 style="margin:0 0 8px">${t('sec_findings')}</h3>${f}
+  <h3 style="margin:22px 0 8px">${t('sec_matrix_db')}</h3>${tbl([t('sec_table'),'RLS',t('sec_policies'),'anon','authenticated',t('sec_rows')],m.sort((a,b)=>bad(b)-bad(a)).map(r=>`<tr><td><span class="secmono">${esc(r.table)}</span></td><td>${secYes(r.rls)}</td><td>${r.policies}</td><td><span class="chip ${/[IUD]/.test(r.anon)?'er':r.anon?'wa':'ok'}">${esc(r.anon||'—')}</span></td><td>${esc(r.authenticated||'—')}</td><td>${r.rows}</td></tr>`))}
+  <p style="color:var(--tx2);font-size:13px">${t('sec_db_note')}</p>`;
+}
+
+/* ---------- 9) النسخ الاحتياطي ---------- */
+async function secBackup(){
+  const [rows,st]=await Promise.all([secQ(sb.from('backup_runs').select('*').order('id',{ascending:false}).limit(15)),secRpc('sec_settings_get')]);
+  const ok=rows.find(r=>r.status==='ok'&&r.verified_at),job=(st.jobs||[]).find(j=>j.name==='ibtikar-sec-backup');
+  const kb=n=>n==null?'—':(n/1024<1024?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB');
+  return `<div class="row2" style="flex-wrap:wrap;gap:8px;margin-bottom:14px"><span class="chip ${ok?'ok':'er'}">${t('sec_last_ok')}: ${ok?secAgo(ok.verified_at):t('sec_none')}</span><span class="chip">${t('sec_schedule')}: ${job?esc(job.schedule)+' UTC':'—'}</span><span class="sp"></span>
+    ${secW()?secBtn('sec_backup',t('sec_backup_now'),'','p')+(ok?secBtn('sec_verify',t('sec_verify_last'),`data-id="${ok.id}"`):''):''}${isSuper()&&ok?secBtn('sec_export',t('sec_export'),`data-id="${ok.id}"`)+secBtn('sec_key',t('sec_key'),'','d'):''}</div>
+  ${tbl([t('when'),t('sec_trigger'),t('status'),t('sec_tables'),t('sec_rows'),t('sec_size'),t('sec_verified'),t('sec_restore_test'),t('sec_dur')],rows.map(r=>`<tr><td>${fmtD(r.started_at)}</td><td>${esc(r.trigger)}</td><td>${secSt(r.status)}${r.error?`<br><small style="color:var(--er)">${esc(r.error)}</small>`:''}</td><td>${r.tables??'—'}</td><td>${r.rows??'—'}</td><td>${kb(r.bytes)}</td><td>${r.verified_at?secYes(true):secYes(false)}</td><td>${r.restore_ok==null?'—':secYes(r.restore_ok)}</td><td>${r.finished_at?((new Date(r.finished_at)-new Date(r.started_at))/1000).toFixed(1)+'s':'…'}</td></tr>`))}
+  <div class="card" style="margin-top:14px"><b>${t('sec_bk_how')}</b><ul style="margin:8px 0 0;padding-inline-start:20px;color:var(--tx2);font-size:13.5px"><li>${t('sec_bk_1')}</li><li>${t('sec_bk_2')}</li><li>${t('sec_bk_3')}</li><li>${t('sec_bk_4')}</li></ul></div>`;
+}
+
+/* ---------- 10) الاستجابة للحوادث ---------- */
+async function secIncident(){
+  const [acts,q]=await Promise.all([secQ(sb.from('security_actions').select('*').order('at',{ascending:false}).limit(60)),secQ(sb.from('site_quarantine').select('id,website_id,slug,quarantined_at,restored_at').order('id',{ascending:false}).limit(15))]);
+  const form=secW()?secCard(t('sec_propose'),`<div class="row2" style="flex-wrap:wrap"><select id="secPA">${['block_ip','suspend_site','quarantine_site','lock_user','revoke_sessions'].map(a=>`<option value="${a}">${t('sec_act_'+a)}</option>`).join('')}</select><input id="secPT" placeholder="${t('sec_target_ph')}" dir="ltr" style="flex:1;min-width:220px"><input id="secPW" placeholder="${t('sec_reason')}" style="flex:1;min-width:160px">${secBtn('sec_prop_form',t('sec_propose_go'),'','p')}</div><small style="color:var(--tx2)">${t('sec_propose_note')}</small>`):'';
+  return form+`<h3 style="margin:22px 0 8px">${t('sec_actions')}</h3>`+tbl([t('when'),t('sec_action'),t('sec_target'),t('sec_reason'),t('status'),t('sec_result'),''],acts.map(a=>`<tr><td>${fmtD(a.at)}</td><td><b>${esc(T[L]['sec_act_'+a.action]||a.action)}</b>${a.automatic?` <span class="chip">${t('sec_auto')}</span>`:''}<br>${secSev(a.severity)}</td><td dir="ltr" style="text-align:start"><span class="secmono">${esc(a.target_id)}</span></td><td>${esc(a.reason||'')}</td><td>${secSt(a.status)}</td><td><small>${esc(a.result||'')}</small></td>
+    <td class="secact">${secW()&&a.status==='proposed'?secBtn('sec_dec',t('sec_approve'),`data-id="${a.id}" data-ok="1"`,'p')+secBtn('sec_dec',t('sec_reject'),`data-id="${a.id}" data-ok="0"`,'d'):''}${secW()&&a.status==='executed'&&a.undo?secBtn('sec_rb',t('sec_rollback'),`data-id="${a.id}"`):''}</td></tr>`))
+  +`<h3 style="margin:22px 0 8px">${t('sec_quarantine')}</h3>`+tbl(['Slug',t('when'),t('status')],q.map(x=>`<tr><td><span class="secmono">${esc(x.slug)}</span></td><td>${fmtD(x.quarantined_at)}</td><td>${secSt(x.restored_at?'handled':'active')}</td></tr>`))
+  +`<p style="color:var(--tx2);font-size:13px;margin-top:10px">${t('sec_ir_note')}</p>`;
+}
+
+/* ---------- 11) عزل المواقع ---------- */
+async function secIsolation(){
+  const [ws,ev,qs]=await Promise.all([secQ(sb.from('websites').select('id,name,status,owner_id,profiles(full_name)').order('created_at',{ascending:false}).limit(200)),
+    secQ(sb.from('security_events').select('website_id,severity').not('website_id','is',null).gte('at',new Date(Date.now()-7*864e5).toISOString()).limit(1000)),secQ(sb.from('site_quarantine').select('website_id').is('restored_at',null))]);
+  const cnt={};ev.forEach(e=>{cnt[e.website_id]=(cnt[e.website_id]||0)+1});const qset=new Set(qs.map(x=>x.website_id));
+  return `<p style="color:var(--tx2);margin-top:0">${t('sec_iso_d')}</p>`+tbl([t('sname'),t('customer'),t('status'),t('sec_events7'),t('sec_quar'),''],ws.map(w=>`<tr><td>${esc(w.name)}</td><td>${w.owner_id?`<a href="#/admin/security/user/${w.owner_id}">${esc(w.profiles&&w.profiles.full_name||'—')}</a>`:'—'}</td><td>${stChip(w.status)}</td><td>${cnt[w.id]||0}</td><td>${qset.has(w.id)?`<span class="chip er">${t('sec_quar')}</span>`:'—'}</td>
+    <td class="secact">${secW()?secBtn('sec_prop',t('sec_act_suspend_site'),`data-a="suspend_site" data-t="${w.id}"`)+secBtn('sec_prop',t('sec_act_quarantine_site'),`data-a="quarantine_site" data-t="${w.id}"`,'d'):''}</td></tr>`));
+}
+
+/* ---------- 12) سجل التدقيق ---------- */
+async function secAudit(){
+  const [adm,al]=await Promise.all([secQ(sb.from('security_events').select('*').like('kind','admin.%').order('at',{ascending:false}).limit(80)),secQ(sb.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(60))]);
+  return `<div class="row2" style="margin-bottom:10px"><h3 style="margin:0">${t('sec_admin_log')}</h3><span class="sp"></span>${secBtn('sec_csv',t('sec_csv'),'data-what="audit"')}</div>
+  ${tbl([t('when'),t('sec_sev'),t('sec_event'),'IP'],adm.map(e=>`<tr><td>${fmtD(e.at)}</td><td>${secSev(e.severity)}</td><td><b>${esc(secKind(e.kind))}</b><br><small style="color:var(--tx2)">${esc((e.detail&&e.detail.summary)||'')}</small></td><td dir="ltr" style="text-align:start"><span class="secmono">${esc(e.ip||'')}</span></td></tr>`))}
+  <h3 style="margin:22px 0 8px">${t('sec_platform_log')}</h3>${tbl([t('when'),t('sec_action'),t('sec_target'),t('sec_detail')],al.map(a=>`<tr><td>${fmtD(a.created_at)}</td><td>${esc(a.action)}</td><td>${esc(a.entity||'')}</td><td><small class="secmono">${esc(JSON.stringify(a.meta||{}).slice(0,140))}</small></td></tr>`))}
+  <p style="color:var(--tx2);font-size:13px">${t('sec_audit_note')}</p>`;
+}
+
+/* ---------- 13) التقارير ---------- */
+async function secReports(){
+  const d=SECST.rep;
+  const sel=`<div class="row2 secnoprint" style="flex-wrap:wrap;margin-bottom:14px"><select id="secDays">${[7,30,90].map(n=>`<option value="${n}" ${d&&d.period_days===n?'selected':''}>${n} ${t('sec_day')}</option>`).join('')}</select>${secBtn('sec_rep',t('sec_gen'),'','p')}${d?secBtn('sec_print',t('sec_print'))+secBtn('sec_csv',t('sec_csv_ev'),'data-what="events"')+secBtn('sec_csv',t('sec_csv_fi'),'data-what="findings"')+secBtn('sec_csv',t('sec_csv_ac'),'data-what="actions"'):''}</div>`;
+  if(!d)return sel+`<div class="empty">${t('sec_rep_empty')}</div>`;
+  const o=d.overview;
+  return sel+`<div class="secrep card"><h2 style="margin-top:0">${t('sec_rep_title')} — ${d.period_days} ${t('sec_day')}</h2><p style="color:var(--tx2)">${fmtD(d.generated_at)} · IBTIKAR</p>
+  <p><b>${t('sec_risk')}:</b> <span style="color:${secLvl(o.risk.level)}">${t('sec_lvl_'+o.risk.level)} (${o.risk.score}/100)</span> ${o.risk.reasons.map(x=>`<span class="chip wa">${esc(x)}</span>`).join(' ')}</p>
+  <h3>${t('sec_rep_events')}</h3><p>${Object.entries(d.events_by_severity).map(([k,v])=>`${secSev(k)} ${v}`).join(' &nbsp; ')||'—'}</p>
+  ${tbl([t('sec_event'),t('sec_hits')],d.top_kinds.map(k=>`<tr><td>${esc(secKind(k.kind))}</td><td>${k.n}</td></tr>`))}
+  <h3>${t('sec_top_ips')}</h3>${tbl(['IP',t('sec_hits')],d.top_ips.map(k=>`<tr><td dir="ltr" style="text-align:start">${esc(k.ip)}</td><td>${k.n}</td></tr>`))}
+  <h3>${t('sec_findings')} (${d.findings.length})</h3>${tbl([t('sec_sev'),t('sec_rule'),t('sec_object'),t('status')],d.findings.slice(0,40).map(f=>`<tr><td>${secSev(f.severity)}</td><td>${esc(f.rule)}</td><td>${esc(f.object||'')}</td><td>${secSt(f.status)}</td></tr>`))}
+  <h3>${t('sec_actions')} (${d.actions.length})</h3>${tbl([t('when'),t('sec_action'),t('status')],d.actions.slice(0,30).map(a=>`<tr><td>${fmtD(a.at)}</td><td>${esc(T[L]['sec_act_'+a.action]||a.action)} → ${esc(String(a.target_id).slice(0,36))}</td><td>${secSt(a.status)}</td></tr>`))}
+  <h3>${t('sec_backup')}</h3>${tbl([t('when'),t('status'),t('sec_tables'),t('sec_rows'),t('sec_verified'),t('sec_restore_test')],d.backups.slice(0,6).map(r=>`<tr><td>${fmtD(r.started_at)}</td><td>${secSt(r.status)}</td><td>${r.tables??'—'}</td><td>${r.rows??'—'}</td><td>${secYes(!!r.verified_at)}</td><td>${r.restore_ok==null?'—':secYes(r.restore_ok)}</td></tr>`))}
+  <p style="color:var(--tx2);font-size:13px;margin-bottom:0">${t('sec_rep_disclaimer')}</p></div>`;
+}
+
+/* ---------- 14) الإعدادات ---------- */
+async function secSettings(){
+  const s=await secRpc('sec_settings_get'),sup=isSuper();
+  const dis=sup?'':' disabled';
+  return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  ${secCard(t('sec_set_mfa'),`<label class="apsw"><input type="checkbox" data-chg="secmfa" ${s.require_mfa==='on'?'checked':''}${dis}> ${t('sec_set_mfa_l')}</label><small style="display:block;color:var(--tx2);margin-top:8px">${t('sec_set_mfa_d')}</small>`)}
+  ${secCard(t('sec_set_allow'),`<input id="secAllow" value="${esc(s.ip_allow)}" dir="ltr" placeholder="203.0.113.5, 198.51.100.0/24"${dis}><div class="row2" style="margin-top:8px">${sup?secBtn('sec_set',t('save'),'data-k="security.ip_allow" data-in="secAllow"','p'):''}</div><small style="display:block;color:var(--tx2);margin-top:8px">${t('sec_set_allow_d')}</small>`)}
+  ${secCard(t('sec_set_wkey'),`<p>${s.report_key_set?`<span class="chip ok">${t('sec_set_on')}</span>`:`<span class="chip er">${t('sec_set_off')}</span>`}</p><input id="secWk" type="password" autocomplete="new-password" placeholder="${t('sec_set_newkey')} (16+)" dir="ltr"${dis}><div class="row2" style="margin-top:8px">${sup?secBtn('sec_set',t('save'),'data-k="security.report_key" data-in="secWk"','p')+secBtn('sec_set',t('sec_set_clear'),'data-k="security.report_key" data-clear="1"'):''}</div><small style="display:block;color:var(--tx2);margin-top:8px">${t('sec_set_wkey_d')}</small>`)}
+  ${secCard(t('sec_set_ikey'),`<p>${s.ingest_key_set?`<span class="chip ok">${t('sec_set_on')}</span>`:`<span class="chip er">${t('sec_set_off')}</span>`}</p><input id="secIk" type="password" autocomplete="new-password" placeholder="${t('sec_set_newkey')} (24+)" dir="ltr"${dis}><div class="row2" style="margin-top:8px">${sup?secBtn('sec_set',t('save'),'data-k="security.ingest_key" data-in="secIk"','p')+secBtn('sec_set',t('sec_set_clear'),'data-k="security.ingest_key" data-clear="1"'):''}</div><small style="display:block;color:var(--tx2);margin-top:8px">${t('sec_set_ikey_d')}</small>`)}</div>
+  <h3 style="margin:22px 0 8px">${t('sec_jobs')}</h3>${tbl([t('sec_job'),t('sec_schedule'),t('status'),t('sec_last_run')],(s.jobs||[]).map(j=>`<tr><td><span class="secmono">${esc(j.name)}</span></td><td dir="ltr" style="text-align:start">${esc(j.schedule)}</td><td>${secSt(j.last_status==='succeeded'?'ok':j.last_status?'failed':'open')}</td><td>${j.last_run?secAgo(j.last_run):'—'}</td></tr>`))}
+  <div class="card" style="margin-top:14px"><b>${t('sec_set_notify')}</b><p style="color:var(--tx2);margin:6px 0 0;font-size:13.5px">${t('sec_set_notify_d')}</p></div>`;
+}
+
+const SECV={overview:secOverview,threats:secThreats,scanner:secScanner,code:secCode,firewall:secFirewall,access:secAccess,api:secApi,database:secDatabase,backup:secBackup,incident:secIncident,isolation:secIsolation,audit:secAudit,reports:secReports,settings:secSettings};
+
+/* حاجز MFA: إن فعّل المالك اشتراط التحقق بخطوتين وكانت الجلسة بلا aal2 ترفض القاعدة كل شيء — هنا نطلب الرمز أو نسجّل المصادِق */
+async function secMfaGate(){
+  let aal=null,fac=[];try{aal=(await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data;fac=((await sb.auth.mfa.listFactors()).data||{}).totp||[]}catch(e){}
+  const v=fac.find(f=>f.status==='verified');
+  if(aal&&aal.currentLevel==='aal2')return `<div class="empty">${t('noaccess')}</div>`;
+  return `<div class="card" style="max-width:480px;margin:24px auto"><h3 style="margin-top:0">🔐 ${t('sec_gate_t')}</h3><p style="color:var(--tx2)">${t('sec_gate_d')}</p>
+    ${v?`<input id="secCode6" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" dir="ltr" style="font-size:22px;letter-spacing:6px;text-align:center"><div class="row2" style="margin-top:10px">${secBtn('sec_mfa_verify',t('sec_verify_code'),`data-f="${v.id}"`,'p')}</div>`
+      :`<div id="secEnroll">${secBtn('sec_mfa_enroll',t('sec_mfa_enroll'),'','p')}</div>`}</div>`;
+}
+
+async function vASec(sub){
+  secI18n();
+  if(!me)return `<div class="wrap sec">${t('loginreq')}</div>`;
+  const um=/^user\/([0-9a-f-]{36})$/.exec(sub||'');
+  if(um&&(isSec()||isAdm()))return vASecUser(um[1]);
+  if(!isSec())return `<div class="wrap sec">${t('noaccess')}</div>`;
+  const k=SEC_SECTIONS.includes(sub)?sub:'overview',cur='#/admin/security'+(k==='overview'?'':'/'+k);
+  let body;
+  try{body=await SECV[k]()}catch(e){body=(e&&e.message==='forbidden')?await secMfaGate():`<div class="empty">${esc(secErr(e))}</div>`}
+  return shell(SIDE_SEC(),cur,`<div class="secp"><div class="ph"><h1>${ic('shield')} ${t('sec_s_'+k)}</h1><p style="color:var(--tx2);margin:4px 0 0">${t('sec_d_'+k)}</p></div><br>${body}</div>`);
+}
+
+/* ---------- لوحة الأمان داخل حساب كل عميل (يراها المدير ومسؤول الأمان والمدقق) ---------- */
+async function vASecUser(id){
+  secI18n();
+  const side=isSec()?SIDE_SEC():SIDE_A(),cur=isSec()?'#/admin/security/access':'#/admin/users';
+  let d;try{d=await secRpc('sec_customer_overview',{p_user:id})}catch(e){return shell(side,cur,`<div class="empty">${e&&e.message==='forbidden'&&isSec()?await secMfaGate():esc(secErr(e))}</div>`)}
+  const c=d.customer,r=d.risk,ev=d.events,w=secW();
+  return shell(side,cur,`<div class="secp"><div class="row2" style="flex-wrap:wrap"><a class="btn s sm" href="${isSec()?'#/admin/security/access':'#/admin/users'}">← ${t('back')}</a><h1 style="margin:0">${ic('shield')} ${esc(c.name||'—')}</h1><span class="chip">${esc(ROLE(c.role))}</span>${secSt(c.status)}</div>
+  <p style="color:var(--tx2);margin:6px 0 16px">${t('sec_user_d')}</p>
+  <div class="card secrisk"><div class="row2" style="gap:22px;flex-wrap:wrap">${secGauge(r)}<div style="flex:1;min-width:240px"><h2 style="margin:0">${t('sec_risk')}: <span style="color:${secLvl(r.level)}">${t('sec_lvl_'+r.level)}</span></h2>
+    <p style="margin:6px 0">${r.reasons.length?r.reasons.map(x=>`<span class="chip wa" style="margin-inline-end:6px">${esc(x)}</span>`).join(''):t('sec_no_reasons')}</p>
+    <table class="secmini"><tr><td>MFA</td><td>${secYes(c.mfa_enrolled)}</td><td>${t('sec_sessions')}</td><td>${c.sessions}</td></tr><tr><td>${t('sec_last_in')}</td><td>${c.last_sign_in_at?fmtD(c.last_sign_in_at):'—'}</td><td>${t('sec_email_ok')}</td><td>${secYes(c.email_confirmed)}</td></tr>
+    <tr><td>${t('sec_susp_sites')}</td><td>${d.isolation.suspended_sites}</td><td>${t('sec_quar')}</td><td>${d.isolation.quarantined_versions}</td></tr><tr><td>${t('sec_events7')}</td><td colspan="3">${['critical','high','medium','low'].map(s=>`${secSev(s)} ${ev.open_7d[s]}`).join(' &nbsp; ')}</td></tr></table></div>
+    ${w&&c.role!=='super_admin'?`<div class="secact" style="display:flex;gap:8px;flex-wrap:wrap">${secBtn('sec_prop',t('sec_act_lock_user'),`data-a="lock_user" data-t="${esc(c.id)}"`,'d')}${secBtn('sec_prop',t('sec_act_revoke_sessions'),`data-a="revoke_sessions" data-t="${esc(c.id)}"`)}</div>`:''}</div></div>
+  <h3 style="margin:22px 0 8px">${t('sec_sites')} (${d.sites.length})</h3>${tbl([t('sname'),t('sec_type'),t('status'),t('sec_pub'),t('sec_uptime'),'ms',t('sec_events7'),t('sec_findings'),''],d.sites.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.type||'')}</td><td>${stChip(s.status)}${s.quarantined?` <span class="chip er">${t('sec_quar')}</span>`:''}</td><td>${s.published?secYes(true):'—'}${s.hash?`<br><small class="secmono">${esc(s.hash)}</small>`:''}</td><td>${s.uptime_24h==null?'—':s.uptime_24h+'%'}${s.last_ok===false?` <span class="chip er">${t('sec_down')}</span>`:''}</td><td>${s.latency_ms_24h??'—'}</td><td>${s.events_7d}</td><td>${s.open_findings}</td>
+    <td class="secact"><a class="btn s sm" href="#/app/site/${esc(s.id)}">${t('open_')}</a>${w?secBtn('sec_prop',t('sec_act_suspend_site'),`data-a="suspend_site" data-t="${esc(s.id)}"`)+secBtn('sec_prop',t('sec_act_quarantine_site'),`data-a="quarantine_site" data-t="${esc(s.id)}"`,'d'):''}</td></tr>`))}
+  <h3 style="margin:22px 0 8px">${t('sec_s_threats')} (${ev.total_30d} / 30 ${t('sec_day')})</h3>${tbl(secEvHead(false),[secEvRows(ev.recent)])}
+  <h3 style="margin:22px 0 8px">${t('sec_findings')}</h3>${tbl([t('sec_sev'),t('sec_rule'),t('sec_object'),t('sec_detail')],d.findings.map(f=>`<tr><td>${secSev(f.severity)}</td><td>${esc(f.rule)}</td><td>${esc(f.object||'')}</td><td>${esc(f.detail||'')}</td></tr>`))}
+  <h3 style="margin:22px 0 8px">${t('sec_actions')}</h3>${tbl([t('when'),t('sec_action'),t('sec_reason'),t('status'),''],d.actions.map(a=>`<tr><td>${fmtD(a.at)}</td><td>${esc(T[L]['sec_act_'+a.action]||a.action)}</td><td>${esc(a.reason||'')}</td><td>${secSt(a.status)}</td><td>${w&&a.status==='executed'?secBtn('sec_rb',t('sec_rollback'),`data-id="${a.id}"`):''}</td></tr>`))}
+  <h3 style="margin:22px 0 8px">${t('sec_admin_log')}</h3>${tbl([t('when'),t('sec_sev'),t('sec_detail')],d.admin_changes.map(x=>`<tr><td>${fmtD(x.at)}</td><td>${secSev(x.severity)}</td><td>${esc(x.summary||x.kind)}</td></tr>`))}
+  <p style="color:var(--tx2);font-size:13px">${t('sec_backup')}: ${d.backup.last_verified_at?secAgo(d.backup.last_verified_at):t('sec_none')} — ${esc(d.backup.scope)}</p></div>`);
+}
+
+/* ---------- الإجراءات (أزرار data-act="sec_*") ---------- */
+const secCsvCell=v=>{let s=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};   // الخلية التي تبدأ بـ = + - @ تُعطَّل: ما في الأحداث قادم من المهاجم
+const secCsv=(rows,cols)=>'﻿'+[cols.join(',')].concat(rows.map(r=>cols.map(c=>secCsvCell(r[c])).join(','))).join('\r\n');
+function secDownload(name,text,mime){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:mime||'text/csv;charset=utf-8'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function sarifToFindings(j){
+  const out=[];
+  for(const run of (j&&j.runs)||[]){
+    const rules={};((run.tool&&run.tool.driver&&run.tool.driver.rules)||[]).forEach(r=>{rules[r.id]=r});
+    for(const r of run.results||[]){
+      const rule=rules[r.ruleId]||{},ss=parseFloat((rule.properties&&rule.properties['security-severity'])||(r.properties&&r.properties['security-severity']));
+      const sev=!isNaN(ss)?(ss>=9?'critical':ss>=7?'high':ss>=4?'medium':'low'):({error:'high',warning:'medium',note:'low',none:'info'})[r.level||'warning']||'low';
+      const loc=r.locations&&r.locations[0]&&r.locations[0].physicalLocation,uri=loc&&loc.artifactLocation&&loc.artifactLocation.uri,line=loc&&loc.region&&loc.region.startLine;
+      out.push({rule:String(r.ruleId||'unknown').slice(0,120),severity:sev,object:((uri||'')+(line?':'+line:'')).slice(0,300),detail:String((r.message&&(r.message.text||r.message.markdown))||'').slice(0,600),suggestion:String((rule.help&&rule.help.text)||rule.shortDescription&&rule.shortDescription.text||'').slice(0,400)});
+      if(out.length>=500)return out;
+    }
+  }
+  return out;
+}
+async function secAct(a,b){try{await secDo(a,b)}catch(x){fail(new Error(secErr(x)))}}
+async function secDo(a,b){
+  const id=b.dataset.id,go=async(msg)=>{if(msg)toast(msg);await render({keep:true})};
+  if(a==='sec_f'){SECF[b.dataset.k]=b.dataset.v;return render({keep:true})}
+  if(a==='sec_scan'){const n=await secRpc('sec_run_scan',{p_kind:'db',p_source:'manual'});return go(t('sec_done')+' #'+n)}
+  if(a==='sec_sites'){const j=await secRpc('sec_audit_sites');return go(`${t('sec_done')}: ${j.sites} ${t('sec_sites')} · ${j.findings} ${t('sec_findings')} (+${j.new})`)}
+  if(a==='sec_backup'){if(!confirm(t('sec_backup_q'))){return}toast(t('sec_working'));const j=await secRpc('sec_backup_run',{p_trigger:'manual'});if(!j.ok)throw new Error(j.error||'failed');return go(`${t('sec_bk_ok')}: ${j.tables} ${t('sec_tables')} · ${j.rows} ${t('sec_rows')}`)}
+  if(a==='sec_verify'){toast(t('sec_working'));const j=await secRpc('sec_backup_verify',{p_run:+id});if(!j.ok)throw new Error(j.error||'failed');return go(t('sec_bk_ok'))}
+  if(a==='sec_export'){if(!confirm(t('sec_export_q')))return;const s=await secRpc('sec_backup_export',{p_run:+id});secDownload('ibtikar-backup-'+id+'.json',s,'application/json');return go(t('sec_export_done'))}
+  if(a==='sec_key'){if(!confirm(t('sec_key_q')))return;const k=await secRpc('sec_backup_key_export');ctModal(`<h3 style="margin-top:0">🔑 ${t('sec_key')}</h3><p style="color:var(--tx2);font-size:13px">${t('sec_key_d')}</p><input readonly dir="ltr" value="${esc(k)}" onclick="this.select()" style="width:100%;font-family:monospace"><div class="row2" style="margin-top:12px"><button class="btn p" data-act="ctclose">${t('close')}</button></div>`);return}
+  if(a==='sec_ev'){await secRpc('sec_event_update',{p_id:+id,p_status:b.dataset.st});return go()}
+  if(a==='sec_fi'){const note=b.dataset.st==='accepted'||b.dataset.st==='false_positive'?prompt(t('sec_note_q'))||null:null;await secRpc('sec_finding_update',{p_id:+id,p_status:b.dataset.st,p_note:note});return go()}
+  if(a==='sec_blk'){const m=prompt(t('sec_minutes_q'),'60');if(m===null)return;await secRpc('sec_block_ip',{p_ip:b.dataset.ip,p_minutes:parseInt(m,10)||60,p_reason:'manual from event',p_event:+b.dataset.ev||null,p_auto:false});return go(t('sec_blocked'))}
+  if(a==='sec_blk_form'){const ip=$('#secIp').value.trim();if(!ip)throw new Error('bad_ip');await secRpc('sec_block_ip',{p_ip:ip,p_minutes:parseInt($('#secMin').value,10)||60,p_reason:$('#secWhy').value.trim()||'manual',p_event:null,p_auto:false});return go(t('sec_blocked'))}
+  if(a==='sec_unblk'){await secRpc('sec_unblock',{p_id:+id});return go(t('sec_unblocked'))}
+  if(a==='sec_prop'||a==='sec_prop_form'){
+    const act=a==='sec_prop'?b.dataset.a:$('#secPA').value,target=a==='sec_prop'?b.dataset.t:$('#secPT').value.trim();
+    if(!target)throw new Error('bad_ip');
+    const why=a==='sec_prop'?prompt(t('sec_reason_q')):($('#secPW').value.trim()||'—');if(why===null||!String(why).trim())return;
+    const ev=act==='block_ip'?{minutes:parseInt(prompt(t('sec_minutes_q'),'60'),10)||60}:{};
+    const pid=await secRpc('sec_action_propose',{p_action:act,p_target:target,p_reason:why,p_event:null,p_evidence:ev,p_auto:false});
+    if(isSuper()&&confirm(t('sec_exec_now_q'))){const r=await secRpc('sec_action_decide',{p_id:pid,p_approve:true,p_note:null});if(/^failed/.test(r))throw new Error(r);return go(t('sec_executed')+': '+r)}
+    return go(t('sec_proposed')+' #'+pid)}
+  if(a==='sec_dec'){const ok=b.dataset.ok==='1';if(ok&&!confirm(t('sec_approve_q')))return;const r=await secRpc('sec_action_decide',{p_id:+id,p_approve:ok,p_note:ok?null:prompt(t('sec_note_q'))||null});if(/^failed/.test(r))throw new Error(r);return go(r)}
+  if(a==='sec_rb'){if(!confirm(t('sec_rollback_q')))return;const r=await secRpc('sec_action_rollback',{p_id:+id,p_note:null});return go(r)}
+  if(a==='sec_set'){const k=b.dataset.k,v=b.dataset.clear?'':($('#'+b.dataset.in)||{}).value||'';await secRpc('sec_setting_set',{p_key:k,p_value:v});return go(t('saved'))}
+  if(a==='sec_rep'){SECST.rep=await secRpc('sec_report_pack',{p_days:parseInt($('#secDays').value,10)||30});return render({keep:true})}
+  if(a==='sec_print'){document.body.classList.add('secprint');window.print();setTimeout(()=>document.body.classList.remove('secprint'),500);return}
+  if(a==='sec_csv'){
+    const w=b.dataset.what;if(w==='audit'){const rows=await secQ(sb.from('security_events').select('*').like('kind','admin.%').order('at',{ascending:false}).limit(1000));return secDownload('ibtikar-audit.csv',secCsv(rows.map(e=>({...e,summary:e.detail&&e.detail.summary})),['at','kind','severity','actor_id','ip','summary']))}
+    if(!SECST.rep)return;const m={events:['at','kind','severity','source','ip','path','hits','status','summary'],findings:['kind','rule','severity','object','detail','suggestion','status','first_seen','last_seen'],actions:['at','action','target_type','target_id','severity','status','automatic','reason','result']};
+    return secDownload('ibtikar-security-'+w+'.csv',secCsv(SECST.rep[w],m[w]))}
+  if(a==='sec_sarif'){const f=$('#secSarif').files[0];if(!f)throw new Error(t('sec_pick_file'));if(f.size>5e6)throw new Error(t('sec_too_big'));
+    const j=JSON.parse(await f.text()),list=sarifToFindings(j);const r=await secRpc('sec_ingest_findings',{p_key:null,p_tool:$('#secTool').value,p_findings:list,p_complete:true});if(!r.ok)throw new Error('forbidden');return go(`${t('sec_done')}: ${r.findings} (+${r.new} / −${r.fixed})`)}
+  if(a==='sec_mfa_enroll'){const r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'IBTIKAR '+new Date().toISOString().slice(0,10)});if(r.error)throw r.error;const d=r.data,box=$('#secEnroll');
+    box.innerHTML=`<p style="color:var(--tx2)">${t('sec_mfa_scan')}</p><img alt="QR" src="${esc(d.totp.qr_code)}" style="width:180px;height:180px;background:#fff;border-radius:8px"><p><small dir="ltr" class="secmono" style="word-break:break-all">${esc(d.totp.secret)}</small></p><input id="secCode6" inputmode="numeric" maxlength="6" placeholder="000000" dir="ltr" style="font-size:20px;letter-spacing:5px;text-align:center;width:180px"><div class="row2" style="margin-top:8px">${secBtn('sec_mfa_verify',t('sec_verify_code'),`data-f="${esc(d.id)}"`,'p')}</div>`;return}
+  if(a==='sec_mfa_verify'){const code=($('#secCode6').value||'').replace(/\D/g,'');if(code.length!==6)throw new Error(t('sec_code_bad'));const ch=await sb.auth.mfa.challenge({factorId:b.dataset.f});if(ch.error)throw ch.error;const v=await sb.auth.mfa.verify({factorId:b.dataset.f,challengeId:ch.data.id,code});if(v.error)throw v.error;await loadMe();return go(t('sec_mfa_done'))}
+  if(a==='sec_logout_all'){if(!confirm(t('sec_logout_all_q')))return;await sb.auth.signOut({scope:'global'});me=prof=null;location.hash='#/login';return render()}
+}
+async function secChg(s){
+  s.disabled=true;
+  try{await secRpc('sec_setting_set',{p_key:'security.require_mfa',p_value:s.checked?'on':'off'});toast(t('saved'))}catch(x){s.checked=!s.checked;fail(new Error(secErr(x)))}
+  s.disabled=false;
+}
+/* بعد الرسم: تحديث حي لقسم التهديدات (كل 20 ثانية ما دام الصفحة مفتوحة ولا توجد نافذة/إدخال نشط) */
+function secWire(){
+  clearInterval(SECST.tmr);SECST.tmr=0;
+  if(location.hash!=='#/admin/security/threats')return;
+  SECST.tmr=setInterval(()=>{if(location.hash!=='#/admin/security/threats'){clearInterval(SECST.tmr);SECST.tmr=0;return}if(document.hidden||document.querySelector('#ctov'))return;render({keep:true})},20000);
+}
+
 /* ===== AI operations centre (Super Admin): servers saved once (write-only), AI chat that runs commands over SSH, approvals, log ===== */
 const OPS_ERR=c=>T[L]['ope_'+c]||T[L].ope_server_error||t('err');
 const opsRiskChip=r=>`<span class="chip ${r==='read'?'ok':r==='change'?'wa':'er'}">${t('ops_risk_'+r)}</span>`;
@@ -2763,7 +3142,7 @@ async function render(opts){
   const keep=!!opts.keep;const sy=keep?window.scrollY:0;
   const n=++busy;document.body.classList.remove('dr-open');chrome();const v=$('#v');
   const h=(location.hash||'#/').slice(2),[a,...r]=h.split('/'),sub=r.join('/');
-  const am=!!me&&!!prof&&(a==='app'||(a==='admin'&&isAdm()));
+  const am=!!me&&!!prof&&(a==='app'||(a==='admin'&&(isAdm()||isSec())));
   document.body.classList.toggle('appmode',am);
   if(!keep)v.innerHTML=`<div class="wrap sec">${skel()}</div>`;
   /* عدّاد الإشعارات يجري بالتوازي مع تحميل الصفحة (لا ينتظرها ولا تنتظره) */
@@ -2783,6 +3162,7 @@ async function render(opts){
   v.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,t0=performance.now();(function f(now){const p=Math.min((now-t0)/700,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
   const cv=$('#esigncv');if(cv&&!cv._wired){cv._wired=true;wireSignPad(cv)}
   ctWire();
+  if(a==='admin'&&/^security/.test(sub))secWire();
   if(opts.pre){/* نفس العناصر: لا نلمس التمرير (الزائر ربما ما زال يمرّر) */}else if(keep)scrollTo(0,sy);else scrollTo(0,0);
 }
 addEventListener('hashchange',render);
@@ -2804,7 +3184,8 @@ document.addEventListener('click',async e=>{
   try{
     if(a==='lang'){const nl=L==='ar'?'en':'ar';if(nl==='en'){await ibkNeed('en');if(!T.en.home){b.disabled=false;return toast(t('slow'),1)}}L=nl;localStorage.setItem('lang',L);await banner();await render({keep:true});b.disabled=false;return}   // زر اللغة ثابت في الشريط (لا يُعاد رسمه) فيجب إعادة تفعيله
     if(a==='logout'){await sb.auth.signOut();me=prof=null;location.hash='#/';return render({keep:true})}
-    if(a==='ustatus'){const r=await sb.from('profiles').update({status:b.dataset.to}).eq('id',id);if(r.error)throw r.error;await audit('user.status','profiles',{id,to:b.dataset.to})}
+    if(a.startsWith('sec_')){await secAct(a,b);b.disabled=false;return}
+    if(a==='ustatus'){const r=await sb.rpc('admin_set_user',{p_user:id,p_status:b.dataset.to});if(r.error)throw r.error;await audit('user.status','profiles',{id,to:b.dataset.to})}
     if(a==='btoggle'){const r=await sb.from('banners').update({active:b.dataset.to==='true'}).eq('id',id);if(r.error)throw r.error;await audit('banner.toggle','banners',{id})}
     if(a==='bdel'){if(!confirm(t('del')+'?'))return;const r=await sb.from('banners').delete().eq('id',id);if(r.error)throw r.error;await audit('banner.delete','banners',{id})}
     if(a==='pprice'){const v=parseFloat($('#pp'+id).value);if(isNaN(v)||v<0)throw new Error(t('err'));const r=await sb.from('plans').update({price:v}).eq('id',id);if(r.error)throw r.error;await audit('plan.price','plans',{id,v})}
@@ -2999,14 +3380,15 @@ document.addEventListener('change',async e=>{
   if(r.error){fail(r.error);el.checked=!el.checked}else{toast(t('saved'));await audit('settings.require_payment','platform_settings',{v:el.checked})}
   el.disabled=false;
 });
+document.addEventListener('change',e=>{const s=e.target.closest('[data-chg="secmfa"]');if(s)secChg(s)});
 document.addEventListener('change',async e=>{
   const s=e.target.closest('[data-chg="role"]');if(!s)return;
-  const r=await sb.from('profiles').update({role:s.value}).eq('id',s.dataset.id);
-  if(r.error)return fail(r.error);await audit('user.role','profiles',{id:s.dataset.id,role:s.value});toast(t('saved'));
+  const r=await sb.rpc('admin_set_user',{p_user:s.dataset.id,p_role:s.value});
+  if(r.error){render({keep:true});return fail(r.error)}await audit('user.role','profiles',{id:s.dataset.id,role:s.value});toast(t('saved'));
 });
 document.addEventListener('change',async e=>{
   const s=e.target.closest('[data-chg="appsacc"]');if(!s)return;
-  const r=await sb.from('profiles').update({apps_access:s.checked}).eq('id',s.dataset.id);
+  const r=await sb.rpc('admin_set_user',{p_user:s.dataset.id,p_apps:s.checked});
   if(r.error){s.checked=!s.checked;return fail(r.error)}await audit('user.apps_access','profiles',{id:s.dataset.id,on:s.checked});toast(t('saved'));
 });
 document.addEventListener('change',async e=>{
@@ -3048,7 +3430,7 @@ document.addEventListener('submit',async e=>{
   try{
     if(k==='interest'){const r=await sb.from('interest_signups').insert({email:d.email,service:'apps'});if(r.error&&r.error.code!=='23505')throw r.error;toast(t('notified'));if(!me)f.reset()}
     if(k==='signup'){const r=await sb.auth.signUp({email:d.email,password:d.pass,options:{data:{full_name:d.name}}});if(r.error)throw r.error;if(r.data.session){await loadMe();location.hash='#/app'}else toast(t('checkmail'))}
-    if(k==='login'){const r=await sb.auth.signInWithPassword({email:d.email,password:d.pass});if(r.error)throw r.error;await loadMe();location.hash='#/app'}
+    if(k==='login'){const r=await sb.auth.signInWithPassword({email:d.email,password:d.pass});if(r.error){secFailedLogin(d.email);throw r.error}await loadMe();location.hash='#/app'}
     if(k==='newsite'){const r=await sb.from('websites').insert({owner_id:me.id,name:d.name,site_type:d.type}).select().single();if(r.error)throw r.error;location.hash='#/app/site/'+r.data.id;return}
     if(k==='banner'){const r=await sb.from('banners').insert({placement:d.placement,title_ar:d.ar,title_en:d.en,link:d.link||null});if(r.error)throw r.error;await audit('banner.add','banners',{});toast(t('saved'));render({keep:true});return}
     if(k==='supmsg'){
