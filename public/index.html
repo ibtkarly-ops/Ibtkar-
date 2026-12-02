@@ -2261,6 +2261,9 @@ function nsPrefill(f){const v=nsLoad(),dr=v.draft;if(!dr)return;const b=dr.brief
   for(const k of ['name','tag','desc','phone','wa','email','addr','hours','ig','fb','tt','tg','aud','usp','notes','insp'])if(b[k]&&f.elements[k])f.elements[k].value=b[k];
   for(const k of ['goal','tone','lang','style'])if(b[k]&&f.elements[k])f.elements[k].value=b[k];
   if(b.type){const r=f.querySelector('input[name="type"][value="'+b.type+'"]');if(r){r.checked=true;f.dataset.ty=b.type}}
+  for(const k of ['bk_from','bk_to','bk_off','bk_step','bk_cap','bk_lead','bk_ahead','bk_tz'])if(b[k]!=null&&b[k]!==''&&f.elements[k])f.elements[k].value=b[k];
+  if('bk_d0' in b)for(let i=0;i<7;i++){const e=f.elements['bk_d'+i];if(e)e.checked=!!b['bk_d'+i]}
+  if('bk_quote' in b&&f.elements.bk_quote)f.elements.bk_quote.checked=!!b.bk_quote;
   if(b.color){const r=f.querySelector('input[name="color"][value="'+b.color+'"]');if(r)r.checked=true;else{$('#wzcolor').value=b.color;const c=$('#wzcustom');c.value=b.color;c.checked=true}}
   if(dr.slug){const sl=$('#sl');sl.value=dr.slug;sl.dispatchEvent(new Event('input',{bubbles:true}))}
   const box=$('#wzitems'),its=dr.items||[];while(box.children.length<Math.min(its.length,30))box.insertAdjacentHTML('beforeend',wzItem());
@@ -2815,7 +2818,7 @@ document.addEventListener('click',async e=>{
       let base=(dr.slug||'').toLowerCase().replace(/[^a-z0-9-]/g,'').replace(/-{2,}/g,'-').replace(/^-|-$/g,'');if(base.length<3)base='site-'+Math.random().toString(36).slice(2,7);
       let slug='';for(let i=0;i<8&&!slug;i++){const c=i?base.slice(0,26)+'-'+(i+1):base;const r=await sb.rpc('slug_available',{p_slug:c});if(r.error)throw r.error;if(r.data===true)slug=c}
       if(!slug)throw new Error(t('sub_taken'));
-      const brief={color:COLORS[0],style:'modern',lang:L==='en'?'en':'ar',bg:'aurora',motion:'strong',float:'1',...b0,items:(dr.items||[]).map(x=>[x.n,x.p,x.d].map(y=>String(y||'').replace(/[|\n]/g,' ')).join('|')).join('\n')};
+      const brief={color:COLORS[0],style:'modern',lang:L==='en'?'en':'ar',bg:'aurora',motion:'strong',float:'1',...b0,items:(dr.items||[]).map(x=>{const a=[x.n,x.p,x.d];if(b0.type==='services'&&(x.m||(x.o&&x.o.length)))a.push(x.m||'',fmtOpts(x.o));return a.map(y=>String(y||'').replace(/[|\n]/g,' ')).join('|')}).join('\n')};
       await createSite(brief,slug,{logo:NS_LOGO});
       try{localStorage.removeItem(nsKey())}catch(e){}NS_LOGO=null;b.disabled=false;return}
     if(a==='acex'){const ta=document.querySelector('form[data-form="appmsg"] textarea');ta.value=b.dataset.t;ta.focus();b.disabled=false;return}
