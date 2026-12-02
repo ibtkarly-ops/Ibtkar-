@@ -242,6 +242,19 @@ Deno.test("build: a company page without a valid site-data block is rejected (so
   }
 });
 
+Deno.test("services sites are built by the page engine (design/edit): the free-form build and repair refuse them and call no AI", async () => {
+  reset();
+  T.websites[0].site_type = "services";
+  providerBehavior = anthropicFake();
+  await call("admin", { action: "connect", kind: "anthropic", key: "sk-ant-good" }).catch(() => {});
+  const calls0 = log.filter((l) => l.url.includes("api.anthropic.com/v1/messages")).length;
+  for (const action of ["build", "repair"]) {
+    const r = await call("cust", { action, website_id: "site1" });
+    assert(r.status === 400 && r.json.error === "unsupported_type", action + " refused: " + JSON.stringify(r.json).slice(0, 120));
+  }
+  assert(log.filter((l) => l.url.includes("api.anthropic.com/v1/messages")).length === calls0, "no model was called");
+});
+
 Deno.test("build: our own storage images are allowed, any other remote image is rejected", async () => {
   for (const [img, expected] of [[`${SUPA}/storage/v1/object/public/site-assets/s/a.webp`, true], ["https://evil.example/a.png", false]] as const) {
     reset();

@@ -260,7 +260,7 @@ const intl = (x: unknown) => {
 };
 
 function cleanHtml(x: string) { return (x || "").replace(/^\s*```(?:html)?\s*/i, "").replace(/```\s*$/, "").trim(); }
-const SD_TYPES = ["company", "store", "restaurant", "landing"];
+const SD_TYPES = ["company", "store", "restaurant", "landing", "services"];
 // The generated page must carry its items as JSON (id="site-data") so the customer can edit them later without AI.
 export function validSiteData(h: string): boolean {
   const m = /<script[^>]*id=["']site-data["'][^>]*>([\s\S]*?)<\/script>/i.exec(h);
@@ -290,9 +290,9 @@ const ADDENDUM = `قيود المنصة (تتقدم على أي متطلبات �
 - أعد وثيقة HTML كاملة فقط، بلا شرح ولا Markdown.
 - لا تخترع أرقام هواتف أو آراء عملاء أو إحصائيات أو شهادات أو عناوين أو أسعاراً؛ استخدم ما في بيانات العميل فقط.
 - بيانات العميل تحوي must_have: قائمة بنود إلزامية طلبها العميل صراحةً (خلفية متحركة، حركات، سلة طلبات، ترتيب الأقسام). نفّذها كلها حرفياً بالمعرّفات المذكورة (id/data-attributes) لأنها تُفحص آلياً ثم تُعاد الصفحة إن نقص منها شيء. وإن وُجد design_plan فاتبع عناوينه ونصوصه. استخدم customer_notes وaudience وmain_goal وtone وselling_points لتشكيل المحتوى والنبرة. لا تضف شريط عروض ولا شريط تواصل ولا زر واتساب عائماً ولا نافذة منبثقة. ولا تضف أي قسم (لماذا نحن، أسئلة شائعة، خطوات، آراء عملاء، إحصائيات) أو عنصر لم يذكره العميل في بياناته؛ الموجود في بياناته فقط.
-- التخطيط حسب نوع النشاط: المتجر = بطاقات منتجات كبيرة بصور ودوائر تصنيفات وشريط تصنيفات متحرك تحت الهيرو؛ المطعم = قائمة طعام بصفوف (الاسم ……… السعر) مجمّعة بعناوين التصنيفات مع تبويبات تصنيف لاصقة، وساعات العمل والعنوان كشارات زجاجية في الهيرو؛ الشركة = هيرو منقسم (نص + لوحة زجاجية بالشعار ونقاط القوة) وبطاقات خدمات بأيقونات SVG وخط زمني «كيف نعمل» وشريط دعوة متدرّج؛ الصفحة التعريفية = هيرو ضخم بعنوان واحد وشبكة مزايا bento وشريط دعوة نهائي كبير.
+- التخطيط حسب نوع النشاط (شكل فقط، ولا تُضف أقساماً أو أشرطة لم يذكرها العميل): المتجر = بطاقات منتجات كبيرة بصور ودوائر تصنيفات؛ المطعم = قائمة طعام بصفوف (الاسم ……… السعر) مجمّعة بعناوين التصنيفات مع تبويبات تصنيف، وساعات العمل والعنوان في الهيرو؛ الشركة = هيرو منقسم (نص + لوحة بالشعار) وبطاقات خدمات بأيقونات SVG؛ الصفحة التعريفية = هيرو بعنوان واحد وبطاقات مزايا العميل نفسها.
 - البانرات والشعار: إن وُجدت banners في بيانات العميل فاعرضها كلها كشرائح متتابعة في الهيرو (صورة البانر خلفية كاملة بتدرّج داكن فوقها، ونصه عنوان كبير، ورابطه زر «اكتشف الآن»)، وأضفها في site-data كحقل banners بالشكل [{\"t\":\"النص\",\"img\":\"الرابط\",\"u\":\"الرابط\"}]، وبدّل نصوصها داخل #promo-banner كل بضع ثوانٍ. وإن وُجد logo فاعرضه في الشريط العلوي وكبيراً في الهيرو. صور البانرات والأصناف والشعار مسموحة لأنها مستضافة لدينا.
-- لمسات الحركة: شريط تقدّم التمرير أعلى الصفحة، رأس يصغر ويظهر ظله عند التمرير، ظهور متتابع للبطاقات، توهّج يتبع المؤشر في الهيرو، وإمالة خفيفة للبطاقات على الديسكتوب فقط، وزر «للأعلى».
+- الحركة (نموذج ابتكار §9، وتحترم prefers-reduced-motion): ظهور متتابع للأقسام والبطاقات عند التمرير، تأثيرات hover للبطاقات والأزرار، رأس يتغيّر عند التمرير، وأرقام تعدّ تصاعدياً إن وُجدت أرقام للعميل. ممنوع: شريط متحرك (marquee) أو شريط تقدّم التمرير أو زر «للأعلى» أو شريط عروض أو شريط دعوة ختامي أو أي عنصر لم يطلبه العميل.
 - مستوى الجودة المطلوب: تصميم بمستوى وكالات التصميم المحترفة: هيرو سينمائي، طباعة واثقة، مسافات سخية، حركات متقنة (دخول عند التمرير، hover، خلفية حية) تعمل بسلاسة على الجوال، وكل قسم مفصّل ومكتمل وليس مجرد عنوان.
 - عقد الأصناف (إلزامي لأنواع الشركة والمتجر والمطعم والصفحة التعريفية): قسم الأصناف عنصر <section id=\"items\"> يحوي <div id=\"items-list\"></div> فارغاً يملؤه سكربت. ضع قبل </body> كتلة <script type=\"application/json\" id=\"site-data\">{\"sample\":true,\"items\":[{\"n\":\"الاسم\",\"c\":\"التصنيف\",\"p\":\"\",\"d\":\"وصف قصير\"}]}</script> ثم سكربت صغير يقرأ الكتلة ويرسم البطاقات داخل #items-list بإنشاء عناصر DOM وtextContent (لا innerHTML بنصوص خام)، مع أزرار تصنيف إذا وُجد أكثر من تصنيف، وإذا كان p فارغاً اعرض «اتصل للسعر» كرابط tel أو واتساب. إن وردت offerings في بيانات العميل فاستخدمها كما هي (الاسم|السعر|الوصف) وضع sample=false، وإلا أنشئ من 6 إلى 10 أصناف نموذجية واقعية تناسب النشاط والوصف بلا أسعار (p فارغ) وsample=true. كل صنف: n الاسم، c التصنيف، p السعر، d الوصف، وإن وُجدت صورة img (رابط). إن وُجد existing_items في بيانات العميل فانسخه كما هو حرفياً داخل site-data (بما فيه img وc وp) ولا تستبدله بأصناف نموذجية وضع sample=false. إن وُجد logo أو currency فأضفهما كحقلين logo وcur في site-data، واعرض الشعار صغيراً في الشريط العلوي، وصورة الصنف إن وُجدت (بإنشاء عنصر img عبر DOM)، وألحق cur بالأسعار الرقمية. ضع أيضاً نسخة ثابتة من الأصناف داخل #items-list بين التعليقين <!--sd--> و<!--/sd--> (يستبدلها السكربت عند التحميل) لتراها محركات البحث.`;
 
@@ -318,8 +318,8 @@ export function requirements(brief: any, siteType: string, hasContact: boolean):
 }
 const missingOf = (reqs: Req[], html: string) => reqs.filter((r) => !r.test(html));
 const PLAN_PROMPT = `أنت مدير إبداعي في وكالة تصميم مواقع. اقرأ بيانات العميل (بما فيها ملاحظاته وجمهوره وهدفه ونبرته) وضع خطة موقع قبل بنائه.
-أعد JSON فقط بلا أي نص آخر بالشكل: {"headline":"عنوان الهيرو القوي","subheadline":"جملة داعمة","about":"فقرة من نحن بأسلوب النبرة المطلوبة","sections":[{"id":"items","title":"عنوان قسم الأصناف","intro":"جملة تمهيدية"}],"why_us":["ميزة1","ميزة2","ميزة3"],"faq":[{"q":"سؤال","a":"جواب"}],"cta":"نص زر الدعوة","vibe":"وصف الجو البصري والحركات في سطرين"}.
-قواعد: اكتب بلغة الموقع المطلوبة، التزم بنبرة العميل، لا تخترع أرقاماً ولا أسعاراً ولا آراء عملاء ولا عناوين ولا خصومات، استخدم مميزات العميل نفسها في why_us إن وُجدت، ونص البانر عام ومقنع بلا نسب خصم.`;
+أعد JSON فقط بلا أي نص آخر بالشكل: {"headline":"عنوان الهيرو القوي","subheadline":"جملة داعمة","about":"فقرة من نحن بأسلوب النبرة المطلوبة","sections":[{"id":"items","title":"عنوان قسم الأصناف","intro":"جملة تمهيدية"}],"vibe":"وصف الجو البصري والحركات في سطرين"}.
+قواعد: اكتب بلغة الموقع المطلوبة، التزم بنبرة العميل، لا تخترع أرقاماً ولا أسعاراً ولا آراء عملاء ولا عناوين ولا خصومات. لا تضف «لماذا نحن» ولا أسئلة شائعة ولا شريط دعوة ولا بانراً ولا أي قسم لم يذكره العميل في بياناته.`;
 function briefData(brief: any, site: any, ph: string, wa: string, prevSD: any, keepItems: any) {
   const lang = brief.lang === "both" ? "ثنائي اللغة: عربية RTL افتراضياً مع نسخة إنجليزية وزر EN/ع يبدّل النص واللغة والاتجاه" : brief.lang === "en" ? "English, LTR" : "العربية RTL (dir=rtl, lang=ar)";
   return {
@@ -336,7 +336,7 @@ function briefData(brief: any, site: any, ph: string, wa: string, prevSD: any, k
 }
 
 async function prompts(type: string): Promise<string> {
-  const key = ({ restaurant: "restaurant", store: "store", company: "company", app: "app" } as Record<string, string>)[type] ?? "landing";
+  const key = ({ restaurant: "restaurant", store: "store", company: "company", app: "app", services: "services" } as Record<string, string>)[type] ?? "landing";
   const { data } = await db.from("ai_prompts").select("key,body").in("key", ["master", key]);
   const m = key === "app" ? "" : ((data ?? []).find((x: any) => x.key === "master")?.body ?? "");
   const t = (data ?? []).find((x: any) => x.key === key)?.body ?? (key === "app" ? APP_PROMPT : "");
@@ -635,6 +635,7 @@ Deno.serve(async (req) => {
       const { data: site } = await db.from("websites").select("id,owner_id,org_id,name,site_type,config").eq("id", body.website_id).maybeSingle();
       if (!site) return json({ error: "website_not_found" }, 404);
       if (!(await canAccess(user.id, prof.role, site))) return json({ error: "forbidden" }, 403);
+      if (site.site_type === "services") return json({ error: "unsupported_type", detail: "services_sites_use_design" }, 400);
       const b = await budget(site.id, site.owner_id);
       if (!b.ok) return json({ error: "budget_exceeded" }, 402);
       if (prof.role === "customer") {
@@ -680,6 +681,7 @@ Deno.serve(async (req) => {
       const { data: site } = await db.from("websites").select("id,owner_id,org_id,name,site_type,config").eq("id", body.website_id).maybeSingle();
       if (!site) return json({ error: "website_not_found" }, 404);
       if (!(await canAccess(user.id, prof.role, site))) return json({ error: "forbidden" }, 403);
+      if (site.site_type === "services") return json({ error: "unsupported_type", detail: "services_sites_use_design" }, 400);
       const brief = site.config?.brief ?? {};
       const ph = intl(brief.phone), wa = intl(brief.wa) || ph;
       const cur = site.config?.html ?? "";
@@ -713,7 +715,7 @@ Deno.serve(async (req) => {
       if (!bd.ok) return { error: json({ error: "budget_exceeded" }, 402) };
       return { site, ...specFrom(site) };
     };
-    const compactItems = (sd: any) => sd && Array.isArray(sd.items) ? sd.items.slice(0, 60).map((x: any) => ({ n: x.n, c: x.c, p: x.p, d: x.d, ...(x.img ? { img: x.img } : {}) })) : [];
+    const compactItems = (sd: any) => sd && Array.isArray(sd.items) ? sd.items.slice(0, 60).map((x: any) => ({ n: x.n, c: x.c, p: x.p, d: x.d, ...(x.m ? { m: x.m } : {}), ...(Array.isArray(x.o) && x.o.length ? { o: x.o } : {}), ...(x.img ? { img: x.img } : {}) })) : [];
     const STAFF = ["super_admin", "admin", "technical_manager", "developer"];
     const img = ownImage(Deno.env.get("SUPABASE_URL") ?? "https://invalid.local");
     const siteLang = (b: any) => (b.lang === "en" ? "English" : "العربية");
@@ -794,7 +796,7 @@ Deno.serve(async (req) => {
       const items = compactItems(sd);
       const { aud, goal, insp, notes, items: _txt, ...specBrief } = brief;
       const choices = JSON.stringify(body.choices ?? {}).slice(0, 1500);
-      const user0 = JSON.stringify({ spec: { brief: specBrief, items, sample_items: !!(sd && sd.sample) }, choices: JSON.parse(choices.length < 1500 ? choices : "{}"), request: instruction });
+      const user0 = JSON.stringify({ site_type: site.site_type, spec: { brief: specBrief, items, sample_items: !!(sd && sd.sample) }, choices: JSON.parse(choices.length < 1500 ? choices : "{}"), request: instruction });
       const r = await runAI({ task: "ui", json: true, userId: user.id, siteId: site.id, maxTokens: 3000, deadlineMs: 100_000, rules: true, messages: [{ role: "system", content: EDIT_PROMPT }, ...history, { role: "user", content: user0 }] });
       const out = parseJSON(r.text);
       if (!out || typeof out !== "object") return json({ ok: false, error: "invalid_output", detail: "edit_unparseable" });
