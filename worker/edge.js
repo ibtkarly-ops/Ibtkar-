@@ -12,6 +12,9 @@
  *   3) الصمود: نسخة من كل موقع في Cache API؛ إن تعطلت قاعدة البيانات أو أبطأت تُعرض آخر نسخة سليمة (حتى 7 أيام).
  *      وأي خطأ غير متوقع ⇒ تُخدم المنصة كما كانت (العرض من المتصفح) فلا ينكسر شيء.
  *   4) رؤوس أمان لصفحات المنصة (منع تضمينها في مواقع أخرى clickjacking، HSTS، Permissions-Policy).
+ *   5) WAF: يرفض اجتياز المسارات (../)، مسح المسارات الحساسة (.env/.git/wp-admin…)، حقن SQL/XSS/SSRF/أوامر النظام، والروابط الضخمة،
+ *      ويطبّق حظر الـIP من لوحة الأمان ويحدّ معدل الطلبات؛ ويبلّغ لوحة الأمان (sec_report). WAF=log للمراقبة بلا منع، WAF=off للإيقاف.
+ *      متغيرات اختيارية: SEC_REPORT_KEY (نفس قيمة إعداد المنصة security.report_key) ليصبح التبليغ «موثّقاً» ويُجلب حظر الـIP.
  * مفتاح إيقاف: متغير البيئة EDGE_SITES=off يعيد السلوك القديم حرفياً (كل شيء من الملفات الثابتة).
  */
 
@@ -188,11 +191,97 @@ function siteHostFiles(url, origin) {
   return null;
 }
 
+/* ---------- WAF: جدار حماية على الحافة ----------
+ * يفحص المسار والاستعلام (لا يقرأ أجسام الطلبات؛ واجهات Supabase لا تمر من هنا)، ويفشل «مفتوحاً»: أي خطأ داخلي = يمر الطلب.
+ * WAF=off يوقفه، WAF=log يسجّل ولا يمنع (للتجربة قبل التفعيل). كل ما يُمنع يُرسل إلى sec_report (مُقيَّد: مرة/دقيقة لكل IP+قاعدة،
+ * و30 بلاغاً/دقيقة لكل نسخة Worker) ليظهر في لوحة الأمان؛ الحظر التلقائي للـIP يحدث في القاعدة وعلى أدلة موثّقة (SEC_REPORT_KEY) فقط. */
+const WAF_RULES = [
+  // [id, kind, regex, scope]  scope 'p' = المسار فقط، 'a' = المسار + الاستعلام (بعد فك الترميز مرتين)
+  ['traversal', 'waf.block', /(?:^|[\/\\])\.\.(?:[\/\\]|$)|\.\.[\/\\]|\0/, 'a'],
+  ['probe', 'waf.probe', /^\/(?:\.env|\.git(?:\/|$)|\.svn|\.hg|\.ds_store|\.aws|\.ssh|\.htaccess|\.htpasswd|\.vscode|\.idea|wp-(?:admin|login|content|includes)|xmlrpc\.php|phpmyadmin|pma\/|adminer|cgi-bin|actuator|server-status|boaform|vendor\/phpunit|id_rsa|config\.(?:php|yml|yaml|ini)|(?:backup|dump|database|db)\.(?:zip|sql|tar|gz|bak))|\.(?:php\d?|asp|aspx|jsp|cgi|sql|bak)(?:$|\/)/, 'p'],
+  ['sqli', 'waf.block', /\bunion\b[\s\/*+()]*(?:all\b[\s\/*+]*)?\bselect\b|\bselect\b[\s\S]{0,80}\bfrom\b[\s\S]{0,40}\b(?:information_schema|pg_catalog|pg_shadow|sqlite_master|mysql\.user|auth\.users)\b|\b(?:or|and)\b\s+['"]?\d+['"]?\s*=\s*['"]?\d+|;\s*(?:drop|truncate|alter)\s+\w|;\s*(?:delete\s+from|insert\s+into)\b|\b(?:sleep|benchmark|pg_sleep|load_file|extractvalue|updatexml)\s*\(|waitfor\s+delay|'\s*(?:or|and)\s*'[^']*'\s*=\s*'/, 'a'],
+  ['xss', 'waf.block', /<\s*\/?\s*(?:script|iframe|object|embed|svg|math|base)\b|\bjavascript\s*:|\bvbscript\s*:|\bdata\s*:\s*text\/html|\bon(?:error|load|click|mouse\w+|focus|blur|key\w+|submit|toggle|animation\w+)\s*=|\bsrcdoc\s*=|\bexpression\s*\(|document\.(?:cookie|domain)|\beval\s*\(/, 'a'],
+  ['ssrf', 'waf.block', /169\.254\.169\.254|metadata\.google\.internal|[?&][\w-]{1,24}=(?:file|gopher|dict|ldap|ftp|php|phar|jar|expect):\/\/|[?&][\w-]{1,24}=(?:https?:)?\/\/(?:localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1?\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)(?:[:\/?#]|$)/, 'a'],
+  ['cmd', 'waf.block', /(?:[;|`]|\$\()\s*(?:cat|ls|id|whoami|uname|wget|curl|bash|sh|nc|ncat|powershell|python\d?|perl|php|rm|chmod)(?:\s|\/|$|\)|`)|\/etc\/(?:passwd|shadow)|\/proc\/self|\bcmd\.exe\b|\$\{\s*jndi\s*:/, 'a'],
+];
+const WAF_MAX_URL = 2048;
+const WAF_RATE = 240, WAF_RATE_WIN = 60e3;      // طلبات/دقيقة لكل IP داخل نفس النسخة من الـWorker (تقريب؛ الحماية الكاملة من Cloudflare Rate Limiting)
+const BL_FRESH = 30e3;
+function decodeMany(s) {
+  let out = s;
+  for (let i = 0; i < 3; i++) { let d; try { d = decodeURIComponent(out) } catch (e) { d = out.replace(/%([0-9a-f]{2})/gi, (m, h) => String.fromCharCode(parseInt(h, 16))) } if (d === out) break; out = d; }
+  return out.toLowerCase();
+}
+/* يُرجع {rule, kind} أو null */
+function wafInspect(pathname, search, method) {
+  if (method === 'TRACE' || method === 'TRACK' || method === 'CONNECT') return { rule: 'method', kind: 'waf.block', status: 405 };
+  if (pathname.length + search.length > WAF_MAX_URL) return { rule: 'url_length', kind: 'waf.block', status: 414 };
+  const p = decodeMany(pathname), a = p + decodeMany(search);
+  for (const [rule, kind, re, scope] of WAF_RULES) if (re.test(scope === 'p' ? p : a)) return { rule, kind, status: 403 };
+  return null;
+}
+let WAF_SEEN = new Map(), WAF_BUDGET = { at: 0, n: 0 }, WAF_RL = new Map(), BL = { set: new Set(), at: 0, busy: false };
+function wafReport(env, ctx, kind, rule, ip, request, url) {
+  try {
+    const now = Date.now(), k = kind + '|' + rule + '|' + ip;
+    if (WAF_SEEN.size > 2000) WAF_SEEN = new Map();
+    if (now - (WAF_SEEN.get(k) || 0) < 60e3) return;
+    WAF_SEEN.set(k, now);
+    if (now - WAF_BUDGET.at > 60e3) WAF_BUDGET = { at: now, n: 0 };
+    if (++WAF_BUDGET.n > 30) return;
+    later(ctx, sbFetch(env, '/rest/v1/rpc/sec_report', { method: 'POST', body: JSON.stringify({
+      p_kind: kind, p_path: url.pathname.slice(0, 200), p_ip: ip || null, p_key: env.SEC_REPORT_KEY || null,
+      p_detail: { summary: 'WAF ' + rule + ' on ' + url.hostname, rule, method: request.method, host: url.hostname, ua: (request.headers.get('user-agent') || '').slice(0, 160) },
+    }) }));
+  } catch (e) { /* التبليغ لا يؤثر على الطلب */ }
+}
+async function blocklist(env, ctx) {
+  if (!env.SEC_REPORT_KEY) return BL.set;               // بلا مفتاح الـWorker لا تُجلب القائمة (لا نكشفها لعموم الناس)
+  if (Date.now() - BL.at > BL_FRESH && !BL.busy) {
+    BL.busy = true;
+    const first = BL.at === 0;
+    const p = sbFetch(env, '/rest/v1/rpc/sec_blocklist', { method: 'POST', body: JSON.stringify({ p_key: env.SEC_REPORT_KEY }) })
+      .then((rows) => { BL = { set: new Set(Array.isArray(rows) ? rows.filter((x) => typeof x === 'string') : []), at: Date.now(), busy: false }; })
+      .catch(() => { BL.at = Date.now() - BL_FRESH + 10e3; BL.busy = false; });   // فشل التحديث: نحتفظ بآخر قائمة ونعيد بعد 10 ثوانٍ
+    if (first) await Promise.race([p, new Promise((r) => setTimeout(r, 1200))]); else later(ctx, p);
+  }
+  return BL.set;
+}
+function wafPage(status, id) {
+  const msg = status === 429 ? ['تم تجاوز عدد الطلبات المسموح. حاول بعد قليل.', 'Too many requests. Please try again shortly.'] : ['تم رفض الطلب لأسباب أمنية.', 'This request was blocked for security reasons.'];
+  return new Response('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + status + '</title>'
+    + '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0b1020;color:#e8ecff;text-align:center}b{display:block;font-size:56px;color:#ff5d73}small{opacity:.6}</style></head>'
+    + '<body><main><b>' + status + '</b><p>' + msg[0] + '</p><p><small dir="ltr">' + msg[1] + '</small></p><p><small dir="ltr">ref ' + id + '</small></p></main></body></html>', {
+    status,
+    headers: { ...BASE_SEC, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'", ...(status === 429 ? { 'retry-after': '30' } : {}), ...(status === 405 ? { allow: 'GET, HEAD, POST, OPTIONS' } : {}) },
+  });
+}
+async function waf(request, env, ctx, url) {
+  const mode = String(env.WAF || 'on').toLowerCase();
+  if (mode === 'off') return null;
+  const ip = (request.headers.get('cf-connecting-ip') || '').trim();
+  const id = Math.random().toString(16).slice(2, 10);
+  if (ip) {
+    const bl = await blocklist(env, ctx);
+    if (bl.has(ip) && mode !== 'log') return wafPage(403, id);
+    const now = Date.now();
+    if (WAF_RL.size > 5000) WAF_RL = new Map();
+    let b = WAF_RL.get(ip);
+    if (!b || now - b.t > WAF_RATE_WIN) { b = { t: now, n: 0 }; WAF_RL.set(ip, b); }
+    if (++b.n > WAF_RATE) { wafReport(env, ctx, 'waf.rate', 'rate', ip, request, url); if (mode !== 'log') return wafPage(429, id); }
+  }
+  const hit = wafInspect(url.pathname, url.search, request.method);
+  if (!hit) return null;
+  wafReport(env, ctx, hit.kind, hit.rule, ip, request, url);
+  return mode === 'log' ? null : wafPage(hit.status, id);
+}
+
 /* ---------- نقطة الدخول ---------- */
 const INTERNAL = ['/_worker.js', '/_routes.json', '/_headers', '/_redirects', '/.assetsignore'];
 async function handle(request, env, ctx) {
   const url = new URL(request.url);
   if (INTERNAL.includes(url.pathname)) return new Response('Not found', { status: 404, headers: { ...BASE_SEC, 'content-type': 'text/plain; charset=utf-8' } });
+  try { const blocked = await waf(request, env, ctx, url); if (blocked) return blocked; } catch (e) { /* فشل مفتوح: عطل في الحماية لا يُسقط المنصة */ }
   const read = request.method === 'GET' || request.method === 'HEAD';
   if (!read || String(env.EDGE_SITES || '').toLowerCase() === 'off') return app(request, env);
   // worker/sites-proxy.js (route *.your-domain/*) forwards the visitor's host here: the sites are public, so trusting it
@@ -234,4 +323,4 @@ async function handle(request, env, ctx) {
 
 // Workers treat every named export of this module as an entrypoint: export the handler only.
 // (__test is read by tests/edge.js; the runtime ignores it.)
-export default { fetch: handle, __test: { siteHook, withHook, seoTags, isPlatformHost, notFoundPage, getSite, SANDBOX, RESERVED } };
+export default { fetch: handle, __test: { siteHook, withHook, seoTags, isPlatformHost, notFoundPage, getSite, SANDBOX, RESERVED, wafInspect, WAF_RULES } };
