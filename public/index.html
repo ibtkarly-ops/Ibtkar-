@@ -72,8 +72,8 @@ main{animation:in .4s cubic-bezier(.2,.7,.2,1) both}
 .mock .top b{width:10px;height:10px;border-radius:50%;background:#d8dce2}
 .mock .top em{flex:1;margin:0 12px;background:#fff;border:1px solid var(--bd);border-radius:8px;font-style:normal;font-size:12px;color:var(--tx2);padding:1px 12px;direction:ltr;text-align:start}
 .mock .bd{padding:20px;display:grid;gap:12px}
-.mock .chat{background:var(--bg2);border-radius:14px;padding:11px 16px;font-size:14px;overflow:hidden;white-space:nowrap;width:0;animation:ty 3s steps(34) .6s forwards}
-@keyframes ty{to{width:100%}}
+.mock .chat{background:var(--bg2);border-radius:14px;padding:11px 16px;font-size:14px;overflow:hidden;white-space:nowrap;animation:chin .9s ease .5s both}
+@keyframes chin{from{opacity:0;transform:translateY(6px)}}
 .mock .blk{border-radius:12px;background:linear-gradient(100deg,#eceeff,#e2fbf7);opacity:0;transform:scale(.94);animation:pop .5s ease forwards}
 .mock .b1{height:84px;animation-delay:3.8s}.mock .b2{height:36px;width:62%;animation-delay:4.2s}
 .mock .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.mock .b3{height:64px}
@@ -458,15 +458,15 @@ body.dark::before{opacity:.9}body.dark::after{background-image:radial-gradient(r
 .lp-mock.live{transform:rotateY(10deg) rotateX(6deg);transition:transform .8s cubic-bezier(.2,.8,.2,1);animation:mkf 7s ease-in-out infinite alternate}[dir=ltr] .lp-mock.live{transform:rotateY(-10deg) rotateX(6deg)}.lp-mockw:hover .lp-mock.live{transform:none;animation-play-state:paused}
 @keyframes mkf{to{translate:0 -10px}}
 .lp-mock.live .blk{background:linear-gradient(90deg,rgba(51,71,255,.1),rgba(51,71,255,.22),rgba(51,71,255,.1));background-size:200% 100%;opacity:0;animation:blkon .7s cubic-bezier(.2,.8,.2,1) both,shim 2.4s linear infinite}
-.lp-mock.live .bd>.blk:nth-child(2){animation-delay:3s,0s}.lp-mock.live .bd>.blk:nth-child(3){animation-delay:3.3s,0s}
-.lp-mock.live .row .blk:nth-child(1){animation-delay:3.6s,0s}.lp-mock.live .row .blk:nth-child(2){animation-delay:3.9s,0s}.lp-mock.live .row .blk:nth-child(3){animation-delay:4.2s,0s}
+.lp-mock.live .bd>.blk:nth-child(2){animation-delay:1.2s,0s}.lp-mock.live .bd>.blk:nth-child(3){animation-delay:1.5s,0s}
+.lp-mock.live .row .blk:nth-child(1){animation-delay:1.8s,0s}.lp-mock.live .row .blk:nth-child(2){animation-delay:2.1s,0s}.lp-mock.live .row .blk:nth-child(3){animation-delay:2.4s,0s}
 @keyframes blkon{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}@keyframes shim{to{background-position:-200% 0}}
-/* تُكتب الجملة مرة واحدة فقط ثم تثبت (لا تُمسح ولا تُعاد) */
-.lp-mock.live .chat{position:relative;overflow:hidden;white-space:nowrap;max-width:0;animation:typ 2.4s steps(30) .5s both}@keyframes typ{to{max-width:100%}}
+/* الجملة تظهر كاملة بنعومة (بلا كتابة حرف حرف) مرة واحدة ثم تثبت */
+.lp-mock.live .chat{opacity:0;animation:chatin .9s cubic-bezier(.2,.8,.2,1) .4s both}@keyframes chatin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* عند تحديث الصفحة من الداخل (حفظ/تبديل لغة...) لا نعيد حركات الدخول: كل شيء يبقى كما هو */
-.still .lp-mock.live .chat{animation:none;max-width:100%}.still .lp-mock.live .blk{opacity:1;animation:shim 2.4s linear infinite}
+.still .lp-mock.live .chat{animation:none;opacity:1}.still .lp-mock.live .blk{opacity:1;animation:shim 2.4s linear infinite}
 .still .prv{transition:none}
-@media(prefers-reduced-motion:reduce){.lp-mock.live .chat{max-width:100%}.lp-mock.live .blk{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lp-mock.live .chat,.lp-mock.live .blk{opacity:1}}
 .lp-float{position:absolute;z-index:3;top:-14px;inset-inline-end:-10px;background:#fff;color:#0a1236;font-weight:700;font-size:13px;padding:8px 14px;border-radius:99px;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);animation:flt 4s ease-in-out infinite alternate}@keyframes flt{to{transform:translateY(-10px) rotate(-3deg)}}
 .lp-grid{grid-template-columns:repeat(3,1fr)}.lp-grid .lp-card{transition:transform .3s,box-shadow .3s}.lp-grid .lp-card:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(51,71,255,.45)}
 .lp-grid .lp-card:first-child{grid-row:span 2;background:linear-gradient(150deg,#0a1236,#1d2a8f 70%,#0b6b73);color:#fff;justify-content:flex-end;min-height:300px;position:relative;overflow:hidden}.lp-grid .lp-card:first-child p{color:#c7cdf0}.lp-grid .lp-card:first-child .ico{background:rgba(255,255,255,.14);color:#fff}
