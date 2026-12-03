@@ -645,12 +645,27 @@ body:not(.appmode) .lp-hero .lead{color:#3d3963!important;opacity:1!important}
 .lp-hero .lp-hin>*{min-width:0}.lp-hero .lp-hin>div:first-child{max-width:100%}
 .lp-hero{overflow-x:clip}
 @media(max-width:900px){.lp-hero .lp-hin{padding-inline:2px}.lp-hero .lead{max-width:100%}}
+/* ===================== v10: app-like navigation (no close/open) ===================== */
+main{animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+::view-transition-old(root){animation:vtout .16s ease both}
+::view-transition-new(root){animation:vtin .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtout{to{opacity:0}}@keyframes vtin{from{opacity:0;transform:translate3d(0,10px,0)}}
+::view-transition-group(vt-side),::view-transition-group(vt-top),::view-transition-group(vt-btm){animation:none}
+::view-transition-old(vt-side),::view-transition-new(vt-side),::view-transition-old(vt-top),::view-transition-new(vt-top),::view-transition-old(vt-btm),::view-transition-new(vt-btm){animation:none;mix-blend-mode:normal}
+::view-transition-old(vt-side),::view-transition-old(vt-top),::view-transition-old(vt-btm){display:none}
+}
+main>.app .dr{view-transition-name:vt-side}main>.app .tb{view-transition-name:vt-top}main>.app+.btm-nav{view-transition-name:vt-btm}
+#navbar{position:fixed;top:0;inset-inline:0;height:3px;z-index:101;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#5b45ff,#12c4b6,#ff5fb7,transparent);background-size:50% 100%;background-repeat:no-repeat;transition:opacity .2s}
+body.navbusy #navbar{opacity:1;animation:navb 1s linear infinite}@keyframes navb{from{background-position:-50% 0}to{background-position:150% 0}}
+body.navbusy main{opacity:.72;transition:opacity .25s;pointer-events:none}
+main{transition:opacity .2s}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#v">تخطي إلى المحتوى / Skip to content</a>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2433ff"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs></svg>
-<div id="bar" hidden></div>
+<div id="bar" hidden></div><div id="navbar"></div>
 <nav><div class="wrap">
   <button class="ib menu-btn" data-act="menu" aria-label="menu" id="mbtn"></button>
   <a class="logo" href="#/"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M3 3 33 3 24 13 3 13Z" fill="var(--ac)"/><path d="M3 16 25 16 16 26 3 26Z" fill="var(--ac)"/><path d="M3 29 19 29 10 39 3 39Z" fill="var(--ac)" opacity=".82"/></svg><span>ابتكار</span></a>
@@ -2515,7 +2530,7 @@ async function render(opts){
   const h=(location.hash||'#/').slice(2),[a,...r]=h.split('/'),sub=r.join('/');
   const am=!!me&&!!prof&&(a==='app'||(a==='admin'&&isAdm()));
   document.body.classList.toggle('appmode',am);
-  let skT=0;if(!keep)skT=setTimeout(()=>{if(n===busy)v.innerHTML=`<div class="wrap sec">${skel()}</div>`},220);
+  let skT=0;if(!keep)skT=setTimeout(()=>{if(n===busy){if(v.firstElementChild&&!v.querySelector('.sk'))document.body.classList.add('navbusy');else v.innerHTML=`<div class="wrap sec">${skel()}</div>`}},110);
   /* عدّاد الإشعارات يجري بالتوازي مع تحميل الصفحة (لا ينتظرها ولا تنتظره) */
   const unreadP=am?sb.from('notifications').select('*',{count:'exact',head:true}).is('read_at',null).then(c=>{UNREAD=c.count||0}).catch(()=>{}):Promise.resolve();
   if(a==='s'){clearTimeout(skT);await showSite(sub.split('/')[0],true);return}
@@ -2524,10 +2539,10 @@ async function render(opts){
     const view=a===''?vHome():a==='pricing'?vPricing():a==='apps'?vApps():a==='login'?vAuth('login'):a==='signup'?vAuth('signup'):a==='forgot'?vAuth('forgot'):a==='reset'?vAuth('reset'):a==='help'?vHelp():a==='app'?vApp(sub):a==='admin'?vAdmin(sub):a==='c'?vContract(sub.split('/')[0]):vHome();
     /* حارس: لو لم تكتمل الصفحة خلال 20 ثانية نعرض إعادة المحاولة بدل هيكل رمادي عالق */
     [html]=await withTimeout(Promise.all([view,unreadP]),20000,'slow');
-  }catch(e){html=`<div class="wrap sec"><div class="empty">${e&&e.message==='slow'?t('slow'):t('err')}<br><br><button class="btn p" data-act="retry">${t('retry')}</button> <button class="btn s" data-act="resetsession">${t('resetsession')}</button></div></div>`}
+  }catch(e){html=`<div class="wrap sec"><div class="empty">${e&&e.message==='slow'?t('slow'):t('err')}<br><small dir="ltr" style="color:var(--tx2);word-break:break-all">${esc(String(e&&e.message||e).slice(0,200))}</small><br><br><button class="btn p" data-act="retry">${t('retry')}</button> <button class="btn s" data-act="resetsession">${t('resetsession')}</button></div></div>`}
   clearTimeout(skT);if(n!==busy)return;
-  if(!keep){v.style.animation='none';v.offsetHeight;v.style.animation=''}
-  v.innerHTML=html;paintUnread();fxAfter(v);
+  document.body.classList.remove('navbusy');
+  if(!keep&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){await document.startViewTransition(()=>{v.innerHTML=html}).updateCallbackDone.catch(()=>{v.innerHTML=html})}else v.innerHTML=html;paintUnread();fxAfter(v);
   v.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,t0=performance.now();(function f(now){const p=Math.min((now-t0)/700,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
   const cv=$('#esigncv');if(cv&&!cv._wired){cv._wired=true;wireSignPad(cv)}
   ctWire();
