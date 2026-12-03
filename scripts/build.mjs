@@ -37,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'public');
 const FONTS = path.join(ROOT, 'scripts', 'fonts');
 const OUT = path.resolve(ROOT, process.argv[2] || 'dist');
-const SEEDS = { admin: ['vAdmin', 'secAct', 'secChg', 'secWire'], dash: ['vApp', 'vCContract'], gen: ['genSite'], ux: ['uxInit', 'uxAfter', 'uxLogin', 'uxIdle', 'uxAcctAct', 'ibkDlg', 'ibkAsk', 'ibkPrompt', 'ibkPalette', 'pwGate', 'pwMeter'] };
+const SEEDS = { admin: ['vAdmin', 'secAct', 'secChg', 'secWire', 'subAdmAct'], dash: ['vApp', 'vCContract', 'subAct'], gen: ['genSite'], ux: ['uxInit', 'uxAfter', 'uxLogin', 'uxIdle', 'uxAcctAct', 'ibkDlg', 'ibkAsk', 'ibkPrompt', 'ibkPalette', 'pwGate', 'pwMeter'] };
 const LAZY_VENDOR = ['fflate', 'qrcode'];          // loadJs('vendor/x.js') داخل التطبيق
 
 const fail = (msg) => { console.error('\nBUILD FAILED: ' + msg + '\n'); process.exit(1); };
