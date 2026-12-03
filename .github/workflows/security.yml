@@ -28,9 +28,10 @@ jobs:
       # dependencies: npm audit (registry advisories) + Trivy (lockfiles, config, secrets)
       - name: npm audit
         run: npm audit --json > npm-audit.json || true
-      - name: Trivy (filesystem)
-        uses: aquasecurity/trivy-action@0.28.0
-        with: { scan-type: fs, scan-ref: ., format: sarif, output: trivy.sarif, severity: 'CRITICAL,HIGH,MEDIUM', exit-code: '0', skip-dirs: 'node_modules,dist,public/vendor' }
+      - name: Trivy (filesystem)                          # official image, like Gitleaks below: no third-party action tag to go missing
+        run: |
+          docker run --rm -v "$PWD:/repo" aquasec/trivy:latest fs --format sarif --output /repo/trivy.sarif \
+            --severity CRITICAL,HIGH,MEDIUM --skip-dirs node_modules,dist,public/vendor --exit-code 0 /repo || true
 
       # static analysis of our own code
       - name: Semgrep
