@@ -457,10 +457,16 @@ body.dark::before{opacity:.9}body.dark::after{background-image:radial-gradient(r
 .lp-mockw{position:relative;perspective:1400px}
 .lp-mock.live{transform:rotateY(10deg) rotateX(6deg);transition:transform .8s cubic-bezier(.2,.8,.2,1);animation:mkf 7s ease-in-out infinite alternate}[dir=ltr] .lp-mock.live{transform:rotateY(-10deg) rotateX(6deg)}.lp-mockw:hover .lp-mock.live{transform:none;animation-play-state:paused}
 @keyframes mkf{to{translate:0 -10px}}
-.lp-mock.live .blk{background:linear-gradient(90deg,rgba(51,71,255,.1),rgba(51,71,255,.22),rgba(51,71,255,.1));background-size:200% 100%;animation:blkin 6s ease-in-out infinite,shim 2.4s linear infinite}
-.lp-mock.live .row .blk:nth-child(2){animation-delay:.3s,0s}.lp-mock.live .row .blk:nth-child(3){animation-delay:.6s,0s}
-@keyframes blkin{0%{opacity:0;transform:scale(.94)}12%,88%{opacity:1;transform:none}100%{opacity:0}}@keyframes shim{to{background-position:-200% 0}}
-.lp-mock.live .chat{position:relative;overflow:hidden;white-space:nowrap;animation:typ 6s steps(30) infinite}@keyframes typ{0%{max-width:0}40%,100%{max-width:100%}}
+.lp-mock.live .blk{background:linear-gradient(90deg,rgba(51,71,255,.1),rgba(51,71,255,.22),rgba(51,71,255,.1));background-size:200% 100%;opacity:0;animation:blkon .7s cubic-bezier(.2,.8,.2,1) both,shim 2.4s linear infinite}
+.lp-mock.live .bd>.blk:nth-child(2){animation-delay:3s,0s}.lp-mock.live .bd>.blk:nth-child(3){animation-delay:3.3s,0s}
+.lp-mock.live .row .blk:nth-child(1){animation-delay:3.6s,0s}.lp-mock.live .row .blk:nth-child(2){animation-delay:3.9s,0s}.lp-mock.live .row .blk:nth-child(3){animation-delay:4.2s,0s}
+@keyframes blkon{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}@keyframes shim{to{background-position:-200% 0}}
+/* تُكتب الجملة مرة واحدة فقط ثم تثبت (لا تُمسح ولا تُعاد) */
+.lp-mock.live .chat{position:relative;overflow:hidden;white-space:nowrap;max-width:0;animation:typ 2.4s steps(30) .5s both}@keyframes typ{to{max-width:100%}}
+/* عند تحديث الصفحة من الداخل (حفظ/تبديل لغة...) لا نعيد حركات الدخول: كل شيء يبقى كما هو */
+.still .lp-mock.live .chat{animation:none;max-width:100%}.still .lp-mock.live .blk{opacity:1;animation:shim 2.4s linear infinite}
+.still .prv{transition:none}
+@media(prefers-reduced-motion:reduce){.lp-mock.live .chat{max-width:100%}.lp-mock.live .blk{opacity:1}}
 .lp-float{position:absolute;z-index:3;top:-14px;inset-inline-end:-10px;background:#fff;color:#0a1236;font-weight:700;font-size:13px;padding:8px 14px;border-radius:99px;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);animation:flt 4s ease-in-out infinite alternate}@keyframes flt{to{transform:translateY(-10px) rotate(-3deg)}}
 .lp-grid{grid-template-columns:repeat(3,1fr)}.lp-grid .lp-card{transition:transform .3s,box-shadow .3s}.lp-grid .lp-card:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(51,71,255,.45)}
 .lp-grid .lp-card:first-child{grid-row:span 2;background:linear-gradient(150deg,#0a1236,#1d2a8f 70%,#0b6b73);color:#fff;justify-content:flex-end;min-height:300px;position:relative;overflow:hidden}.lp-grid .lp-card:first-child p{color:#c7cdf0}.lp-grid .lp-card:first-child .ico{background:rgba(255,255,255,.14);color:#fff}
@@ -761,7 +767,7 @@ const DEMO_DNA={store:{v:1,hero:'mesh',feat:'tall',font:2,pal:'comp',page:'light
 const demoSite=k=>({...DEMOS()[k],dna:DEMO_DNA[k]});
 let THUMBS={},FXIO=null;
 function mountFrame(fr,html,scripts){const f=document.createElement('iframe');f.setAttribute('sandbox',scripts?'allow-scripts':'');f.setAttribute('tabindex','-1');f.setAttribute('aria-hidden','true');f.setAttribute('loading','lazy');f.srcdoc=scripts?html:html.replace(/<script\b(?![^>]*type="application\/(?:ld\+)?json")[\s\S]*?<\/script>/gi,'');const fit=()=>fr.style.setProperty('--s',((fr.clientWidth||320)/1280).toFixed(4));fit();fr.appendChild(f);if(window.ResizeObserver)new ResizeObserver(fit).observe(fr)}
-function fxAfter(v){
+function fxAfter(v,still){
   const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(FXIO)FXIO.disconnect();
   const lazy=[...v.querySelectorAll('[data-demo],[data-thumb]')];
@@ -770,7 +776,7 @@ function fxAfter(v){
   let pending=0;
   const load=fr=>{if(fr._m)return;fr._m=1;const i=pending++;setTimeout(()=>{if(fr.dataset.demo){const b=DEMOS()[fr.dataset.demo];if(b)mountFrame(fr,genSite(demoSite(fr.dataset.demo)),false)}else{const h=THUMBS[fr.dataset.thumb];if(h)mountFrame(fr,h,false)}},i*70)};
   const rv=RM?[]:[...v.querySelectorAll('.lp-sec h2,.lp-sec .sub,.lp-card,.lp-why>div,.steps>.card,.plan,.demo,.lp-sec details,.cta')];
-  rv.forEach((el,i)=>{el.classList.add('prv');el.style.setProperty('--d',((i%4)*90)+'ms')});
+  rv.forEach((el,i)=>{el.classList.add('prv');el.style.setProperty('--d',((i%4)*90)+'ms');if(still)el.classList.add('in')});
   if(!('IntersectionObserver' in window)){lazy.forEach(load);rv.forEach(el=>el.classList.add('in'));return}
   FXIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;FXIO.unobserve(el);if(el.dataset.demo||el.dataset.thumb)load(el);else el.classList.add('in')}),{rootMargin:'0px 0px -40px 0px',threshold:.08});
   lazy.concat(rv).forEach(el=>FXIO.observe(el));
@@ -2395,7 +2401,7 @@ async function render(opts){
   }catch(e){html=`<div class="wrap sec"><div class="empty">${e&&e.message==='slow'?t('slow'):t('err')}<br><br><button class="btn p" data-act="retry">${t('retry')}</button> <button class="btn s" data-act="resetsession">${t('resetsession')}</button></div></div>`}
   if(n!==busy)return;
   if(!keep){v.style.animation='none';v.offsetHeight;v.style.animation=''}
-  v.innerHTML=html;paintUnread();fxAfter(v);
+  v.classList.toggle('still',keep);v.innerHTML=html;paintUnread();fxAfter(v,keep);
   v.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,t0=performance.now();(function f(now){const p=Math.min((now-t0)/700,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
   const cv=$('#esigncv');if(cv&&!cv._wired){cv._wired=true;wireSignPad(cv)}
   ctWire();
