@@ -149,6 +149,15 @@ textarea{min-height:100px;resize:vertical}
 textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;min-height:420px;direction:ltr;text-align:left}
 label{display:block;font-size:13px;color:var(--tx2);margin:14px 0 6px;font-weight:500}
 .auth{max-width:420px;margin:72px auto;padding:32px}
+.authw{display:grid;grid-template-columns:1.05fr 1fr;max-width:940px;margin:56px auto;border-radius:28px;overflow:hidden;background:var(--card,#fff);border:1px solid var(--bd);box-shadow:var(--sh3)}
+.authw .auth{margin:0;max-width:none;border:0;border-radius:0;box-shadow:none;background:none;padding:44px 40px;align-self:center}
+.authb{position:relative;overflow:hidden;color:#fff;padding:44px 36px;display:flex;flex-direction:column;justify-content:center;gap:16px;background:linear-gradient(150deg,#4c3dc4,#7b5cff 62%,#a78bfa)}
+.authb>*{position:relative}.authb h2{font-size:27px;color:#fff;margin:6px 0 0}.authb p{margin:0;opacity:.9;line-height:1.7}.authb ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px}.authb li{display:flex;gap:11px;align-items:center;font-size:14.5px}
+.authb li i{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}.authb li .ics{width:14px;height:14px;stroke:#fff}
+.authb .orb{position:absolute;border-radius:50%;background:rgba(255,255,255,.13);animation:float 8s ease-in-out infinite}.o1{width:220px;height:220px;inset-block-start:-70px;inset-inline-end:-60px}.o2{width:140px;height:140px;inset-block-end:-30px;inset-inline-start:-30px;animation-delay:-3s}.o3{width:70px;height:70px;inset-block-end:34%;inset-inline-end:12%;animation-delay:-5s}
+.authw .auth form>*{animation:cin var(--t3) var(--e1) backwards}.authw .auth form>:nth-child(n+2){animation-delay:60ms}.authw .auth form>:nth-child(n+4){animation-delay:120ms}.authw .auth form>:nth-child(n+6){animation-delay:180ms}.authw .auth h2{animation:cin var(--t3) var(--e1) backwards}
+html[data-perf=lite] .authb .orb{display:none}
+@media(max-width:860px){.authw{grid-template-columns:1fr;margin:24px 14px}.authb{display:none}.authw .auth{padding:30px 22px}}
 .dash{display:grid;grid-template-columns:240px 1fr;gap:32px;padding:30px 0 10px;min-height:72vh}
 .side{display:grid;gap:3px;align-content:start;position:sticky;top:92px;height:max-content}
 .side a{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:12px;color:var(--tx2);font-weight:500;transition:.2s}
@@ -524,6 +533,11 @@ body::before{background:radial-gradient(32vmax 32vmax at 18% 12%,rgba(109,92,255
 nav{background:color-mix(in srgb,var(--surf) 94%,transparent)}
 .lp-sec~.lp-sec,#foot{content-visibility:auto;contain-intrinsic-size:auto 640px}
 .scard{content-visibility:auto;contain-intrinsic-size:auto 330px}
+.noth{display:grid;place-items:center;aspect-ratio:1280/860;background:linear-gradient(135deg,#6d5cff,#a78bfa);color:#fff}.noth b{font-size:44px;animation:float 5s ease-in-out infinite}
+.noth[data-ty=services]{background:linear-gradient(135deg,#0d9488,#5eead4)}.noth[data-ty=store]{background:linear-gradient(135deg,#ea580c,#fbbf24)}.noth[data-ty=landing]{background:linear-gradient(135deg,#db2777,#f9a8d4)}.noth[data-ty=restaurant]{background:linear-gradient(135deg,#dc2626,#fb923c)}
+.sthumb{position:relative}.sthumb .fr,.noth b{transition:transform var(--t3) var(--e1)}.scard:hover .sthumb .fr{transform:scale(1.04)}
+.scard[data-st=published] .sthumb::after{content:"";position:absolute;inset-block-start:10px;inset-inline-start:10px;width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:lvp 2s infinite}@keyframes lvp{70%,100%{box-shadow:0 0 0 9px transparent}}
+html[data-perf=lite] :is(.noth b,.scard .sthumb::after){animation:none}
 .off *,.off::before,.off::after{animation-play-state:paused!important}
 html[data-perf=lite] :is(.lp-bg i,.lp-float,.lp-mock.live,.lp-mock.live *,.banner::before,.banner::after,.lp-grid .lp-card:first-child::before,.demo .fr iframe,.fr::after,.sk::after,.rot b){animation:none!important}
 html[data-perf=lite] .lp-bg i{display:none}html[data-perf=lite] .rot b:first-child{opacity:1;transform:none}
@@ -687,6 +701,8 @@ Object.assign(T.en,{tpl_title:'Choose a template',tpl_sub:'Tap the design you li
 Object.assign(T.ar,{sections:'الأقسام',bo_building:'موقعك قيد البناء',bo_building_s:'نجهّز موقعك الآن، لحظات فقط...',bo_s1:'حفظ بياناتك',bo_s2:'تصميم موقعك',bo_s3:'المراجعة النهائية',bo_ready:'موقعك جاهز',bo_ready_ai:'تم تصميم موقعك. اضغط إرسال لنشره.',bo_ready_tpl:'موقعك جاهز بتصميم أساسي. اضغط إرسال لنشره.',bo_live:'تم النشر',bo_manage:'إدارة الموقع',bo_publishing:'جارٍ نشر موقعك...',mr_ask:'ماذا تريد أن نغيّر في موقعك؟',mr_ph:'مثال: غيّر رقم الهاتف، أضف قسماً للعروض...',mr_send:'إرسال الطلب',mr_price:'السعر',mr_accept:'موافق، نفّذ',mr_getprice:'احسب السعر',mr_apply:'نفّذ التعديل',mr_analyzing:'جارٍ تحليل طلبك وتسعيره...',mr_priced:'تم تسعير طلبك',mr_wait:'استلمنا طلبك وسيصلك السعر قريباً',mr_applying:'جارٍ تنفيذ التعديل',mr_applying_s:'لحظات ويكون جاهزاً...',mr_done:'تم التعديل',mr_done_s:'راجع موقعك. يمكنك الرجوع لأي نسخة سابقة من قسم النسخ.',budget_exceeded:'وصلت لحد الاستخدام لهذا الشهر. رقّ باقتك للمتابعة.',service_not_configured:'الخدمة غير جاهزة حالياً',all_providers_failed:'تعذّر التنفيذ الآن، حاول بعد قليل',invalid_output:'لم تكتمل النتيجة بالجودة المطلوبة، حاول مرة أخرى',not_pending:'تم تسعير هذا الطلب مسبقاً',not_approved:'يجب الموافقة على السعر أولاً',page_too_large_for_edit:'الصفحة كبيرة على التعديل الآلي',pick_type:'ما نوع موقعك؟',tyd_company:'موقع رسمي لشركتك',tyd_store:'اعرض منتجاتك واستقبل الطلبات',tyd_landing:'صفحة تعريفية بك أو بمشروعك',tyd_restaurant:'منيو إلكتروني لمطعمك',prompts:'التعليمات',prompts_h:'التعليمات الأساسية التي تُرسل مع كل موقع، وتعليمات كل نوع. يمكنك لصق النسخة الكاملة هنا وحفظها.',aicfg:'حدود الاستهلاك والتسعير',freeb:'ميزانية الباقة المجانية بالدولار',bounds:'حدود أسعار التعديل لكل مستوى (JSON)',markup:'معامل الربح فوق تكلفة التوكن (مثال: 4 يعني أربعة أضعاف)',aireq:'التسعير آلي بالكامل من الذكاء الاصطناعي حسب تكلفة التوكن الفعلية ضرب هذا المعامل. لا يوجد تسعير يدوي.',retryprice:'إعادة التسعير آلياً',pricing_now:'جارٍ التسعير...',appsSuperOnly:'مرئي للمدير العام فقط حالياً',preset_t:'ربط مزود بنقرة واحدة',preset_k:'المفتاح السري',preset_cin:'تكلفة الإدخال لكل مليون توكن (اختياري)',preset_cout:'تكلفة الإخراج لكل مليون توكن (اختياري)',preset_btn:'حفظ وتفعيل واختبار',preset_ok:'تم الربط والمزود يعمل',preset_note:'أدخل التكلفة حتى يحسب النظام ميزانية كل موقع بدقة.',contracts:'العقود',contractsT:'عقود العملاء',ctr_new:'عقد جديد',ctr_customer:'العميل',ctr_title:'عنوان العقد (اختياري)',ctr_file:'صورة أو PDF العقد المعتمد',ctr_create:'إنشاء ورفع',ctr_number:'رقم العقد',ctr_status:'الحالة',ctr_send:'إرسال',ctr_copylink:'نسخ الرابط',ctr_wa:'إرسال واتساب',ctr_approve:'اعتماد',ctr_viewsigned:'فتح النسخة الموقعة',ctr_viewesign:'فتح التوقيع الإلكتروني',ctr_vieworig:'فتح العقد الأصلي',ctr_none:'لا توجد عقود حتى الآن',ctr_draft:'مسودة',ctr_sent:'مرسل',ctr_awaiting_signature:'بانتظار التوقيع',ctr_received_signed:'مستلم وموقّع',ctr_approved:'معتمد',ctr_void:'ملغى',ctr_linkcopied:'تم نسخ الرابط',ctr_openlink:'رابط العقد الخاص بك',ctr_sign_title:'توقيع العقد',ctr_sign_sub:'افتح العقد، اقرأه بعناية، ثم وقّع بإحدى الطريقتين أدناه',ctr_notfound:'الرابط غير صحيح أو انتهت صلاحيته',ctr_already:'تم استلام هذا العقد موقّعاً من قبل، شكراً لك',ctr_upload_signed:'رفع نسخة موقعة (صورة أو PDF)',ctr_upload_btn:'رفع النسخة الموقعة',ctr_esign_h:'أو وقّع إلكترونياً هنا',ctr_esign_name:'الاسم الكامل',ctr_esign_clear:'مسح',ctr_esign_btn:'تأكيد التوقيع',ctr_thanks:'تم استلام توقيعك بنجاح. سيتواصل معك فريق ابتكار عند الاعتماد.',ctr_yourcopy:'نسخة PDF/صورة العقد الأصلي متاحة لك دائماً من هذه الصفحة.'});Object.assign(T.en,{sections:'Sections',bo_building:'Your website is being built',bo_building_s:'Preparing your site, just a moment...',bo_s1:'Saving your details',bo_s2:'Designing your site',bo_s3:'Final review',bo_ready:'Your website is ready',bo_ready_ai:'Your site is designed. Press Send to publish it.',bo_ready_tpl:'Your site is ready with a basic design. Press Send to publish it.',bo_live:'Published',bo_manage:'Manage site',bo_publishing:'Publishing your site...',mr_ask:'What would you like us to change on your site?',mr_ph:'Example: change the phone number, add an offers section...',mr_send:'Send request',mr_price:'Price',mr_accept:'Agree, do it',mr_getprice:'Get price',mr_apply:'Apply the change',mr_analyzing:'Analyzing and pricing your request...',mr_priced:'Your request is priced',mr_wait:'We got your request and the price will reach you soon',mr_applying:'Applying the change',mr_applying_s:'Almost ready...',mr_done:'Change applied',mr_done_s:'Check your site. You can roll back to any earlier version from the Versions section.',budget_exceeded:'You reached this month usage limit. Upgrade your plan to continue.',service_not_configured:'The service is not ready yet',all_providers_failed:'Could not complete now, try again shortly',invalid_output:'The result did not meet the quality bar, please try again',not_pending:'This request was already priced',not_approved:'Approve the price first',page_too_large_for_edit:'The page is too large for automatic edits',pick_type:'What kind of website?',tyd_company:'An official site for your company',tyd_store:'Show your products and take orders',tyd_landing:'An intro page for you or your project',tyd_restaurant:'An online menu for your restaurant',prompts:'Instructions',prompts_h:'The core instructions sent with every site, and the instructions for each type. Paste the full versions here and save.',aicfg:'Usage and pricing limits',freeb:'Free plan budget in USD',bounds:'Modification price bounds per level (JSON)',markup:'Markup over raw token cost (e.g. 4 = four times)',aireq:'Pricing is fully automatic from the AI, from real token cost times this markup. No manual pricing.',retryprice:'Re-price automatically',pricing_now:'Pricing...',appsSuperOnly:'Visible to the super admin only for now',preset_t:'Connect a provider in one click',preset_k:'Secret key',preset_cin:'Input cost per 1M tokens (optional)',preset_cout:'Output cost per 1M tokens (optional)',preset_btn:'Save, enable and test',preset_ok:'Connected and working',preset_note:'Enter the costs so the system can budget each site accurately.',contracts:'Contracts',contractsT:'Customer contracts',ctr_new:'New contract',ctr_customer:'Customer',ctr_title:'Contract title (optional)',ctr_file:'Approved contract image or PDF',ctr_create:'Create & upload',ctr_number:'Contract #',ctr_status:'Status',ctr_send:'Send',ctr_copylink:'Copy link',ctr_wa:'Send via WhatsApp',ctr_approve:'Approve',ctr_viewsigned:'Open signed copy',ctr_viewesign:'Open e-signature',ctr_vieworig:'Open original contract',ctr_none:'No contracts yet',ctr_draft:'Draft',ctr_sent:'Sent',ctr_awaiting_signature:'Awaiting signature',ctr_received_signed:'Received & signed',ctr_approved:'Approved',ctr_void:'Void',ctr_linkcopied:'Link copied',ctr_openlink:'Your contract link',ctr_sign_title:'Sign contract',ctr_sign_sub:'Open the contract, read it carefully, then sign using one of the options below',ctr_notfound:'This link is invalid or has expired',ctr_already:'This contract was already received signed, thank you',ctr_upload_signed:'Upload a signed copy (image or PDF)',ctr_upload_btn:'Upload signed copy',ctr_esign_h:'Or sign electronically here',ctr_esign_name:'Full name',ctr_esign_clear:'Clear',ctr_esign_btn:'Confirm signature',ctr_thanks:'Your signature was received. The IBTIKAR team will contact you once approved.',ctr_yourcopy:'A copy of the original contract is always available to you on this page.'});
 Object.assign(T.ar,{adminpanel:'لوحة إدارة الموقع',adminuser:'اسم المستخدم',adminpass:'كلمة المرور',adminnote:'بيانات دخول لوحة الطلبات/الحجوزات داخل موقعك نفسه (ليست لوحة ابتكار). احفظها في مكان آمن.',showpass:'إظهار',popular:'الأكثر شيوعاً'});
 Object.assign(T.ar,{auth_invalid_credentials:'البريد الإلكتروني أو كلمة المرور غير صحيحة',auth_email_not_confirmed:'أكّد بريدك الإلكتروني أولاً — راجع صندوق الوارد',auth_over_request_rate_limit:'محاولات كثيرة. انتظر دقيقة ثم حاول مجدداً',auth_over_email_send_rate_limit:'تم إرسال رسائل كثيرة. انتظر قليلاً ثم حاول مجدداً',auth_weak_password:'كلمة المرور ضعيفة أو شائعة. اختر كلمة أقوى',auth_same_password:'اختر كلمة مرور مختلفة عن الحالية',auth_user_banned:'الحساب موقوف. تواصل مع الدعم',auth_user_already_exists:'يوجد حساب بهذا البريد. سجّل الدخول أو استعد كلمة المرور',auth_email_exists:'يوجد حساب بهذا البريد. سجّل الدخول أو استعد كلمة المرور',auth_signup_disabled:'التسجيل متوقف مؤقتاً',auth_session_expired:'انتهت الجلسة. سجّل الدخول مجدداً',pw_l1:'ضعيفة',pw_l2:'مقبولة',pw_l3:'جيدة',pw_l4:'قوية',pw_common:'كلمة المرور شائعة جداً. اختر كلمة يصعب تخمينها.',pw_breached:'ظهرت كلمة المرور هذه في تسريبات بيانات عامة. اختر كلمة أخرى.',pw_breached_s:'ظهرت في تسريبات',ux_ok:'تأكيد',ux_cancel:'إلغاء',ux_confirm_t:'تأكيد الإجراء',ux_input_t:'إدخال مطلوب',ux_search_ph:'ابحث أو اكتب أمراً…',ux_none:'لا نتائج مطابقة',ux_pages:'الصفحات',ux_sites:'مواقعي',ux_actions:'إجراءات',ux_theme:'تبديل الوضع الليلي',ux_lang:'تغيير اللغة',ux_hint_nav:'تنقّل',ux_hint_open:'فتح'});
+Object.assign(T.ar,{auth_b_t:'موقعك جاهز في دقائق',auth_b_d:'صمّم موقعك بالذكاء الاصطناعي وانشره وأدره من مكان واحد.',auth_b_1:'تصميم بالذكاء الاصطناعي حسب نشاطك',auth_b_2:'نشر فوري ونطاق خاص',auth_b_3:'حسابك محمي بتحقق بخطوتين'});
+Object.assign(T.en,{auth_b_t:'Your website, ready in minutes',auth_b_d:'Design your site with AI, publish it and manage it from one place.',auth_b_1:'AI design tailored to your business',auth_b_2:'Instant publishing and your own domain',auth_b_3:'Your account is protected with two-step verification'});
 Object.assign(T.en,{auth_invalid_credentials:'Incorrect email or password',auth_email_not_confirmed:'Confirm your email first — check your inbox',auth_over_request_rate_limit:'Too many attempts. Wait a minute and try again',auth_over_email_send_rate_limit:'Too many emails sent. Wait a moment and try again',auth_weak_password:'That password is weak or common. Choose a stronger one',auth_same_password:'Choose a password different from the current one',auth_user_banned:'This account is suspended. Contact support',auth_user_already_exists:'An account with this email exists. Sign in or reset your password',auth_email_exists:'An account with this email exists. Sign in or reset your password',auth_signup_disabled:'Sign-ups are paused for now',auth_session_expired:'Your session expired. Sign in again',pw_l1:'Weak',pw_l2:'Fair',pw_l3:'Good',pw_l4:'Strong',pw_common:'That password is too common. Choose one that is hard to guess.',pw_breached:'This password has appeared in public data breaches. Choose a different one.',pw_breached_s:'Found in breaches',ux_ok:'Confirm',ux_cancel:'Cancel',ux_confirm_t:'Confirm action',ux_input_t:'Input required',ux_search_ph:'Search or type a command…',ux_none:'No matching results',ux_pages:'Pages',ux_sites:'My sites',ux_actions:'Actions',ux_theme:'Toggle dark mode',ux_lang:'Switch language',ux_hint_nav:'Navigate',ux_hint_open:'Open'});
 Object.assign(T.ar,{slow:'الاتصال بطيء أو متوقف.',retry:'إعادة المحاولة',resetsession:'تنظيف الجلسة وإعادة التحميل',timeout:'انتهت مهلة الاتصال، حاول مجدداً',network:'تعذّر الاتصال بالإنترنت',session_timeout:'الجلسة بطيئة، أعد المحاولة',not_signed_in:'سجّل الدخول أولاً',verify_failed:'تعذّر التحقق من النشر',bo_tpl_note:'نُشر بتصميم أساسي لأن الذكاء الاصطناعي لم يعمل الآن'});
 Object.assign(T.en,{adminpanel:'Site admin panel',adminuser:'Username',adminpass:'Password',adminnote:"Login for your own site's orders/bookings page (not the IBTIKAR dashboard). Keep it safe.",showpass:'Show',popular:'Most popular'});
@@ -867,8 +883,10 @@ function idleGuard(){
   setInterval(async()=>{
     if(!me||!prof||prof.role==='customer')return;
     let at=0;try{at=+localStorage.getItem(KEY)||0}catch(e){}
-    if(at&&Date.now()-at>LIM){try{await sb.auth.signOut()}catch(e){}me=prof=null;toast(t('sec_idle_out'),1);location.hash='#/login';render()}
-  },60e3);
+    if(!at)return;const left=LIM-(Date.now()-at);
+    if(left<=0){try{await sb.auth.signOut()}catch(e){}me=prof=null;toast(t('sec_idle_out'),1);location.hash='#/login';render()}
+    else if(left<=12e4)uxIdle(left).catch(()=>{});
+  },15e3);
 }
 
 function chrome(){
@@ -1047,7 +1065,9 @@ async function apRunBuild(id,m,request){
   delete AP_PART[id];
   AP_TAB[id]='expo';render({keep:true});return true;
 }
-function vAuth(mode){
+const authBrand=()=>`<aside class="authb" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div style="--i:0">${LOGO.replace(/var\(--ac\)/g,'#fff').replace('width="34" height="34"','width="46" height="46"')}</div><h2 style="--i:1">${t('auth_b_t')}</h2><p style="--i:2">${t('auth_b_d')}</p><ul>${[1,2,3].map(n=>`<li style="--i:${n+2}"><i>${ic('check')}</i>${t('auth_b_'+n)}</li>`).join('')}</ul></aside>`;
+const vAuth=mode=>`<div class="authw">${authBrand()}${vAuth0(mode)}</div>`;
+function vAuth0(mode){
   const su=mode==='signup',pwEye=`<button type="button" class="pweye" data-act="pweye" aria-label="${esc(t('showpw'))}">${ic('eye')}</button>`;
   if(mode==='forgot')return `<div class="auth card"><h2>${t('forgot_t')}</h2><p style="color:var(--tx2);margin:6px 0 4px">${t('forgot_d')}</p><form data-form="forgot"><label>${t('email')}</label><input type="email" name="email" required autocomplete="email"><br><br><button class="btn p" style="width:100%;justify-content:center">${t('forgot_btn')}</button></form><div class="auth-alt"><a href="#/login">${t('backlogin')}</a></div></div>`;
   if(mode==='reset')return `<div class="auth card"><h2>${t('reset_t')}</h2><p style="color:var(--tx2);margin:6px 0 4px">${t('reset_d')}</p><form data-form="reset"><label>${t('reset_new')}</label><div class="pwbox"><input type="password" name="pass" required minlength="8" autocomplete="new-password">${pwEye}</div><br><br><button class="btn p" style="width:100%;justify-content:center">${t('reset_btn')}</button></form></div>`;
@@ -1387,7 +1407,7 @@ async function vAAnalytics(){
 }
 async function vSites(){
   const {data}=await sb.from('websites').select('*').neq('site_type','app').order('created_at',{ascending:false}).limit(60);
-  return shell(SIDE_C(),'#/app/sites',`<div class="ph"><h1>${t('mysites')}</h1><span class="sp"></span><a class="btn p" href="#/app/new">${t('newsite')}</a></div>`+(data&&data.length?`<div class="grid sgrid">${data.map(w=>{if(w.config&&w.config.html)THUMBS[w.id]=w.config.html;return `<a class="card h scard" href="#/app/site/${w.id}"><div class="sthumb">${w.config&&w.config.html?`<div class="fr" data-thumb="${w.id}"></div>`:`<div class="noth">${ic('globe')}</div>`}</div><div class="row2"><h3>${esc(w.name)}</h3><span class="sp"></span>${stChip(w.status)}</div><p>${esc(w.site_type||'')}</p><p style="font-size:12px;margin-top:10px">${fmtD(w.updated_at)}</p></a>`}).join('')}</div>`:`<div class="empty">${t('nosites')}<br><br><a class="btn p" href="#/app/new">${t('newsite')}</a></div>`));
+  return shell(SIDE_C(),'#/app/sites',`<div class="ph"><h1>${t('mysites')}</h1><span class="sp"></span><a class="btn p" href="#/app/new">${t('newsite')}</a></div>`+(data&&data.length?`<div class="grid sgrid">${data.map(w=>{if(w.config&&w.config.html)THUMBS[w.id]=w.config.html;const ty=TYPE4.find(x=>x[0]===w.site_type);return `<a class="card h scard" href="#/app/site/${w.id}" data-st="${esc(w.status)}"><div class="sthumb">${w.config&&w.config.html?`<div class="fr" data-thumb="${w.id}"></div>`:`<div class="noth" data-ty="${esc(w.site_type||'')}"><b>${ty?ty[1]:'🌐'}</b></div>`}</div><div class="row2"><h3>${esc(w.name)}</h3><span class="sp"></span>${stChip(w.status)}</div><p>${ty?t('ty_'+ty[0]):esc(w.site_type||'')}</p><p style="font-size:12px;margin-top:10px">${fmtD(w.updated_at)}</p></a>`}).join('')}</div>`:`<div class="empty">${t('nosites')}<br><br><a class="btn p" href="#/app/new">${t('newsite')}</a></div>`));
 }
 async function vCRequests(){
   const {data}=await sb.from('modification_requests').select('*,websites(name)').order('created_at',{ascending:false}).limit(100);
@@ -1417,6 +1437,7 @@ function vSettings(){
   return shell(SIDE_C(),'#/app/settings',`<div class="ph"><h1>${t('profile')}</h1></div><div class="grid">
   <form data-form="profile" class="card"><label style="margin-top:0">${t('name')}</label><input name="name" value="${esc(prof.full_name||'')}" required maxlength="80"><br><br><button class="btn p">${t('save')}</button></form>
   <form data-form="password" class="card"><label style="margin-top:0">${t('changepw')}</label><input type="password" name="pass" required minlength="8" autocomplete="new-password"><br><br><button class="btn p">${t('save')}</button></form>
+  <div class="card" id="acctSec" style="min-height:150px;grid-column:1/-1"></div>
   <div class="card"><button class="btn s" data-act="logoutall">${t('logoutall')}</button><br><br><p style="font-size:13px;color:var(--tx2);margin-bottom:10px">${t('delreqd')}</p><button class="btn d" data-act="delreq">${t('delreq')}</button></div></div>`);
 }
 
@@ -3533,7 +3554,7 @@ function perfProbe(){
 }
 /* ================= ux: طبقة التفاعل — جزء يُحمَّل بعد أول رسم (موجة اللمس، اهتزاز الحقول، بقعة الضوء، مؤشر التبويب، الحوارات، لوحة الأوامر) ================= */
 async function uxInit(){
-  if(window.__uxOn)return;window.__uxOn=1;window.__ux=window.__ux||{tabs:{}};
+  if(window.__uxOn)return;window.__uxOn=1;ux9css();window.__ux=window.__ux||{tabs:{}};
   const lite=()=>document.documentElement.dataset.perf==='lite';
   addEventListener('pointerdown',e=>{
     if(lite()||e.button>0)return;const el=e.target.closest&&e.target.closest('.btn,.dr-i,.bn-i,.rg button,.pk');if(!el||el.disabled)return;
@@ -3541,7 +3562,7 @@ async function uxInit(){
     i.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
     el.append(i);setTimeout(()=>i.remove(),700)},{passive:true});
   addEventListener('invalid',e=>{const el=e.target;el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');setTimeout(()=>el.classList.remove('shk'),450)},true);
-  if(matchMedia('(hover:hover) and (pointer:fine)').matches){let raf=0,ev=null;addEventListener('pointermove',e=>{ev=e;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const c=!lite()&&ev.target.closest&&ev.target.closest('.lp-card,.plan,.card.h');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})},{passive:true})}
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches){let raf=0,ev=null;addEventListener('pointermove',e=>{ev=e;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const c=!lite()&&ev.target.closest&&ev.target.closest('.lp-card,.plan,.card.h');if(!c)return;const r=c.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width-.5,py=(ev.clientY-r.top)/r.height-.5;c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px');c.style.setProperty('--rx',(px*5).toFixed(2)+'deg');c.style.setProperty('--ry',(-py*4).toFixed(2)+'deg')})},{passive:true})}
   addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key||'').toLowerCase()==='k'){e.preventDefault();ibkPalette()}});
   const pwf=el=>el&&el.name==='pass'&&el.form&&/^(signup|reset|password)$/.test(el.form.dataset.form||'');
   addEventListener('input',e=>{if(pwf(e.target))pwMeter(e.target).catch(()=>{})},true);
@@ -3550,6 +3571,7 @@ async function uxInit(){
 /* مؤشر التبويب ينزلق من موضعه القديم إلى الجديد (الصفحة تُرسم من جديد مع كل تنقّل، فنتذكّر آخر موضع) */
 async function uxAfter(v){
   if(!v)return;const U=window.__ux||(window.__ux={tabs:{}});
+  uxMotion(v);uxAcct(v).catch(()=>{});
   v.querySelectorAll('.tabs').forEach(tb=>{
     const on=tb.querySelector('a.on');if(!on||tb.querySelector(':scope>.ti'))return;
     const i=document.createElement('i');i.className='ti';tb.append(i);tb.classList.add('ti-on');
@@ -3558,9 +3580,101 @@ async function uxAfter(v){
     if(p&&p.x!==x){set(p.x,p.w,false);void i.offsetWidth;set(x,w,true)}else set(x,w,false);
     U.tabs[k]={x,w}});
 }
+/* ===== v9: طبقة الحركة والأمان الإضافية — كلها تُحمَّل مع جزء ux بعد أول رسم ===== */
+function ux9L(){
+  if(T.ar.a2_t)return;
+  Object.assign(T.ar,{login_cooldown:'محاولات دخول كثيرة. انتظر قليلاً قبل المحاولة من جديد',cool_wait:'يمكنك المحاولة بعد {n} ثانية',mfa_t:'التحقق بخطوتين',mfa_d:'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة',mfa_bad:'الرمز غير صحيح، حاول مرة أخرى',mfa_cancel:'أُلغي تسجيل الدخول',mfa_locked:'تعذّر التحقق. سجّل الدخول من جديد',idw_t:'ستُغلق جلستك لعدم النشاط خلال',idw_stay:'البقاء متصلاً',a2_t:'أمان الحساب',a2_score:'درجة الأمان',a2_email:'البريد الإلكتروني مؤكَّد',a2_2fa:'التحقق بخطوتين',a2_dev:'مراجعة الأجهزة (آخر 30 يوماً)',a2_on:'مفعّل',a2_off:'غير مفعّل',a2_enable:'تفعيل التحقق بخطوتين',a2_disable:'إيقاف التحقق بخطوتين',a2_scan:'امسح الرمز بتطبيق المصادقة (Google Authenticator أو غيره) ثم أدخل الرمز المكوّن من 6 أرقام',a2_verify:'تأكيد التفعيل',a2_done:'تم تفعيل التحقق بخطوتين',a2_off_q:'إيقاف التحقق بخطوتين؟ سيصبح حسابك أقل حماية.',a2_off_ok:'تم إيقاف التحقق بخطوتين',a2_others:'تسجيل الخروج من الأجهزة الأخرى',a2_others_q:'سيتم تسجيل خروجك من كل الأجهزة الأخرى وتبقى هذه الجلسة. متابعة؟',a2_others_ok:'تم تسجيل الخروج من الأجهزة الأخرى',a2_code_bad:'أدخل رمزاً من 6 أرقام',a2_hint:'ننصح بتفعيل التحقق بخطوتين: حتى لو سُرقت كلمة المرور لن يستطيع أحد الدخول بدون هاتفك.'});
+  Object.assign(T.en,{login_cooldown:'Too many sign-in attempts. Wait a moment before trying again',cool_wait:'You can try again in {n} s',mfa_t:'Two-step verification',mfa_d:'Enter the 6-digit code from your authenticator app',mfa_bad:'Wrong code, try again',mfa_cancel:'Sign-in cancelled',mfa_locked:'Could not verify. Sign in again',idw_t:'Your session will close due to inactivity in',idw_stay:'Stay signed in',a2_t:'Account security',a2_score:'Security score',a2_email:'Email confirmed',a2_2fa:'Two-step verification',a2_dev:'Device review (last 30 days)',a2_on:'On',a2_off:'Off',a2_enable:'Turn on two-step verification',a2_disable:'Turn off two-step verification',a2_scan:'Scan the code with an authenticator app (Google Authenticator or similar), then enter the 6-digit code',a2_verify:'Confirm and turn on',a2_done:'Two-step verification is on',a2_off_q:'Turn off two-step verification? Your account will be less protected.',a2_off_ok:'Two-step verification is off',a2_others:'Sign out of other devices',a2_others_q:'You will be signed out everywhere else; this session stays. Continue?',a2_others_ok:'Signed out of other devices',a2_code_bad:'Enter a 6-digit code',a2_hint:'We recommend two-step verification: even if your password is stolen, nobody can sign in without your phone.'});
+}
+function ux9css(){
+  if(document.getElementById('ux9'))return;const s=document.createElement('style');s.id='ux9';
+  s.textContent='.rvh{opacity:0}.rvi{animation:cin .55s var(--e1) var(--d,0ms) backwards}'
+  +'@media(hover:hover) and (pointer:fine){html[data-perf=hi] :is(.scard,.plan){transition:transform .25s var(--e1),box-shadow .25s}html[data-perf=hi] :is(.scard,.plan):hover{transform:perspective(900px) rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg)) translateY(-4px)}}'
+  +'.btn.ok{background:var(--ok)!important;color:#fff!important;animation:okp .42s var(--e2)}@keyframes okp{50%{transform:scale(1.04)}}'
+  +'.cool{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--wa,#f59e0b) 14%,transparent);font-size:13.5px;animation:cin var(--t3) var(--e1) backwards}'
+  +'.idw{position:fixed;inset-inline:12px;inset-block-end:16px;max-width:460px;margin-inline:auto;z-index:9999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--wa,#f59e0b);box-shadow:var(--sh3);animation:popin .4s var(--e2) backwards}.idw b{font-variant-numeric:tabular-nums;font-size:20px;color:var(--wa,#f59e0b)}.idw span{flex:1;min-width:150px}'
+  +'.a2{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}.a2r{position:relative;width:76px;height:76px;grid-row:span 2}.a2r svg{width:76px;height:76px;transform:rotate(-90deg)}.a2r circle{fill:none;stroke-width:7;stroke-linecap:round}.a2r .t{stroke:var(--bd)}.a2r .v{stroke:var(--ac);transition:stroke-dasharray 1s var(--e1)}.a2r b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px}'
+  +'.a2l{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:8px}.a2l li{display:flex;align-items:center;gap:10px;font-size:14px;animation:cin var(--t3) var(--e1) backwards}.a2l li:nth-child(2){animation-delay:60ms}.a2l li:nth-child(3){animation-delay:120ms}.a2l .chip{margin-inline-start:auto;white-space:nowrap}.a2l i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:var(--er)}.a2l i.ok{background:var(--ok)}'
+  +'.a2q{display:grid;gap:10px;justify-items:center;text-align:center;margin-top:14px;animation:cin var(--t3) var(--e1) backwards}.a2q img{width:176px;height:176px;background:#fff;border-radius:12px;padding:6px}.a2q input{max-width:190px;text-align:center;letter-spacing:6px;font-size:20px}'
+  +'html[data-perf=lite] :is(.idw,.cool,.a2l li,.a2q){animation:none}';
+  document.head.append(s);
+}
+/* ظهور تدريجي لبطاقات اللوحة عند التمرير إليها (ما تحت الشاشة فقط) — بحركة CSS تُزال بعد انتهائها فلا تتعارض مع حركة المرور بالمؤشر */
+function uxMotion(v){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.dataset.perf==='lite'||!('IntersectionObserver' in window))return;
+  ux9css();const hh=innerHeight;
+  const els=[...v.querySelectorAll('.card,.tw,.empty,.secbar')].filter(el=>!el.closest('.prv,.lp-sec,.authw,.dlg,.fr,.rvh')&&!el.matches('[style*="--i:"]')&&el.getBoundingClientRect().top>hh*.92).slice(0,40);
+  if(!els.length)return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);el.classList.replace('rvh','rvi');setTimeout(()=>el.classList.remove('rvi'),900)}),{rootMargin:'0px 0px -24px 0px'});
+  els.forEach((el,i)=>{el.classList.add('rvh');el.style.setProperty('--d',(i%3)*70+'ms');io.observe(el)});
+  setTimeout(()=>{io.disconnect();els.forEach(el=>{if(el.classList.contains('rvh'))el.classList.remove('rvh')})},30000);
+}
+/* الدخول: تهدئة بعد المحاولات الفاشلة (واجهة فقط؛ الخادم يحدّ المحاولات أيضاً) + خطوة التحقق بخطوتين + إشارة النجاح */
+async function uxLogin(st,f){
+  ux9L();ux9css();const K='ibk-lf',now=Date.now();let o={};try{o=JSON.parse(sessionStorage.getItem(K)||'{}')}catch(e){}
+  if(st==='pre'){const w=Math.ceil(((o.until||0)-now)/1000);if(w>0)uxCool(w,f);return w>0?w:0}
+  if(st==='fail'){o.n=(o.n||0)+1;if(o.n>=3){const w=Math.min(300,5*2**(o.n-3));o.until=now+w*1e3;uxCool(w,f)}try{sessionStorage.setItem(K,JSON.stringify(o))}catch(e){}return}
+  if(st==='ok'){try{sessionStorage.removeItem(K)}catch(e){}const b=f&&f.querySelector('button:not([type=button])');if(b){b.classList.remove('ld');b.classList.add('ok');await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:480))}return}
+  if(st==='mfa'){
+    const a=((await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data)||{};if(a.nextLevel!=='aal2'||a.currentLevel==='aal2')return;
+    const fs=((await sb.auth.mfa.listFactors()).data||{}).totp||[],fc=fs.find(x=>x.status==='verified');if(!fc)return;
+    for(let i=0;i<5;i++){
+      const code=await ibkDlg({kind:'prompt',code:1,ic:'🔐',title:t('mfa_t'),msg:i?t('mfa_bad'):t('mfa_d'),def:''});
+      if(code===null){try{await sb.auth.signOut()}catch(e){}throw new Error('mfa_cancel')}
+      if(!/^\d{6}$/.test(String(code).trim()))continue;
+      const ch=await sb.auth.mfa.challenge({factorId:fc.id});if(ch.error)throw ch.error;
+      const v=await sb.auth.mfa.verify({factorId:fc.id,challengeId:ch.data.id,code:String(code).trim()});if(!v.error)return;
+    }
+    try{await sb.auth.signOut()}catch(e){}throw new Error('mfa_locked');
+  }
+}
+function uxCool(w,f){
+  const b=f&&f.querySelector('button:not([type=button])');if(!f)return;let c=f.querySelector('.cool');
+  if(!c){c=document.createElement('div');c.className='cool';c.setAttribute('role','status');f.append(c)}
+  const end=Date.now()+w*1e3,tick=()=>{const n=Math.ceil((end-Date.now())/1000);if(n<=0){c.remove();if(b)b.disabled=false;return}c.textContent=t('login_cooldown')+' — '+t('cool_wait').replace('{n}',n);if(b)b.disabled=true;setTimeout(tick,1000)};
+  setTimeout(tick,40);
+}
+/* تنبيه قبل إغلاق جلسة الإدارة بسبب الخمول: عدّاد تنازلي وزر للبقاء */
+async function uxIdle(ms){
+  if(document.getElementById('idw'))return;ux9L();ux9css();
+  const el=document.createElement('div');el.id='idw';el.className='idw';el.setAttribute('role','alertdialog');el.setAttribute('aria-live','assertive');
+  el.innerHTML=`<span>${esc(t('idw_t'))}</span><b>0:00</b><button type="button" class="btn p sm">${esc(t('idw_stay'))}</button>`;document.body.append(el);
+  const end=Date.now()+ms,n=el.querySelector('b'),stay=()=>{try{localStorage.setItem('ibk-act',String(Date.now()))}catch(e){}clearInterval(iv);el.remove()};
+  const iv=setInterval(()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));n.textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');let at=0;try{at=+localStorage.getItem('ibk-act')||0}catch(e){}if(l<=0||at>end-ms+2000){clearInterval(iv);el.remove()}},500);
+  el.querySelector('button').onclick=stay;el.querySelector('button').focus();
+}
+/* بطاقة «أمان الحساب» في إعدادات العميل: درجة، التحقق بخطوتين، الخروج من الأجهزة الأخرى */
+async function uxAcct(v){
+  const box=v&&v.querySelector('#acctSec');if(!box)return;ux9L();ux9css();
+  let fac=[];try{fac=((await sb.auth.mfa.listFactors()).data||{}).totp||[]}catch(e){}
+  if(!box.isConnected)return;
+  const on=fac.some(x=>x.status==='verified'),conf=!!(me&&(me.email_confirmed_at||me.confirmed_at));let dv=0;try{dv=Date.now()-(+localStorage.getItem('ibk-others')||0)<30*864e5}catch(e){}
+  const sc=(conf?25:0)+(on?55:0)+(dv?20:0),cl=sc>=80?'ok':sc>=50?'wa':'er',row=(l,y)=>`<li><i class="${y?'ok':'er'}">${y?'✓':'✕'}</i><span>${esc(t(l))}</span><span class="chip ${y?'ok':'er'}">${t(y?'a2_on':'a2_off')}</span></li>`;
+  box.innerHTML=`<div class="a2"><div class="a2r"><svg viewBox="0 0 76 76"><circle class="t" cx="38" cy="38" r="31" pathLength="100"/><circle class="v" cx="38" cy="38" r="31" pathLength="100" stroke-dasharray="0 100" style="stroke:var(--${cl})"/></svg><b>${sc}</b></div><h3 style="margin:0">${esc(t('a2_t'))}</h3><small style="color:var(--tx2)">${esc(t('a2_score'))} / 100</small></div>
+  <ul class="a2l">${row('a2_email',conf)}${row('a2_2fa',on)}${row('a2_dev',dv)}</ul>
+  ${on?'':`<p style="font-size:13px;color:var(--tx2);margin:8px 0">${esc(t('a2_hint'))}</p>`}
+  <div class="row2" style="flex-wrap:wrap;gap:8px;margin-top:10px">${on?`<button type="button" class="btn s" data-act="acct2fa_off" data-f="${esc(fac.find(x=>x.status==='verified').id)}">${esc(t('a2_disable'))}</button>`:`<button type="button" class="btn p" data-act="acct2fa">${esc(t('a2_enable'))}</button>`}<button type="button" class="btn s" data-act="acctothers">${esc(t('a2_others'))}</button></div><div id="a2e"></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=box.querySelector('.a2r .v');if(c)c.setAttribute('stroke-dasharray',sc+' 100')}));
+}
+async function uxAcctAct(a,b){
+  ux9L();const box=$('#acctSec');if(!box)return;const redo=()=>uxAcct(box.parentNode);
+  if(a==='acct2fa'){
+    try{const l=(await sb.auth.mfa.listFactors()).data||{};for(const x of (l.all||[]))if(x.factor_type==='totp'&&x.status!=='verified')await sb.auth.mfa.unenroll({factorId:x.id})}catch(e){}
+    const r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'IBTIKAR '+new Date().toISOString()});if(r.error)throw r.error;const d=r.data,e=$('#a2e');
+    e.innerHTML=`<div class="a2q"><p style="margin:0;color:var(--tx2);font-size:13.5px">${esc(t('a2_scan'))}</p><img alt="QR" src="${esc(d.totp.qr_code)}"><small dir="ltr" class="secmono" style="word-break:break-all">${esc(d.totp.secret)}</small><input id="a2c" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr" placeholder="000000"><button type="button" class="btn p" data-act="acct2fa_ok" data-f="${esc(d.id)}">${esc(t('a2_verify'))}</button></div>`;
+    const i=$('#a2c');if(i)i.focus();return}
+  if(a==='acct2fa_ok'){
+    const code=(($('#a2c')||{}).value||'').replace(/\D/g,'');if(code.length!==6)throw new Error(t('a2_code_bad'));
+    const ch=await sb.auth.mfa.challenge({factorId:b.dataset.f});if(ch.error)throw ch.error;const v=await sb.auth.mfa.verify({factorId:b.dataset.f,challengeId:ch.data.id,code});if(v.error)throw v.error;
+    toast(t('a2_done'));return redo()}
+  if(a==='acct2fa_off'){
+    if(!await ibkAsk(t('a2_off_q'),b))return;const r=await sb.auth.mfa.unenroll({factorId:b.dataset.f});if(r.error)throw r.error;toast(t('a2_off_ok'));return redo()}
+  if(a==='acctothers'){
+    if(!await ibkAsk(t('a2_others_q'),b))return;const r=await sb.auth.signOut({scope:'others'});if(r&&r.error)throw r.error;try{localStorage.setItem('ibk-others',String(Date.now()))}catch(e){}toast(t('a2_others_ok'));return redo()}
+}
 function ibkDlg(o){return new Promise(res=>{
   const prev=document.activeElement,bg=document.createElement('div'),pr=o.kind==='prompt',id='d'+(Date.now()%1e6);bg.className='dlg-bg';const dg=o.btn&&(o.btn.classList.contains('d')||/del|rm|reject|void|reset|cancel|unpublish/.test((o.btn.dataset&&o.btn.dataset.act)||''));
-  bg.innerHTML=`<div class="dlg${dg?' dlg-d':''}" role="alertdialog" aria-modal="true" aria-labelledby="${id}t" aria-describedby="${id}m"><div class="dlg-ic" aria-hidden="true">${pr?'✎':'!'}</div><h3 id="${id}t">${esc(t(pr?'ux_input_t':'ux_confirm_t'))}</h3><p id="${id}m">${esc(o.msg)}</p>${pr?`<input class="dlg-in" value="${esc(o.def==null?'':o.def)}" autocomplete="off">`:''}<div class="dlg-a"><button class="btn s" data-d="0" type="button">${t('ux_cancel')}</button><button class="btn p" data-d="1" type="button">${t('ux_ok')}</button></div></div>`;
+  bg.innerHTML=`<div class="dlg${dg?' dlg-d':''}" role="alertdialog" aria-modal="true" aria-labelledby="${id}t" aria-describedby="${id}m"><div class="dlg-ic" aria-hidden="true">${o.ic||(pr?'✎':'!')}</div><h3 id="${id}t">${esc(o.title||t(pr?'ux_input_t':'ux_confirm_t'))}</h3><p id="${id}m">${esc(o.msg)}</p>${pr?`<input class="dlg-in" value="${esc(o.def==null?'':o.def)}" ${o.code?'inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr" placeholder="000000" style="text-align:center;letter-spacing:6px;font-size:20px"':'autocomplete="off"'}>`:''}<div class="dlg-a"><button class="btn s" data-d="0" type="button">${t('ux_cancel')}</button><button class="btn p" data-d="1" type="button">${t('ux_ok')}</button></div></div>`;
   document.body.append(bg);const inp=bg.querySelector('input'),ok=bg.querySelector('[data-d="1"]');let done=false;
   const fin=v=>{if(done)return;done=true;document.removeEventListener('keydown',kd,true);bg.classList.add('out');setTimeout(()=>{bg.remove();try{if(prev&&prev.isConnected&&prev.focus)prev.focus()}catch(e){}},180);if(o.btn&&(v===false||v===null))o.btn.disabled=false;res(v)};
   const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(pr?null:false)}
@@ -3700,6 +3814,7 @@ document.addEventListener('click',async e=>{
     if(a==='palette'){b.disabled=false;ibkPalette();return}
     if(a==='logout'){await sb.auth.signOut();me=prof=null;location.hash='#/';return render({keep:true})}
     if(a.startsWith('sec_')){await secAct(a,b);b.disabled=false;return}
+    if(a.startsWith('acct')){await uxAcctAct(a,b);b.disabled=false;b.classList.remove('ld');return}
     if(a==='ustatus'){const r=await sb.rpc('admin_set_user',{p_user:id,p_status:b.dataset.to});if(r.error)throw r.error;await audit('user.status','profiles',{id,to:b.dataset.to})}
     if(a==='btoggle'){const r=await sb.from('banners').update({active:b.dataset.to==='true'}).eq('id',id);if(r.error)throw r.error;await audit('banner.toggle','banners',{id})}
     if(a==='bdel'){if(!await ibkAsk(t('del')+'?',b))return;const r=await sb.from('banners').delete().eq('id',id);if(r.error)throw r.error;await audit('banner.delete','banners',{id})}
@@ -3951,7 +4066,7 @@ document.addEventListener('submit',async e=>{
   try{
     if(k==='interest'){const r=await sb.from('interest_signups').insert({email:d.email,service:'apps'});if(r.error&&r.error.code!=='23505')throw r.error;toast(t('notified'));if(!me)f.reset()}
     if(k==='signup'){const pe=await pwGate(d.pass,d);if(pe)throw new Error(pe);const r=await sb.auth.signUp({email:d.email,password:d.pass,options:{data:{full_name:d.name}}});if(r.error)throw r.error;if(r.data.session){await loadMe();location.hash='#/app'}else toast(t('checkmail'))}
-    if(k==='login'){const r=await sb.auth.signInWithPassword({email:d.email,password:d.pass});if(r.error){secFailedLogin(d.email);throw r.error}await loadMe();location.hash='#/app'}
+    if(k==='login'){if(await uxLogin('pre',f).catch(()=>0))throw new Error('login_cooldown');const r=await sb.auth.signInWithPassword({email:d.email,password:d.pass});if(r.error){secFailedLogin(d.email);uxLogin('fail',f).catch(()=>{});throw r.error}await uxLogin('mfa');await uxLogin('ok',f).catch(()=>{});await loadMe();location.hash='#/app'}
     if(k==='newsite'){const r=await sb.from('websites').insert({owner_id:me.id,name:d.name,site_type:d.type}).select().single();if(r.error)throw r.error;location.hash='#/app/site/'+r.data.id;return}
     if(k==='banner'){const r=await sb.from('banners').insert({placement:d.placement,title_ar:d.ar,title_en:d.en,link:d.link||null});if(r.error)throw r.error;await audit('banner.add','banners',{});toast(t('saved'));render({keep:true});return}
     if(k==='supmsg'){
