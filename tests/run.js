@@ -5,7 +5,7 @@
 //   IBK_JOBS=2 node tests/run.js cart pathsite only some tests, two at a time (more jobs => timing flakiness)
 const { spawn } = require('child_process');
 const path = require('path');
-const ALL = ['pricing', 'payments', 'ops', 'engine', 'wizard', 'wizard2', 'sitechat', 'contracts', 'gensite', 'variety', 'edit', 'admin-chat', 'items', 'cart', 'banners', 'contract-gate', 'storage-cap', 'apps', 'pathsite', 'auth', 'repro-hang', 'freeze', 'admin-browse', 'bottom-nav', 'motion', 'sweep', 'lazy', 'edge', 'waf', 'prerender', 'budget', 'booking', 'suite-ui', 'suite-dash', 'security-ui', 'ux', 'password', 'auth-ux'];
+const ALL = ['pricing', 'payments', 'ops', 'engine', 'wizard', 'wizard2', 'sitechat', 'contracts', 'gensite', 'variety', 'edit', 'admin-chat', 'items', 'cart', 'banners', 'contract-gate', 'storage-cap', 'apps', 'pathsite', 'auth', 'repro-hang', 'freeze', 'admin-browse', 'bottom-nav', 'motion', 'sweep', 'lazy', 'edge', 'waf', 'prerender', 'budget', 'booking', 'suite-ui', 'suite-dash', 'security-ui', 'ux', 'password', 'auth-ux', 'backup'];
 const list = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const jobs = Math.max(1, +process.env.IBK_JOBS || 1);
 const results = [];
