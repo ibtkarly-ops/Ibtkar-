@@ -569,6 +569,80 @@ body.dark .hub-b{color:#fbbf24}
 body::before{animation-duration:60s}
 @media(max-width:900px){.hub{grid-template-columns:1fr}.hub-c{min-height:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.hub-c.main::before,.hub-b.ok i,.lp-mock.live .chat{animation:none!important}.prv{opacity:1;transform:none;transition:none}}
+/* ===================== v8: NIGHT identity — dark premium, bold type, glass ===================== */
+body:not(.appmode){--bg:#05050d;--bg2:#0b0a1c;--card:rgba(255,255,255,.055);--bd:rgba(255,255,255,.1);--tx:#f6f5ff;--tx2:#a8a5d0;--ac:#8b7bff;--ac2:#6d5cff;--ac3:#19d3c5;--navy:#05050d;--sh:0 30px 70px -34px rgba(0,0,0,.9);background:var(--bg);color:var(--tx)}
+body:not(.appmode)::before{opacity:1;background:radial-gradient(40vmax 40vmax at 85% 4%,rgba(109,92,255,.28),transparent 70%),radial-gradient(34vmax 34vmax at 5% 40%,rgba(25,211,197,.16),transparent 70%),radial-gradient(40vmax 40vmax at 70% 100%,rgba(255,111,216,.14),transparent 70%)}
+body:not(.appmode)::after{background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px)}
+body:not(.appmode) nav{background:rgba(5,5,13,.68)!important;border-bottom:1px solid rgba(255,255,255,.08)}
+body:not(.appmode) .links a{color:#c9c6ee}body:not(.appmode) .links a.on,body:not(.appmode) .links a:hover{background:rgba(139,123,255,.16);color:#fff}
+body:not(.appmode) .logo,body:not(.appmode) .logo span{color:#fff}
+body:not(.appmode) .btn.s{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#fff}
+body:not(.appmode) .btm-nav{background:rgba(10,9,26,.82);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.1)}
+body:not(.appmode) footer{background:transparent;border-top:1px solid rgba(255,255,255,.08);color:var(--tx2)}
+body:not(.appmode) input,body:not(.appmode) textarea,body:not(.appmode) select{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#fff}
+/* hero: huge centered statement + prompt box */
+.lp-hero{background:transparent!important;border-radius:0!important;padding:clamp(48px,9vw,120px) 0 clamp(40px,6vw,80px)}
+.lp-hero .lp-hin{grid-template-columns:1fr;text-align:center;justify-items:center;gap:56px}
+.lp-hero .lp-hin>div:first-child{display:flex;flex-direction:column;align-items:center;max-width:920px}
+.lp-hero h1{font-size:clamp(44px,8.6vw,112px)!important;line-height:1.04!important;font-weight:800!important;letter-spacing:-.045em!important;margin:18px 0 20px}
+.lp-hero h1 span{background:linear-gradient(95deg,#b9a8ff,#19d3c5 50%,#ff9be8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.lp-hero .lead{max-width:34em;margin-inline:auto;color:#c9c6ee}
+.lp-hero .row2{justify-content:center}.lp-hero .pills{justify-content:center}.lp-hero .rotw{justify-content:center}
+.lp-prompt{display:flex;align-items:center;gap:12px;width:min(640px,100%);padding:8px 8px 8px 20px;padding-inline:20px 8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px);box-shadow:0 30px 70px -30px rgba(109,92,255,.8),inset 0 1px 0 rgba(255,255,255,.12);color:#fff;margin:6px 0 26px;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.lp-prompt:hover{transform:translateY(-3px);border-color:rgba(185,168,255,.7)}
+.lp-prompt span{flex:1;text-align:start;color:#d8d5f7;font-size:clamp(15px,1.8vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-prompt b{background:linear-gradient(120deg,#6d5cff,#19d3c5);color:#fff;padding:13px 26px;border-radius:99px;font-weight:700;white-space:nowrap}
+.lp-hero .lp-mockw{width:min(760px,100%)}
+.lp-hero .lp-mock{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(20px)}
+.lp-hero .lp-mock .top,.lp-hero .lp-mock .chat{background:rgba(255,255,255,.07)!important;color:#e9e7ff}
+.lp-hero .lp-mock .top em{background:rgba(255,255,255,.08);color:#c9c6ee;border-color:rgba(255,255,255,.12)}
+.lp-float{background:linear-gradient(120deg,#6d5cff,#19d3c5)!important;color:#fff!important}
+/* hub: the three services */
+.lp-hubsec h2,.lp-sec h2{color:#fff}.lp-sec .sub{color:var(--tx2)}
+.hub-c{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(16px)}
+.hub-c p{color:#b9b6e0}.hub-i{background:rgba(139,123,255,.18);color:#c4b9ff}
+.hub-c.main{background:linear-gradient(150deg,#5b45ff 0%,#8a4dff 45%,#19b8b0 100%);border:0;box-shadow:0 40px 90px -30px rgba(109,92,255,.85)}
+.hub-c.soon{background:rgba(255,255,255,.035);border:1px dashed rgba(255,255,255,.2)}
+.hub-c.soon::after{background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(255,255,255,.035) 14px 15px)}
+.hub-b{background:rgba(251,191,36,.16);color:#fcd34d}
+/* sections */
+.lp-sec{background:transparent}.lp-alt{background:rgba(255,255,255,.03)!important;border-block:1px solid rgba(255,255,255,.06)}
+.card,.lp-card,.plan,.demo,details,.steps>.card{background:var(--card);border-color:var(--bd);color:var(--tx)}
+.lp-grid .lp-card:first-child{background:linear-gradient(150deg,#4a38e8,#7a4bff 60%,#19b8b0)}
+.lp-card h3,.card h3,.plan h3{color:#fff}.lp-card p,.card p{color:var(--tx2)}
+.chip{border:1px solid rgba(255,255,255,.12)}
+.lp-why>div{background:var(--card);border:1px solid var(--bd);color:#e6e4ff}
+.plan.pop{background:linear-gradient(rgba(14,13,36,.96),rgba(14,13,36,.96)) padding-box,linear-gradient(120deg,#6d5cff,#19d3c5,#ff6fd8,#6d5cff) border-box}
+.cta{background:linear-gradient(120deg,#4a38e8,#7a4bff,#0b8f86)!important;border-radius:36px}
+.faq details{background:var(--card)}.faq summary{color:#fff}
+.lp-phone .ph-scr{background:#0d0c22;border-color:rgba(255,255,255,.15)}
+.rot{background:rgba(255,255,255,.08)}
+@media(max-width:700px){
+ .lp-hero{padding-top:34px}.lp-hero h1{font-size:clamp(40px,12.5vw,64px)!important}
+ .lp-prompt{padding-inline:16px 6px}.lp-prompt b{padding:12px 20px}
+ .lp-hero .pills{display:none}.lp-hero .lp-mockw{display:none}
+ .hub-c{min-height:0;padding:24px 22px}
+ .lp-hero .lp-hin{gap:24px}
+}
+/* v8b: tighter hero, no overflow */
+.lp-hero{padding:clamp(36px,6vw,84px) 0 clamp(28px,4vw,56px)}
+.lp-hero h1{font-size:clamp(40px,7vw,88px)!important;margin:14px 0 16px}
+.lp-hero .rotw{display:none}
+.lp-hero .row2 .lp-c{display:none}
+.lp-hero .row2{margin-top:2px}
+.lp-hero .lp-hin>div:first-child{width:100%}
+.lp-prompt{box-sizing:border-box;max-width:100%}
+.lp-hero .wrap{padding-inline:18px}
+.lp-hero .lp-hin{gap:40px}
+@media(max-width:700px){.lp-hero h1{font-size:clamp(38px,11.5vw,58px)!important}.lp-prompt{width:100%}}
+/* v8c: keep the light dashboard readable */
+body.appmode .hub-c{background:var(--card);border:1px solid var(--bd);color:var(--tx);backdrop-filter:none}
+body.appmode .hub-c p{color:var(--tx2)}body.appmode .hub-i{background:color-mix(in srgb,var(--ac) 13%,transparent);color:var(--ac)}
+body.appmode .hub-c.soon{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px dashed var(--bd)}
+body.appmode .hub-b{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#b45309}
+body.appmode .hub-c.main{background:linear-gradient(150deg,#5b45ff 0%,#8a4dff 45%,#19b8b0 100%);color:#fff;border:0}
+body.appmode .hub-c.main p{color:#e6e3ff}body.appmode .hub-c.main .hub-i{background:rgba(255,255,255,.18);color:#fff}
+body.appmode .hub-b.ok{background:rgba(255,255,255,.18);color:#fff}
 </style>
 </head>
 <body>
@@ -832,6 +906,7 @@ async function vHome(){
   const {data:pl}=await sb.from('plans').select('*').eq('active',true).order('sort');
   const feat=[['bolt',1],['pulse',2],['chat',3]],types=[['company','build'],['store','shop'],['restaurant','food'],['landing','bolt']];
   return `<section class="lp-hero"><div class="lp-bg" aria-hidden="true"><i></i><i></i><i></i><b></b></div><div class="wrap lp-hin"><div><span class="lp-tag">${t('topsvc')}</span><h1>${t('h1a')} <span>${t('h1b')}</span></h1><p class="lead">${t('sub')}</p><p class="rotw">${t('rot_pre')} <span class="rot">${[1,2,3,4].map(i=>`<b>${t('rot'+i)}</b>`).join('')}</span></p>
+  <a class="lp-prompt" href="#/login"><span>${t('mk_chat')}…</span><b>${t('start')}</b></a>
   <div class="row2"><a class="btn lg lp-c" href="#/login">${t('start')}</a><a class="btn lg lp-g" href="#/pricing">${t('see')}</a></div>
   <div class="pills">${[['bolt',1],['pulse',2],['chat',3],['grid',4]].map(([i,n])=>`<span>${ic(i)}${t('pill'+n)}</span>`).join('')}</div></div>
   <div class="lp-mockw"><span class="lp-float">${t('mk_pub')}</span><div class="lp-mock live"><div class="top"><b></b><b></b><b></b><em>flowers.example</em></div><div class="bd"><div class="chat">${t('mk_chat')}</div><div class="blk" style="height:84px"></div><div class="blk" style="height:34px;width:62%"></div><div class="row"><div class="blk" style="height:60px"></div><div class="blk" style="height:60px"></div><div class="blk" style="height:60px"></div></div><span class="chip ok" style="justify-self:start">${t('published')}</span></div></div></div></div></section>
