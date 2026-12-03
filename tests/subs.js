@@ -126,6 +126,44 @@ const toastText = (p) => p.evaluate(() => [...document.querySelectorAll('#toast 
   check('owner: no page errors', h.errors.length === 0 || (console.log(h.errors), false));
   await h.close();
 
+
+  // public pricing page + customer plan page show the owner's description / features / popular flag (and escape them)
+  const rich = plans.map((x) => x.id === P1 ? { ...x, popular: true, description_ar: 'وصف <b>خطير</b>', description_en: 'Desc', features_ar: ['ميزة أولى', '<img src=x onerror=alert(1)>'], features_en: ['First feature'] } : x);
+  h = await launch({ role: 'customer', native: false, viewport: { width: 1100, height: 900 }, tables: { plans: rich } });
+  p = h.page; await h.open('#/pricing'); await p.waitForSelector('.plan');
+  const web = p.locator('.plan.pop');
+  check('pricing page: popular flag from the owner highlights that plan only', await p.locator('.plan.pop').count() === 1 && (await web.innerText()).includes('موقع'));
+  check('pricing page: description and extra features shown, in the page language', (await web.innerText()).includes('ميزة أولى') && (await web.innerText()).includes('وصف'));
+  check('pricing page: owner text is escaped (no injected markup)', await p.locator('.plan img, .plan b').count() === 0);
+  await h.close();
+  h = await launch({ role: 'customer', native: false, lang: 'en', viewport: { width: 1100, height: 900 }, tables: { plans: rich, plan_terms: terms, subscriptions: [], subscription_orders: [], invoices: [] } });
+  p = h.page; await h.open('#/app/billing'); await p.waitForSelector('.sub-plan');
+  check('plan page (English): English description + features', (await p.locator('.sub-plan').first().innerText()).includes('First feature') && (await p.locator('.sub-plan').first().innerText()).includes('Desc'));
+  await h.close();
+
+  // ---------- owner: full plan editor ----------
+  h = await launch({ role: 'super_admin', native: false, viewport: { width: 1300, height: 1100 }, tables: { plans, plan_terms: terms } });
+  p = h.page; await h.open('#/admin/plans'); await p.waitForSelector('[data-act="subadm_psave"]');
+  check('plans editor: every plan has all fields + save/delete, plus a new-plan card', await p.locator('[data-act="subadm_psave"]').count() === 3 && await p.locator('[data-act="subadm_padd"]').count() === 1 && await p.locator('#pa' + P1 + ', #pe' + P1 + ', #pp' + P1 + ', #pw' + P1 + ', #ps' + P1 + ', #pi' + P1 + ', #pt' + P1 + ', #pv' + P1).count() === 8);
+  await p.fill('#pa' + P1, 'موقع بلس'); await p.fill('#pe' + P1, 'Website Plus'); await p.fill('#pp' + P1, '25.5'); await p.fill('#pw' + P1, '7'); await p.fill('#ps' + P1, '9000'); await p.fill('#pi' + P1, '800'); await p.fill('#pt' + P1, '4'); await p.uncheck('#pv' + P1); await p.fill('#pd' + P1, 'مناسبة للمشاريع الصغيرة'); await p.fill('#pq' + P1, 'Great for small projects'); await p.fill('#pf' + P1, 'دعم فني 24/7\n\n  دومين مجاني  \nشهادة SSL'); await p.fill('#pg' + P1, 'Support 24/7\nFree domain'); await p.check('#pm' + P1);
+  await p.click('[data-act="subadm_psave"][data-id="' + P1 + '"]'); await p.waitForTimeout(500);
+  const up = h.calls.filter((c) => c.method === 'PATCH' && /\/plans/.test(c.url)).pop();
+  check('plans editor: saves names, price, limits, order and visibility', up && up.body.name_ar === 'موقع بلس' && up.body.name_en === 'Website Plus' && up.body.price === 25.5 && up.body.websites_limit === 7 && up.body.storage_mb === 9000 && up.body.ai_requests_limit === 800 && up.body.sort === 4 && up.body.active === false);
+  check('plans editor: description, feature lines (blank lines dropped, trimmed) and popular flag saved', up.body.description_ar === 'مناسبة للمشاريع الصغيرة' && up.body.description_en === 'Great for small projects' && JSON.stringify(up.body.features_ar) === JSON.stringify(['دعم فني 24/7', 'دومين مجاني', 'شهادة SSL']) && JSON.stringify(up.body.features_en) === JSON.stringify(['Support 24/7', 'Free domain']) && up.body.popular === true);
+  await p.fill('#pf' + P2, Array.from({ length: 21 }, (_, i) => 'f' + i).join('\n')); const pn = h.calls.filter((c) => c.method === 'PATCH' && /\/plans/.test(c.url)).length; await p.click('[data-act="subadm_psave"][data-id="' + P2 + '"]'); await p.waitForTimeout(300);
+  check('plans editor: more than 20 features refused', h.calls.filter((c) => c.method === 'PATCH' && /\/plans/.test(c.url)).length === pn);
+  await p.fill('#pf' + P2, '');
+  const np = h.calls.filter((c) => c.method === 'POST' && /\/plans/.test(c.url)).length;
+  await p.fill('#paN', 'جديدة'); await p.fill('#peN', 'New'); await p.fill('#pcN', 'Bad Code!'); await p.click('[data-act="subadm_padd"]'); await p.waitForTimeout(400);
+  check('plans editor: bad code refused (nothing sent)', h.calls.filter((c) => c.method === 'POST' && /\/plans/.test(c.url)).length === np);
+  await p.fill('#pcN', 'starter_2'); await p.fill('#ppN', '5'); await p.click('[data-act="subadm_padd"]'); await p.waitForTimeout(500);
+  const ins = h.calls.filter((c) => c.method === 'POST' && /\/plans/.test(c.url)).pop();
+  check('plans editor: new plan saved with its code', ins && ins.body.code === 'starter_2' && ins.body.name_en === 'New' && ins.body.price === 5 && ins.body.active === true);
+  await p.fill('#pp' + P2, '-3'); await p.click('[data-act="subadm_psave"][data-id="' + P2 + '"]'); await p.waitForTimeout(300);
+  check('plans editor: negative price refused', (await toastText(p)).includes('تحقق'));
+  check('plans editor: no page errors', h.errors.length === 0 || (console.log(h.errors), false));
+  await h.close();
+
   // non-owner admin: orders only
   h = await launch({ role: 'admin', native: false, viewport: { width: 1300, height: 900 }, rpc: rpc2, tables: { plans, plan_terms: terms, promo_codes: codes, subscription_orders: orders } });
   p = h.page; await h.open('#/admin/subs'); await p.waitForSelector('[data-act="subadm_oc"]');

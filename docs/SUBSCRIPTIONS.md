@@ -17,6 +17,7 @@ A code that brings the total to 0 (e.g. 100 % off) also activates at once, with 
 ## What the owner controls
 | Where | What |
 |---|---|
+| الباقات (`#/admin/plans`) | edit every field of every plan: Arabic/English name, monthly price, websites / storage / AI-request limits, a description and your own feature list per language (one feature per line, up to 20), a “most popular” highlight, order, on-sale switch; add a new plan; delete one (refused if it has subscriptions or orders — disable it instead) |
 | المدد والأسعار | per plan: add / edit price / disable / delete a duration (1 – 60 months) |
 | الأكواد | create (code auto-generated if left empty): type, value, plan (required for free months), max uses, expiry, note; disable / delete (delete only while unused) |
 | طلبات الاشتراك | confirm payment or cancel; pending orders show a badge |
@@ -35,6 +36,7 @@ Each plan still has its own monthly `price` (shown on the public pricing page); 
 - Existing limits (`enforce_site_limit`, AI request limit, per-project AI budget) already read “active subscription with `ends_at` in the future”, so a granted plan takes effect everywhere.
 
 ## Files
+- `supabase/migrations/20261203030000_plan_features.sql` — plan description, feature lists, popular flag
 - `supabase/migrations/20261203020000_subscriptions_codes.sql` — tables, RLS, RPCs (`sub_quote`, `sub_redeem`, `sub_checkout`, `sub_order_cancel`, `sub_order_confirm`, `sub_admin_grant`, `sub_expire`)
 - `tests/sql/subscriptions.sql` — live test, rolls back (run with the Supabase SQL editor; every line must end in `true`)
 - `tests/subs.js` — customer + owner screens against the mock backend

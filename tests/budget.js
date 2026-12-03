@@ -24,7 +24,7 @@ const BUDGET = {                    // brotli bytes
   critical: 175 * KB,               // everything the home page needs before it becomes interactive
   chunk: 30 * KB,                   // each lazy chunk
   chunkOver: { gen: 36 * KB,        // the site generator + the visitor widget of service sites (staff, tables, coupons, attachments, accounts, invoices)
-               admin: 34 * KB },    // Security Command Center + subscriptions admin (admins only)
+               admin: 36 * KB },    // Security Command Center + subscriptions admin (admins only)
   worker: 12 * KB,
 };
 const sizes = {
