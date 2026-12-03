@@ -79,9 +79,9 @@ begin
   perform pg_temp.ck('B14 next party of 2 takes the big table (small is busy)', r->>'resource' = 'T-big');
   begin perform public.book_service2(v_site, 'Table', '[]', d, 1200, 90, 1, null, null, 'G3', '0911000003', null, null, 't3', 'table', null, 2, null, null); perform pg_temp.ck('B15 no table left => refused', false);
   exception when others then perform pg_temp.ck('B15 no table left => refused', sqlerrm = 'slot_taken'); end;
-  begin perform public.book_service2(v_site, 'Table', '[]', d, 1500, 90, 1, null, null, 'G4', '0911000004', null, null, 't4', 'table', null, 9, null, null); perform pg_temp.ck('B16 party larger than every table refused', false);
+  begin perform public.book_service2(v_site, 'Table', '[]', d, 1320, 90, 1, null, null, 'G4', '0911000004', null, null, 't4', 'table', null, 9, null, null); perform pg_temp.ck('B16 party larger than every table refused', false);
   exception when others then perform pg_temp.ck('B16 party larger than every table refused', sqlerrm = 'slot_taken'); end;
-  begin perform public.book_service2(v_site, 'Table', '[]', d, 1500, 90, 1, null, null, 'G5', '0911000005', null, null, 't5', 'table', null, 0, null, null); perform pg_temp.ck('B17 party of 0 refused', false);
+  begin perform public.book_service2(v_site, 'Table', '[]', d, 1320, 90, 1, null, null, 'G5', '0911000005', null, null, 't5', 'table', null, 0, null, null); perform pg_temp.ck('B17 party of 0 refused', false);
   exception when others then perform pg_temp.ck('B17 party of 0 refused', sqlerrm = 'bad_party'); end;
   begin perform public.book_service2(v_site, 'Haircut', '[]', d3, 600, 30, 1, 20, 'LYD', 'Bad', '0912121212', null, null, 'sx', 'staff', t1, null, null, null); perform pg_temp.ck('B18 a table id cannot be used as a staff member', false);
   exception when others then perform pg_temp.ck('B18 a table id cannot be used as a staff member', sqlerrm = 'slot_taken'); end;
@@ -136,7 +136,7 @@ begin
   r := public.place_order2(v_site, '[{"n":"Pizza","q":2,"p":"20"}]', 40, 'LYD', 'Ord2', null, null, 'R2', 's', 'FLAT5', null);
   begin perform public.place_order2(v_site, '[{"n":"Pizza","q":2,"p":"20"}]', 40, 'LYD', 'Ord3', null, null, 'R3', 's', 'FLAT5', null); perform pg_temp.ck('C19 max_uses = 2 stops the third use', false);
   exception when others then perform pg_temp.ck('C19 max_uses = 2 stops the third use', sqlerrm = 'coupon_exhausted'); end;
-  begin perform public.place_order2(v_site, '[{"n":"Pizza","q":2,"p":"20"}]', 40, 'LYD', 'Ord4', null, null, 'R4', 's', 'SAVE10', null); perform pg_temp.ck('C20 order with per-phone code and no phone refused', false);
+  begin perform public.place_order2(v_site, '[{"n":"Pizza","q":3,"p":"20"}]', 60, 'LYD', 'Ord4', null, null, 'R4', 's', 'SAVE10', null); perform pg_temp.ck('C20 order with per-phone code and no phone refused', false);
   exception when others then perform pg_temp.ck('C20 order with per-phone code and no phone refused', sqlerrm = 'coupon_needs_phone'); end;
   select total, subtotal, discount, coupon into c from public.site_orders where website_id = v_site and customer_name = 'Ord1';
   perform pg_temp.ck('C21 order row keeps subtotal, discount and code', c.total = 35 and c.subtotal = 40 and c.discount = 5 and c.coupon = 'FLAT5');
@@ -155,8 +155,8 @@ begin
   select token_hash into t from public.site_customer_sessions where customer_id = v_cust;
   perform pg_temp.ck('D3 only a SHA-256 of the session token is stored', length(t) = 64 and t <> v_tok);
   r := public.cust_signup(v_site, 'Other', '+218912345678', 'secret123', '9.9.9.9'); perform pg_temp.ck('D4 same phone in another format is refused', r->>'error' = 'phone_taken');
-  r := public.cust_signup(v_site, 'X', '0912345679', 'short', '9.9.9.9'); perform pg_temp.ck('D5 short password refused', r->>'error' = 'bad_password');
-  r := public.cust_signup(v_site, 'X', '123', 'longenough1', '9.9.9.9'); perform pg_temp.ck('D6 bad phone refused', r->>'error' = 'bad_phone');
+  r := public.cust_signup(v_site, 'Xy', '0912345679', 'short', '9.9.9.9'); perform pg_temp.ck('D5 short password refused', r->>'error' = 'bad_password');
+  r := public.cust_signup(v_site, 'Xy', '123', 'longenough1', '9.9.9.9'); perform pg_temp.ck('D6 bad phone refused', r->>'error' = 'bad_phone');
   perform pg_temp.ck('D7 token resolves to the customer', public.cust_from_token(v_site, v_tok) = v_cust);
   perform pg_temp.ck('D8 token does not work on another site', public.cust_from_token(gen_random_uuid(), v_tok) is null);
   perform pg_temp.ck('D9 garbage / empty tokens resolve to nothing', public.cust_from_token(v_site, 'abc') is null and public.cust_from_token(v_site, '') is null and public.cust_from_token(v_site, null) is null);
@@ -196,9 +196,11 @@ begin
   r := public.cust_signup(v_site, 'Second', '0955550000', 'another-pass1', '5.5.5.5'); v_cust2 := (select id from public.site_customers where phone_key = '55550000' and website_id = v_site);
   r2 := public.cust_overview(v_site, r->>'token'); perform pg_temp.ck('D25 another customer sees none of Mona''s records', jsonb_array_length(r2->'bookings') = 0);
   perform pg_temp.ck('D26 delete account needs the password', public.cust_delete(v_site, v_tok, 'wrong-password') = false and public.cust_from_token(v_site, v_tok) is not null);
-  perform pg_temp.ck('D27 delete account works with the password and ends sessions', public.cust_delete(v_site, v_tok, 'secret123') = true and public.cust_from_token(v_site, v_tok2) is null);
+  perform pg_temp.ck('D27a delete account works with the password', public.cust_delete(v_site, v_tok, 'secret123') = true);
+  perform pg_temp.ck('D27b ...and ends all its sessions', public.cust_from_token(v_site, v_tok2) is null and public.cust_from_token(v_site, v_tok) is null);
   select count(*) into n from public.site_bookings where website_id = v_site and customer_name = 'Mona' and customer_id is null; perform pg_temp.ck('D28 their booking stays for the owner (customer link cleared)', n = 1);
-  perform pg_temp.ck('D29 logout ends a session', (select public.cust_logout(v_site, (r->>'token'))) and public.cust_from_token(v_site, r->>'token') is null);
+  perform pg_temp.ck('D29a logout answers true', public.cust_logout(v_site, r->>'token') = true);
+  perform pg_temp.ck('D29b ...and that session no longer works', public.cust_from_token(v_site, r->>'token') is null);
 
   -- ===== E. quote -> order =====
   r := public.request_quote2(v_site, null, 'need a big job done please', 'Karim', '0913131313', null, 'sq', null);
@@ -358,6 +360,6 @@ begin
   perform pg_temp.ck('H6 the previous book_service() still works', r->>'booking_no' is not null);
   perform pg_temp.ck('H7 cleanup job is scheduled', exists (select 1 from cron.job where jobname = 'ibtikar-suite-cleanup'));
 
-  select string_agg((case when ok then 'PASS ' else 'FAIL ' end) || n, E'\n' order by i), count(*) filter (where not ok) into out, fails from res;
+  select string_agg((case when ok then 'PASS ' else 'FAIL ' end) || res.n, E'\n' order by i), count(*) filter (where not ok) into out, fails from res;
   raise exception E'RESULT fails=% of %\n%', fails, (select count(*) from res), out;
 end $test$;

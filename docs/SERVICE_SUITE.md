@@ -22,7 +22,7 @@
   دوال الزبائن/الحجز/الكوبون/الملفات تنفّذها `service_role` فقط عبر الدالة العامة؛ دوال المالك (`invoice_*`, `quote_to_order`, `set_site_features`) تتحقق من `owns_website()` داخلها.
 * **دوال Edge** (منشورة): `bookings` (v2) و`orders` (v2). عمليات `bookings`: `info, slots, book, quote, coupon, lookup, respond, invoice, attach, attach_done, signup, login, logout, overview, delete_account`. الطلبات تقبل `coupon, phone, tok`، وإن رُفض الكوبون **يُحفظ الطلب بلا خصم** ويُنبَّه المالك.
 * **الواجهة:** `siteBook` (أداة الحجز المضمَّنة في المواقع المنشورة) + `siteHook` (مطابقان في `public/index.html` و`worker/edge.js`) + تبويب «الأعمال» في لوحة المالك.
-* **الاختبارات:** `tests/suite-ui.js` (الزائر)، `tests/suite-dash.js` (المالك)، `tests/booking.js`، `tests/bookings.test.ts` و`tests/orders.test.ts` (Deno)، `tests/sql/service_suite.sql` (اختبار قاعدة البيانات الحيّة — **لم يُشغَّل بعد**، يتراجع عن كل شيء).
+* **الاختبارات:** `tests/suite-ui.js` (الزائر)، `tests/suite-dash.js` (المالك)، `tests/booking.js`، `tests/bookings.test.ts` و`tests/orders.test.ts` (Deno)، `tests/sql/service_suite.sql` (اختبار قاعدة البيانات الحيّة — **شُغِّل: 155 فحصاً، 0 إخفاق**، ويتراجع عن كل شيء).
 
 ## حدود صريحة
 
@@ -31,7 +31,7 @@
 * **جلسات المواقع المعزولة (sandbox) في الذاكرة** — تحديث الصفحة يُخرج الزائر؛ في الصفحات العادية يُحفظ الرمز في `localStorage`.
 * **المرتجعات غير مُمثَّلة:** الفاتورة تُلغى فقط ما دامت بلا دفعات.
 * سجل الزبون يعرض فقط السجلات التي أُنشئت وهو مسجَّل الدخول.
-* **اختبار قاعدة البيانات الحيّة** لم يُنفَّذ (انتظر موافقتك على نافذة الأداة)؛ شغّل `tests/sql/service_suite.sql` من SQL Editor أو أعطني الإذن.
+* **اختبار قاعدة البيانات الحيّة** نُفِّذ وكشف عيباً في قيد «رابط الدفع» (حدّ تكرار regex في PostgreSQL 255) وأُصلح بالهجرة `20261203013000_pay_link_check_fix.sql`.
 * رفع الملفات عبر رابط موقّع جُرّب بمحاكاة؛ لم يُجرَّب حيّاً بعد.
 
 ## ما على كل مالك أن يفعله

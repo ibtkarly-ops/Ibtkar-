@@ -24,7 +24,7 @@ create table if not exists public.site_features (
   website_id uuid primary key references public.websites(id) on delete cascade,
   accounts boolean not null default false,
   quote_files boolean not null default false,
-  pay_link text check (pay_link is null or pay_link ~ '^https://[^[:space:]<>"'']{4,300}$'),
+  pay_link text check (pay_link is null or (pay_link ~ '^https://[^[:space:]<>"'']+$' and length(pay_link) between 12 and 308)),
   pay_note text check (pay_note is null or length(pay_note) <= 500),
   tax_pct numeric(5,2) not null default 0 check (tax_pct between 0 and 100),
   inv_prefix text not null default 'INV' check (inv_prefix ~ '^[A-Z0-9]{1,6}$'),

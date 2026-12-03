@@ -39,18 +39,20 @@ What it adds to the attack surface and how each piece is closed:
 | Foreign-key `ON DELETE SET NULL` collided with the column guards (deleting a customer would have failed) | functional | fixed — `20261203012000_service_suite_guard_fix.sql` |
 | Service-suite table name `site_payments` already existed (the platform's own payments) | functional | renamed to `site_invoice_payments` before applying |
 | `admin_*`/owner RPCs show in the advisor as "executable by authenticated" | by design | each checks the caller inside; covered by the role matrix |
-| Leaked-password protection off | medium | **needs you** — Supabase Auth setting |
+| Leaked-password protection off | medium | **needs you** — Supabase Auth setting (no tool in this session can change it; the sign-up form now also checks Have I Been Pwned in the browser) |
+| **Owner pay link could never be saved**: the table constraint used a regex repeat `{4,300}`, and PostgreSQL allows at most 255 (`invalid repetition count(s)`) — found by the live test | functional (high: online-payment link unusable) | fixed live and in the migration files — `20261203013000_pay_link_check_fix.sql` (same rule: https, no spaces/angle brackets/quotes, 12–308 chars) |
+| Seven failures in the first full run of the live test were mistakes in the test (names under 2 chars, times past midnight, same-statement visibility of a STABLE function, a coupon minimum hit first) | test only | test corrected; no database change |
 
 ## 4. What is NOT covered (read this)
 
-1. **The live database test of the service suite (`tests/sql/service_suite.sql`) has not been run.** The Supabase tool asked a question that nobody answered, so I did not retry it. The migrations are applied and the edge functions are deployed and answer correctly to non-mutating calls (unknown site → `site_not_published`, bad site → `bad_site`, login on a site with accounts off → `accounts_off`, which does reach the database function), but the full flow (sign-up → book → coupon → invoice → pay → file) was exercised only against mocks and Deno logic tests. Run that file in the SQL editor (it rolls back) and send me the output.
+1. **The live database test of the service suite was run on 2026-12-03:** `tests/sql/service_suite.sql` → **155 checks, 0 failures** (one transaction that ends in `RAISE EXCEPTION`, so nothing is kept; afterwards no test customers, resources, coupons, invoices or bookings remained). It exercises the real functions, RLS and grants with role switching: features, staff/tables, coupons, customer accounts, quote→order, invoices/payments, quote files, anon/stranger denial, function privileges. The first run found **a real bug** (see section 3) that mocks could not. Still **not** covered: the upload of a real file to Storage through a signed URL, and the HTTP layer of the edge functions with a real browser against production.
 2. **ZAP/DAST** was not run (needs a target environment). **Gitleaks** was not run locally (the sandbox blocked the binary); the CI job runs it.
 3. **No e-mail/SMS alerts** — they need a provider and keys; today the owner sees alerts in the console.
 4. **No card gateway, no phone OTP.** Online payment is "owner's https payment link + manual payment ledger"; accounts use phone + password, so a customer who forgets the password cannot reset it by SMS (the owner can reset it).
 5. **Sessions on sandboxed published sites are in memory** (the page cannot use storage), so a reload signs the visitor out; on normal pages the token is kept in `localStorage`.
 6. **Refunds are not modelled** (an invoice can be voided only while unpaid).
 7. **Backups live in the same project** as the data.
-8. **A live test event** (`path = '/blackbox-test'`) from the black-box run is still in `security_events`; delete it with `delete from public.security_events where path = '/blackbox-test';` from a privileged session.
+8. The black-box test event (`path = '/blackbox-test'`) was deleted on 2026-12-03.
 
 ## 5. What you must do
 
