@@ -1,6 +1,6 @@
 # Subscriptions and codes
 
-## Plans v2 (2026-12-03) — migration `20261203040000_plans_v2.sql`, waiting for the owner's approval to apply
+## Plans v2 (2026-12-03) — migration `20261203040000_plans_v2.sql` (applied live; `tests/sql/plans_v2.sql` 48/48)
 
 | Plan | Price / month | Sites | Storage | AI | AI edits / month |
 |---|---|---|---|---|---|
@@ -17,7 +17,8 @@
   changes only when an admin confirms the order (`sub_order_confirm`). Downgrades cost nothing and still wait for approval.
 - `my_plan()` returns the plan, its limits and the usage (sites, bytes, edits this month) for the billing page and the limits in the app.
 - Removed from the admin: the servers page, the pricing rules page and the manual edit-pricing tools (the plans replace them).
-- Until the migration is applied, the app keeps the old behaviour (it reads `my_plan` and falls back when it is missing).
+- The app falls back to the old behaviour if `my_plan` is missing (for example on a database without this migration).
+- Still to do: deploy the new `ai-gateway` (until then the live gateway is the older version, which does not yet refuse AI on the free plan).
 
 
 The owner sets, for every plan, which **durations** are sold and at what **price**, and creates **codes**:
