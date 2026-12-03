@@ -21,6 +21,24 @@ const SITES = [mk(1, 'متجر', 'store', 'published'), mk(2, 'مطعم', 'resta
   check('login: brand panel hidden on phones, form stays', !(await p.locator('.authb').isVisible()) && await p.locator('form[data-form="login"]').isVisible());
   for (const m of ['signup', 'forgot']) { await h.open('#/' + m); await p.waitForSelector('.authw .auth'); check(m + ': uses the same animated layout', await p.locator('.authw .auth').count() === 1); }
 
+  // ---------- 1b) Google / Apple buttons: only for providers that are switched on in Supabase ----------
+  const settings = (ext) => (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ external: ext, disable_signup: false }) });
+  for (const [label, ext, want] of [['none enabled', { email: true }, []], ['google only', { email: true, google: true }, ['google']], ['google + apple', { google: true, apple: true }, ['google', 'apple']]]) {
+    const hh = await launch({ signedIn: false, native: false, viewport: { width: 1280, height: 800 } });
+    await hh.page.route('**/auth/v1/settings*', settings(ext));
+    await hh.open('#/login'); await hh.page.waitForSelector('form[data-form="login"]'); await hh.page.waitForTimeout(2200);
+    const got = await hh.page.evaluate(() => [...document.querySelectorAll('.oauth [data-p]')].map((b) => b.dataset.p));
+    check('provider buttons (' + label + '): ' + JSON.stringify(want), JSON.stringify(got) === JSON.stringify(want));
+    if (want.includes('google')) {
+      await hh.page.evaluate(() => { window.__oa = []; sb.auth.signInWithOAuth = async (o) => { window.__oa.push(o); return { data: {} }; }; });
+      await hh.page.click('.oauth [data-p="google"]'); await hh.page.waitForTimeout(300);
+      check('Google button starts the OAuth sign-in and returns to this page', await hh.page.evaluate(() => window.__oa.length === 1 && window.__oa[0].provider === 'google' && window.__oa[0].options.redirectTo.startsWith(location.origin)));
+      check('the sign-up page shows them too', (await hh.open('#/signup'), await hh.page.waitForSelector('form[data-form="signup"]'), await hh.page.waitForTimeout(1200), await hh.page.locator('.oauth [data-p="google"]').count() === 1));
+    }
+    check('provider buttons (' + label + '): no page errors', hh.errors.length === 0 || (console.log(hh.errors), false));
+    await hh.close();
+  }
+
   // ---------- 2) cooldown after repeated failures ----------
   await p.setViewportSize({ width: 1280, height: 800 });
   await p.route('**/auth/v1/token*', (r) => r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ error_code: 'invalid_credentials', msg: 'Invalid login credentials' }) }));

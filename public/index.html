@@ -658,6 +658,7 @@ function fetchT(u,o,ms){
   if(o&&o.signal){if(o.signal.aborted)ac.abort();else o.signal.addEventListener('abort',()=>ac.abort(),{once:true})}
   return fetch(u,{...(o||{}),signal:ac.signal}).finally(()=>clearTimeout(to));
 }
+let OAUTH_RET=/[#&]access_token=/.test(location.hash);
 const sb=supabase.createClient(SB_URL,SB_KEY,{global:{fetch:(u,o)=>fetchT(u,o,/\/storage\/v1\//.test(String(u&&u.url||u))?90000:20000)}});
 
 const T={
@@ -3571,7 +3572,7 @@ async function uxInit(){
 /* مؤشر التبويب ينزلق من موضعه القديم إلى الجديد (الصفحة تُرسم من جديد مع كل تنقّل، فنتذكّر آخر موضع) */
 async function uxAfter(v){
   if(!v)return;const U=window.__ux||(window.__ux={tabs:{}});
-  uxMotion(v);uxAcct(v).catch(()=>{});
+  uxMotion(v);uxAcct(v).catch(()=>{});uxOAuth(v).catch(()=>{});
   v.querySelectorAll('.tabs').forEach(tb=>{
     const on=tb.querySelector('a.on');if(!on||tb.querySelector(':scope>.ti'))return;
     const i=document.createElement('i');i.className='ti';tb.append(i);tb.classList.add('ti-on');
@@ -3583,13 +3584,14 @@ async function uxAfter(v){
 /* ===== v9: طبقة الحركة والأمان الإضافية — كلها تُحمَّل مع جزء ux بعد أول رسم ===== */
 function ux9L(){
   if(T.ar.a2_t)return;
-  Object.assign(T.ar,{login_cooldown:'محاولات دخول كثيرة. انتظر قليلاً قبل المحاولة من جديد',cool_wait:'يمكنك المحاولة بعد {n} ثانية',mfa_t:'التحقق بخطوتين',mfa_d:'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة',mfa_bad:'الرمز غير صحيح، حاول مرة أخرى',mfa_cancel:'أُلغي تسجيل الدخول',mfa_locked:'تعذّر التحقق. سجّل الدخول من جديد',idw_t:'ستُغلق جلستك لعدم النشاط خلال',idw_stay:'البقاء متصلاً',a2_t:'أمان الحساب',a2_score:'درجة الأمان',a2_email:'البريد الإلكتروني مؤكَّد',a2_2fa:'التحقق بخطوتين',a2_dev:'مراجعة الأجهزة (آخر 30 يوماً)',a2_on:'مفعّل',a2_off:'غير مفعّل',a2_enable:'تفعيل التحقق بخطوتين',a2_disable:'إيقاف التحقق بخطوتين',a2_scan:'امسح الرمز بتطبيق المصادقة (Google Authenticator أو غيره) ثم أدخل الرمز المكوّن من 6 أرقام',a2_verify:'تأكيد التفعيل',a2_done:'تم تفعيل التحقق بخطوتين',a2_off_q:'إيقاف التحقق بخطوتين؟ سيصبح حسابك أقل حماية.',a2_off_ok:'تم إيقاف التحقق بخطوتين',a2_others:'تسجيل الخروج من الأجهزة الأخرى',a2_others_q:'سيتم تسجيل خروجك من كل الأجهزة الأخرى وتبقى هذه الجلسة. متابعة؟',a2_others_ok:'تم تسجيل الخروج من الأجهزة الأخرى',a2_code_bad:'أدخل رمزاً من 6 أرقام',a2_hint:'ننصح بتفعيل التحقق بخطوتين: حتى لو سُرقت كلمة المرور لن يستطيع أحد الدخول بدون هاتفك.'});
-  Object.assign(T.en,{login_cooldown:'Too many sign-in attempts. Wait a moment before trying again',cool_wait:'You can try again in {n} s',mfa_t:'Two-step verification',mfa_d:'Enter the 6-digit code from your authenticator app',mfa_bad:'Wrong code, try again',mfa_cancel:'Sign-in cancelled',mfa_locked:'Could not verify. Sign in again',idw_t:'Your session will close due to inactivity in',idw_stay:'Stay signed in',a2_t:'Account security',a2_score:'Security score',a2_email:'Email confirmed',a2_2fa:'Two-step verification',a2_dev:'Device review (last 30 days)',a2_on:'On',a2_off:'Off',a2_enable:'Turn on two-step verification',a2_disable:'Turn off two-step verification',a2_scan:'Scan the code with an authenticator app (Google Authenticator or similar), then enter the 6-digit code',a2_verify:'Confirm and turn on',a2_done:'Two-step verification is on',a2_off_q:'Turn off two-step verification? Your account will be less protected.',a2_off_ok:'Two-step verification is off',a2_others:'Sign out of other devices',a2_others_q:'You will be signed out everywhere else; this session stays. Continue?',a2_others_ok:'Signed out of other devices',a2_code_bad:'Enter a 6-digit code',a2_hint:'We recommend two-step verification: even if your password is stolen, nobody can sign in without your phone.'});
+  Object.assign(T.ar,{login_cooldown:'محاولات دخول كثيرة. انتظر قليلاً قبل المحاولة من جديد',cool_wait:'يمكنك المحاولة بعد {n} ثانية',mfa_t:'التحقق بخطوتين',mfa_d:'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة',mfa_bad:'الرمز غير صحيح، حاول مرة أخرى',mfa_cancel:'أُلغي تسجيل الدخول',mfa_locked:'تعذّر التحقق. سجّل الدخول من جديد',oauth_or:'أو تابع باستخدام',oauth_google:'المتابعة بحساب Google',oauth_apple:'المتابعة بحساب Apple',oauth_fail:'تعذّر الدخول عبر هذا الحساب، حاول بطريقة أخرى',idw_t:'ستُغلق جلستك لعدم النشاط خلال',idw_stay:'البقاء متصلاً',a2_t:'أمان الحساب',a2_score:'درجة الأمان',a2_email:'البريد الإلكتروني مؤكَّد',a2_2fa:'التحقق بخطوتين',a2_dev:'مراجعة الأجهزة (آخر 30 يوماً)',a2_on:'مفعّل',a2_off:'غير مفعّل',a2_enable:'تفعيل التحقق بخطوتين',a2_disable:'إيقاف التحقق بخطوتين',a2_scan:'امسح الرمز بتطبيق المصادقة (Google Authenticator أو غيره) ثم أدخل الرمز المكوّن من 6 أرقام',a2_verify:'تأكيد التفعيل',a2_done:'تم تفعيل التحقق بخطوتين',a2_off_q:'إيقاف التحقق بخطوتين؟ سيصبح حسابك أقل حماية.',a2_off_ok:'تم إيقاف التحقق بخطوتين',a2_others:'تسجيل الخروج من الأجهزة الأخرى',a2_others_q:'سيتم تسجيل خروجك من كل الأجهزة الأخرى وتبقى هذه الجلسة. متابعة؟',a2_others_ok:'تم تسجيل الخروج من الأجهزة الأخرى',a2_code_bad:'أدخل رمزاً من 6 أرقام',a2_hint:'ننصح بتفعيل التحقق بخطوتين: حتى لو سُرقت كلمة المرور لن يستطيع أحد الدخول بدون هاتفك.'});
+  Object.assign(T.en,{login_cooldown:'Too many sign-in attempts. Wait a moment before trying again',cool_wait:'You can try again in {n} s',mfa_t:'Two-step verification',mfa_d:'Enter the 6-digit code from your authenticator app',mfa_bad:'Wrong code, try again',mfa_cancel:'Sign-in cancelled',mfa_locked:'Could not verify. Sign in again',oauth_or:'Or continue with',oauth_google:'Continue with Google',oauth_apple:'Continue with Apple',oauth_fail:'Could not sign in with this account, try another way',idw_t:'Your session will close due to inactivity in',idw_stay:'Stay signed in',a2_t:'Account security',a2_score:'Security score',a2_email:'Email confirmed',a2_2fa:'Two-step verification',a2_dev:'Device review (last 30 days)',a2_on:'On',a2_off:'Off',a2_enable:'Turn on two-step verification',a2_disable:'Turn off two-step verification',a2_scan:'Scan the code with an authenticator app (Google Authenticator or similar), then enter the 6-digit code',a2_verify:'Confirm and turn on',a2_done:'Two-step verification is on',a2_off_q:'Turn off two-step verification? Your account will be less protected.',a2_off_ok:'Two-step verification is off',a2_others:'Sign out of other devices',a2_others_q:'You will be signed out everywhere else; this session stays. Continue?',a2_others_ok:'Signed out of other devices',a2_code_bad:'Enter a 6-digit code',a2_hint:'We recommend two-step verification: even if your password is stolen, nobody can sign in without your phone.'});
 }
 function ux9css(){
   if(document.getElementById('ux9'))return;const s=document.createElement('style');s.id='ux9';
   s.textContent='.rvh{opacity:0}.rvi{animation:cin .55s var(--e1) var(--d,0ms) backwards}'
   +'@media(hover:hover) and (pointer:fine){html[data-perf=hi] :is(.scard,.plan){transition:transform .25s var(--e1),box-shadow .25s}html[data-perf=hi] :is(.scard,.plan):hover{transform:perspective(900px) rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg)) translateY(-4px)}}'
+  +'.oauth{display:grid;gap:10px;margin-top:18px;animation:cin var(--t3) var(--e1) backwards}.oauth .btn{width:100%;justify-content:center;gap:10px}.oauth svg{width:20px;height:20px;flex:none}.oauth .sep{color:var(--tx2);font-size:13px;text-align:center}'
   +'.btn.ok{background:var(--ok)!important;color:#fff!important;animation:okp .42s var(--e2)}@keyframes okp{50%{transform:scale(1.04)}}'
   +'.cool{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--wa,#f59e0b) 14%,transparent);font-size:13.5px;animation:cin var(--t3) var(--e1) backwards}'
   +'.idw{position:fixed;inset-inline:12px;inset-block-end:16px;max-width:460px;margin-inline:auto;z-index:9999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--wa,#f59e0b);box-shadow:var(--sh3);animation:popin .4s var(--e2) backwards}.idw b{font-variant-numeric:tabular-nums;font-size:20px;color:var(--wa,#f59e0b)}.idw span{flex:1;min-width:150px}'
@@ -3643,6 +3645,16 @@ async function uxIdle(ms){
   const iv=setInterval(()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));n.textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');let at=0;try{at=+localStorage.getItem('ibk-act')||0}catch(e){}if(l<=0||at>end-ms+2000){clearInterval(iv);el.remove()}},500);
   el.querySelector('button').onclick=stay;el.querySelector('button').focus();
 }
+/* الدخول بـ Google / Apple: الأزرار تظهر فقط للمزوّدين المفعّلين فعلاً في Supabase (نقرأ /auth/v1/settings)، فلا زر لا يعمل أبداً */
+async function uxOAuth(v){
+  const OA_ICON={google:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.4-4.7 3.4-8z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.8 0-5.2-1.9-6-4.5H2.4v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M6 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.4a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.4 7.1L6 9.9c.8-2.6 3.200-4.500 6-4.500z"/></svg>',apple:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.7c0-2.500 2-3.700 2.100-3.800-1.200-1.700-3-1.900-3.600-1.900-1.500-.2-3 .9-3.800.9s-2-.9-3.300-.9A4.900 4.900 0 0 0 3.600 10c-1.800 3.100-.5 7.700 1.300 10.200.9 1.200 1.900 2.600 3.200 2.500 1.300-.1 1.800-.8 3.300-.8s2 .8 3.300.8 2.200-1.200 3.100-2.400a11 11 0 0 0 1.400-2.900 4.500 4.500 0 0 1-2.800-4.200zM14 5.200A4.500 4.500 0 0 0 15 2a4.600 4.600 0 0 0-3 1.600 4.300 4.300 0 0 0-1.100 3.100A3.800 3.800 0 0 0 14 5.200z"/></svg>'};
+  const f=v&&v.querySelector('form[data-form="login"],form[data-form="signup"]');if(!f||f.parentNode.querySelector('.oauth'))return;
+  let ex=null;if(uxOAuth.c)ex=uxOAuth.c;else{try{const r=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}});ex=r.ok?((await r.json()).external||{}):{}}catch(e){ex={}}uxOAuth.c=ex}
+  const ps=['google','apple'].filter(k=>ex[k]);if(!ps.length||!f.isConnected||f.parentNode.querySelector('.oauth'))return;
+  ux9L();ux9css();const d=document.createElement('div');d.className='oauth';
+  d.innerHTML=`<div class="sep">${esc(t('oauth_or'))}</div>`+ps.map(k=>`<button type="button" class="btn s lg" data-act="acct_oauth" data-p="${k}">${OA_ICON[k]}${esc(t('oauth_'+k))}</button>`).join('');
+  f.after(d);
+}
 /* بطاقة «أمان الحساب» في إعدادات العميل: درجة، التحقق بخطوتين، الخروج من الأجهزة الأخرى */
 async function uxAcct(v){
   const box=v&&v.querySelector('#acctSec');if(!box)return;ux9L();ux9css();
@@ -3657,7 +3669,9 @@ async function uxAcct(v){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=box.querySelector('.a2r .v');if(c)c.setAttribute('stroke-dasharray',sc+' 100')}));
 }
 async function uxAcctAct(a,b){
-  ux9L();const box=$('#acctSec');if(!box)return;const redo=()=>uxAcct(box.parentNode);
+  ux9L();
+  if(a==='acct_oauth'){const r=await sb.auth.signInWithOAuth({provider:b.dataset.p,options:{redirectTo:location.origin+location.pathname}});if(r.error)throw new Error('oauth_fail');return}
+  const box=$('#acctSec');if(!box)return;const redo=()=>uxAcct(box.parentNode);
   if(a==='acct2fa'){
     try{const l=(await sb.auth.mfa.listFactors()).data||{};for(const x of (l.all||[]))if(x.factor_type==='totp'&&x.status!=='verified')await sb.auth.mfa.unenroll({factorId:x.id})}catch(e){}
     const r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'IBTIKAR '+new Date().toISOString()});if(r.error)throw r.error;const d=r.data,e=$('#a2e');
@@ -4279,7 +4293,7 @@ if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark');
     if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>{location.hash='#/reset'},0);return}
     if(ev==='TOKEN_REFRESHED'||ev==='INITIAL_SESSION')return;
     if(ev==='SIGNED_IN'&&uid&&me&&uid===me.id)return;        // رجوع للتبويب بنفس المستخدم: لا حاجة لإعادة التحميل
-    setTimeout(()=>{loadMe().then(()=>{chrome();if(ev==='SIGNED_OUT')render()})},0);
+    setTimeout(()=>{loadMe().then(()=>{chrome();if(ev==='SIGNED_OUT')render();if(ev==='SIGNED_IN'&&OAUTH_RET&&me){OAUTH_RET=false;location.hash='#/app'}})},0);
   });
   banner().catch(()=>{});
   render();perfProbe();setTimeout(()=>uxInit().catch(()=>{}),1500);
