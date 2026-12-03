@@ -1,10 +1,29 @@
 {
-  // Static hosting of the IBTIKAR app (public/). Any path falls back to index.html, which renders
-  // the platform, or a published site when the path is /<site-slug>.
+  // Static hosting of the IBTIKAR app. `npm run build` turns public/ (the file you edit) into dist/ (what is served):
+  // split + minified scripts with content-hashed names, self-hosted font, service worker, _headers,
+  // and dist/_worker.js (from worker/edge.js): published sites at /<site-slug> are served straight from the edge
+  // (no app JavaScript for visitors), isolated with a CSP sandbox, with a cached copy if the database is unreachable.
+  // Any other path falls back to index.html (the platform). EDGE_SITES=off in the Worker's variables restores the old behaviour.
   "name": "ibtikar-sites-staging",
-  "compatibility_date": "2025-01-01",
+  "compatibility_date": "2025-06-01",
+  "main": "./dist/_worker.js",
+  "build": { "command": "npm run build" },
   "assets": {
-    "directory": "./public",
-    "not_found_handling": "single-page-application"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // pages (and robots.txt/sitemap.xml, per domain) go through the worker; files never do (free, and _headers apply).
+    // The build warns if a root file is missing here.
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/vendor/*",
+      "!/icons/*",
+      "!/sw.js",
+      "!/manifest.json",
+      "!/favicon.svg",
+      "!/apple-touch-icon.png",
+      "!/og-image.jpg"
+    ]
   }
 }

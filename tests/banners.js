@@ -61,7 +61,7 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const zp = z.page;
   await z.open('#/app/new/form'); await zp.waitForSelector('form[data-form="wizard"]');
   const next = async () => { await zp.click('[data-act="wznext"]'); await zp.waitForTimeout(120); };
-  await zp.fill('textarea[name=desc]', 'متجر تزلج'); await zp.click('.tc:nth-child(2)'); await next();
+  await zp.fill('textarea[name=desc]', 'متجر تزلج'); await zp.click('.tc:has(input[value=store])'); await next();
   await zp.fill('input[name=name]', 'رويال'); await zp.fill('#sl', 'royalx'); await zp.waitForTimeout(700); await next();
   await zp.fill('input[name=phone]', '0912345678'); await next();
   const r0 = zp.locator('#wzitems .wzrow').nth(0);
@@ -80,7 +80,7 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const zh = zv && zv.body.snapshot.html, zsd = zh && await zp.evaluate((x) => readSD(x), zh);
   check('site built with logo, banner slides and the item photo', /class="hlogo"/.test(zh) && /class="himg"/.test(zh) && /افتتاح جديد/.test(zh) && zsd.items[0].img && zsd.banners.length === 2 && !!zsd.logo);
   const zb = z.calls.filter((c) => c.method === 'PATCH' && /\/websites/.test(c.url)).map((c) => c.body).find((x) => x && x.config && x.config.brief && x.config.brief.banners);
-  check('brief saved with logo + banners (no File objects)', zb && zb.config.brief.logo && zb.config.brief.banners[0].img && zb.config.brief.banner === 'افتتاح جديد' && !JSON.stringify(zb).includes('_f'));
+  check('brief saved with logo + banners (no File objects)', zb && zb.config.brief.logo && zb.config.brief.banners[0].img && zb.config.brief.banner === 'افتتاح جديد' && !JSON.stringify(zb).includes('"_f"'));
   check('no page errors', z.errors.length === 0 || (console.log(z.errors), false));
   await z.close();
   console.log(fails ? `\n${fails} FAILED` : '\nall passed');

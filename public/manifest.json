@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "ابتكار | IBTIKAR",
   "short_name": "ابتكار",
   "description": "ابتكر موقعك بمحادثة — أنشئ موقعك واستضفه وعدّله من مكان واحد.",
@@ -7,9 +8,18 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#2433ff",
+  "theme_color": "#0f1b4c",
+  "categories": ["business", "productivity"],
   "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "موقع جديد", "short_name": "موقع جديد", "url": "/#/app/new", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "لوحتي", "short_name": "لوحتي", "url": "/#/app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

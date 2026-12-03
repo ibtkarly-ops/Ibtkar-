@@ -79,11 +79,11 @@ const now = new Date().toISOString();
   check('no page errors', h.errors.length === 0 || (console.log(h.errors), false));
   await h.close();
 
-  // super admin: users page toggles apps_access
+  // super admin: users page toggles apps_access (through the audited admin_set_user function: direct profile updates are refused by column grants)
   h = await launch({ role: 'super_admin', viewport: { width: 1200, height: 900 }, tables: { profiles: [{ id: UID, full_name: 'أدمن', role: 'super_admin', status: 'active', created_at: now }, { id: 'u2', full_name: 'عميل', role: 'customer', status: 'active', apps_access: false, created_at: now }] } });
   await h.open('#/admin/users'); await h.page.waitForSelector('[data-chg="appsacc"]', { timeout: 8000 });
   await h.page.check('[data-chg="appsacc"][data-id="u2"]'); await h.page.waitForTimeout(400);
-  check('super: enabling the app builder for a user', h.calls.some((c) => c.method === 'PATCH' && /profiles/.test(c.url) && /id=eq\.u2/.test(c.url) && c.body.apps_access === true));
+  check('super: enabling the app builder for a user', h.calls.some((c) => /rpc\/admin_set_user/.test(c.url) && c.body.p_user === 'u2' && c.body.p_apps === true));
   await h.close();
   // a file the validator rejects: friendly message + "try again" that resumes (files already written are not rewritten)
   {

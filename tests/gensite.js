@@ -29,7 +29,7 @@ let fails = 0; const check = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + '  
     if (n === 'store') {
       check('store: no invented prices', sd.sample === true && sd.items.every((i) => !i.p));
       check('store: add-to-cart buttons + cart button', (await p.locator('#items-list .add').count()) === sd.items.length && (await p.locator('#cart-btn').isVisible()));
-      check('store: template version mark', /name="ibtikar-tpl" content="7"/.test(html) && sd.layout === 'cards');
+      check('store: template version mark', /name="ibtikar-tpl" content="8"/.test(html) && sd.layout === 'cards');
       await p.click('#filters button:nth-child(2)'); await p.waitForTimeout(100);
       check('store: category filter works', (await p.locator('#items-list .item').count()) < sd.items.length);
     }
@@ -53,7 +53,7 @@ let fails = 0; const check = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + '  
     const copy = { steps: [{ t: 'اختر الخدمة', d: 'من القائمة' }, { t: 'نتواصل معك' }], faq: [{ q: 'هل يوجد توصيل؟', a: 'نعم داخل طرابلس' }], band: { t: 'ابدأ مشروعك اليوم', s: 'نرد خلال ساعة' } };
     const hh = await h.page.evaluate((c) => genSite({ name: 'ملكي', type: 'company', lang: 'ar', phone: '0912345678', desc: 'شركة', color: '#0f766e', style: 'bold', copy: c }), copy);
     const p = await h.context.newPage(); await p.setContent(hh); await p.waitForTimeout(200);
-    check('owner steps become the timeline, owner FAQ and closing band are shown', (await p.locator('.tl li').count()) === 2 && /هل يوجد توصيل؟/.test(await p.locator('details').innerText()) && /ابدأ مشروعك اليوم/.test(await p.locator('.band').innerText()));
+    check('owner steps become the timeline and owner FAQ is shown; no closing band is invented', (await p.locator('.tl li').count()) === 2 && /هل يوجد توصيل؟/.test(await p.locator('details').innerText()) && (await p.locator('.band').count()) === 0);
     const bare = await h.page.evaluate(() => genSite({ name: 'ملكي', type: 'landing', lang: 'ar', phone: '0912345678', color: '#0f766e' }));
     await p.setContent(bare); await p.waitForTimeout(200);
     check('no description: no empty "about" section and no link to it', (await p.locator('#about').count()) === 0 && (await p.locator('a[href="#about"]').count()) === 0);
@@ -67,7 +67,8 @@ let fails = 0; const check = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + '  
   check('animated background layer present (data-animated-bg)', (await fp.locator('.hero [data-animated-bg="aurora"]').count()) === 1 && /@keyframes gs/.test(fxHtml));
   check('no floating WhatsApp button or bar', (await fp.locator('#wa-float').count()) === 0 && !/id="wa-float"/.test(fxHtml));
   check('store: products come right after the hero (before about)', await fp.evaluate(() => document.querySelector('#items').compareDocumentPosition(document.querySelector('#about')) & Node.DOCUMENT_POSITION_FOLLOWING));
-  check('selling points shown in the highlights strip right under the hero', (await fp.locator('.hl div').first().innerText()).includes('الباتيناج') && (await fp.locator('.hl div').count()) >= 1);
+  check('selling points are shown as ordinary cards in About (not a strip under the hero)', (await fp.locator('#about .card').first().innerText()).includes('الباتيناج') && (await fp.locator('.hl').count()) === 0);
+  check('no strips of any kind: marquee, scroll-progress bar, back-to-top button, closing band', (await fp.locator('.mqc, #prog, #totop, .band, .promo, .hl').count()) === 0 && !/class="mqc"|id="prog"|id="totop"/.test(fxHtml) && !/animation:mq/.test(fxHtml));
   check('highlights come only from the owner (usp) or the AI extraction of their own text', !/>\s*(جودة مضمونة|توصيل سريع)\s*</.test(fxHtml));
   await fp.screenshot({ path: out + '/fx-hero.png' });
   await fp.evaluate(() => window.scrollTo(0, 900)); await fp.waitForTimeout(900); await fp.screenshot({ path: out + '/fx-scroll.png' });
@@ -112,9 +113,9 @@ let fails = 0; const check = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + '  
     const ph = await h.page.evaluate(() => genSite({ name: 'م', type: 'company', lang: 'ar', color: '#0f766e', banners: [{ t: 'عرض', img: 'https://x.supabase.co/storage/v1/object/public/site-assets/a.jpg' }], dna: { ...newDNA('company'), hero: 'mesh' } }));
     check('the first photo the owner uploaded is the hero background from the start', /class="himg on" data-k="0"/.test(ph) && /class="hero[^"]*imgon/.test(ph));
     const hl = await h.page.evaluate(() => genSite({ name: 'م', type: 'company', lang: 'ar', color: '#0f766e', copy: { highlights: ['خبرة طويلة', 'التزام بالمواعيد', '<b>x</b>'] }, dna: newDNA('company') }));
-    check('AI highlights (extracted from the owner text) render as a strip and are escaped', (hl.match(/<section class="hl rv">/g) || []).length === 1 && hl.includes('خبرة طويلة') && !hl.includes('<b>x</b>'));
+    check('AI highlights (extracted from the owner text) render as About cards and are escaped', !/class="hl rv"/.test(hl) && /id="about"[\s\S]*خبرة طويلة/.test(hl) && !hl.includes('<b>x</b>'));
     const none = await h.page.evaluate(() => genSite({ name: 'م', type: 'company', lang: 'ar', color: '#0f766e', dna: newDNA('company') }));
-    check('no highlights strip when there is nothing to highlight (nothing invented)', !/class="hl rv"/.test(none));
+    check('no highlights and no About block when there is nothing to show (nothing invented)', !/class="hl rv"/.test(none) && !/id="about"/.test(none));
   }
   await h.close();
   process.exit(fails ? 2 : 0);

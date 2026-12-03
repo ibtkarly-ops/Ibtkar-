@@ -69,5 +69,26 @@ const D3 = { ...D2, brief: { ...D2.brief, color: '#1d4ed8' } };
   const sw = await h2.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check('phone width: no horizontal scroll', sw <= 1);
   await h2.close();
+
+  // a service business described in chat: the booking rules the owner SAID, and the durations/options of the services, reach the wizard and the built site
+  const S1 = { brief: { name: 'صالون ليان', type: 'services', desc: 'صالون تجميل في طرابلس', phone: '0912345678', bk_from: '10:00', bk_to: '18:00', bk_d0: '1', bk_d1: '1', bk_d2: '1', bk_d3: '', bk_d4: '', bk_d5: '', bk_d6: '', bk_step: '30', bk_quote: '1' },
+    items: [{ n: 'قص شعر', c: '', p: '30', d: '', m: 45, o: [{ n: 'غسيل', p: '10' }] }, { n: 'صبغة', c: '', p: '', d: '' }], slug: 'liyan' };
+  const sent3 = [];
+  const h3 = await launch({ role: 'customer', viewport: { width: 1100, height: 900 }, rpc: { slug_available: true, request_publish: 'dep-1' }, tables: { websites: [], website_versions: [] },
+    functions: { 'ai-gateway': (b) => { sent3.push(b); return b.action === 'site_chat' ? { ok: true, type: 'plan', text: 'جاهزة', draft: S1, missing: [], model: 'm' } : b.action === 'design' ? { ok: true, copy: { hero: { t: 'صالون ليان', s: 'جمال' } }, items: null, model: 'm' } : { ok: false, error: 'x' }; }, 'verify-publish': { ok: true, url: 'https://x.pages.dev/liyan' } } });
+  const p3 = h3.page;
+  await h3.open('#/app/new'); await p3.waitForSelector('form[data-form="nsmsg"]', { timeout: 8000 });
+  await p3.fill('form[data-form="nsmsg"] textarea', 'صالون تجميل اسمه ليان، من الأحد إلى الثلاثاء من 10 إلى 6، قص الشعر 30 دينار 45 دقيقة'); await p3.click('form[data-form="nsmsg"] button');
+  await p3.waitForSelector('.nsplan [data-act="nsbuild"]', { timeout: 8000 });
+  check('plan card names the services type', /خدمات/.test(await p3.locator('.nsplan small').first().innerText()));
+  await p3.click('[data-act="nsform"]'); await p3.waitForSelector('form[data-form="wizard"]', { timeout: 8000 }); await p3.waitForTimeout(300);
+  check('wizard: type, booking hours, working days and quote switch come from the chat', await p3.evaluate(() => { const f = document.querySelector('form[data-form="wizard"]'); return f.dataset.ty === 'services' && f.elements.bk_from.value === '10:00' && f.elements.bk_to.value === '18:00' && f.elements.bk_d0.checked && f.elements.bk_d2.checked && !f.elements.bk_d3.checked && !f.elements.bk_d5.checked && f.elements.bk_quote.checked; }));
+  check('wizard: the service keeps its duration and options', await p3.evaluate(() => { const r = document.querySelector('#wzitems .wzrow'); return r.querySelector('[data-wi="m"]').value === '45' && /غسيل/.test(r.querySelector('[data-wi="o"]').value); }));
+  await p3.click('a[href="#/app/new"]'); await p3.waitForSelector('.nsplan [data-act="nsbuild"]', { timeout: 8000 });
+  await p3.click('[data-act="nsbuild"]'); await p3.waitForSelector('#bo.ok, #bo.err', { timeout: 15000 });
+  const ins3 = h3.calls.find((c) => c.method === 'POST' && /\/websites/.test(c.url)), br3 = ins3 && ins3.body.config.brief;
+  check('built site: type services, booking rules from the chat, duration and options kept in the items', ins3 && ins3.body.site_type === 'services' && br3.bk_from === '10:00' && br3.bk_to === '18:00' && br3.bk_d1 === '1' && br3.bk_d4 === '' && br3.bk_quote === '1' && /^قص شعر\|30\|\|45\|غسيل:10\nصبغة\|/.test(br3.items));
+  check('services chat: no page errors', h3.errors.length === 0 || (console.log(h3.errors), false));
+  await h3.close();
   process.exit(fails ? 2 : 0);
 })();

@@ -6,7 +6,7 @@ let ccLoad: Promise<CodeCheck | null> | null = null;
 /** The JSX-aware code checker. Loaded on first use; if it ever fails to load the builder keeps working with the basic checks. */
 const codeCheck = (): Promise<CodeCheck | null> => (ccLoad ??= import("./codecheck.ts").catch(() => null));
 import { CORE_RULES, DESIGN_PROMPT, EDIT_PROMPT, SITE_CHAT_PROMPT, applyPatch, cleanCopy, cleanItems, cleanPatch, draftMissing, mergeDraft, mergeItems, ownImage, parseJSON } from "./spec.ts";
-import { DEFAULT_RULES, changed, diffScope, levelFor, priceEdit, type Rule, type Scope } from "./editprice.ts";
+import { changed, diffScope } from "./editprice.ts";
 import { SUPPORT_PROMPT, cleanActions, diagnose, fallbackReply, type SiteFacts } from "./support.ts";
 
 // Public publishable key (same one shipped in the browser app). Used only as the `apikey` header when we act
@@ -124,29 +124,27 @@ function cleanMessages(input: unknown): Msg[] | null {
 
 const monthStart = () => { const d = new Date(); d.setUTCDate(1); d.setUTCHours(0, 0, 0, 0); return d.toISOString(); };
 
+/** The owner's plan right now (subscription or the free plan), from the database: AI on/off, AI requests, monthly edits, price. */
+type Plan = { ai: boolean; ai_requests: number; edits: number; used_edits: number; monthly: number; code: string; sites: number; storage_mb: number };
+const FREE: Plan = { ai: false, ai_requests: 0, edits: 0, used_edits: 0, monthly: 0, code: "free", sites: 1, storage_mb: 1024 };
+async function planOf(userId: string): Promise<Plan> {
+  const { data, error } = await db.rpc("plan_limits_for", { p_uid: userId });
+  if (error || !data) return FREE;
+  return { ...FREE, ...data, ai: data.ai === true, ai_requests: Number(data.ai_requests) || 0, edits: Number(data.edits) || 0, used_edits: Number(data.used_edits) || 0, monthly: Number(data.monthly) || 0 };
+}
 async function monthlyLimit(userId: string): Promise<number> {
-  const { data } = await db.from("subscriptions").select("status, ends_at, plans(ai_requests_limit)").eq("user_id", userId).eq("status", "active");
-  const limits = (data ?? []).filter((s: any) => !s.ends_at || new Date(s.ends_at) > new Date()).map((s: any) => s.plans?.ai_requests_limit ?? 0);
-  if (limits.length) return Math.max(...limits);
-  // FIX (2026-11-21): plans.code is stored lowercase ('free'), matching the
-  // enforce_site_limit() trigger. The previous query used "FREE" (uppercase)
-  // and never matched any row, so every customer with no active subscription
-  // silently fell back to the hardcoded `?? 50` below instead of the real,
-  // admin-configurable free-plan limit. This was invisible only because the
-  // free plan currently also happens to be 50 — it would desync the moment
-  // an admin changes the free plan's ai_requests_limit.
-  const { data: free } = await db.from("plans").select("ai_requests_limit").eq("code", "free").maybeSingle();
-  return free?.ai_requests_limit ?? 50;
+  return (await planOf(userId)).ai_requests;
 }
 
-// Per-project AI budget: 50% of the package price (a small floor for free plans), measured in real cost.
+// Per-project AI budget: 50% of the plan's monthly price (LYD, converted to the provider's USD cost), with a small floor.
 async function budget(siteId: string, ownerId: string) {
-  const { data: subs } = await db.from("subscriptions").select("status, ends_at, plans(price)").eq("user_id", ownerId).eq("status", "active");
-  const prices = (subs ?? []).filter((s: any) => !s.ends_at || new Date(s.ends_at) > new Date()).map((s: any) => Number(s.plans?.price ?? 0));
-  const price = prices.length ? Math.max(...prices) : 0;
-  const { data: fl } = await db.from("platform_settings").select("value").eq("key", "ai.free_budget_usd").maybeSingle();
-  const floor = Number(fl?.value ?? 0.25) || 0;
-  const limit = Math.max(price * 0.5, floor);
+  const price = (await planOf(ownerId)).monthly;
+  const [{ data: fl }, { data: fx }] = await Promise.all([
+    db.from("platform_settings").select("value").eq("key", "ai.free_budget_usd").maybeSingle(),
+    db.from("platform_settings").select("value").eq("key", "ai.lyd_per_usd").maybeSingle(),
+  ]);
+  const floor = Number(fl?.value ?? 0.25) || 0, rate = Number(fx?.value ?? 6) || 6;
+  const limit = Math.max((price / rate) * 0.5, floor);
   const { data: u } = await db.from("ai_usage").select("cost").eq("website_id", siteId).gte("created_at", monthStart());
   const used = (u ?? []).reduce((a: number, x: any) => a + Number(x.cost), 0);
   return { limit, used, ok: used < limit };
@@ -157,13 +155,7 @@ async function setting(key: string): Promise<string | null> {
   return data?.value ?? null;
 }
 
-/** The Super Admin's unit prices (table edit_price_rules); a kind missing from the table falls back to the code default. */
-async function priceRules(): Promise<Partial<Record<keyof Scope, Rule>>> {
-  const { data } = await db.from("edit_price_rules").select("kind,unit,cap");
-  const out: Partial<Record<keyof Scope, Rule>> = {};
-  for (const r of data ?? []) if (r.kind in DEFAULT_RULES) out[r.kind as keyof Scope] = { unit: Number(r.unit), cap: r.cap == null ? null : Number(r.cap) };
-  return out;
-}
+const STAFF_ROLES = ["super_admin", "admin", "technical_manager", "developer"];
 
 class AIError extends Error { constructor(public code: string, public status = 502, public detail = "") { super(code); } }
 
@@ -260,7 +252,7 @@ const intl = (x: unknown) => {
 };
 
 function cleanHtml(x: string) { return (x || "").replace(/^\s*```(?:html)?\s*/i, "").replace(/```\s*$/, "").trim(); }
-const SD_TYPES = ["company", "store", "restaurant", "landing"];
+const SD_TYPES = ["company", "store", "restaurant", "landing", "services"];
 // The generated page must carry its items as JSON (id="site-data") so the customer can edit them later without AI.
 export function validSiteData(h: string): boolean {
   const m = /<script[^>]*id=["']site-data["'][^>]*>([\s\S]*?)<\/script>/i.exec(h);
@@ -290,9 +282,9 @@ const ADDENDUM = `قيود المنصة (تتقدم على أي متطلبات �
 - أعد وثيقة HTML كاملة فقط، بلا شرح ولا Markdown.
 - لا تخترع أرقام هواتف أو آراء عملاء أو إحصائيات أو شهادات أو عناوين أو أسعاراً؛ استخدم ما في بيانات العميل فقط.
 - بيانات العميل تحوي must_have: قائمة بنود إلزامية طلبها العميل صراحةً (خلفية متحركة، حركات، سلة طلبات، ترتيب الأقسام). نفّذها كلها حرفياً بالمعرّفات المذكورة (id/data-attributes) لأنها تُفحص آلياً ثم تُعاد الصفحة إن نقص منها شيء. وإن وُجد design_plan فاتبع عناوينه ونصوصه. استخدم customer_notes وaudience وmain_goal وtone وselling_points لتشكيل المحتوى والنبرة. لا تضف شريط عروض ولا شريط تواصل ولا زر واتساب عائماً ولا نافذة منبثقة. ولا تضف أي قسم (لماذا نحن، أسئلة شائعة، خطوات، آراء عملاء، إحصائيات) أو عنصر لم يذكره العميل في بياناته؛ الموجود في بياناته فقط.
-- التخطيط حسب نوع النشاط: المتجر = بطاقات منتجات كبيرة بصور ودوائر تصنيفات وشريط تصنيفات متحرك تحت الهيرو؛ المطعم = قائمة طعام بصفوف (الاسم ……… السعر) مجمّعة بعناوين التصنيفات مع تبويبات تصنيف لاصقة، وساعات العمل والعنوان كشارات زجاجية في الهيرو؛ الشركة = هيرو منقسم (نص + لوحة زجاجية بالشعار ونقاط القوة) وبطاقات خدمات بأيقونات SVG وخط زمني «كيف نعمل» وشريط دعوة متدرّج؛ الصفحة التعريفية = هيرو ضخم بعنوان واحد وشبكة مزايا bento وشريط دعوة نهائي كبير.
+- التخطيط حسب نوع النشاط (شكل فقط، ولا تُضف أقساماً أو أشرطة لم يذكرها العميل): المتجر = بطاقات منتجات كبيرة بصور ودوائر تصنيفات؛ المطعم = قائمة طعام بصفوف (الاسم ……… السعر) مجمّعة بعناوين التصنيفات مع تبويبات تصنيف، وساعات العمل والعنوان في الهيرو؛ الشركة = هيرو منقسم (نص + لوحة بالشعار) وبطاقات خدمات بأيقونات SVG؛ الصفحة التعريفية = هيرو بعنوان واحد وبطاقات مزايا العميل نفسها.
 - البانرات والشعار: إن وُجدت banners في بيانات العميل فاعرضها كلها كشرائح متتابعة في الهيرو (صورة البانر خلفية كاملة بتدرّج داكن فوقها، ونصه عنوان كبير، ورابطه زر «اكتشف الآن»)، وأضفها في site-data كحقل banners بالشكل [{\"t\":\"النص\",\"img\":\"الرابط\",\"u\":\"الرابط\"}]، وبدّل نصوصها داخل #promo-banner كل بضع ثوانٍ. وإن وُجد logo فاعرضه في الشريط العلوي وكبيراً في الهيرو. صور البانرات والأصناف والشعار مسموحة لأنها مستضافة لدينا.
-- لمسات الحركة: شريط تقدّم التمرير أعلى الصفحة، رأس يصغر ويظهر ظله عند التمرير، ظهور متتابع للبطاقات، توهّج يتبع المؤشر في الهيرو، وإمالة خفيفة للبطاقات على الديسكتوب فقط، وزر «للأعلى».
+- الحركة (نموذج ابتكار §9، وتحترم prefers-reduced-motion): ظهور متتابع للأقسام والبطاقات عند التمرير، تأثيرات hover للبطاقات والأزرار، رأس يتغيّر عند التمرير، وأرقام تعدّ تصاعدياً إن وُجدت أرقام للعميل. ممنوع: شريط متحرك (marquee) أو شريط تقدّم التمرير أو زر «للأعلى» أو شريط عروض أو شريط دعوة ختامي أو أي عنصر لم يطلبه العميل.
 - مستوى الجودة المطلوب: تصميم بمستوى وكالات التصميم المحترفة: هيرو سينمائي، طباعة واثقة، مسافات سخية، حركات متقنة (دخول عند التمرير، hover، خلفية حية) تعمل بسلاسة على الجوال، وكل قسم مفصّل ومكتمل وليس مجرد عنوان.
 - عقد الأصناف (إلزامي لأنواع الشركة والمتجر والمطعم والصفحة التعريفية): قسم الأصناف عنصر <section id=\"items\"> يحوي <div id=\"items-list\"></div> فارغاً يملؤه سكربت. ضع قبل </body> كتلة <script type=\"application/json\" id=\"site-data\">{\"sample\":true,\"items\":[{\"n\":\"الاسم\",\"c\":\"التصنيف\",\"p\":\"\",\"d\":\"وصف قصير\"}]}</script> ثم سكربت صغير يقرأ الكتلة ويرسم البطاقات داخل #items-list بإنشاء عناصر DOM وtextContent (لا innerHTML بنصوص خام)، مع أزرار تصنيف إذا وُجد أكثر من تصنيف، وإذا كان p فارغاً اعرض «اتصل للسعر» كرابط tel أو واتساب. إن وردت offerings في بيانات العميل فاستخدمها كما هي (الاسم|السعر|الوصف) وضع sample=false، وإلا أنشئ من 6 إلى 10 أصناف نموذجية واقعية تناسب النشاط والوصف بلا أسعار (p فارغ) وsample=true. كل صنف: n الاسم، c التصنيف، p السعر، d الوصف، وإن وُجدت صورة img (رابط). إن وُجد existing_items في بيانات العميل فانسخه كما هو حرفياً داخل site-data (بما فيه img وc وp) ولا تستبدله بأصناف نموذجية وضع sample=false. إن وُجد logo أو currency فأضفهما كحقلين logo وcur في site-data، واعرض الشعار صغيراً في الشريط العلوي، وصورة الصنف إن وُجدت (بإنشاء عنصر img عبر DOM)، وألحق cur بالأسعار الرقمية. ضع أيضاً نسخة ثابتة من الأصناف داخل #items-list بين التعليقين <!--sd--> و<!--/sd--> (يستبدلها السكربت عند التحميل) لتراها محركات البحث.`;
 
@@ -318,8 +310,8 @@ export function requirements(brief: any, siteType: string, hasContact: boolean):
 }
 const missingOf = (reqs: Req[], html: string) => reqs.filter((r) => !r.test(html));
 const PLAN_PROMPT = `أنت مدير إبداعي في وكالة تصميم مواقع. اقرأ بيانات العميل (بما فيها ملاحظاته وجمهوره وهدفه ونبرته) وضع خطة موقع قبل بنائه.
-أعد JSON فقط بلا أي نص آخر بالشكل: {"headline":"عنوان الهيرو القوي","subheadline":"جملة داعمة","about":"فقرة من نحن بأسلوب النبرة المطلوبة","sections":[{"id":"items","title":"عنوان قسم الأصناف","intro":"جملة تمهيدية"}],"why_us":["ميزة1","ميزة2","ميزة3"],"faq":[{"q":"سؤال","a":"جواب"}],"cta":"نص زر الدعوة","vibe":"وصف الجو البصري والحركات في سطرين"}.
-قواعد: اكتب بلغة الموقع المطلوبة، التزم بنبرة العميل، لا تخترع أرقاماً ولا أسعاراً ولا آراء عملاء ولا عناوين ولا خصومات، استخدم مميزات العميل نفسها في why_us إن وُجدت، ونص البانر عام ومقنع بلا نسب خصم.`;
+أعد JSON فقط بلا أي نص آخر بالشكل: {"headline":"عنوان الهيرو القوي","subheadline":"جملة داعمة","about":"فقرة من نحن بأسلوب النبرة المطلوبة","sections":[{"id":"items","title":"عنوان قسم الأصناف","intro":"جملة تمهيدية"}],"vibe":"وصف الجو البصري والحركات في سطرين"}.
+قواعد: اكتب بلغة الموقع المطلوبة، التزم بنبرة العميل، لا تخترع أرقاماً ولا أسعاراً ولا آراء عملاء ولا عناوين ولا خصومات. لا تضف «لماذا نحن» ولا أسئلة شائعة ولا شريط دعوة ولا بانراً ولا أي قسم لم يذكره العميل في بياناته.`;
 function briefData(brief: any, site: any, ph: string, wa: string, prevSD: any, keepItems: any) {
   const lang = brief.lang === "both" ? "ثنائي اللغة: عربية RTL افتراضياً مع نسخة إنجليزية وزر EN/ع يبدّل النص واللغة والاتجاه" : brief.lang === "en" ? "English, LTR" : "العربية RTL (dir=rtl, lang=ar)";
   return {
@@ -336,7 +328,7 @@ function briefData(brief: any, site: any, ph: string, wa: string, prevSD: any, k
 }
 
 async function prompts(type: string): Promise<string> {
-  const key = ({ restaurant: "restaurant", store: "store", company: "company", app: "app" } as Record<string, string>)[type] ?? "landing";
+  const key = ({ restaurant: "restaurant", store: "store", company: "company", app: "app", services: "services" } as Record<string, string>)[type] ?? "landing";
   const { data } = await db.from("ai_prompts").select("key,body").in("key", ["master", key]);
   const m = key === "app" ? "" : ((data ?? []).find((x: any) => x.key === "master")?.body ?? "");
   const t = (data ?? []).find((x: any) => x.key === key)?.body ?? (key === "app" ? APP_PROMPT : "");
@@ -369,6 +361,9 @@ Deno.serve(async (req) => {
   const { data: prof } = await db.from("profiles").select("role,status,apps_access").eq("id", user.id).maybeSingle();
   if (!prof || prof.status !== "active") return json({ error: "account_inactive" }, 403);
   const isAdmin = ["super_admin", "admin"].includes(prof.role);
+  // Free plan = templates only: no AI call is ever made for a customer whose plan has no AI (staff are never limited).
+  const staffRole = STAFF_ROLES.includes(prof.role);
+  const noAI = async (ownerId: string) => (staffRole || (await planOf(ownerId)).ai ? null : json({ error: "plan_no_ai" }, 402));
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
@@ -492,6 +487,7 @@ Deno.serve(async (req) => {
       };
 
       // 1) chat: one question only if essential, otherwise a plan (new app) or the list of files to change (existing app)
+      if ((body.action === "app_chat" || body.action === "app_file") && prof.role !== "super_admin") { const na = await noAI(site.owner_id); if (na) return na; }
       if (body.action === "app_chat") {
         const message = String(body.message ?? "").trim().slice(0, 3000);
         if (message.length < 2) return json({ error: "invalid_messages" }, 400);
@@ -635,6 +631,8 @@ Deno.serve(async (req) => {
       const { data: site } = await db.from("websites").select("id,owner_id,org_id,name,site_type,config").eq("id", body.website_id).maybeSingle();
       if (!site) return json({ error: "website_not_found" }, 404);
       if (!(await canAccess(user.id, prof.role, site))) return json({ error: "forbidden" }, 403);
+      if (site.site_type === "services") return json({ error: "unsupported_type", detail: "services_sites_use_design" }, 400);
+      { const na = await noAI(site.owner_id); if (na) return na; }
       const b = await budget(site.id, site.owner_id);
       if (!b.ok) return json({ error: "budget_exceeded" }, 402);
       if (prof.role === "customer") {
@@ -666,6 +664,7 @@ Deno.serve(async (req) => {
       const { data: site } = await db.from("websites").select("id,owner_id,org_id,name,site_type,config").eq("id", body.website_id).maybeSingle();
       if (!site) return json({ error: "website_not_found" }, 404);
       if (!(await canAccess(user.id, prof.role, site))) return json({ error: "forbidden" }, 403);
+      { const na = await noAI(site.owner_id); if (na) return na; }
       const brief = site.config?.brief ?? {};
       const ph = intl(brief.phone), wa = intl(brief.wa) || ph;
       const r = await runAI({ task: "classify", userId: user.id, siteId: site.id, maxTokens: 3500, messages: [{ role: "system", content: PLAN_PROMPT }, { role: "user", content: JSON.stringify(briefData(brief, site, ph, wa, null, null)) }] });
@@ -680,6 +679,8 @@ Deno.serve(async (req) => {
       const { data: site } = await db.from("websites").select("id,owner_id,org_id,name,site_type,config").eq("id", body.website_id).maybeSingle();
       if (!site) return json({ error: "website_not_found" }, 404);
       if (!(await canAccess(user.id, prof.role, site))) return json({ error: "forbidden" }, 403);
+      if (site.site_type === "services") return json({ error: "unsupported_type", detail: "services_sites_use_design" }, 400);
+      { const na = await noAI(site.owner_id); if (na) return na; }
       const brief = site.config?.brief ?? {};
       const ph = intl(brief.phone), wa = intl(brief.wa) || ph;
       const cur = site.config?.html ?? "";
@@ -709,12 +710,14 @@ Deno.serve(async (req) => {
       const { data: site } = await db.from("websites").select("id,owner_id,org_id,name,site_type,status,config").eq("id", id).maybeSingle();
       if (!site || site.site_type === "app") return { error: json({ error: "website_not_found" }, 404) };
       if (!(await canAccess(user.id, prof.role, site))) return { error: json({ error: "forbidden" }, 403) };
+      const na = await noAI(site.owner_id);
+      if (na) return { error: na };
       const bd = await budget(site.id, site.owner_id);
       if (!bd.ok) return { error: json({ error: "budget_exceeded" }, 402) };
       return { site, ...specFrom(site) };
     };
-    const compactItems = (sd: any) => sd && Array.isArray(sd.items) ? sd.items.slice(0, 60).map((x: any) => ({ n: x.n, c: x.c, p: x.p, d: x.d, ...(x.img ? { img: x.img } : {}) })) : [];
-    const STAFF = ["super_admin", "admin", "technical_manager", "developer"];
+    const compactItems = (sd: any) => sd && Array.isArray(sd.items) ? sd.items.slice(0, 60).map((x: any) => ({ n: x.n, c: x.c, p: x.p, d: x.d, ...(x.m ? { m: x.m } : {}), ...(Array.isArray(x.o) && x.o.length ? { o: x.o } : {}), ...(x.img ? { img: x.img } : {}) })) : [];
+    const STAFF = STAFF_ROLES;
     const img = ownImage(Deno.env.get("SUPABASE_URL") ?? "https://invalid.local");
     const siteLang = (b: any) => (b.lang === "en" ? "English" : "العربية");
 
@@ -722,6 +725,7 @@ Deno.serve(async (req) => {
     if (body.action === "site_chat") {
       const message = String(body.message ?? "").trim().slice(0, 3000);
       if (message.length < 2) return json({ error: "invalid_messages" }, 400);
+      { const na = await noAI(user.id); if (na) return na; }
       if (prof.role === "customer") {
         const limit = await monthlyLimit(user.id);
         const { count } = await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "ok").gte("created_at", monthStart());
@@ -774,9 +778,9 @@ Deno.serve(async (req) => {
     }
 
     // ---- Edit: the owner (or the admin chat) describes a change, the AI returns a small patch, validated here.
-    //      Staff edits apply at once. A customer gets a PROPOSAL: the preview plus a price the SERVER computes from
-    //      what actually changed (diffScope x the Super Admin's unit prices); above edit.auto_max_lyd the Super
-    //      Admin confirms the price first. Nothing is applied until the customer accepts (and pays, when required). ----
+    //      Staff edits apply at once. A customer gets a PROPOSAL: the preview plus a price set by their PLAN
+    //      (an included edit while the month's edits last, then the per-edit price). Nothing is applied until the
+    //      customer accepts (and pays, when required). ----
     if (body.action === "edit") {
       const instruction = String(body.instruction ?? "").trim().slice(0, 1500);
       if (instruction.length < 2) return json({ error: "invalid_messages" }, 400);
@@ -794,7 +798,7 @@ Deno.serve(async (req) => {
       const items = compactItems(sd);
       const { aud, goal, insp, notes, items: _txt, ...specBrief } = brief;
       const choices = JSON.stringify(body.choices ?? {}).slice(0, 1500);
-      const user0 = JSON.stringify({ spec: { brief: specBrief, items, sample_items: !!(sd && sd.sample) }, choices: JSON.parse(choices.length < 1500 ? choices : "{}"), request: instruction });
+      const user0 = JSON.stringify({ site_type: site.site_type, spec: { brief: specBrief, items, sample_items: !!(sd && sd.sample) }, choices: JSON.parse(choices.length < 1500 ? choices : "{}"), request: instruction });
       const r = await runAI({ task: "ui", json: true, userId: user.id, siteId: site.id, maxTokens: 3000, deadlineMs: 100_000, rules: true, messages: [{ role: "system", content: EDIT_PROMPT }, ...history, { role: "user", content: user0 }] });
       const out = parseJSON(r.text);
       if (!out || typeof out !== "object") return json({ ok: false, error: "invalid_output", detail: "edit_unparseable" });
@@ -811,22 +815,14 @@ Deno.serve(async (req) => {
         await audit({ staff, changed: did });
         return json({ ok: true, reply, brief: res.brief, items: res.items, redesign: res.redesign, model: r.model, changed: did });
       }
-      const autoMax = Number(await setting("edit.auto_max_lyd") ?? 100);
-      const priced = priceEdit(scope, await priceRules(), Number(await setting("edit.min_lyd") ?? 0) || 0);
-      const needsAdmin = priced.total > (Number.isFinite(autoMax) ? autoMax : 100);
-      const status = needsAdmin ? "analyzing" : "proposed";
-      const ins = await db.from("modification_requests").insert({
-        ...row, status, level: levelFor(priced.total, autoMax), estimated_price: priced.total, final_price: needsAdmin ? null : priced.total,
-        needs_admin: needsAdmin, price_breakdown: priced.lines, proposal: { patch, base_items: items },
-      }).select("id").single();
-      if (ins.error || !ins.data) return json({ ok: false, error: "save_failed" });
-      if (needsAdmin) {
-        const { data: sup } = await db.from("profiles").select("id").eq("role", "super_admin").eq("status", "active");
-        if (sup?.length) await db.from("notifications").insert(sup.map((p: any) => ({ user_id: p.id, type: "edit_needs_price", title: "edit_needs_price", body: site.id })));
-      }
-      await audit({ proposal: ins.data.id, price: priced.total, needs_admin: needsAdmin });
+      // the plan prices the edit, atomically per account: included while this month's edits last, then the per-edit price
+      const pr = await db.rpc("edit_proposal_create", { p_site: site.id, p_user: user.id, p_description: instruction, p_ai_model: r.model, p_ai_reason: reply.slice(0, 300), p_scope: scope, p_proposal: { patch, base_items: items } });
+      const q = pr.data as { id: string; included: boolean; price: number; limit: number; left: number } | null;
+      if (pr.error || !q) return json({ ok: false, error: "save_failed" });
+      await audit({ proposal: q.id, price: q.price, included: q.included });
       return json({ ok: true, reply, brief: res.brief, items: res.items, redesign: res.redesign, model: r.model, changed: true,
-        proposal: { id: ins.data.id, status, price: priced.total, lines: priced.lines, needs_admin: needsAdmin, currency: "LYD" } });
+        proposal: { id: q.id, status: "proposed", price: Number(q.price), included: q.included, left: q.left, limit: q.limit, needs_admin: false, currency: "LYD",
+          lines: [{ kind: q.included ? "included" : "extra", units: 1, unit: Number(q.price), amount: Number(q.price) }] } });
     }
 
     // ---- Apply an accepted (and, when required, paid) proposal: the stored, re-validated patch is replayed on the
@@ -867,15 +863,17 @@ Deno.serve(async (req) => {
         ]);
         sites.push({ id: w.id, name: w.name, status: w.status, block: w.status === "published" ? null : (blk.data ?? null), deploy: dep.data?.[0] ?? null, contract: ctr.data?.[0]?.status ?? null, edits: eds.data ?? [], domains: dms.data ?? [] });
       }
-      let quota: { used: number; limit: number } | undefined;
+      let quota: { used: number; limit: number } | undefined, aiPlan = true;
       if (prof.role === "customer") {
-        const limit = await monthlyLimit(user.id);
+        const pl = await planOf(user.id);
+        aiPlan = pl.ai;
         const { count } = await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "ok").gte("created_at", monthStart());
-        quota = { used: count ?? 0, limit };
+        if (aiPlan) quota = { used: count ?? 0, limit: pl.ai_requests };
       }
       const findings = diagnose(sites, quota), ids = sites.map((s) => s.id);
       const fb = fallbackReply(findings, en);
-      if (quota && quota.used >= quota.limit) return json({ ok: true, reply: fb.reply, actions: fb.actions, findings, ai: false });
+      // free plan: the code's own diagnosis answers (no AI call); same when the month's AI requests are used up
+      if (!aiPlan || (quota && quota.used >= quota.limit)) return json({ ok: true, reply: fb.reply, actions: fb.actions, findings, ai: false });
       const history = (cleanMessages(body.history) ?? []).filter((m) => m.role !== "system").slice(-6).map((m) => ({ role: m.role, content: m.content.slice(0, 800) }));
       try {
         const r = await runAI({ task: "classify", json: true, userId: user.id, siteId: null, maxTokens: 900, deadlineMs: 45_000, messages: [{ role: "system", content: SUPPORT_PROMPT }, ...history,
@@ -900,6 +898,7 @@ Deno.serve(async (req) => {
         const { data: w } = await db.from("websites").select("id,owner_id,org_id").eq("id", body.website_id).maybeSingle();
         if (!w) return json({ error: "website_not_found" }, 404);
         if (!(await canAccess(user.id, prof.role, w))) return json({ error: "forbidden" }, 403);
+        { const na = await noAI(w.owner_id); if (na) return na; }
         const b = await budget(w.id, w.owner_id);
         if (!b.ok) return json({ error: "budget_exceeded" }, 402);
         siteId = w.id;

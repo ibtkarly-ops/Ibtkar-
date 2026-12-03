@@ -18,7 +18,11 @@ function reset() {
   seq = 0; secrets = {}; log.length = 0;
   T = {
     profiles: [{ id: "admin", role: "super_admin", status: "active" }, { id: "cust", role: "customer", status: "active" }],
-    ai_providers: [], ai_models: [], ai_usage: [], audit_logs: [], platform_settings: [], subscriptions: [], plans: [{ code: "free", ai_requests_limit: 50, price: 0 }],
+    ai_providers: [], ai_models: [], ai_usage: [], audit_logs: [], platform_settings: [],
+    plans: [{ id: "p-free", code: "free", ai_enabled: false, ai_requests_limit: 0, edits_per_month: 0, price: 0, websites_limit: 1, storage_mb: 1024 },
+            { id: "p-pro", code: "pro", ai_enabled: true, ai_requests_limit: 50, edits_per_month: 3, price: 150, websites_limit: 2, storage_mb: 10240 },
+            { id: "p-custom", code: "custom", is_custom: true, ai_enabled: true, ai_requests_limit: 200, unit_site: 100, unit_gb: 50, unit_edit: 30, price: 0 }],
+    subscriptions: [{ id: "sub-cust", user_id: "cust", plan_id: "p-pro", status: "active", ends_at: null }],
     ai_prompts: [{ key: "master", body: "MASTER" }, { key: "company", body: "COMPANY" }],
     websites: [{ id: "site1", owner_id: "cust", org_id: null, name: "الملكي", site_type: "company", config: { brief: { name: "الملكي", phone: "0912345678" } } }],
     website_versions: [],
@@ -86,6 +90,22 @@ globalThis.fetch = (async (input: any, init: any = {}) => {
         return ok(!!m && m.kind === "ai" && (m.status === "paid" || (m.status === "approved" && !(Number(m.final_price) > 0))));
       }
       if (fn === "get_integration_secret") return ok(secrets["int:" + body.p_name] ?? null);
+      if (fn === "plan_limits_for" || fn === "edit_proposal_create") {
+        const owner = fn === "plan_limits_for" ? body.p_uid : T.websites.find((w) => w.id === body.p_site)?.owner_id;
+        const sub = T.subscriptions.find((x) => x.user_id === owner && x.status === "active");
+        const pl = T.plans.find((x) => (sub ? x.id === sub.plan_id : x.code === "free")) ?? {};
+        const month = new Date(); month.setUTCDate(1); month.setUTCHours(0, 0, 0, 0);
+        const used = (T.modification_requests ?? []).filter((m) => m.included && m.kind === "ai" && T.websites.find((w) => w.id === m.website_id)?.owner_id === owner
+          && m.created_at >= month.toISOString() && ["proposed", "approved", "paid", "done"].includes(m.status)).length;
+        const lim = { ai: !!pl.ai_enabled, ai_requests: pl.ai_requests_limit ?? 0, edits: pl.edits_per_month ?? 0, monthly: pl.price ?? 0, code: pl.code, used_edits: used,
+          edit_price: T.plans.find((x) => x.is_custom)?.unit_edit ?? 30 };
+        if (fn === "plan_limits_for") return ok(lim);
+        const inc = used < lim.edits, price = inc ? 0 : lim.edit_price, id = "modification_requests-" + (++seq);
+        (T.modification_requests ??= []).push({ id, created_at: new Date(Date.now() + seq).toISOString(), website_id: body.p_site, user_id: body.p_user, description: body.p_description, kind: "ai",
+          ai_model: body.p_ai_model, ai_reason: body.p_ai_reason, scope: body.p_scope, status: "proposed", level: "simple", estimated_price: price, final_price: price, needs_admin: false,
+          price_breakdown: [{ kind: inc ? "included" : "extra", units: 1, unit: price, amount: price }], proposal: body.p_proposal, included: inc });
+        return ok({ id, included: inc, price, limit: lim.edits, left: Math.max(0, lim.edits - used - (inc ? 1 : 0)) });
+      }
       if (fn === "admin_set_provider_key") {
         const tok = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
         if (tok !== "tok-admin") return ok({ message: "forbidden" }, 400);           // like the real is_super() check
@@ -240,6 +260,19 @@ Deno.test("build: a company page without a valid site-data block is rejected (so
     assert(r.json.error === "invalid_output", "rejected: " + JSON.stringify(r.json).slice(0, 120));
     reset();
   }
+});
+
+Deno.test("services sites are built by the page engine (design/edit): the free-form build and repair refuse them and call no AI", async () => {
+  reset();
+  T.websites[0].site_type = "services";
+  providerBehavior = anthropicFake();
+  await call("admin", { action: "connect", kind: "anthropic", key: "sk-ant-good" }).catch(() => {});
+  const calls0 = log.filter((l) => l.url.includes("api.anthropic.com/v1/messages")).length;
+  for (const action of ["build", "repair"]) {
+    const r = await call("cust", { action, website_id: "site1" });
+    assert(r.status === 400 && r.json.error === "unsupported_type", action + " refused: " + JSON.stringify(r.json).slice(0, 120));
+  }
+  assert(log.filter((l) => l.url.includes("api.anthropic.com/v1/messages")).length === calls0, "no model was called");
 });
 
 Deno.test("build: our own storage images are allowed, any other remote image is rejected", async () => {
@@ -526,7 +559,7 @@ Deno.test("design: a site that already has its own items gets no invented ones",
   assert(r.json.ok && r.json.items === null, "no items");
 });
 
-Deno.test("edit: patch merged and sanitised; a customer gets a priced PROPOSAL (nothing applied); daily cap for customers, not for staff", async () => {
+Deno.test("edit: patch merged and sanitised; a customer gets a PROPOSAL priced by the plan (nothing applied); daily cap for customers, not for staff", async () => {
   reset();
   T.websites[0].config.html = `<html>${SD(GOOD_ITEMS)}</html>`;
   const patch = { reply: "غيّرت اللون", patch: { brief: { color: "#ff0000", phone: "not a phone", lang: "fr", name: "" }, copy: { hero: { t: "جديد" } }, custom_css: "a{color:red}</style><script>x</script>", items: [{ n: "واحد", img: "https://evil.example/a.png" }], banners: [{ t: "خصم", u: "javascript:alert(1)" }], dna: { hero: "mesh", font: 3, x: "<b>" } } };
@@ -542,12 +575,13 @@ Deno.test("edit: patch merged and sanitised; a customer gets a priced PROPOSAL (
   assert(r.json.items.length === 1 && !r.json.items[0].img, "foreign image dropped");
   assert(b.banners.length === 1 && !b.banners[0].u, "unsafe link dropped");
   assert(b.dna.hero === "mesh" && b.dna.font === 3 && !("x" in b.dna), "dna shape-checked");
-  // price = text 10 + design 30 + css 20 + 1 item added 5 + 3 removed x2 + 1 banner 15 = 86 (default rules), under the 100 auto limit
+  // the Pro plan includes 3 edits a month: this one is included (0), 2 left
   const p = r.json.proposal;
-  assert(p && p.price === 86 && p.status === "proposed" && !p.needs_admin && p.currency === "LYD", "server price " + JSON.stringify(p));
-  assert(p.lines.map((l: any) => l.kind).join() === "text,design,css,item_add,item_remove,banner", "breakdown " + JSON.stringify(p.lines));
+  assert(p && p.price === 0 && p.included === true && p.left === 2 && p.limit === 3 && p.status === "proposed" && !p.needs_admin && p.currency === "LYD", "plan price " + JSON.stringify(p));
+  assert(p.lines.map((l: any) => l.kind).join() === "included", "breakdown " + JSON.stringify(p.lines));
   const mr = T.modification_requests[0];
-  assert(T.modification_requests.length === 1 && mr.kind === "ai" && mr.status === "proposed" && mr.final_price === 86 && mr.estimated_price === 86, "stored as a proposal " + JSON.stringify(mr));
+  assert(T.modification_requests.length === 1 && mr.kind === "ai" && mr.status === "proposed" && mr.final_price === 0 && mr.included === true, "stored as a proposal " + JSON.stringify(mr));
+  assert(mr.scope && mr.scope.design === 1 && mr.scope.css === 1, "what changed is still recorded " + JSON.stringify(mr.scope));
   assert(mr.proposal.patch.brief.color === "#ff0000" && !("phone" in mr.proposal.patch.brief) && mr.proposal.base_items.length === 3, "validated patch + base items stored");
   assert(T.websites[0].config.html === html0 && !T.website_versions.length, "nothing applied to the site");
   T.platform_settings.push({ key: "ai.edits_per_day", value: "1" });
@@ -557,20 +591,42 @@ Deno.test("edit: patch merged and sanitised; a customer gets a priced PROPOSAL (
   assert(r3.json.ok && !r3.json.proposal && T.modification_requests[1].status === "done" && T.modification_requests[1].final_price === 0, "staff not capped, applied free");
 });
 
-Deno.test("edit: the Super Admin's unit prices and minimum are used; above the auto limit the price waits for the Super Admin", async () => {
+Deno.test("edit: the month's included edits come first, then each edit costs the per-edit price (custom plan's unit)", async () => {
   reset();
   T.websites[0].config.html = `<html>${SD(GOOD_ITEMS)}</html>`;
-  T.edit_price_rules = [{ kind: "design", unit: 12, cap: 1 }];
-  T.platform_settings.push({ key: "edit.min_lyd", value: "15" });
+  T.plans.find((x) => x.code === "pro")!.edits_per_month = 1;
+  T.plans.find((x) => x.is_custom)!.unit_edit = 35;
   providerBehavior = anthropicFake({ text: JSON.stringify({ reply: "تم", patch: { brief: { color: "#00aa00" } } }) });
   await call("admin", { action: "connect", kind: "anthropic", key: "sk-ant-good" });
   const r = await call("cust", { action: "edit", website_id: "site1", instruction: "لون أخضر" });
-  assert(r.json.proposal.price === 15 && r.json.proposal.lines[0].amount === 12, "rule 12 raised to minimum 15: " + JSON.stringify(r.json.proposal));
-  T.platform_settings.push({ key: "edit.auto_max_lyd", value: "10" });
+  assert(r.json.proposal.price === 0 && r.json.proposal.included && r.json.proposal.left === 0, "included: " + JSON.stringify(r.json.proposal));
   const r2 = await call("cust", { action: "edit", website_id: "site1", instruction: "لون آخر" });
   const m2 = T.modification_requests[1];
-  assert(r2.json.proposal.needs_admin && r2.json.proposal.status === "analyzing" && m2.final_price === null && m2.estimated_price === 15, "needs the Super Admin: " + JSON.stringify(m2));
-  assert(T.notifications.some((n: any) => n.user_id === "admin" && n.type === "edit_needs_price"), "super admin notified");
+  assert(r2.json.proposal.price === 35 && !r2.json.proposal.included && r2.json.proposal.lines[0].kind === "extra" && m2.final_price === 35 && m2.included === false, "paid extra: " + JSON.stringify(m2));
+  T.modification_requests[0].status = "cancelled";                   // cancelling an included proposal gives its slot back
+  const r3 = await call("cust", { action: "edit", website_id: "site1", instruction: "لون ثالث" });
+  assert(r3.json.proposal.price === 0 && r3.json.proposal.included, "slot released: " + JSON.stringify(r3.json.proposal));
+});
+
+Deno.test("free plan = templates only: every AI action is refused for the customer and no AI provider is called; staff are not limited", async () => {
+  reset();
+  T.subscriptions = [];
+  T.websites[0].config.html = `<html>${SD(GOOD_ITEMS)}</html>`;
+  let calls = 0;
+  const base = anthropicFake({ text: JSON.stringify({ reply: "تم", patch: { brief: { color: "#00aa00" } } }) });
+  providerBehavior = (q) => { if (q.url.includes("/v1/messages") && q.body.max_tokens > 16) calls++; return base(q); };
+  await call("admin", { action: "connect", kind: "anthropic", key: "sk-ant-good" });
+  calls = 0;
+  for (const body of [{ action: "site_chat", message: "مطعم في طرابلس" }, { action: "design", website_id: "site1" }, { action: "build", website_id: "site1" }, { action: "plan", website_id: "site1" },
+    { action: "repair", website_id: "site1" }, { action: "edit", website_id: "site1", instruction: "لون أخضر" }, { action: "chat", website_id: "site1", messages: [{ role: "user", content: "hi" }] }]) {
+    const r = await call("cust", body);
+    assert(r.status === 402 && r.json.error === "plan_no_ai", body.action + " refused: " + JSON.stringify(r));
+  }
+  assert(calls === 0 && !(T.modification_requests ?? []).length, "no AI call, nothing stored");
+  const s = await call("cust", { action: "support", message: "موقعي لا يعمل" });
+  assert(s.json.ok && s.json.ai === false && calls === 0, "support answers from the diagnosis without AI " + JSON.stringify(s.json));
+  const a = await call("admin", { action: "edit", website_id: "site1", instruction: "لون أخضر" });
+  assert(a.json.ok && calls === 1, "staff still use AI on a free customer's site");
 });
 
 Deno.test("edit: a reply that changes nothing is not a proposal and costs nothing", async () => {
@@ -589,6 +645,7 @@ Deno.test("edit_apply: only after acceptance (and payment); replays the patch on
   T.websites[0].config.html = `<html>${SD(GOOD_ITEMS)}</html>`;
   const patched = [{ n: "أ", c: "", p: "9", d: "" }, { n: "ب", c: "", p: "", d: "" }, { n: "ج", c: "", p: "", d: "" }, { n: "د", c: "", p: "", d: "" }];
   providerBehavior = anthropicFake({ text: JSON.stringify({ reply: "أضفت د", patch: { brief: { tag: "جديد" }, items: patched } }) });
+  T.plans.find((x) => x.code === "pro")!.edits_per_month = 0;           // no included edits: a paid proposal
   await call("admin", { action: "connect", kind: "anthropic", key: "sk-ant-good" });
   const r = await call("cust", { action: "edit", website_id: "site1", instruction: "أضف صنف د وسعر أ 9" });
   const id = r.json.proposal.id, mr = T.modification_requests[0];
@@ -664,7 +721,7 @@ Deno.test("support: the AI words the diagnosis; its buttons are filtered to know
   reset();
   T.websites.push({ id: "theirs", owner_id: "other", name: "ليس لك", site_type: "company", status: "draft" });
   T.websites[0].status = "draft";
-  T.publish_block = { site1: "contract_pending" };
+  (T as any).publish_block = { site1: "contract_pending" };
   T.project_contracts = [{ website_id: "site1", status: "sent", created_at: "2026-11-30T00:00:00Z" }];
   let seen: any = null;
   const base = anthropicFake({ text: JSON.stringify({ reply: "موقعك ينتظر توقيع العقد", actions: [{ type: "open_contract", site: "site1" }, { type: "delete_everything", site: "site1" }, { type: "republish", site: "theirs" }] }) });

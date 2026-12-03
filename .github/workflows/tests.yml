@@ -5,19 +5,25 @@ on:
 jobs:
   gateway:
     runs-on: ubuntu-latest
+    # The root package.json is the frontend build's (esbuild/acorn). Without this, Deno 2 sees it, switches to
+    # node_modules mode and cannot resolve the functions' npm: imports. The functions don't use it.
+    env: { DENO_NO_PACKAGE_JSON: "1" }
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
         with: { deno-version: v2.x }
-      - run: deno check supabase/functions/ai-gateway/index.ts supabase/functions/uptime-check/index.ts supabase/functions/app-export/index.ts supabase/functions/contract-file/index.ts supabase/functions/contract-center/index.ts supabase/functions/ops-ai/index.ts supabase/functions/verify-publish/index.ts
-      - run: deno test -A --no-check tests/models.test.ts tests/gateway.test.ts tests/contract.test.ts tests/codecheck.test.ts tests/contract-center.test.ts tests/ops.test.ts
+      - run: deno check supabase/functions/ai-gateway/index.ts supabase/functions/uptime-check/index.ts supabase/functions/app-export/index.ts supabase/functions/contract-file/index.ts supabase/functions/contract-center/index.ts supabase/functions/ops-ai/index.ts supabase/functions/verify-publish/index.ts supabase/functions/bookings/index.ts
+      - run: deno test -A --no-check tests/models.test.ts tests/gateway.test.ts tests/contract.test.ts tests/codecheck.test.ts tests/contract-center.test.ts tests/ops.test.ts tests/bookings.test.ts tests/editprice.test.ts tests/orders.test.ts tests/support.test.ts
   frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: |
-          set -e
-          for t in pricing payments ops engine wizard wizard2 sitechat contracts gensite variety edit admin-chat items cart banners contract-gate storage-cap apps pathsite auth repro-hang freeze admin-browse bottom-nav sweep; do echo "== $t"; node tests/$t.js; done
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      # the file you edit (public/index.html, opened as a file)
+      - run: node tests/run.js
+      # the build that is deployed (dist/, served over http like Cloudflare)
+      - run: node scripts/build.mjs
+      - run: IBK_DIR=dist IBK_HTTP=1 node tests/run.js && IBK_DIR=dist IBK_HTTP=1 node tests/sw.js

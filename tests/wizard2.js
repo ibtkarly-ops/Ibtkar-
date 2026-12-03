@@ -13,7 +13,7 @@ let fails = 0; const check = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + '  
   const shot = async (n) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: `${shots}/wz${n}.png` }); } };
   await shot(1);
   await next(); check('step 1 blocks until the idea is written', (await step()) === 1);
-  await page.fill('textarea[name=desc]', 'محل ألعاب رياضية وتزلج'); await page.click('.tc:nth-child(2)'); await next(); check('moves to step 2', (await step()) === 2);
+  await page.fill('textarea[name=desc]', 'محل ألعاب رياضية وتزلج'); await page.click('.tc:has(input[value=store])'); await next(); check('moves to step 2', (await step()) === 2);
   await shot(2);
   await next(); check('step 2 blocks without a name', (await step()) === 2);
   await page.fill('input[name=name]', 'رويال سكيت'); await next(); check('step 2 blocks until the link is confirmed', (await step()) === 2);
