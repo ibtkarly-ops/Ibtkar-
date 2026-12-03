@@ -42,8 +42,17 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     check('usage shown near the cap', (await h.page.locator('#storageUse').innerText()) === '19.8');
     await h.page.locator('.irow').first().locator('[data-up=item]').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: png });
     await h.page.waitForTimeout(700);
-    check('friendly quota message shown, not the raw error code', await h.page.locator('text=اكتملت مساحة الصور المتاحة لهذا الموقع').count() === 1 && await h.page.locator('text=site_storage_quota_exceeded').count() === 0);
+    check('friendly quota message shown, not the raw error code', await h.page.locator('text=اكتملت مساحة التخزين في باقتك').count() === 1 && await h.page.locator('text=site_storage_quota_exceeded').count() === 0);
     check('no page errors', h.errors.length === 0 || (console.log(h.errors), false));
+    await h.close();
+  }
+  // ---- plans v2: the readout is the whole account's storage against the plan (my_plan) ----
+  {
+    const h = await launch({ role: 'customer', tables: { websites: [w] }, rpc: { my_plan: { plan_id: 'p', code: 'pro', sites: 2, storage_mb: 10240, edits: 3, ai: true, used_sites: 1, used_bytes: 3 * 1048576, used_edits: 0 } } });
+    await h.open('#/app/site/s1/items'); await h.page.waitForSelector('form[data-form="items"]', { timeout: 8000 });
+    const line = await h.page.locator('#storageUse').locator('xpath=..').innerText();
+    check('plan storage: used MB of the plan GB', (await h.page.locator('#storageUse').innerText()) === '3.0' && line.includes('10 جيجا'));
+    check('plan storage: site-only byte count not asked for', !h.calls.some((c) => c.url.includes('/rpc/site_asset_bytes')));
     await h.close();
   }
   console.log(fails ? `\n${fails} FAILED` : '\nall passed');

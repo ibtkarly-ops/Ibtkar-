@@ -1,5 +1,25 @@
 # Subscriptions and codes
 
+## Plans v2 (2026-12-03) — migration `20261203040000_plans_v2.sql`, waiting for the owner's approval to apply
+
+| Plan | Price / month | Sites | Storage | AI | AI edits / month |
+|---|---|---|---|---|---|
+| Free | 0 | 1 | 1 GB | none: ready templates only (the server refuses AI calls) | 0 |
+| Pro | 150 LYD | 2 | 10 GB | yes (300 AI requests / month) | 3 |
+| Max | 500 LYD | 5 | 50 GB | yes (1500 AI requests / month) | 20 |
+| Custom | 100 LYD per site + 50 LYD per GB + 30 LYD per edit | chosen | chosen | yes (200 AI requests / month per site) | chosen |
+
+- An edit beyond the plan's monthly edits costs the custom plan's per-edit price (30 LYD) and goes through the payment approval
+  (switch `edit.require_payment` on the Payments page).
+- Publishing is covered by the plan's number of sites (`site_publish_block` → `plan_limit`); a contract can still be required
+  (switch `publish.require_contract` on the Contracts page).
+- Changing plan: `sub_switch_quote` gives the price difference for the months left; `sub_switch` creates a switch order. The plan
+  changes only when an admin confirms the order (`sub_order_confirm`). Downgrades cost nothing and still wait for approval.
+- `my_plan()` returns the plan, its limits and the usage (sites, bytes, edits this month) for the billing page and the limits in the app.
+- Removed from the admin: the servers page, the pricing rules page and the manual edit-pricing tools (the plans replace them).
+- Until the migration is applied, the app keeps the old behaviour (it reads `my_plan` and falls back when it is missing).
+
+
 The owner sets, for every plan, which **durations** are sold and at what **price**, and creates **codes**:
 a free month (or N free months), a percentage off, or an amount off. Customers see it all on **الاشتراك والفواتير** (`#/app/billing`);
 the owner manages it on **الاشتراكات** (`#/admin/subs`, sidebar).

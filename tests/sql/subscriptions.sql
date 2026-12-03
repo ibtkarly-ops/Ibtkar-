@@ -1,4 +1,4 @@
--- Live test of subscriptions + promo codes — migration 20261203020000. Rolls back everything (ends in RAISE EXCEPTION).
+-- Live test of subscriptions + promo codes — migrations 20261203020000 + 20261203040000 (one plan at a time). Rolls back everything (ends in RAISE EXCEPTION).
 -- Run with a privileged session (SQL editor / MCP execute_sql). Expect every line to end in "true".
 do $t$
 declare ua uuid := gen_random_uuid(); ub uuid := gen_random_uuid(); ad uuid := gen_random_uuid();
@@ -8,7 +8,7 @@ begin
   update public.profiles set role = 'super_admin' where id = ad;
   insert into public.plans (code, name_ar, name_en, price, websites_limit, storage_mb, ai_requests_limit, active, sort) values ('t_pro_'||ua, 'اختبار', 'Test', 100, 5, 100, 100, true, 99) returning id into pl;
   insert into public.plans (code, name_ar, name_en, price, websites_limit, storage_mb, ai_requests_limit, active, sort) values ('t_biz_'||ua, 'اختبار2', 'Test2', 300, 9, 100, 100, true, 98) returning id into pl2;
-  insert into public.plan_terms (plan_id, months, price) values (pl, 1, 100), (pl, 6, 500), (pl2, 1, 300);
+  insert into public.plan_terms (plan_id, months, price) values (pl, 1, 100), (pl, 6, 500), (pl2, 1, 300) on conflict (plan_id, months) do update set price = excluded.price;   -- the 1-month term already follows the plan price
   insert into public.promo_codes (code, kind, value, plan_id) values ('FREE1', 'free_months', 1, pl), ('FREE2', 'free_months', 2, pl), ('FREE3', 'free_months', 3, pl), ('HALF', 'percent', 50, null), ('MINUS30', 'amount', 30, null),
          ('ALL100', 'percent', 100, null), ('BIGOFF', 'amount', 9999, null), ('ONLYBIZ', 'percent', 10, pl2);
   insert into public.promo_codes (code, kind, value, plan_id, max_uses) values ('ONCE', 'percent', 10, null, 1);
@@ -16,8 +16,8 @@ begin
   insert into public.promo_codes (code, kind, value, plan_id, active) values ('OFF', 'percent', 10, null, false);
 
   -- grants
-  out := out || 'G1 anon cannot run any subscription RPC: ' || (not has_function_privilege('anon','public.sub_quote(uuid,int,text)','execute') and not has_function_privilege('anon','public.sub_redeem(text)','execute') and not has_function_privilege('anon','public.sub_checkout(uuid,int,text)','execute')) || E'\n';
-  out := out || 'G2 internals not callable by API roles: ' || (not has_function_privilege('authenticated','public._sub_grant(uuid,uuid,int)','execute') and not has_function_privilege('authenticated','public._promo_check(text,uuid,uuid)','execute') and not has_function_privilege('authenticated','public.sub_expire()','execute')) || E'\n';
+  out := out || 'G1 anon cannot run any subscription RPC: ' || (not has_function_privilege('anon','public.sub_quote(uuid,int,text,int,int,int)','execute') and not has_function_privilege('anon','public.sub_redeem(text)','execute') and not has_function_privilege('anon','public.sub_checkout(uuid,int,text,int,int,int)','execute')) || E'\n';
+  out := out || 'G2 internals not callable by API roles: ' || (not has_function_privilege('authenticated','public._sub_grant(uuid,uuid,int,int,int,int,numeric)','execute') and not has_function_privilege('authenticated','public._promo_check(text,uuid,uuid)','execute') and not has_function_privilege('authenticated','public.sub_expire()','execute')) || E'\n';
   out := out || 'G3 authenticated can run the customer RPCs: ' || (has_function_privilege('authenticated','public.sub_redeem(text)','execute') and has_function_privilege('authenticated','public.sub_order_confirm(uuid)','execute')) || E'\n';
 
   -- customer A
@@ -56,18 +56,19 @@ begin
   out := out || 'R8 unused free code refused by checkout (use redeem): ' || (public.sub_checkout(pl, 1, 'FREE2')->>'error' = 'code_use_redeem') || E'\n';
 
   -- paid order
-  r := public.sub_checkout(pl2, 1, 'HALF');
+  out := out || 'C0 another plan while one is active = a switch, not a checkout: ' || (public.sub_checkout(pl2, 1, 'HALF')->>'error' = 'use_switch') || E'\n';
+  r := public.sub_checkout(pl, 1, 'HALF');
   oid := (r->>'order_id')::uuid;
-  out := out || 'C1 order created pending at 150: ' || ((r->>'ok')::boolean and r->>'status' = 'pending' and (r->>'total')::numeric = 150) || E'\n';
-  out := out || 'C2 pending invoice created: ' || exists (select 1 from public.invoices i join public.subscription_orders o on o.invoice_id = i.id where o.id = oid and i.status = 'pending' and i.amount = 150) || E'\n';
+  out := out || 'C1 renewal order created pending at 50: ' || ((r->>'ok')::boolean and r->>'status' = 'pending' and (r->>'total')::numeric = 50) || E'\n';
+  out := out || 'C2 pending invoice created in LYD: ' || exists (select 1 from public.invoices i join public.subscription_orders o on o.invoice_id = i.id where o.id = oid and i.status = 'pending' and i.amount = 50 and i.currency = 'LYD') || E'\n';
   out := out || 'C3 code counted: ' || ((select uses from public.promo_codes where code = 'HALF') = 1) || E'\n';
   out := out || 'C4 admin notified: ' || exists (select 1 from public.notifications where user_id = ad and type = 'sub_order_new') || E'\n';
-  out := out || 'C5 no subscription before payment: ' || (not exists (select 1 from public.subscriptions where user_id = ua and plan_id = pl2)) || E'\n';
-  r := public.sub_checkout(pl2, 1, 'MINUS30');
+  out := out || 'C5 nothing extended before payment: ' || ((select ends_at from public.subscriptions where id = sid) = e2) || E'\n';
+  r := public.sub_checkout(pl, 1, 'MINUS30');
   oid2 := (r->>'order_id')::uuid;
   out := out || 'C6 new order replaces old one (one pending): ' || ((select count(*) from public.subscription_orders where user_id = ua and status = 'pending') = 1 and (select status from public.subscription_orders where id = oid) = 'cancelled') || E'\n';
   out := out || 'C7 old order code given back, old invoice failed: ' || ((select uses from public.promo_codes where code = 'HALF') = 0 and not exists (select 1 from public.promo_redemptions where code = 'HALF' and user_id = ua) and (select status from public.invoices where id = (select invoice_id from public.subscription_orders where id = oid)) = 'failed') || E'\n';
-  r := public.sub_checkout(pl2, 1, 'MINUS30');
+  r := public.sub_checkout(pl, 1, 'MINUS30');
   out := out || 'C8 re-ordering with the SAME code works: ' || ((r->>'ok')::boolean and (select uses from public.promo_codes where code = 'MINUS30') = 1) || E'\n';
   oid2 := (r->>'order_id')::uuid;
   begin perform public.sub_order_confirm(oid2); ok := false; exception when others then ok := sqlerrm = 'forbidden'; end;
@@ -97,7 +98,7 @@ begin
 
   -- single-use code
   perform set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated')::text, true);
-  perform public.sub_checkout(pl2, 1, 'ONCE');
+  perform public.sub_checkout(pl, 1, 'ONCE');
   perform set_config('request.jwt.claims', json_build_object('sub', ub, 'role', 'authenticated')::text, true);
   out := out || 'U1 max_uses=1 code is spent after first use: ' || (public.sub_quote(pl2, 1, 'ONCE')->>'error' = 'code_exhausted') || E'\n';
 
@@ -106,7 +107,7 @@ begin
   select id into oid2 from public.subscription_orders where user_id = ua and status = 'pending';
   perform set_config('request.jwt.claims', json_build_object('sub', ad, 'role', 'authenticated')::text, true);
   r := public.sub_order_confirm(oid2);
-  out := out || 'A1 admin confirm activates the plan: ' || ((r->>'ok')::boolean and exists (select 1 from public.subscriptions where user_id = ua and plan_id = pl2 and status = 'active' and ends_at > now() + interval '27 days')) || E'\n';
+  out := out || 'A1 admin confirm extends the plan by a month: ' || ((r->>'ok')::boolean and (select ends_at from public.subscriptions where id = sid) > e2 + interval '27 days' and (select count(*) from public.subscriptions where user_id = ua and status = 'active') = 1) || E'\n';
   out := out || 'A2 order paid + invoice paid + linked: ' || ((select status from public.subscription_orders where id = oid2) = 'paid' and (select i.status from public.invoices i join public.subscription_orders o on o.invoice_id = i.id where o.id = oid2) = 'paid') || E'\n';
   out := out || 'A3 customer notified: ' || exists (select 1 from public.notifications where user_id = ua and type = 'sub_activated') || E'\n';
   out := out || 'A4 confirming twice is refused: ' || (public.sub_order_confirm(oid2)->>'error' = 'not_pending') || E'\n';
@@ -116,8 +117,8 @@ begin
 
   -- 100% off = instant free
   perform set_config('request.jwt.claims', json_build_object('sub', ub, 'role', 'authenticated')::text, true);
-  r := public.sub_checkout(pl2, 1, 'ALL100');
-  out := out || 'F1 100% code activates at once, no invoice: ' || ((r->>'status') = 'paid' and exists (select 1 from public.subscriptions where user_id = ub and plan_id = pl2) and (select invoice_id from public.subscription_orders where id = (r->>'order_id')::uuid) is null) || E'\n';
+  r := public.sub_checkout(pl, 1, 'ALL100');
+  out := out || 'F1 100% code renews at once, no invoice: ' || ((r->>'status') = 'paid' and exists (select 1 from public.subscriptions where user_id = ub and plan_id = pl and ends_at > now() + interval '85 days') and (select invoice_id from public.subscription_orders where id = (r->>'order_id')::uuid) is null) || E'\n';
 
   -- cancel gives code back
   perform set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated')::text, true);

@@ -8,7 +8,7 @@ const html = '<html><body>' + 'x'.repeat(40) + '</body></html>';
   // ---- 1) vSite: draft site, contract not cleared -> Publish disabled + explained, note shown ----
   {
     const w = { id: 's1', owner_id: UID, name: 'ملكي', site_type: 'company', status: 'draft', created_at: new Date().toISOString(), config: { html } };
-    const h = await launch({ role: 'customer', tables: { websites: [w], platform_settings: [{ key: 'public.sites_base_url', value: 'https://x.pages.dev' }] }, rpc: { site_is_contract_cleared: false } });
+    const h = await launch({ role: 'customer', tables: { websites: [w], platform_settings: [{ key: 'public.sites_base_url', value: 'https://x.pages.dev' }] }, rpc: { site_publish_block: 'contract_pending' } });
     await h.open('#/app/site/s1/overview'); await h.page.waitForSelector('[data-act="publish"]');
     const btn = h.page.locator('[data-act="publish"]');
     check('publish button disabled while contract is not cleared', await btn.isDisabled());
@@ -19,7 +19,7 @@ const html = '<html><body>' + 'x'.repeat(40) + '</body></html>';
   // ---- 2) vSite: draft site, contract cleared -> Publish enabled, no note ----
   {
     const w = { id: 's1', owner_id: UID, name: 'ملكي', site_type: 'company', status: 'draft', created_at: new Date().toISOString(), config: { html } };
-    const h = await launch({ role: 'customer', tables: { websites: [w], platform_settings: [{ key: 'public.sites_base_url', value: 'https://x.pages.dev' }] }, rpc: { site_is_contract_cleared: true } });
+    const h = await launch({ role: 'customer', tables: { websites: [w], platform_settings: [{ key: 'public.sites_base_url', value: 'https://x.pages.dev' }] }, rpc: { site_publish_block: null } });
     await h.open('#/app/site/s1/overview'); await h.page.waitForSelector('[data-act="publish"]');
     check('publish button enabled once the contract is signed', !(await h.page.locator('[data-act="publish"]').isDisabled()));
     check('no pending-contract note', await h.page.locator('text=لن يُنشر قبل أن تراجع العقد وتوقّعه').count() === 0);
@@ -28,7 +28,7 @@ const html = '<html><body>' + 'x'.repeat(40) + '</body></html>';
   // ---- 3) vSite: already published -> never gated, regardless of contract status ----
   {
     const w = { id: 's1', owner_id: UID, name: 'ملكي', site_type: 'company', status: 'published', url: 'https://x.pages.dev/royal', created_at: new Date().toISOString(), config: { html } };
-    const h = await launch({ role: 'customer', tables: { websites: [w], platform_settings: [{ key: 'public.sites_base_url', value: 'https://x.pages.dev' }] }, rpc: { site_is_contract_cleared: false } });
+    const h = await launch({ role: 'customer', tables: { websites: [w], platform_settings: [{ key: 'public.sites_base_url', value: 'https://x.pages.dev' }] }, rpc: { site_publish_block: 'contract_pending' } });
     await h.open('#/app/site/s1/overview'); await h.page.waitForSelector('[data-act="publish"]');
     check('already-published site: publish stays enabled even if the RPC says not cleared', !(await h.page.locator('[data-act="publish"]').isDisabled()));
     check('already-published site: no pending-contract note', await h.page.locator('text=لن يُنشر قبل أن تراجع العقد وتوقّعه').count() === 0);
@@ -37,7 +37,7 @@ const html = '<html><body>' + 'x'.repeat(40) + '</body></html>';
   // ---- 4) a direct publish click surfaces the friendly message when the server rejects with contract_pending ----
   {
     const w = { id: 's1', owner_id: UID, name: 'ملكي', site_type: 'company', status: 'draft', created_at: new Date().toISOString(), config: { html } };
-    const h = await launch({ role: 'customer', tables: { websites: [w], platform_settings: [{ key: 'public.sites_base_url', value: 'https://x.pages.dev' }] }, rpc: { site_is_contract_cleared: true, request_publish: { __status: 400, __body: { message: 'contract_pending' } } } });
+    const h = await launch({ role: 'customer', tables: { websites: [w], platform_settings: [{ key: 'public.sites_base_url', value: 'https://x.pages.dev' }] }, rpc: { site_publish_block: null, request_publish: { __status: 400, __body: { message: 'contract_pending' } } } });
     await h.open('#/app/site/s1/overview'); await h.page.waitForSelector('[data-act="publish"]');
     await h.page.click('[data-act="publish"]'); await h.page.waitForTimeout(400);
     check('generic publish click explains the contract is pending (not a raw error code)', await h.page.locator('text=لا يمكن نشر الموقع حالياً. يجب على العميل مراجعة العقد وتوقيعه أولاً.').count() > 0);

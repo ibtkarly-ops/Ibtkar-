@@ -24,7 +24,7 @@ Deno.test("a healthy site has no findings; a draft with no block is 'not publish
 Deno.test("every finding maps to a fixed, safe button", () => {
   eq(actionFor({ site: "a", name: "", code: "deploy_failed" }), { type: "republish", site: "a" }, "republish");
   eq(actionFor({ site: "a", name: "", code: "contract_pending" }), { type: "open_contract", site: "a" }, "contract");
-  eq(actionFor({ site: "a", name: "", code: "payment_pending" }), { type: "human", site: "a" }, "payment needs a person");
+  eq(actionFor({ site: "a", name: "", code: "plan_limit" }), { type: "open_billing" }, "beyond the plan: open the plans page");
   eq(actionFor({ site: "", name: "", code: "quota_used" }), null, "nothing to click");
 });
 
@@ -35,6 +35,7 @@ Deno.test("the model can only pick known buttons for the customer's own sites (m
   ], ["a", "b"]);
   eq(a, [{ type: "republish", site: "a" }, { type: "human" }, { type: "open_items", site: "b" }], "cleaned");
   eq(cleanActions("run rm -rf", ["a"]), [], "junk");
+  eq(cleanActions([{ type: "open_billing" }], ["a"]), [{ type: "open_billing" }], "the plans page needs no site");
 });
 
 Deno.test("no AI: the diagnosis itself is a full answer (Arabic and English) with its buttons", () => {
