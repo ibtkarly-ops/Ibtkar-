@@ -96,6 +96,17 @@ async function launch(opts = {}) {
     } catch (e) { /* ignore */ }
   }, [REF, session, signedIn, dark, lang, native]);
 
+  // Have I Been Pwned range API (the password breach check): always answered here, never from the real network.
+  // opts.hibp = (prefix) => 'SUFFIX:COUNT\r\n…' (default: nothing found); opts.hibpDown = true makes the service unreachable.
+  await context.route('https://api.pwnedpasswords.com/**', async (route) => {
+    const req = route.request(), u = new URL(req.url());
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Add-Padding', 'access-control-allow-methods': 'GET' };
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: cors, body: '' });
+    calls.push({ method: req.method(), url: u.href, headers: req.headers(), body: null, hibp: true });
+    if (opts.hibpDown) return route.abort('failed');
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/plain' }, body: opts.hibp ? await opts.hibp(u.pathname.split('/').pop()) : '' });
+  });
+
   await context.route('**/*supabase.co/**', async (route) => {
     const req = route.request();
     const url = new URL(req.url());

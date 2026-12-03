@@ -17,6 +17,12 @@ let fails = 0; const check = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + '  
   await page.click('.pweye'); check('show-password toggle works', (await page.locator('form[data-form="login"] input[name=pass]').getAttribute('type')) === 'text');
   await page.click('a.btn.s[href="#/signup"]'); await page.waitForSelector('form[data-form="signup"]');
   check('signup page has "sign in" below', (await page.locator('a.btn.s[href="#/login"]').count()) === 1);
+  await page.evaluate(() => fail({ code: 'invalid_credentials', message: 'Invalid login credentials', status: 400 })); await page.waitForTimeout(150);
+  check('a wrong password is explained in the user language (not the raw English API message)', /غير صحيحة/.test(await page.locator('#toast').innerText()) && !/Invalid login/.test(await page.locator('#toast').innerText()));
+  await page.evaluate(() => fail({ status: 429, message: 'Request rate limit reached' })); await page.waitForTimeout(150);
+  check('rate limiting is explained (HTTP 429)', /محاولات كثيرة/.test(await page.locator('#toast').innerText()));
+  await page.evaluate(() => fail(new Error('something_else'))); await page.waitForTimeout(150);
+  check('other errors keep their old behaviour (message shown as is)', /something_else/.test(await page.locator('#toast').innerText()));
   await h.open('#/forgot'); await page.waitForSelector('form[data-form="forgot"]');
   await page.fill('input[name=email]', 'a@b.ly'); await page.click('form[data-form="forgot"] button'); await page.waitForTimeout(500);
   check('forgot: recovery email requested', h.calls.some((c) => /auth\/v1\/recover/.test(c.url)));

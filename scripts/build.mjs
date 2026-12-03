@@ -37,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'public');
 const FONTS = path.join(ROOT, 'scripts', 'fonts');
 const OUT = path.resolve(ROOT, process.argv[2] || 'dist');
-const SEEDS = { admin: ['vAdmin', 'secAct', 'secChg', 'secWire'], dash: ['vApp', 'vCContract'], gen: ['genSite'], ux: ['uxInit', 'uxAfter', 'ibkDlg', 'ibkAsk', 'ibkPrompt', 'ibkPalette'] };
+const SEEDS = { admin: ['vAdmin', 'secAct', 'secChg', 'secWire'], dash: ['vApp', 'vCContract'], gen: ['genSite'], ux: ['uxInit', 'uxAfter', 'ibkDlg', 'ibkAsk', 'ibkPrompt', 'ibkPalette', 'pwGate', 'pwMeter'] };
 const LAZY_VENDOR = ['fflate', 'qrcode'];          // loadJs('vendor/x.js') داخل التطبيق
 
 const fail = (msg) => { console.error('\nBUILD FAILED: ' + msg + '\n'); process.exit(1); };
@@ -369,8 +369,9 @@ write('_headers', `/assets/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
-  Content-Security-Policy: frame-ancestors 'self'
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=(), interest-cohort=()
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=(), interest-cohort=(), browsing-topics=()
 `);
 
 /* ---------------------------------------------------------------- edge worker
@@ -386,6 +387,14 @@ const EDGE = fs.readFileSync(path.join(ROOT, 'worker', 'edge.js'), 'utf8');
   const toks = (s) => s && s.trim().split(/\s+/).sort().join(' ');
   const sandbox = /<iframe id="sf" title="site" sandbox="([^"]+)"/.exec(JS), edgeSb = /const SANDBOX = 'sandbox ([^']+)'/.exec(EDGE);
   if (!sandbox || !edgeSb || toks(sandbox[1]) !== toks(edgeSb[1])) fail('worker/edge.js SANDBOX differs from the site iframe sandbox in showSite');
+  // the static-file headers (_headers) and the worker's APP_SEC must carry the same security headers (the worker only fills in what _headers did not set)
+  const hdr = (name) => { const m = new RegExp('^  ' + name + ': (.+)$', 'mi').exec(fs.readFileSync(path.join(OUT, '_headers'), 'utf8')); return m && m[1].trim(); };
+  const appSec = /const APP_SEC = \{([\s\S]*?)\n\};/.exec(EDGE);
+  if (!appSec) fail('APP_SEC not found in worker/edge.js');
+  for (const [k, label] of [['x-frame-options', 'X-Frame-Options'], ['content-security-policy', 'Content-Security-Policy'], ['cross-origin-opener-policy', 'Cross-Origin-Opener-Policy'], ['permissions-policy', 'Permissions-Policy']]) {
+    const m = new RegExp("'" + k + "': ([\"'])([\\s\\S]*?)\\1,").exec(appSec[1]);
+    if (!m || m[2] !== hdr(label)) fail(`${label} differs between worker/edge.js APP_SEC and the _headers file`);
+  }
 }
 write('_worker.js', EDGE);
 // Pages: only page requests run the worker; files go straight to the asset server (free, and _headers apply)

@@ -112,7 +112,7 @@ globalThis.caches = { default: {
     const before = rpcCalls();
     r = await go('https://ibtkar-app.pages.dev' + p);
     body = await r.text();
-    if (p === '/') check('/ → the app (index.html) with anti-framing + permissions headers', r.headers.get('x-from') === 'assets' && body.includes('id="v"') && r.headers.get('x-frame-options') === 'SAMEORIGIN' && r.headers.get('content-security-policy') === "frame-ancestors 'self'" && /camera=\(\)/.test(r.headers.get('permissions-policy') || '') && /max-age=31536000/.test(r.headers.get('strict-transport-security') || ''));
+    if (p === '/') check('/ → the app (index.html) with anti-framing + permissions headers', r.headers.get('x-from') === 'assets' && body.includes('id="v"') && r.headers.get('x-frame-options') === 'SAMEORIGIN' && r.headers.get('content-security-policy') === "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" && r.headers.get('cross-origin-opener-policy') === 'same-origin-allow-popups' && /camera=\(\)/.test(r.headers.get('permissions-policy') || '') && /max-age=31536000/.test(r.headers.get('strict-transport-security') || ''));
     else check(`${p} (reserved) → the app, no database lookup`, r.headers.get('x-from') === 'assets' && rpcCalls() === before);
   }
   r = await go('https://ibtkar-app.pages.dev/favicon.svg');

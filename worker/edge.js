@@ -172,8 +172,10 @@ function notFound(request, home) {
 /* صفحات المنصة: رؤوس أمان إضافية على HTML فقط (الملفات الثابتة لها _headers) */
 const APP_SEC = {
   'x-frame-options': 'SAMEORIGIN',
-  'content-security-policy': "frame-ancestors 'self'",
-  'permissions-policy': 'camera=(), microphone=(), geolocation=(), usb=(), payment=(), interest-cohort=()',
+  // zero-risk directives only: a script-src policy cannot be enforced because the live previews (srcdoc iframes) inherit this policy
+  'content-security-policy': "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+  'cross-origin-opener-policy': 'same-origin-allow-popups',     // a page that opens us (e.g. a customer's site) loses window.opener; popups we open keep working
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), usb=(), payment=(), interest-cohort=(), browsing-topics=()',
 };
 async function app(request, env) {
   const res = await env.ASSETS.fetch(request);
