@@ -480,7 +480,7 @@ body.dark::before{opacity:.9}body.dark::after{background-image:radial-gradient(r
 .banner::after{display:block!important;content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(25,211,197,.5),transparent 65%);top:-170px;inset-inline-end:-60px;animation:bnf 11s ease-in-out infinite alternate;pointer-events:none}
 .banner::before{content:"";position:absolute;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(122,75,255,.45),transparent 65%);bottom:-200px;inset-inline-start:20%;animation:bnf 14s ease-in-out infinite alternate-reverse;pointer-events:none}.banner>*{position:relative;z-index:1}
 @keyframes bnf{to{transform:translate(-40px,30px) scale(1.15)}}
-.ct .card{animation:cin .55s cubic-bezier(.2,.8,.2,1) both}.ct .card:nth-child(2){animation-delay:.05s}.ct .card:nth-child(3){animation-delay:.1s}.ct .card:nth-child(4){animation-delay:.15s}.ct .card:nth-child(n+5){animation-delay:.2s}@keyframes cin{from{opacity:0;transform:translateY(14px)}}
+@keyframes cin{from{opacity:0;transform:translateY(14px)}}
 .statc .ico{background:linear-gradient(135deg,#3347ff,#19d3c5);color:#fff;border-radius:16px}.card.h{transition:transform .25s,box-shadow .25s,border-color .25s}.card.h:hover{transform:translateY(-4px);box-shadow:0 26px 50px -30px rgba(51,71,255,.45)}
 .dr-i.on{background:linear-gradient(120deg,#3347ff,#5a4bff);box-shadow:0 12px 26px -14px rgba(51,71,255,.8)}
 .sgrid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.scard{padding:12px 12px 18px}.scard h3,.scard p{padding:0 6px}.sthumb{border-radius:16px;overflow:hidden;margin-bottom:14px;border:1px solid var(--bd)}.sthumb .fr iframe{height:860px;transition:none}.scard:hover .sthumb .fr iframe{transform:scale(var(--s,.3))}.noth{aspect-ratio:1280/860;display:grid;place-items:center;background:var(--bg2);color:var(--tx2)}.noth svg{width:34px;height:34px}
@@ -531,7 +531,7 @@ body::before{background:radial-gradient(32vmax 32vmax at 18% 12%,rgba(109,92,255
 /* ===================== v7: performance layer =====================
    Everything that animates is transform/opacity only. No backdrop-filter, no filter:blur, no background-position/width animations.
    html[data-perf=lite] (set from the device, then confirmed by a frame-time probe) turns the decorative loops off. */
-.dr,.btm-nav,.sres,.ctbar,#toast div,.bo-c{background:var(--surf)}
+.dr,.btm-nav,.sres,.ctbar,#toast div,.bo-c,.lp-mock{background:var(--surf)}
 nav{background:color-mix(in srgb,var(--surf) 94%,transparent)}
 .lp-sec~.lp-sec,#foot{content-visibility:auto;contain-intrinsic-size:auto 640px}
 .scard{content-visibility:auto;contain-intrinsic-size:auto 330px}
@@ -539,12 +539,93 @@ nav{background:color-mix(in srgb,var(--surf) 94%,transparent)}
 html[data-perf=lite] :is(.lp-bg i,.lp-float,.lp-mock.live,.lp-mock.live *,.banner::before,.banner::after,.lp-grid .lp-card:first-child::before,.demo .fr iframe,.fr::after,.sk::after,.rot b){animation:none!important}
 html[data-perf=lite] .lp-bg i{display:none}html[data-perf=lite] .rot b:first-child{opacity:1;transform:none}
 html[data-perf=lite] .prv{transition:opacity .25s;transform:none}
+/* ===================== v8: motion + interface system =====================
+   One set of easings and durations. Only transform/opacity move; colour/shadow changes are on small elements.
+   [style*="--i:"] marks the first 12 children of a list (set in stagger()) so only those enter, one after another. */
+:root{--e1:cubic-bezier(.22,1,.36,1);--e2:cubic-bezier(.34,1.56,.64,1);--e3:cubic-bezier(.4,0,.2,1);--t1:.14s;--t2:.24s;--t3:.42s;--dx:20px;--sh2:0 2px 4px rgba(15,23,60,.05),0 14px 30px -14px rgba(15,23,60,.22);--sh3:0 4px 8px rgba(15,23,60,.06),0 28px 52px -20px rgba(76,61,196,.42)}
+[dir=ltr]{--dx:-20px}body.dark{--sh2:0 2px 4px rgba(0,0,0,.3),0 14px 30px -14px rgba(0,0,0,.6);--sh3:0 4px 8px rgba(0,0,0,.35),0 28px 52px -20px rgba(109,92,255,.45)}
+html{-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tx2) 38%,transparent) transparent}
+::selection{background:color-mix(in srgb,var(--ac) 26%,transparent)}
+h1,h2,h3{text-wrap:balance}p,.sub,.lead{text-wrap:pretty}
+a,button,.btn,.ib,.bn-i,.pk,summary,label{touch-action:manipulation}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--ac)}
+@keyframes fadeIn{from{opacity:0}}@keyframes popin{from{opacity:0;transform:translateY(14px) scale(.94)}}@keyframes float{50%{transform:translateY(-6px)}}
+#v:not([data-pre]){animation:vin .3s var(--e3) backwards}@keyframes vin{from{opacity:0}}
+[style*="--i:"]{animation:cin var(--t3) var(--e1) backwards;animation-delay:calc(var(--i)*42ms)}
+.tw tbody tr[style*="--i:"]{animation-duration:var(--t2);animation-delay:calc(var(--i)*22ms)}
+.btn{position:relative;overflow:hidden;min-height:40px;transition:transform var(--t1) var(--e1),box-shadow var(--t2) var(--e1),background-color var(--t2),border-color var(--t2),filter var(--t2),opacity var(--t2)}
+.btn.sm{min-height:32px}.btn.lg{min-height:50px}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97);transition-duration:.06s}
+.btn.p{box-shadow:0 8px 22px -10px color-mix(in srgb,var(--ac) 85%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn.p:hover{filter:brightness(1.07) saturate(1.08);box-shadow:0 14px 30px -12px color-mix(in srgb,var(--ac) 90%,transparent),inset 0 1px 0 rgba(255,255,255,.32)}
+.btn.p::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(-130%);transition:transform .7s var(--e1);pointer-events:none}.btn.p:hover::after{transform:translateX(130%)}
+.btn.s:hover{border-color:color-mix(in srgb,var(--ac) 40%,var(--bd));background:color-mix(in srgb,var(--ac) 6%,var(--card))}
+.btn.d:hover{background:color-mix(in srgb,var(--er) 8%,var(--card));border-color:color-mix(in srgb,var(--er) 50%,var(--bd))}
+.btn[disabled]{opacity:.6;cursor:not-allowed;transform:none;filter:none}
+.btn.ld[disabled]::before{content:"";width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;flex:none}
+.rg button,.rg a,.pk,.dr-i,.bn-i{position:relative;overflow:hidden}
+.rp{position:absolute;border-radius:50%;background:currentColor;opacity:.2;transform:scale(0);animation:rp .65s var(--e1) forwards;pointer-events:none}@keyframes rp{to{transform:scale(1);opacity:0}}
+.ib{transition:transform var(--t1) var(--e1),background-color var(--t2),border-color var(--t2)}
+.ib:hover{background:color-mix(in srgb,var(--ac) 8%,var(--card));border-color:color-mix(in srgb,var(--ac) 35%,var(--bd))}.ib:active{transform:scale(.92)}
+.ib svg,.dr-i svg,.bn-i svg,.logo svg{transition:transform var(--t2) var(--e2)}.ib:hover svg{transform:rotate(-8deg) scale(1.1)}.logo:hover svg{transform:rotate(-8deg) scale(1.1)}
+.ib em{animation:bdg 2.4s var(--e3) infinite}@keyframes bdg{50%{transform:scale(1.2)}}
+.chip{transition:transform var(--t2) var(--e2),background-color var(--t2)}.chip:hover{transform:translateY(-1px)}
+.chip.ok::before,.chip.wa::before,.chip.er::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-inline-end:6px;vertical-align:1px}
+nav .links a{position:relative;transition:color var(--t2),background-color var(--t2)}
+nav .links a::after{content:"";position:absolute;inset-inline:16px;bottom:3px;height:2px;border-radius:2px;background:var(--g);transform:scaleX(0);transition:transform var(--t3) var(--e1)}nav .links a:hover::after,nav .links a.on::after{transform:scaleX(1)}
+.tabs{position:relative}.tabs a{transition:color var(--t2)}.tabs>.ti{position:absolute;bottom:-1px;left:0;width:100px;height:2px;border-radius:2px;background:var(--ac);transform-origin:0 0;transition:transform .5s var(--e1)}.tabs.ti-on a.on{border-color:transparent}
+.rg button,.rg a{transition:background-color var(--t2),color var(--t2),box-shadow var(--t2)}
+input,select,textarea{transition:border-color var(--t2),box-shadow var(--t2) var(--e1),background-color var(--t2)}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--ac) 30%,var(--bd))}
+input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 16%,transparent)}
+input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:var(--er);box-shadow:0 0 0 4px color-mix(in srgb,var(--er) 12%,transparent)}
+.shk{animation:shk .42s var(--e3)}@keyframes shk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(max-width:700px){input,select,textarea{font-size:16px}.btn{min-height:44px}.btn.sm{min-height:38px}}
+tbody tr{transition:background-color var(--t1)}tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--ac)}[dir=rtl] tbody tr:hover td:first-child{box-shadow:inset -3px 0 0 var(--ac)}
+.bar i,.approg .bar i{transform-origin:left;animation:grow .9s var(--e1) backwards}[dir=rtl] .bar i,[dir=rtl] .approg .bar i{transform-origin:right}@keyframes grow{from{transform:scaleX(0)}}
+.empty::before{content:"✦";display:grid;place-items:center;width:64px;height:64px;margin:0 auto 14px;border-radius:22px;font-size:26px;color:var(--ac);background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 16%,transparent),color-mix(in srgb,var(--ac3,var(--ac)) 16%,transparent));animation:float 4.5s ease-in-out infinite}
+.faq details{interpolate-size:allow-keywords}.faq details::details-content{block-size:0;overflow:clip;transition:block-size .35s var(--e1),content-visibility .35s allow-discrete}.faq details[open]::details-content{block-size:auto}
+.dr{transition:transform .38s var(--e1),visibility 0s linear .38s}body.dr-open .dr{transition:transform .38s var(--e1),visibility 0s;box-shadow:0 0 70px rgba(8,12,40,.4)}.dr-bg{transition:opacity .32s var(--e3)}
+.dr-i{transition:background-color var(--t2),color var(--t2)}.dr-i:hover svg{transform:scale(1.15) rotate(-6deg)}
+.dr-i.on::before{content:"";position:absolute;inset-inline-start:0;top:24%;bottom:24%;width:3px;border-radius:3px;background:rgba(255,255,255,.95);animation:ind var(--t3) var(--e2) backwards}@keyframes ind{from{transform:scaleY(0)}}
+@media(max-width:1023px){body.dr-open .dr-h,body.dr-open .dr-t,body.dr-open .dr-l>*,body.dr-open .dr-f>*{animation:dri .45s var(--e1) backwards;animation-delay:calc(70ms + var(--i,0)*28ms)}}
+@keyframes dri{from{opacity:0;transform:translateX(var(--dx))}}
+.btm-nav .bn-i{isolation:isolate;transition:color var(--t2),transform var(--t1) var(--e1)}.btm-nav .bn-i:active{transform:scale(.9)}
+.btm-nav .bn-i.on svg{animation:tpop .5s var(--e2)}.btm-nav .bn-i.on::before{content:"";position:absolute;z-index:-1;top:2px;left:50%;margin-left:-28px;width:56px;height:30px;border-radius:99px;background:color-mix(in srgb,var(--ac) 15%,transparent);animation:pill .45s var(--e2) backwards}
+@keyframes tpop{0%{transform:scale(.7) translateY(3px)}60%{transform:scale(1.2)}}@keyframes pill{from{transform:scaleX(.2);opacity:0}}
+#toast{bottom:calc(24px + env(safe-area-inset-bottom));z-index:120}@media(max-width:1023px){#toast{bottom:calc(78px + env(safe-area-inset-bottom))}}
+#toast div{position:relative;overflow:hidden;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:16px;background:var(--surf);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh3);animation:tin .45s var(--e2) backwards}
+#toast div::before{content:"✓";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;font-weight:700}#toast div.e::before{content:"!";background:var(--er)}
+#toast div::after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;background:var(--ok);opacity:.55;transform-origin:left;animation:tbar 3s linear forwards}[dir=rtl] #toast div::after{transform-origin:right}#toast div.e::after{background:var(--er);animation-duration:4.2s}
+#toast div.out{animation:tout .24s var(--e3) forwards}
+@keyframes tin{from{opacity:0;transform:translateY(24px) scale(.92)}}@keyframes tout{to{opacity:0;transform:translateY(10px) scale(.96)}}@keyframes tbar{to{transform:scaleX(0)}}
+.dlg-bg{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:20px;background:rgba(8,12,40,.55);animation:fadeIn .25s var(--e3)}.dlg-bg.out{animation:fadeIn .18s var(--e3) reverse forwards}
+.dlg{width:min(420px,100%);background:var(--surf);color:var(--tx);border:1px solid var(--bd);border-radius:22px;padding:26px 24px 20px;box-shadow:var(--sh3);animation:popin .42s var(--e2) backwards;text-align:start}
+.dlg-ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:22px;font-weight:700;margin-bottom:12px;background:color-mix(in srgb,var(--wa) 16%,transparent);color:var(--wa)}
+.dlg-d .dlg-ic{background:color-mix(in srgb,var(--er) 14%,transparent);color:var(--er)}.dlg-d .btn.p{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 8px 22px -10px rgba(220,38,38,.7)}
+.dlg h3{font-size:19px;margin:0 0 6px}.dlg p{color:var(--tx2);font-size:14.5px;margin:0 0 16px;word-break:break-word;white-space:pre-line}.dlg .dlg-in{margin:-4px 0 16px}.dlg-a{display:flex;gap:10px;justify-content:flex-end}.dlg-a .btn{min-width:96px}
+.ck-bg{place-items:start center;padding-top:12vh}.ck{width:min(620px,100%);background:var(--surf);border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh3);overflow:hidden;animation:popin .38s var(--e2) backwards}
+.ck-in{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--bd)}.ck-in input,body.dark .ck-in input{border:0;box-shadow:none!important;padding:6px 0;font-size:16px;background:transparent}
+.ck kbd,.gk{font:600 11px ui-monospace,monospace;padding:2px 7px;border:1px solid var(--bd);border-radius:6px;color:var(--tx2);background:var(--bg2)}
+.ck-l{max-height:min(52vh,420px);overflow-y:auto;padding:8px;overscroll-behavior:contain}
+.ck-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer;transition:background-color .12s}.ck-i svg{width:18px;height:18px;color:var(--tx2);flex:none}.ck-i small{margin-inline-start:auto;color:var(--tx2)}
+.ck-i[aria-selected=true]{background:color-mix(in srgb,var(--ac) 12%,transparent)}.ck-i[aria-selected=true] svg{color:var(--ac)}.ck-e{padding:26px;text-align:center;color:var(--tx2)}
+.ck-f{display:flex;gap:14px;padding:10px 16px;border-top:1px solid var(--bd);font-size:12px;color:var(--tx2)}
+.gk{position:absolute;inset-inline-end:12px;top:11px;cursor:pointer;line-height:1.5}.search input{padding-inline-end:70px}@media(hover:none){.gk{display:none}}
+#spb{position:fixed;top:0;inset-inline:0;height:3px;z-index:100;background:var(--g);transform:scaleX(0);transform-origin:0 0;pointer-events:none;display:none}
+@supports(animation-timeline:scroll()){#spb{display:block;animation:spg linear both;animation-timeline:scroll(root)}[dir=rtl] #spb{transform-origin:100% 0}body.appmode #spb{display:none}}@keyframes spg{to{transform:scaleX(1)}}
+@media(hover:hover) and (pointer:fine){.lp-card,.plan,.card.h{position:relative}.lp-card::after,.plan::after,.card.h::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--ac) 13%,transparent),transparent 65%);opacity:0;transition:opacity .35s;pointer-events:none}.lp-card:hover::after,.plan:hover::after,.card.h:hover::after{opacity:1}}
+@media(prefers-reduced-motion:no-preference){.thm *,.thm ::before,.thm ::after{transition:background-color .4s var(--e3),color .4s var(--e3),border-color .4s var(--e3),fill .4s,stroke .4s!important}}
+html[data-perf=lite] #v:not([data-pre]),html[data-perf=lite] [style*="--i:"]{animation-duration:.18s;animation-delay:0s}
+html[data-perf=lite] :is(.ib em,.empty::before,.btn.p::after,.lp-card::after,.plan::after,.card.h::after){animation:none;transition:none}
+.dr-l>:nth-child(2){--i:1}.dr-l>:nth-child(3){--i:2}.dr-l>:nth-child(4){--i:3}.dr-l>:nth-child(5){--i:4}.dr-l>:nth-child(6){--i:5}.dr-l>:nth-child(7){--i:6}.dr-l>:nth-child(8){--i:7}.dr-l>:nth-child(9){--i:8}.dr-l>:nth-child(10){--i:9}.dr-l>:nth-child(11){--i:10}.dr-l>:nth-child(12){--i:11}.dr-l>:nth-child(13){--i:12}
 @media print{.secrep,.secrep *{visibility:visible}.secrep{position:absolute;inset:0;max-width:none!important;margin:0!important;padding:14mm!important;border:0!important;box-shadow:none!important}.secnoprint{display:none!important}}
 </style>
 </head>
 <body>
 <script>try{if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark')}catch(e){}</script>
 <a class="skip-link" href="#v">تخطي إلى المحتوى / Skip to content</a>
+<i id="spb" aria-hidden="true"></i>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2433ff"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs></svg>
 <div id="bar" hidden></div>
 <nav><div class="wrap">
@@ -557,7 +638,7 @@ html[data-perf=lite] .prv{transition:opacity .25s;transform:none}
 <aside class="dr" id="pubdr"></aside><div class="dr-bg" id="pubbg" data-act="menu"></div><nav class="btm-nav" id="pubbtm"></nav>
 <main id="v"><noscript><div class="wrap sec" style="text-align:center"><h1>ابتكر موقعك بمحادثة</h1><p>صف ما تريد بكلماتك، ونجهّز لك موقعاً كاملاً تعدّله وتنشره وتتابعه من مكان واحد: متاجر، مطاعم، شركات وصفحات تعريفية، مع لوحة تحكم وطلبات واتساب ونطاق خاص.</p><p>Describe your website in your own words and get a complete site you can edit, publish and track from one place.</p><p><b>يحتاج هذا التطبيق إلى تفعيل JavaScript في المتصفح.</b></p></div></noscript></main>
 <footer><div class="wrap" id="foot"></div></footer>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="vendor/supabase.js"></script>
 <script>
@@ -612,6 +693,8 @@ Object.assign(T.ar,{tpl_title:'اختر القالب',tpl_sub:'اضغط على �
 Object.assign(T.en,{tpl_title:'Choose a template',tpl_sub:'Tap the design you like. You can change everything after creating.',designed:'Your website was custom designed for your business',designed_tpl:'Your website was created from the chosen template',tn_shop:'Modern store',tn_shopdark:'Dark store',tn_food:'Restaurant and cafe',tn_clinic:'Clinic and medical center',tn_corp:'Company',tn_port:'Portfolio',tn_land:'Landing page',lasterr:'Failure reason'});
 Object.assign(T.ar,{sections:'الأقسام',bo_building:'موقعك قيد البناء',bo_building_s:'نجهّز موقعك الآن، لحظات فقط...',bo_s1:'حفظ بياناتك',bo_s2:'تصميم موقعك',bo_s3:'المراجعة النهائية',bo_ready:'موقعك جاهز',bo_ready_ai:'تم تصميم موقعك. اضغط إرسال لنشره.',bo_ready_tpl:'موقعك جاهز بتصميم أساسي. اضغط إرسال لنشره.',bo_live:'تم النشر',bo_manage:'إدارة الموقع',bo_publishing:'جارٍ نشر موقعك...',mr_ask:'ماذا تريد أن نغيّر في موقعك؟',mr_ph:'مثال: غيّر رقم الهاتف، أضف قسماً للعروض...',mr_send:'إرسال الطلب',mr_price:'السعر',mr_accept:'موافق، نفّذ',mr_getprice:'احسب السعر',mr_apply:'نفّذ التعديل',mr_analyzing:'جارٍ تحليل طلبك وتسعيره...',mr_priced:'تم تسعير طلبك',mr_wait:'استلمنا طلبك وسيصلك السعر قريباً',mr_applying:'جارٍ تنفيذ التعديل',mr_applying_s:'لحظات ويكون جاهزاً...',mr_done:'تم التعديل',mr_done_s:'راجع موقعك. يمكنك الرجوع لأي نسخة سابقة من قسم النسخ.',budget_exceeded:'وصلت لحد الاستخدام لهذا الشهر. رقّ باقتك للمتابعة.',service_not_configured:'الخدمة غير جاهزة حالياً',all_providers_failed:'تعذّر التنفيذ الآن، حاول بعد قليل',invalid_output:'لم تكتمل النتيجة بالجودة المطلوبة، حاول مرة أخرى',not_pending:'تم تسعير هذا الطلب مسبقاً',not_approved:'يجب الموافقة على السعر أولاً',page_too_large_for_edit:'الصفحة كبيرة على التعديل الآلي',pick_type:'ما نوع موقعك؟',tyd_company:'موقع رسمي لشركتك',tyd_store:'اعرض منتجاتك واستقبل الطلبات',tyd_landing:'صفحة تعريفية بك أو بمشروعك',tyd_restaurant:'منيو إلكتروني لمطعمك',prompts:'التعليمات',prompts_h:'التعليمات الأساسية التي تُرسل مع كل موقع، وتعليمات كل نوع. يمكنك لصق النسخة الكاملة هنا وحفظها.',aicfg:'حدود الاستهلاك والتسعير',freeb:'ميزانية الباقة المجانية بالدولار',bounds:'حدود أسعار التعديل لكل مستوى (JSON)',markup:'معامل الربح فوق تكلفة التوكن (مثال: 4 يعني أربعة أضعاف)',aireq:'التسعير آلي بالكامل من الذكاء الاصطناعي حسب تكلفة التوكن الفعلية ضرب هذا المعامل. لا يوجد تسعير يدوي.',retryprice:'إعادة التسعير آلياً',pricing_now:'جارٍ التسعير...',appsSuperOnly:'مرئي للمدير العام فقط حالياً',preset_t:'ربط مزود بنقرة واحدة',preset_k:'المفتاح السري',preset_cin:'تكلفة الإدخال لكل مليون توكن (اختياري)',preset_cout:'تكلفة الإخراج لكل مليون توكن (اختياري)',preset_btn:'حفظ وتفعيل واختبار',preset_ok:'تم الربط والمزود يعمل',preset_note:'أدخل التكلفة حتى يحسب النظام ميزانية كل موقع بدقة.',contracts:'العقود',contractsT:'عقود العملاء',ctr_new:'عقد جديد',ctr_customer:'العميل',ctr_title:'عنوان العقد (اختياري)',ctr_file:'صورة أو PDF العقد المعتمد',ctr_create:'إنشاء ورفع',ctr_number:'رقم العقد',ctr_status:'الحالة',ctr_send:'إرسال',ctr_copylink:'نسخ الرابط',ctr_wa:'إرسال واتساب',ctr_approve:'اعتماد',ctr_viewsigned:'فتح النسخة الموقعة',ctr_viewesign:'فتح التوقيع الإلكتروني',ctr_vieworig:'فتح العقد الأصلي',ctr_none:'لا توجد عقود حتى الآن',ctr_draft:'مسودة',ctr_sent:'مرسل',ctr_awaiting_signature:'بانتظار التوقيع',ctr_received_signed:'مستلم وموقّع',ctr_approved:'معتمد',ctr_void:'ملغى',ctr_linkcopied:'تم نسخ الرابط',ctr_openlink:'رابط العقد الخاص بك',ctr_sign_title:'توقيع العقد',ctr_sign_sub:'افتح العقد، اقرأه بعناية، ثم وقّع بإحدى الطريقتين أدناه',ctr_notfound:'الرابط غير صحيح أو انتهت صلاحيته',ctr_already:'تم استلام هذا العقد موقّعاً من قبل، شكراً لك',ctr_upload_signed:'رفع نسخة موقعة (صورة أو PDF)',ctr_upload_btn:'رفع النسخة الموقعة',ctr_esign_h:'أو وقّع إلكترونياً هنا',ctr_esign_name:'الاسم الكامل',ctr_esign_clear:'مسح',ctr_esign_btn:'تأكيد التوقيع',ctr_thanks:'تم استلام توقيعك بنجاح. سيتواصل معك فريق ابتكار عند الاعتماد.',ctr_yourcopy:'نسخة PDF/صورة العقد الأصلي متاحة لك دائماً من هذه الصفحة.'});Object.assign(T.en,{sections:'Sections',bo_building:'Your website is being built',bo_building_s:'Preparing your site, just a moment...',bo_s1:'Saving your details',bo_s2:'Designing your site',bo_s3:'Final review',bo_ready:'Your website is ready',bo_ready_ai:'Your site is designed. Press Send to publish it.',bo_ready_tpl:'Your site is ready with a basic design. Press Send to publish it.',bo_live:'Published',bo_manage:'Manage site',bo_publishing:'Publishing your site...',mr_ask:'What would you like us to change on your site?',mr_ph:'Example: change the phone number, add an offers section...',mr_send:'Send request',mr_price:'Price',mr_accept:'Agree, do it',mr_getprice:'Get price',mr_apply:'Apply the change',mr_analyzing:'Analyzing and pricing your request...',mr_priced:'Your request is priced',mr_wait:'We got your request and the price will reach you soon',mr_applying:'Applying the change',mr_applying_s:'Almost ready...',mr_done:'Change applied',mr_done_s:'Check your site. You can roll back to any earlier version from the Versions section.',budget_exceeded:'You reached this month usage limit. Upgrade your plan to continue.',service_not_configured:'The service is not ready yet',all_providers_failed:'Could not complete now, try again shortly',invalid_output:'The result did not meet the quality bar, please try again',not_pending:'This request was already priced',not_approved:'Approve the price first',page_too_large_for_edit:'The page is too large for automatic edits',pick_type:'What kind of website?',tyd_company:'An official site for your company',tyd_store:'Show your products and take orders',tyd_landing:'An intro page for you or your project',tyd_restaurant:'An online menu for your restaurant',prompts:'Instructions',prompts_h:'The core instructions sent with every site, and the instructions for each type. Paste the full versions here and save.',aicfg:'Usage and pricing limits',freeb:'Free plan budget in USD',bounds:'Modification price bounds per level (JSON)',markup:'Markup over raw token cost (e.g. 4 = four times)',aireq:'Pricing is fully automatic from the AI, from real token cost times this markup. No manual pricing.',retryprice:'Re-price automatically',pricing_now:'Pricing...',appsSuperOnly:'Visible to the super admin only for now',preset_t:'Connect a provider in one click',preset_k:'Secret key',preset_cin:'Input cost per 1M tokens (optional)',preset_cout:'Output cost per 1M tokens (optional)',preset_btn:'Save, enable and test',preset_ok:'Connected and working',preset_note:'Enter the costs so the system can budget each site accurately.',contracts:'Contracts',contractsT:'Customer contracts',ctr_new:'New contract',ctr_customer:'Customer',ctr_title:'Contract title (optional)',ctr_file:'Approved contract image or PDF',ctr_create:'Create & upload',ctr_number:'Contract #',ctr_status:'Status',ctr_send:'Send',ctr_copylink:'Copy link',ctr_wa:'Send via WhatsApp',ctr_approve:'Approve',ctr_viewsigned:'Open signed copy',ctr_viewesign:'Open e-signature',ctr_vieworig:'Open original contract',ctr_none:'No contracts yet',ctr_draft:'Draft',ctr_sent:'Sent',ctr_awaiting_signature:'Awaiting signature',ctr_received_signed:'Received & signed',ctr_approved:'Approved',ctr_void:'Void',ctr_linkcopied:'Link copied',ctr_openlink:'Your contract link',ctr_sign_title:'Sign contract',ctr_sign_sub:'Open the contract, read it carefully, then sign using one of the options below',ctr_notfound:'This link is invalid or has expired',ctr_already:'This contract was already received signed, thank you',ctr_upload_signed:'Upload a signed copy (image or PDF)',ctr_upload_btn:'Upload signed copy',ctr_esign_h:'Or sign electronically here',ctr_esign_name:'Full name',ctr_esign_clear:'Clear',ctr_esign_btn:'Confirm signature',ctr_thanks:'Your signature was received. The IBTIKAR team will contact you once approved.',ctr_yourcopy:'A copy of the original contract is always available to you on this page.'});
 Object.assign(T.ar,{adminpanel:'لوحة إدارة الموقع',adminuser:'اسم المستخدم',adminpass:'كلمة المرور',adminnote:'بيانات دخول لوحة الطلبات/الحجوزات داخل موقعك نفسه (ليست لوحة ابتكار). احفظها في مكان آمن.',showpass:'إظهار',popular:'الأكثر شيوعاً'});
+Object.assign(T.ar,{ux_ok:'تأكيد',ux_cancel:'إلغاء',ux_confirm_t:'تأكيد الإجراء',ux_input_t:'إدخال مطلوب',ux_search_ph:'ابحث أو اكتب أمراً…',ux_none:'لا نتائج مطابقة',ux_pages:'الصفحات',ux_sites:'مواقعي',ux_actions:'إجراءات',ux_theme:'تبديل الوضع الليلي',ux_lang:'تغيير اللغة',ux_hint_nav:'تنقّل',ux_hint_open:'فتح'});
+Object.assign(T.en,{ux_ok:'Confirm',ux_cancel:'Cancel',ux_confirm_t:'Confirm action',ux_input_t:'Input required',ux_search_ph:'Search or type a command…',ux_none:'No matching results',ux_pages:'Pages',ux_sites:'My sites',ux_actions:'Actions',ux_theme:'Toggle dark mode',ux_lang:'Switch language',ux_hint_nav:'Navigate',ux_hint_open:'Open'});
 Object.assign(T.ar,{slow:'الاتصال بطيء أو متوقف.',retry:'إعادة المحاولة',resetsession:'تنظيف الجلسة وإعادة التحميل',timeout:'انتهت مهلة الاتصال، حاول مجدداً',network:'تعذّر الاتصال بالإنترنت',session_timeout:'الجلسة بطيئة، أعد المحاولة',not_signed_in:'سجّل الدخول أولاً',verify_failed:'تعذّر التحقق من النشر',bo_tpl_note:'نُشر بتصميم أساسي لأن الذكاء الاصطناعي لم يعمل الآن'});
 Object.assign(T.en,{adminpanel:'Site admin panel',adminuser:'Username',adminpass:'Password',adminnote:"Login for your own site's orders/bookings page (not the IBTIKAR dashboard). Keep it safe.",showpass:'Show',popular:'Most popular'});
 Object.assign(T.ar,{c_title:'ربط مزوّد ذكاء اصطناعي',c_sub:'اختر المزوّد والصق المفتاح فقط. النظام يكتشف الموديلات المتاحة فعلاً لمفتاحك ويختار الأنسب (أساسي + احتياطي) تلقائياً.',c_custom:'مخصّص',c_name:'اسم المزوّد',c_key:'الصق مفتاح API هنا',c_btn:'ربط واكتشاف الموديلات',c_getkey:'احصل على مفتاح',c_info_safe:'الصق المفتاح هنا فقط، لا ترسله في أي محادثة.',c_info_custom:'أي مزوّد متوافق مع OpenAI: اسمه وعنوانه ثم المفتاح.',c_account:'Account ID من لوحة Cloudflare (32 حرفاً)',account_id_required:'أدخل Account ID الخاص بـ Cloudflare (32 حرفاً من أرقام وحروف a-f)',c_note:'المفتاح يُحفظ مشفّراً في الخادم ولا يظهر بعد الحفظ. موديل واحد يعمل كأساسي، وإذا انشغل ينتقل النظام تلقائياً للاحتياطي.',c_working:'جارٍ الربط واكتشاف الموديلات…',c_ok:'تم الربط واختبار الاتصال بنجاح',c_warn:'تم الربط لكن اختبار الاتصال لم ينجح',c_models:'الموديلات (اضغط للتفعيل/الإيقاف)',c_nomodels:'لا توجد موديلات بعد، اضغط تحديث الموديلات',c_refresh:'تحديث الموديلات',c_adv:'خيارات متقدمة',c_replace:'مفتاح جديد لاستبدال الحالي',c_badkey:'مفتاح غير صالح',c_chat:'جرّب الذكاء الاصطناعي',c_chat_ph:'اكتب رسالة قصيرة للاختبار',c_send:'إرسال',invalid_key:'المفتاح غير صالح أو منتهي',endpoint_not_found:'عنوان المزوّد غير صحيح',rate_limited:'المزوّد يرفض مؤقتاً (حد الطلبات)',provider_error:'خطأ من المزوّد، حاول لاحقاً',unreachable:'تعذّر الوصول للمزوّد',no_models:'لا توجد موديلات نصية صالحة لهذا المفتاح',invalid_key_format:'صيغة المفتاح غير صحيحة',endpoint_required:'أدخل عنوان https صحيح للمزوّد المخصّص',key_store_failed:'تعذّر حفظ المفتاح',save_failed:'تعذّر الحفظ',bad_kind:'نوع مزوّد غير معروف',provider_or_key_missing:'المزوّد أو مفتاحه غير موجود',forbidden:'غير مسموح لحسابك',wrong_key_for_claude:'هذا ليس مفتاح Claude (يبدأ بـ sk-ant)',wrong_key_for_gemini:'هذا ليس مفتاح Gemini (يبدأ بـ AIza)',wrong_key_for_openai:'هذا مفتاح Claude وليس OpenAI',wrong_key_for_xai:'هذا ليس مفتاح Grok (يبدأ بـ xai-)'});
@@ -749,7 +832,9 @@ const ROLES=['customer','super_admin','admin','technical_manager','developer','a
 const STAFF_ADMIN=['super_admin','admin'];
 let me=null,prof=null;
 
-function toast(m,e){const d=document.createElement('div');d.textContent=m;if(e)d.className='e';$('#toast').append(d);setTimeout(()=>d.remove(),3200)}
+function toast(m,e){const b=$('#toast'),d=document.createElement('div');d.textContent=m;if(e)d.className='e';b.append(d);while(b.children.length>4)b.firstChild.remove();const rm=()=>{if(d.isConnected){d.classList.add('out');setTimeout(()=>d.remove(),240)}};d.onclick=rm;setTimeout(rm,e?4200:3000)}
+/* أول 12 عنصراً من كل قائمة تدخل بالتتابع (--i يقرؤه CSS)؛ ما عداها يظهر فوراً */
+function stagger(v){const sk=el=>el.matches('.sgrid,.stats,.s4,.dgrid,.tcards,.tpls,.lp-types,.tw');v.querySelectorAll('.sgrid,.stats,.s4,.dgrid,.tcards,.tpls,.lp-types,.tw tbody,.ct').forEach(c=>{for(let i=0,n=0;i<c.children.length&&n<12;i++){const el=c.children[i];if(c.matches('.ct')&&sk(el))continue;const st=el.style;if(st&&typeof st.setProperty==='function')st.setProperty('--i',n++)}})}   // نموذج فيه حقل اسمه style يحجب el.style: نتخطّاه
 const fail=e=>toast(((e&&e.message)&&(T[L][e.message]||e.message))||t('err'),1);
 const skel=()=>'<div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
 const planName=p=>L==='ar'?p.name_ar:p.name_en;
@@ -832,7 +917,8 @@ const DEMO_DNA={store:{v:1,hero:'mesh',feat:'tall',font:2,pal:'comp',page:'light
 const demoSite=k=>({...DEMOS()[k],dna:DEMO_DNA[k]});
 let THUMBS={},FXIO=null,PAUSEIO=null;
 function mountFrame(fr,html,scripts){const f=document.createElement('iframe');f.setAttribute('sandbox',scripts?'allow-scripts':'');f.setAttribute('tabindex','-1');f.setAttribute('aria-hidden','true');f.setAttribute('loading','lazy');f.srcdoc=scripts?html:html.replace(/<script\b(?![^>]*type="application\/(?:ld\+)?json")[\s\S]*?<\/script>/gi,'');const fit=()=>fr.style.setProperty('--s',((fr.clientWidth||320)/1280).toFixed(4));fit();fr.appendChild(f);if(window.ResizeObserver)new ResizeObserver(fit).observe(fr)}
-function fxAfter(v){
+function fxAfter(v,keep){
+  if(!keep)stagger(v);uxAfter(v).catch(()=>{});
   const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(FXIO)FXIO.disconnect();if(PAUSEIO)PAUSEIO.disconnect();
   const lazy=[...v.querySelectorAll('[data-demo],[data-thumb]')];if(lazy.some(x=>x.dataset.demo))ibkNeed('gen');
@@ -1019,7 +1105,7 @@ function drawer(items,cur,ex,pub){
   <div class="dr-f">${!pub&&isAdm()&&!adm?row('#/admin',t('admin'),false,'gear'):''}${!pub&&adm?row('#/app',t('dash'),false,'grid'):''}${me?`<button class="dr-i out" data-act="logout">${ic('logout')}<span>${t('logout')}</span></button>`:''}</div>`;
 }
 function topbar(){
-  return `<header class="tb"><button class="ib menu-btn" data-act="menu" aria-label="${t('sections')}">${ic('menu')}</button><a class="logo" href="#/app">${LOGO}<span>ابتكار<small>IBTIKAR</small></span></a><div class="search">${ic('search')}<input id="gs" placeholder="${t('searchph')}" autocomplete="off"><div id="sres" class="sres" hidden></div></div><span class="sp"></span>
+  return `<header class="tb"><button class="ib menu-btn" data-act="menu" aria-label="${t('sections')}">${ic('menu')}</button><a class="logo" href="#/app">${LOGO}<span>ابتكار<small>IBTIKAR</small></span></a><div class="search">${ic('search')}<input id="gs" placeholder="${t('searchph')}" autocomplete="off"><kbd class="gk" data-act="palette" aria-hidden="true">Ctrl K</kbd><div id="sres" class="sres" hidden></div></div><span class="sp"></span>
   <a class="ib bell" href="#/app/notes" aria-label="${t('notes')}">${ic('bell')}${UNREAD?`<em>${UNREAD}</em>`:''}</a></header>`;
 }
 function bottomTabs(items,cur,more){
@@ -2989,25 +3075,25 @@ async function secDo(a,b){
   if(a==='sec_f'){SECF[b.dataset.k]=b.dataset.v;return render({keep:true})}
   if(a==='sec_scan'){const n=await secRpc('sec_run_scan',{p_kind:'db',p_source:'manual'});return go(t('sec_done')+' #'+n)}
   if(a==='sec_sites'){const j=await secRpc('sec_audit_sites');return go(`${t('sec_done')}: ${j.sites} ${t('sec_sites')} · ${j.findings} ${t('sec_findings')} (+${j.new})`)}
-  if(a==='sec_backup'){if(!confirm(t('sec_backup_q'))){return}toast(t('sec_working'));const j=await secRpc('sec_backup_run',{p_trigger:'manual'});if(!j.ok)throw new Error(j.error||'failed');return go(`${t('sec_bk_ok')}: ${j.tables} ${t('sec_tables')} · ${j.rows} ${t('sec_rows')}`)}
+  if(a==='sec_backup'){if(!await ibkAsk(t('sec_backup_q'),b)){return}toast(t('sec_working'));const j=await secRpc('sec_backup_run',{p_trigger:'manual'});if(!j.ok)throw new Error(j.error||'failed');return go(`${t('sec_bk_ok')}: ${j.tables} ${t('sec_tables')} · ${j.rows} ${t('sec_rows')}`)}
   if(a==='sec_verify'){toast(t('sec_working'));const j=await secRpc('sec_backup_verify',{p_run:+id});if(!j.ok)throw new Error(j.error||'failed');return go(t('sec_bk_ok'))}
-  if(a==='sec_export'){if(!confirm(t('sec_export_q')))return;const s=await secRpc('sec_backup_export',{p_run:+id});secDownload('ibtikar-backup-'+id+'.json',s,'application/json');return go(t('sec_export_done'))}
-  if(a==='sec_key'){if(!confirm(t('sec_key_q')))return;const k=await secRpc('sec_backup_key_export');ctModal(`<h3 style="margin-top:0">🔑 ${t('sec_key')}</h3><p style="color:var(--tx2);font-size:13px">${t('sec_key_d')}</p><input readonly dir="ltr" value="${esc(k)}" onclick="this.select()" style="width:100%;font-family:monospace"><div class="row2" style="margin-top:12px"><button class="btn p" data-act="ctclose">${t('close')}</button></div>`);return}
+  if(a==='sec_export'){if(!await ibkAsk(t('sec_export_q'),b))return;const s=await secRpc('sec_backup_export',{p_run:+id});secDownload('ibtikar-backup-'+id+'.json',s,'application/json');return go(t('sec_export_done'))}
+  if(a==='sec_key'){if(!await ibkAsk(t('sec_key_q'),b))return;const k=await secRpc('sec_backup_key_export');ctModal(`<h3 style="margin-top:0">🔑 ${t('sec_key')}</h3><p style="color:var(--tx2);font-size:13px">${t('sec_key_d')}</p><input readonly dir="ltr" value="${esc(k)}" onclick="this.select()" style="width:100%;font-family:monospace"><div class="row2" style="margin-top:12px"><button class="btn p" data-act="ctclose">${t('close')}</button></div>`);return}
   if(a==='sec_ev'){await secRpc('sec_event_update',{p_id:+id,p_status:b.dataset.st});return go()}
-  if(a==='sec_fi'){const note=b.dataset.st==='accepted'||b.dataset.st==='false_positive'?prompt(t('sec_note_q'))||null:null;await secRpc('sec_finding_update',{p_id:+id,p_status:b.dataset.st,p_note:note});return go()}
-  if(a==='sec_blk'){const m=prompt(t('sec_minutes_q'),'60');if(m===null)return;await secRpc('sec_block_ip',{p_ip:b.dataset.ip,p_minutes:parseInt(m,10)||60,p_reason:'manual from event',p_event:+b.dataset.ev||null,p_auto:false});return go(t('sec_blocked'))}
+  if(a==='sec_fi'){const note=b.dataset.st==='accepted'||b.dataset.st==='false_positive'?await ibkPrompt(t('sec_note_q'),undefined,b)||null:null;await secRpc('sec_finding_update',{p_id:+id,p_status:b.dataset.st,p_note:note});return go()}
+  if(a==='sec_blk'){const m=await ibkPrompt(t('sec_minutes_q'),'60',b);if(m===null)return;await secRpc('sec_block_ip',{p_ip:b.dataset.ip,p_minutes:parseInt(m,10)||60,p_reason:'manual from event',p_event:+b.dataset.ev||null,p_auto:false});return go(t('sec_blocked'))}
   if(a==='sec_blk_form'){const ip=$('#secIp').value.trim();if(!ip)throw new Error('bad_ip');await secRpc('sec_block_ip',{p_ip:ip,p_minutes:parseInt($('#secMin').value,10)||60,p_reason:$('#secWhy').value.trim()||'manual',p_event:null,p_auto:false});return go(t('sec_blocked'))}
   if(a==='sec_unblk'){await secRpc('sec_unblock',{p_id:+id});return go(t('sec_unblocked'))}
   if(a==='sec_prop'||a==='sec_prop_form'){
     const act=a==='sec_prop'?b.dataset.a:$('#secPA').value,target=a==='sec_prop'?b.dataset.t:$('#secPT').value.trim();
     if(!target)throw new Error('bad_ip');
-    const why=a==='sec_prop'?prompt(t('sec_reason_q')):($('#secPW').value.trim()||'—');if(why===null||!String(why).trim())return;
-    const ev=act==='block_ip'?{minutes:parseInt(prompt(t('sec_minutes_q'),'60'),10)||60}:{};
+    const why=a==='sec_prop'?await ibkPrompt(t('sec_reason_q'),undefined,b):($('#secPW').value.trim()||'—');if(why===null||!String(why).trim())return;
+    const ev=act==='block_ip'?{minutes:parseInt(await ibkPrompt(t('sec_minutes_q'),'60',b),10)||60}:{};
     const pid=await secRpc('sec_action_propose',{p_action:act,p_target:target,p_reason:why,p_event:null,p_evidence:ev,p_auto:false});
-    if(isSuper()&&confirm(t('sec_exec_now_q'))){const r=await secRpc('sec_action_decide',{p_id:pid,p_approve:true,p_note:null});if(/^failed/.test(r))throw new Error(r);return go(t('sec_executed')+': '+r)}
+    if(isSuper()&&await ibkAsk(t('sec_exec_now_q'),b)){const r=await secRpc('sec_action_decide',{p_id:pid,p_approve:true,p_note:null});if(/^failed/.test(r))throw new Error(r);return go(t('sec_executed')+': '+r)}
     return go(t('sec_proposed')+' #'+pid)}
-  if(a==='sec_dec'){const ok=b.dataset.ok==='1';if(ok&&!confirm(t('sec_approve_q')))return;const r=await secRpc('sec_action_decide',{p_id:+id,p_approve:ok,p_note:ok?null:prompt(t('sec_note_q'))||null});if(/^failed/.test(r))throw new Error(r);return go(r)}
-  if(a==='sec_rb'){if(!confirm(t('sec_rollback_q')))return;const r=await secRpc('sec_action_rollback',{p_id:+id,p_note:null});return go(r)}
+  if(a==='sec_dec'){const ok=b.dataset.ok==='1';if(ok&&!await ibkAsk(t('sec_approve_q'),b))return;const r=await secRpc('sec_action_decide',{p_id:+id,p_approve:ok,p_note:ok?null:await ibkPrompt(t('sec_note_q'),undefined,b)||null});if(/^failed/.test(r))throw new Error(r);return go(r)}
+  if(a==='sec_rb'){if(!await ibkAsk(t('sec_rollback_q'),b))return;const r=await secRpc('sec_action_rollback',{p_id:+id,p_note:null});return go(r)}
   if(a==='sec_set'){const k=b.dataset.k,v=b.dataset.clear?'':($('#'+b.dataset.in)||{}).value||'';await secRpc('sec_setting_set',{p_key:k,p_value:v});return go(t('saved'))}
   if(a==='sec_rep'){SECST.rep=await secRpc('sec_report_pack',{p_days:parseInt($('#secDays').value,10)||30});return render({keep:true})}
   if(a==='sec_print'){document.body.classList.add('secprint');window.print();setTimeout(()=>document.body.classList.remove('secprint'),500);return}
@@ -3020,7 +3106,7 @@ async function secDo(a,b){
   if(a==='sec_mfa_enroll'){const r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'IBTIKAR '+new Date().toISOString().slice(0,10)});if(r.error)throw r.error;const d=r.data,box=$('#secEnroll');
     box.innerHTML=`<p style="color:var(--tx2)">${t('sec_mfa_scan')}</p><img alt="QR" src="${esc(d.totp.qr_code)}" style="width:180px;height:180px;background:#fff;border-radius:8px"><p><small dir="ltr" class="secmono" style="word-break:break-all">${esc(d.totp.secret)}</small></p><input id="secCode6" inputmode="numeric" maxlength="6" placeholder="000000" dir="ltr" style="font-size:20px;letter-spacing:5px;text-align:center;width:180px"><div class="row2" style="margin-top:8px">${secBtn('sec_mfa_verify',t('sec_verify_code'),`data-f="${esc(d.id)}"`,'p')}</div>`;return}
   if(a==='sec_mfa_verify'){const code=($('#secCode6').value||'').replace(/\D/g,'');if(code.length!==6)throw new Error(t('sec_code_bad'));const ch=await sb.auth.mfa.challenge({factorId:b.dataset.f});if(ch.error)throw ch.error;const v=await sb.auth.mfa.verify({factorId:b.dataset.f,challengeId:ch.data.id,code});if(v.error)throw v.error;await loadMe();return go(t('sec_mfa_done'))}
-  if(a==='sec_logout_all'){if(!confirm(t('sec_logout_all_q')))return;await sb.auth.signOut({scope:'global'});me=prof=null;location.hash='#/login';return render()}
+  if(a==='sec_logout_all'){if(!await ibkAsk(t('sec_logout_all_q'),b))return;await sb.auth.signOut({scope:'global'});me=prof=null;location.hash='#/login';return render()}
 }
 async function secChg(s){
   s.disabled=true;
@@ -3329,6 +3415,76 @@ function perfProbe(){
   let last=0,n=0,bad=0;const f=ts=>{if(document.hidden){last=0;return requestAnimationFrame(f)}if(last){const dt=ts-last;if(dt<250){n++;if(dt>34)bad++}}last=ts;if(n<50)return requestAnimationFrame(f);if(bad>=20){d.dataset.perf='lite';try{localStorage.setItem('ibk-perf','lite')}catch(e){}}};
   setTimeout(()=>requestAnimationFrame(f),1500);
 }
+/* ================= ux: طبقة التفاعل — جزء يُحمَّل بعد أول رسم (موجة اللمس، اهتزاز الحقول، بقعة الضوء، مؤشر التبويب، الحوارات، لوحة الأوامر) ================= */
+async function uxInit(){
+  if(window.__uxOn)return;window.__uxOn=1;window.__ux=window.__ux||{tabs:{}};
+  const lite=()=>document.documentElement.dataset.perf==='lite';
+  addEventListener('pointerdown',e=>{
+    if(lite()||e.button>0)return;const el=e.target.closest&&e.target.closest('.btn,.dr-i,.bn-i,.rg button,.pk');if(!el||el.disabled)return;
+    const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,i=document.createElement('i');i.className='rp';
+    i.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+    el.append(i);setTimeout(()=>i.remove(),700)},{passive:true});
+  addEventListener('invalid',e=>{const el=e.target;el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');setTimeout(()=>el.classList.remove('shk'),450)},true);
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches){let raf=0,ev=null;addEventListener('pointermove',e=>{ev=e;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const c=!lite()&&ev.target.closest&&ev.target.closest('.lp-card,.plan,.card.h');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})},{passive:true})}
+  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key||'').toLowerCase()==='k'){e.preventDefault();ibkPalette()}});
+}
+/* مؤشر التبويب ينزلق من موضعه القديم إلى الجديد (الصفحة تُرسم من جديد مع كل تنقّل، فنتذكّر آخر موضع) */
+async function uxAfter(v){
+  if(!v)return;const U=window.__ux||(window.__ux={tabs:{}});
+  v.querySelectorAll('.tabs').forEach(tb=>{
+    const on=tb.querySelector('a.on');if(!on||tb.querySelector(':scope>.ti'))return;
+    const i=document.createElement('i');i.className='ti';tb.append(i);tb.classList.add('ti-on');
+    const k=((tb.querySelector('a')||{}).getAttribute('href')||'').split('/').slice(0,4).join('/'),p=U.tabs[k],x=on.offsetLeft,w=on.offsetWidth;
+    const set=(a,b,anim)=>{i.style.transition=anim?'':'none';i.style.transform='translateX('+a+'px) scaleX('+b/100+')'};
+    if(p&&p.x!==x){set(p.x,p.w,false);void i.offsetWidth;set(x,w,true)}else set(x,w,false);
+    U.tabs[k]={x,w}});
+}
+function ibkDlg(o){return new Promise(res=>{
+  const prev=document.activeElement,bg=document.createElement('div'),pr=o.kind==='prompt',id='d'+(Date.now()%1e6);bg.className='dlg-bg';const dg=o.btn&&(o.btn.classList.contains('d')||/del|rm|reject|void|reset|cancel|unpublish/.test((o.btn.dataset&&o.btn.dataset.act)||''));
+  bg.innerHTML=`<div class="dlg${dg?' dlg-d':''}" role="alertdialog" aria-modal="true" aria-labelledby="${id}t" aria-describedby="${id}m"><div class="dlg-ic" aria-hidden="true">${pr?'✎':'!'}</div><h3 id="${id}t">${esc(t(pr?'ux_input_t':'ux_confirm_t'))}</h3><p id="${id}m">${esc(o.msg)}</p>${pr?`<input class="dlg-in" value="${esc(o.def==null?'':o.def)}" autocomplete="off">`:''}<div class="dlg-a"><button class="btn s" data-d="0" type="button">${t('ux_cancel')}</button><button class="btn p" data-d="1" type="button">${t('ux_ok')}</button></div></div>`;
+  document.body.append(bg);const inp=bg.querySelector('input'),ok=bg.querySelector('[data-d="1"]');let done=false;
+  const fin=v=>{if(done)return;done=true;document.removeEventListener('keydown',kd,true);bg.classList.add('out');setTimeout(()=>{bg.remove();try{if(prev&&prev.isConnected&&prev.focus)prev.focus()}catch(e){}},180);if(o.btn&&(v===false||v===null))o.btn.disabled=false;res(v)};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(pr?null:false)}
+    else if(e.key==='Enter'&&e.target!==bg.querySelector('[data-d="0"]')){e.preventDefault();fin(pr?inp.value:true)}
+    else if(e.key==='Tab'){const f=[...bg.querySelectorAll('input,button')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus()}};
+  document.addEventListener('keydown',kd,true);
+  bg.addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(d)fin(d.dataset.d==='1'?(pr?inp.value:true):(pr?null:false));else if(e.target===bg)fin(pr?null:false)});
+  (inp||ok).focus();if(inp)inp.select();
+})}
+/* بديل confirm/prompt: حوار غير حاجب؛ تمرير الزر يعيد تفعيله عند الإلغاء. في الاختبارات (window.__ibkNative) يبقى الحوار الأصلي */
+async function ibkAsk(msg,btn){if(window.__ibkNative){const r=window.confirm(msg);if(!r&&btn)btn.disabled=false;return r}return ibkDlg({kind:'confirm',msg,btn})}
+async function ibkPrompt(msg,def,btn){if(window.__ibkNative){const r=window.prompt(msg,def==null?'':def);if(r===null&&btn)btn.disabled=false;return r}return ibkDlg({kind:'prompt',msg,def,btn})}
+/* لوحة الأوامر (Ctrl/⌘ + K): صفحات القسم الحالي من القائمة الجانبية + مواقعي + إجراءات سريعة */
+async function ibkPalette(){
+  if($('#ck'))return;
+  const prev=document.activeElement,bg=document.createElement('div'),home=!!(me&&prof);bg.id='ck';bg.className='dlg-bg ck-bg';
+  const seen=new Set(),pages=[];
+  const add=(h,n,k,i)=>{if(!h||seen.has(h)||!n)return;seen.add(h);pages.push({h,n,k,i:i||ICH[h]||'arrow'})};
+  document.querySelectorAll('#drawer a.dr-i,#pubdr a.dr-i').forEach(a=>add(a.getAttribute('href'),a.textContent.trim(),t('ux_pages')));
+  if(!pages.length)[['#/',t('home')],['#/pricing',t('pricing')],['#/apps',t('apps')]].forEach(([h,n])=>add(h,n,t('ux_pages')));
+  const acts=[{n:t('ux_theme'),k:t('ux_actions'),i:'moon',f:()=>document.querySelector('[data-act=theme]').click()},{n:t('ux_lang'),k:t('ux_actions'),i:'globe',f:()=>$('#langbtn').click()}];
+  if(home)acts.push({n:t('logout'),k:t('ux_actions'),i:'logout',f:()=>document.querySelector('[data-act=logout]').click()});
+  const items=[...pages,...acts];let sel=0,sites=[];
+  bg.innerHTML=`<div class="ck" role="dialog" aria-modal="true" aria-label="${esc(t('ux_search_ph'))}"><div class="ck-in">${ic('search')}<input id="cki" placeholder="${esc(t('ux_search_ph'))}" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ckl"><kbd>Esc</kbd></div><div class="ck-l" id="ckl" role="listbox"></div><div class="ck-f"><span><kbd>↑</kbd> <kbd>↓</kbd> ${t('ux_hint_nav')}</span><span><kbd>↵</kbd> ${t('ux_hint_open')}</span></div></div>`;
+  document.body.append(bg);
+  const inp=$('#cki'),list=$('#ckl'),norm=s=>String(s||'').toLowerCase();
+  const draw=()=>{const q=norm(inp.value).trim(),all=[...items,...sites.map(s=>({h:'#/app/site/'+s.id,n:s.name,k:t('ux_sites'),i:'globe'}))];
+    const rs=q?all.filter(x=>q.split(/\s+/).every(w=>norm(x.n).includes(w))):all;if(sel>=rs.length)sel=Math.max(0,rs.length-1);
+    list.innerHTML=rs.length?rs.map((x,i)=>`<div class="ck-i" role="option" id="cko${i}" data-i="${i}" aria-selected="${i===sel}">${ic(x.i)}<span>${esc(x.n)}</span><small>${esc(x.k)}</small></div>`).join(''):`<div class="ck-e">${t('ux_none')}</div>`;
+    list._rs=rs;inp.setAttribute('aria-activedescendant','cko'+sel);const a=list.querySelector('[aria-selected=true]');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'})};
+  const close=()=>{document.removeEventListener('keydown',kd,true);bg.classList.add('out');setTimeout(()=>{bg.remove();try{if(prev&&prev.isConnected&&prev.focus)prev.focus()}catch(e){}},180)};
+  const run=x=>{close();if(!x)return;if(x.f)setTimeout(x.f,200);else location.hash=x.h};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=(list._rs||[]).length;if(n){sel=(sel+(e.key==='ArrowDown'?1:n-1))%n;draw()}}
+    else if(e.key==='Enter'){e.preventDefault();run((list._rs||[])[sel])}else if(e.key==='Tab')e.preventDefault()};
+  document.addEventListener('keydown',kd,true);
+  inp.addEventListener('input',()=>{sel=0;draw()});
+  list.addEventListener('click',e=>{const el=e.target.closest('.ck-i');if(el)run(list._rs[+el.dataset.i])});
+  list.addEventListener('pointermove',e=>{const el=e.target.closest('.ck-i');if(el&&+el.dataset.i!==sel){sel=+el.dataset.i;list.querySelectorAll('.ck-i').forEach((n,i)=>n.setAttribute('aria-selected',i===sel))}});
+  bg.addEventListener('pointerdown',e=>{if(e.target===bg)close()});
+  draw();inp.focus();
+  if(home){try{const r=await sb.from('websites').select('id,name').order('updated_at',{ascending:false}).limit(12);if(r.data&&bg.isConnected){sites=r.data;draw()}}catch(e){}}
+}
 /* ---------- router ---------- */
 let busy=0;
 function paintUnread(){document.querySelectorAll('a.ib[href="#/app/notes"]').forEach(a=>{let em=a.querySelector('em');if(UNREAD){if(!em){em=document.createElement('em');a.append(em)}em.textContent=UNREAD}else if(em)em.remove()})}
@@ -3336,7 +3492,7 @@ async function render(opts){
   opts=opts||{};
   /* الصفحة الرئيسية المرسومة مسبقاً (dist): أول رسم يستبدلها في مكانها — بلا هيكل رمادي ولا وميض، ويبقى موضع التمرير */
   const v0=$('#v'),pre=v0.dataset.pre;
-  if(pre){delete v0.dataset.pre;if(pre==='home'&&!(location.hash||'#/').slice(2)&&L==='ar'&&!document.documentElement.classList.contains('ibk-nopre'))opts={...opts,keep:true,pre:true}}
+  if(pre){v0.style.animation='none';delete v0.dataset.pre;if(pre==='home'&&!(location.hash||'#/').slice(2)&&L==='ar'&&!document.documentElement.classList.contains('ibk-nopre'))opts={...opts,keep:true,pre:true}}
   const keep=!!opts.keep;const sy=keep?window.scrollY:0;
   const n=++busy;document.body.classList.remove('dr-open');chrome();const v=$('#v');
   const h=(location.hash||'#/').slice(2),[a,...r]=h.split('/'),sub=r.join('/');
@@ -3355,7 +3511,7 @@ async function render(opts){
   if(n!==busy)return;
   if(!keep){v.style.animation='none';v.offsetHeight;v.style.animation=''}
   if(opts.pre)swapIn(v,html);else v.innerHTML=html;
-  paintUnread();fxAfter(v);
+  paintUnread();fxAfter(v,keep);
   if(opts.pre)v.querySelectorAll('.prv').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add('in')});   // ما كان ظاهراً يبقى ظاهراً
   v.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,t0=performance.now();(function f(now){const p=Math.min((now-t0)/700,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
   const cv=$('#esigncv');if(cv&&!cv._wired){cv._wired=true;wireSignPad(cv)}
@@ -3378,18 +3534,19 @@ async function audit(action,entity,meta){await sb.from('audit_logs').insert({act
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');
   const lk=e.target.closest('[data-bid]');if(lk)sb.rpc&&sb.from('banners').select('clicks').eq('id',lk.dataset.bid).maybeSingle().then(r=>r.data&&sb.from('banners').update({clicks:r.data.clicks+1}).eq('id',lk.dataset.bid));
-  if(!b)return;const a=b.dataset.act,id=b.dataset.id;b.disabled=true;
+  if(!b)return;const a=b.dataset.act,id=b.dataset.id;b.disabled=true;b.classList.add('ld');
   try{
     if(a==='lang'){const nl=L==='ar'?'en':'ar';if(nl==='en'){await ibkNeed('en');if(!T.en.home){b.disabled=false;return toast(t('slow'),1)}}L=nl;localStorage.setItem('lang',L);await banner();await render({keep:true});b.disabled=false;return}   // زر اللغة ثابت في الشريط (لا يُعاد رسمه) فيجب إعادة تفعيله
+    if(a==='palette'){b.disabled=false;ibkPalette();return}
     if(a==='logout'){await sb.auth.signOut();me=prof=null;location.hash='#/';return render({keep:true})}
     if(a.startsWith('sec_')){await secAct(a,b);b.disabled=false;return}
     if(a==='ustatus'){const r=await sb.rpc('admin_set_user',{p_user:id,p_status:b.dataset.to});if(r.error)throw r.error;await audit('user.status','profiles',{id,to:b.dataset.to})}
     if(a==='btoggle'){const r=await sb.from('banners').update({active:b.dataset.to==='true'}).eq('id',id);if(r.error)throw r.error;await audit('banner.toggle','banners',{id})}
-    if(a==='bdel'){if(!confirm(t('del')+'?'))return;const r=await sb.from('banners').delete().eq('id',id);if(r.error)throw r.error;await audit('banner.delete','banners',{id})}
+    if(a==='bdel'){if(!await ibkAsk(t('del')+'?',b))return;const r=await sb.from('banners').delete().eq('id',id);if(r.error)throw r.error;await audit('banner.delete','banners',{id})}
     if(a==='pprice'){const v=parseFloat($('#pp'+id).value);if(isNaN(v)||v<0)throw new Error(t('err'));const r=await sb.from('plans').update({price:v}).eq('id',id);if(r.error)throw r.error;await audit('plan.price','plans',{id,v})}
     if(a==='ptoggle'){const r=await sb.from('ai_providers').update({enabled:b.dataset.to==='true'}).eq('id',id);if(r.error)throw r.error;await audit('provider.toggle','ai_providers',{id})}
     if(a==='psave'){const ep=$('#pe'+id).value.trim(),pri=parseInt($('#ppr'+id).value,10);if(isNaN(pri)||pri<1)throw new Error(t('err'));const r=await sb.from('ai_providers').update({endpoint:ep||null,priority:pri}).eq('id',id);if(r.error)throw r.error;await audit('provider.edit','ai_providers',{id,endpoint:ep,priority:pri});toast(t('saved'))}
-    if(a==='pdel'){if(!confirm(t('del')+'?'))return;const dm=await sb.from('ai_models').delete().eq('provider_id',id);if(dm.error)throw dm.error;const r=await sb.from('ai_providers').delete().eq('id',id);if(r.error)throw r.error;await audit('provider.delete','ai_providers',{id});toast(t('saved'));render({keep:true});return}
+    if(a==='pdel'){if(!await ibkAsk(t('del')+'?',b))return;const dm=await sb.from('ai_models').delete().eq('provider_id',id);if(dm.error)throw dm.error;const r=await sb.from('ai_providers').delete().eq('id',id);if(r.error)throw r.error;await audit('provider.delete','ai_providers',{id});toast(t('saved'));render({keep:true});return}
     if(a==='addmodel'){const v=$('#m'+id).value.trim();if(!v)throw new Error(t('model'));const r=await sb.from('ai_models').insert({provider_id:id,model_id:v});if(r.error)throw r.error}
     if(a==='setkey'){const el=$('#k'+id),v=el.value.trim();if(v.length<8)throw new Error(t('err'));const r=await sb.rpc('admin_set_provider_key',{p_provider:id,p_key:v});el.value='';if(r.error)throw r.error;const j=await fx('ai-gateway',{action:'models',provider_id:id},90000);if(!j.ok)throw new Error(errText(j.error||'err')+(j.hint?' — '+errText(j.hint):''))}
     if(a==='pmodels'){const j=await fx('ai-gateway',{action:'models',provider_id:id},90000);if(!j.ok)throw new Error(errText(j.error||'err')+(j.hint?' — '+errText(j.hint):''));toast(j.tested&&j.tested.ok?t('c_ok'):t('c_warn'))}
@@ -3398,7 +3555,7 @@ document.addEventListener('click',async e=>{
     if(a==='apretry'){const l=AP_LAST[id];if(!l){b.disabled=false;return}await apRunBuild(id,l.m,l.request);b.disabled=false;return}
     if(a==='apbuild'){const id=location.hash.split('/').pop();let m=b._m;if(!m){const w=await sb.from('websites').select('config').eq('id',id).single();m=(((w.data&&w.data.config&&w.data.config.app)||{}).chat||[])[+b.dataset.i]}
       if(!m)throw new Error(t('err'));const req=[...document.querySelectorAll('#acm .ac-b.u')].map(x=>x.textContent).pop()||'';b.remove();await apRunBuild(id,m,req);return}
-    if(a==='quoteapprove'){let ib=null,ai=null;if(b.dataset.review==='1'){const sug=Number(b.dataset.sug||0);const x=prompt('رسوم IBTIKAR النهائية (د.ل) — السعر المقترح بالتقييم '+sug+' د.ل إجمالاً','');if(x===null){b.disabled=false;return}const y=prompt('رسوم الذكاء الاصطناعي النهائية (د.ل)','');if(y===null){b.disabled=false;return}ib=Number(x);ai=Number(y);if(!(ib>=0&&ai>=0&&ib+ai>0)){toast('أدخل سعراً صحيحاً',true);b.disabled=false;return}}else if(!confirm('اعتماد هذا السعر وإرساله للعميل؟')){b.disabled=false;return}const r=await sb.rpc('approve_quote',{p_id:b.dataset.id,p_ibtkar:ib,p_ai:ai});if(r.error){toast(r.error.message,true);b.disabled=false;return}toast(t('saved'));render({keep:true});return}
+    if(a==='quoteapprove'){let ib=null,ai=null;if(b.dataset.review==='1'){const sug=Number(b.dataset.sug||0);const x=await ibkPrompt('رسوم IBTIKAR النهائية (د.ل) — السعر المقترح بالتقييم '+sug+' د.ل إجمالاً','',b);if(x===null){b.disabled=false;return}const y=await ibkPrompt('رسوم الذكاء الاصطناعي النهائية (د.ل)','',b);if(y===null){b.disabled=false;return}ib=Number(x);ai=Number(y);if(!(ib>=0&&ai>=0&&ib+ai>0)){toast('أدخل سعراً صحيحاً',true);b.disabled=false;return}}else if(!await ibkAsk('اعتماد هذا السعر وإرساله للعميل؟',b)){b.disabled=false;return}const r=await sb.rpc('approve_quote',{p_id:b.dataset.id,p_ibtkar:ib,p_ai:ai});if(r.error){toast(r.error.message,true);b.disabled=false;return}toast(t('saved'));render({keep:true});return}
     if(a==='aptab'){AP_TAB[b.dataset.id]=b.dataset.k;document.querySelectorAll('.aptabs [data-act="aptab"]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.ac-side .appane').forEach(x=>{const on=x.dataset.k===b.dataset.k;x.hidden=!on;if(on){x.classList.remove('apin');void x.offsetWidth;x.classList.add('apin')}});b.disabled=false;return}
     if(a==='apfile'){const fs=JSON.parse(($('#apfilesdata')||{}).textContent||'{}');$('#apcode').value=fs[b.dataset.p]||'';document.querySelectorAll('.aptree button').forEach(x=>x.classList.toggle('on',x===b));b.disabled=false;return}
     if(a==='apzip'){await loadJs('vendor/fflate.js');const fs=JSON.parse(($('#apfilesdata')||{}).textContent||'{}'),z={};Object.entries(fs).forEach(([k,v])=>z[k]=fflate.strToU8(v));const blob=new Blob([fflate.zipSync(z,{level:6})],{type:'application/zip'}),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=(b.dataset.name||'app').replace(/[^\w-]+/g,'-')+'.zip';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);b.disabled=false;return}
@@ -3407,7 +3564,7 @@ document.addEventListener('click',async e=>{
       $('#apqr').innerHTML=`<div class="qrbox">${q.createSvgTag({cellSize:5,margin:2,scalable:true})}</div><p style="font-size:13px;color:var(--tx2);margin:8px 0">${t('ap_scan')}</p><div class="row2" style="justify-content:center"><a class="btn p sm" href="${esc(safeUrl(j.go))}" target="_blank" rel="noopener">${t('ap_open_phone')}</a><a class="btn s sm" href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">${t('ap_open_snack')}</a></div>`;return}
     if(a==='apeas'){const j=await fnPost('ai-gateway',{action:'app_build',website_id:b.dataset.id,platform:b.dataset.pf,profile:b.dataset.pr},{ms:30000});if(!(j&&j.ok))throw new Error(j&&j.error==='build_not_configured'?t('ap_eas_cfg'):errText(j&&j.error||'err')+(j&&j.detail?' ('+j.detail+')':''));toast(t('ap_eas_started'))}
     if(a==='nsex'){const ta=document.querySelector('form[data-form="nsmsg"] textarea');ta.value=b.textContent;ta.focus();b.disabled=false;return}
-    if(a==='nsreset'){if(!confirm(t('ns_reset')+'?')){b.disabled=false;return}try{localStorage.removeItem(nsKey())}catch(e){}NS_LOGO=null;return render()}
+    if(a==='nsreset'){if(!await ibkAsk(t('ns_reset')+'?',b)){b.disabled=false;return}try{localStorage.removeItem(nsKey())}catch(e){}NS_LOGO=null;return render()}
     if(a==='nsform'){location.hash='#/app/new/form';return}
     if(a==='nscol'){const v=nsLoad();if(v.draft){v.draft.brief.color=b.dataset.c;nsSave(v)}b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const ic0=b.closest('.nsplan').querySelector('.apic');if(ic0)ic0.style.background=b.dataset.c;b.disabled=false;return}
     if(a==='nsbuild'){const v=nsLoad(),dr=v.draft;if(!dr){b.disabled=false;return}const b0=dr.brief||{};
@@ -3420,7 +3577,7 @@ document.addEventListener('click',async e=>{
       try{localStorage.removeItem(nsKey())}catch(e){}NS_LOGO=null;b.disabled=false;return}
     if(a==='acex'){const ta=document.querySelector('form[data-form="appmsg"] textarea');ta.value=b.dataset.t;ta.focus();b.disabled=false;return}
     if(a==='newapp'){const r=await sb.from('websites').insert({owner_id:me.id,name:t('apps_default_name'),site_type:'app',config:{app:{chat:[],code:''}}}).select().single();if(r.error)throw r.error;location.hash=b.dataset.base+'/'+r.data.id;return}
-    if(a==='appdel'){if(!confirm(t('del')+'?'))return;const r=await sb.from('websites').delete().eq('id',id);if(r.error)throw r.error;location.hash=b.dataset.base;return}
+    if(a==='appdel'){if(!await ibkAsk(t('del')+'?',b))return;const r=await sb.from('websites').delete().eq('id',id);if(r.error)throw r.error;location.hash=b.dataset.base;return}
     if(a==='wznext'||a==='wzprev'){const f=b.closest('form'),n=+f.dataset.step;if(a==='wznext'){if(!wzValid(f,n)){b.disabled=false;return}wzShow(f,n+1)}else wzShow(f,n-1);b.disabled=false;return}
     if(a==='wzrowadd'){const c=$('#wzitems');if(c.children.length<40){c.insertAdjacentHTML('beforeend',wzItem());c.lastElementChild.querySelector('input').focus()}b.disabled=false;return}
     if(a==='wzrowdel'){const r=b.closest('.wzrow');if(r)r.remove();const f=document.querySelector('form[data-form="wizard"]');if(f)wzCompile(f);return}
@@ -3432,12 +3589,12 @@ document.addEventListener('click',async e=>{
     if(a==='tplrefresh'||a==='tryother'){const w=await sb.from('websites').select('config,name,site_type,status').eq('id',id).single();if(w.error)throw w.error;const s=specOf(w.data);
       if(a==='tryother'){const old=dnaKey(s.brief.dna,s.brief.type);let n=newDNA(s.brief.type);for(let i=0;i<8&&dnaKey(n,s.brief.type)===old;i++)n=newDNA(s.brief.type);s.brief.dna=n}
       await renderSave(id,s.brief,s.data,a==='tryother'?'design-new':'design-refresh');if(w.data.status==='published'){toast(t('publishing'));const r=await autoPublish(id);if(!r.ok)throw new Error(t('pubfail')+': '+errText(r.error))}toast(t('saved'));render({keep:true});return}
-    if(a==='sdenable'){if(!confirm(t('it_enable_c')))return;const w=await sb.from('websites').select('config,name,site_type').eq('id',id).single();const s=specOf({...w.data,config:{...(w.data.config||{}),html:''}});await renderSave(id,s.brief,null,'items-enable');render({keep:true});return}
+    if(a==='sdenable'){if(!await ibkAsk(t('it_enable_c'),b))return;const w=await sb.from('websites').select('config,name,site_type').eq('id',id).single();const s=specOf({...w.data,config:{...(w.data.config||{}),html:''}});await renderSave(id,s.brief,null,'items-enable');render({keep:true});return}
     if(a==='qconvert'){const r=await sb.rpc('quote_to_order',{p_quote:b.dataset.qid});if(r.error)throw r.error;toast(t('q_to_order_ok')+(r.data&&r.data.order_no?' #'+r.data.order_no:''));render({keep:true});return}
     if(a==='restog'||a==='cptog'){const r=await sb.from(a==='restog'?'site_resources':'site_coupons').update({active:b.dataset.to==='1'}).eq('id',id);if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
-    if(a==='resdel'||a==='cpdel'){if(!confirm(t('del')+'?')){b.disabled=false;return}const r=await sb.from(a==='resdel'?'site_resources':'site_coupons').delete().eq('id',id);if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
+    if(a==='resdel'||a==='cpdel'){if(!await ibkAsk(t('del')+'?',b)){b.disabled=false;return}const r=await sb.from(a==='resdel'?'site_resources':'site_coupons').delete().eq('id',id);if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
     if(a==='mkinv'){const r=await sb.rpc('invoice_create',{p_site:id,p_source:b.dataset.src,p_source_id:b.dataset.rid,p_due:null,p_note:null});if(r.error)throw r.error;toast(r.data&&r.data.existing?t('biz_inv_exists'):t('biz_made'));render({keep:true});return}
-    if(a==='invvoid'){const why=prompt(t('biz_void')+'?');if(why===null){b.disabled=false;return}const r=await sb.rpc('invoice_void',{p_invoice:id,p_reason:why});if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
+    if(a==='invvoid'){const why=await ibkPrompt(t('biz_void')+'?',undefined,b);if(why===null){b.disabled=false;return}const r=await sb.rpc('invoice_void',{p_invoice:id,p_reason:why});if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
     if(a==='invprint'){const [iv,py]=await Promise.all([sb.from('site_invoices').select('*').eq('id',id).single(),sb.from('site_invoice_payments').select('amount,method,created_at').eq('invoice_id',id).order('created_at')]);if(iv.error)throw iv.error;const win=window.open('','_blank');b.disabled=false;if(!win){toast(t('err'),1);return}win.document.open();win.document.write(invPrintHtml(iv.data,py.data||[],''));win.document.close();return}
     if(a==='qfile'){const r=await sb.storage.from('quote-files').createSignedUrl(b.dataset.path,120,{download:b.dataset.name||true});b.disabled=false;if(r.error||!r.data){toast(t('err'),1);return}window.open(r.data.signedUrl,'_blank','noopener');return}
     if(a==='itemdel'){const r=b.closest('.irow');if(r)r.remove();return}
@@ -3449,7 +3606,7 @@ document.addEventListener('click',async e=>{
     if(a==='aichat'){const el=$('#aimsg'),v=el.value.trim();if(!v){b.disabled=false;return}$('#aiout').textContent='…';const j=await fx('ai-gateway',{action:'chat',messages:[{role:'user',content:v}]},90000);$('#aiout').textContent=j.text?j.text:errText(j.error||'err')+(j.detail?' ('+String(j.detail).slice(0,160)+')':'');b.disabled=false;return}
     if(a==='ptest'){const j=await fx('ai-gateway',{action:'test',provider_id:id},60000);if(!j.ok)throw new Error(errText(j.error)||t('err'));toast(t('preset_ok'))}
     if(a==='publish'){toast(t('publishing'));const r=await autoPublish(id);if(!r.ok)throw new Error(t('pubfail')+': '+errText(r.error));toast(t('pubok'));render({keep:true});return}
-    if(a==='unpublish'){if(!confirm(t('unpublish')+'?'))return;const r=await sb.rpc('unpublish_website',{p_site:id});if(r.error)throw new Error(t(r.error.message))}
+    if(a==='unpublish'){if(!await ibkAsk(t('unpublish')+'?',b))return;const r=await sb.rpc('unpublish_website',{p_site:id});if(r.error)throw new Error(t(r.error.message))}
     if(a==='retry'){render();return}
     if(a==='resetsession'){try{await withTimeout(sb.auth.signOut({scope:'local'}),3000)}catch(e){}Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));location.hash='#/';location.reload();return}
     if(a==='menu'){document.body.classList.toggle('dr-open');b.disabled=false;return}
@@ -3460,7 +3617,7 @@ document.addEventListener('click',async e=>{
       if(r.ok)boDone(t('bo_live'),r.url,[`<a class="btn p lg" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${t('openlive')}</a>`,`<button class="btn s lg" data-act="boview" data-id="${sid}">${t('bo_manage')}</button>`]);
       else boDone(t('pubfail'),errText(r.error),[`<button class="btn p lg" data-act="bopublish" data-id="${sid}">${t('send')}</button>`,`<button class="btn s lg" data-act="boview" data-id="${sid}">${t('bo_manage')}</button>`],true);
       return}
-    if(a==='edundo'){const sid=b.dataset.site;if(!confirm(t('ed_undo')+'?')){b.disabled=false;return}const r=await sb.rpc('restore_version',{p_site:sid,p_version:+b.dataset.v});if(r.error)throw r.error;
+    if(a==='edundo'){const sid=b.dataset.site;if(!await ibkAsk(t('ed_undo')+'?',b)){b.disabled=false;return}const r=await sb.rpc('restore_version',{p_site:sid,p_version:+b.dataset.v});if(r.error)throw r.error;
       const w=await sb.from('websites').select('status').eq('id',sid).single();if(w.data&&w.data.status==='published'){const p=await autoPublish(sid);if(!p.ok)throw new Error(t('pubfail')+': '+errText(p.error))}
       if(b.closest('#scm')){const pv=$('#scprev'),w2=await sb.from('websites').select('config').eq('id',sid).single();if(pv&&w2.data)pv.srcdoc=w2.data.config.html||'';b.remove();toast(t('ed_undone'));return}
       toast(t('ed_undone'));render({keep:true});return}
@@ -3488,7 +3645,7 @@ document.addEventListener('click',async e=>{
       const ap=await applyEdit(rid);
       if(!ap.ok){boDone(t('err'),errText(ap.error||'err'),[`<button class="btn s lg" data-act="boclose">×</button>`],true);return}
       boClose();toast(ap.pub&&ap.pub.ok?t('ed_applied_pub'):t('ed_applied'));render({keep:true});return}
-    if(a==='edcancel'){if(!confirm(t('ed_confirm_cancel'))){b.disabled=false;return}const r=await sb.rpc('edit_cancel',{p_id:b.dataset.id});if(r.error)throw new Error(errText(r.error.message));toast(t('saved'));render({keep:true});return}
+    if(a==='edcancel'){if(!await ibkAsk(t('ed_confirm_cancel'),b)){b.disabled=false;return}const r=await sb.rpc('edit_cancel',{p_id:b.dataset.id});if(r.error)throw new Error(errText(r.error.message));toast(t('saved'));render({keep:true});return}
     if(a==='edprev'){
       const j=await fnPost('ai-gateway',{action:'edit_apply',request_id:b.dataset.id,preview:true},{ms:30000});
       if(!(j&&j.ok))throw new Error(errText(j&&j.error||'err'));
@@ -3498,35 +3655,35 @@ document.addEventListener('click',async e=>{
     /* admin: confirm the price of a large edit / reject it / record the customer's payment for it */
     if(a==='edaprice'){const row=b.closest('[data-edrow]'),v=parseFloat(row.querySelector('[name=edp]').value);if(!(v>=0))throw new Error(t('err'));
       const r=await sb.rpc('edit_admin_price',{p_id:b.dataset.id,p_price:v,p_note:(row.querySelector('[name=edn]').value||'').trim()||null});if(r.error)throw new Error(errText(r.error.message));toast(t('saved'));render({keep:true});return}
-    if(a==='edareject'){if(!confirm(t('ed_confirm_reject'))){b.disabled=false;return}const row=b.closest('[data-edrow]');
+    if(a==='edareject'){if(!await ibkAsk(t('ed_confirm_reject'),b)){b.disabled=false;return}const row=b.closest('[data-edrow]');
       const r=await sb.rpc('edit_admin_reject',{p_id:b.dataset.id,p_note:(row.querySelector('[name=edn]')?.value||'').trim()||null});if(r.error)throw new Error(errText(r.error.message));toast(t('saved'));render({keep:true});return}
     if(a==='edapay'){const row=b.closest('[data-edrow]'),v=parseFloat(row.querySelector('[name=edr]').value);if(!(v>=0))throw new Error(t('err'));
       const r=await sb.rpc('admin_record_edit_payment',{p_mod:b.dataset.id,p_received:v,p_method:(row.querySelector('[name=edm]').value||'').trim()||null,p_ref:null,p_note:null});if(r.error)throw new Error(errText(r.error.message));toast(t('ed_pay_recorded'));render({keep:true});return}
     if(a==='scex'){const ta=document.querySelector('form[data-form="sitechat"] textarea');ta.value=b.textContent;ta.focus();b.disabled=false;return}
     if(a==='saveprompt'){const ta=$('#pr_'+b.dataset.key);if(!ta||ta.value.trim().length<20)throw new Error(t('err'));const r=await sb.from('ai_prompts').update({body:ta.value,updated_by:me.id,updated_at:new Date().toISOString()}).eq('key',b.dataset.key);if(r.error)throw r.error;await audit('prompt.update','ai_prompts',{key:b.dataset.key});toast(t('saved'));b.disabled=false;return}
-    if(a==='theme'){document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');b.disabled=false;return}
+    if(a==='theme'){const d0=document.documentElement;d0.classList.add('thm');setTimeout(()=>d0.classList.remove('thm'),450);document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');b.disabled=false;return}
     if(a==='range'){const c=ST[b.dataset.id],n=+b.dataset.n,box=$('#ch-'+b.dataset.id);if(c&&box){box.innerHTML=area(c.v.slice(-n),c.l.slice(-n));b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}b.disabled=false;return}
     if(a==='logoutall'){await sb.auth.signOut({scope:'global'});me=prof=null;location.hash='#/';return render({keep:true})}
-    if(a==='delreq'){if(!confirm(t('delreq')+'?'))return;const r=await sb.from('support_tickets').insert({user_id:me.id,subject:t('delreq'),category:'account_deletion'}).select().single();if(r.error)throw r.error;await sb.from('ticket_messages').insert({ticket_id:r.data.id,author_id:me.id,body:t('delreq')});toast(t('sent'));b.disabled=false;return}
+    if(a==='delreq'){if(!await ibkAsk(t('delreq')+'?',b))return;const r=await sb.from('support_tickets').insert({user_id:me.id,subject:t('delreq'),category:'account_deletion'}).select().single();if(r.error)throw r.error;await sb.from('ticket_messages').insert({ticket_id:r.data.id,author_id:me.id,body:t('delreq')});toast(t('sent'));b.disabled=false;return}
     if(a==='delsrv'){const c=await sb.from('deployments').select('id',{count:'exact',head:true}).eq('server_id',id).eq('status','live');if(c.count>0)throw new Error(t('srvbusy'));const r=await sb.from('servers').delete().eq('id',id);if(r.error)throw r.error;await audit('server.delete','servers',{id})}
-    if(a==='delsite'){if(!confirm(t('delwarn')))return;const r=await sb.from('websites').delete().eq('id',id);if(r.error)throw r.error;await audit('website.delete','websites',{id});location.hash='#/app';return render({keep:true})}
+    if(a==='delsite'){if(!await ibkAsk(t('delwarn'),b))return;const r=await sb.from('websites').delete().eq('id',id);if(r.error)throw r.error;await audit('website.delete','websites',{id});location.hash='#/app';return render({keep:true})}
     if(a==='dev'){const f=$('#pv');if(f)f.style.width=b.dataset.w;b.disabled=false;return}
     if(a==='savecode'){await saveHtml(id,$('#code').value,'editor')}
     if(a==='deldom'){const r=await sb.from('domains').delete().eq('id',id);if(r.error)throw r.error}
     if(a==='readall'){const r=await sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null).eq('user_id',me.id);if(r.error)throw r.error}
-    if(a==='restore'){if(!confirm(t('restore')+'?'))return;const r=await sb.rpc('restore_version',{p_site:b.dataset.site,p_version:+b.dataset.v});if(r.error)throw r.error}
+    if(a==='restore'){if(!await ibkAsk(t('restore')+'?',b))return;const r=await sb.rpc('restore_version',{p_site:b.dataset.site,p_version:+b.dataset.v});if(r.error)throw r.error}
     if(a==='paid'){const r=await sb.from('invoices').update({status:'paid'}).eq('id',id);if(r.error)throw r.error;await audit('invoice.paid','invoices',{id})}
     if(a==='runcheck'){const j=await fx('uptime-check',{},120000);if(j.error)throw new Error(errText(j.error)||t('err'));toast(t('checked')+': '+j.checked);render({keep:true});return}
-    if(a==='payrev'){const k=b.dataset.k;let amt=null;if(k==='approve'){const v=prompt(t('ct_pay_approve_q'),b.dataset.amt);if(v===null){b.disabled=false;return}amt=parseFloat(v);if(!(amt>=0)||amt>parseFloat(b.dataset.amt))throw new Error(t('cte_approved_exceeds_received'))}else if(!confirm(t('ct_pay_reject_q'))){b.disabled=false;return}
+    if(a==='payrev'){const k=b.dataset.k;let amt=null;if(k==='approve'){const v=await ibkPrompt(t('ct_pay_approve_q'),b.dataset.amt,b);if(v===null){b.disabled=false;return}amt=parseFloat(v);if(!(amt>=0)||amt>parseFloat(b.dataset.amt))throw new Error(t('cte_approved_exceeds_received'))}else if(!await ibkAsk(t('ct_pay_reject_q'),b)){b.disabled=false;return}
       const r=await sb.rpc('admin_review_payment',{p_payment:id,p_action:k,p_amount:amt});if(r.error)throw r.error}
     if(a==='opsex'){const ta=$('#opsroot textarea[name=m]');if(ta){ta.value=b.dataset.m||b.textContent;ta.focus()}b.disabled=false;return}
     if(a==='opstest'){const j=await fx('ops-ai',{action:'test',server_id:id},60000);if(!j.ok&&j.error)throw new Error(OPS_ERR(j.error));toast(j.status==='online'?t('ops_online'):(j.error||t('err')),j.status==='online'?0:1)}
     if(a==='opssecret'){ctModal(`<h3 style="margin-top:0">${t('ops_new_secret')}</h3><p style="color:var(--tx2);font-size:13px">🔒 ${t('ops_secret_note')}</p><textarea id="opsnew" rows="4" dir="ltr" autocomplete="new-password" spellcheck="false" style="width:100%;font-family:monospace"></textarea><div class="row2" style="margin-top:12px"><button class="btn p" data-act="opssecretsave" data-id="${id}">${t('save')}</button></div>`);b.disabled=false;return}
     if(a==='opssecretsave'){const ta=$('#opsnew'),v=ta?ta.value:'';if(ta)ta.value='';if(!v.trim()){b.disabled=false;return toast(t('ops_secret_empty'),1)}const j=await fx('ops-ai',{action:'update_secret',server_id:id,secret:v},60000);if(!j.ok)throw new Error(OPS_ERR(j.error));const o=$('#ctov');if(o)o.remove();toast(j.status==='online'?t('ops_online'):(j.error||t('saved')),j.status==='online'?0:1)}
-    if(a==='opswatch'){const v=prompt(t('ops_watch_q'),b.dataset.cur||'');if(v===null){b.disabled=false;return}const j=await fx('ops-ai',{action:'set_watch',server_id:id,services:v.split(/[\s,]+/).filter(Boolean)},30000);if(!j.ok)throw new Error(OPS_ERR(j.error))}
-    if(a==='opsfp'){if(!confirm(t('ops_fp_q'))){b.disabled=false;return}const j=await fx('ops-ai',{action:'reset_fingerprint',server_id:id},30000);if(!j.ok)throw new Error(OPS_ERR(j.error))}
-    if(a==='opsdel'){const v=prompt(t('ops_del_q')+' '+b.dataset.name);if(v===null){b.disabled=false;return}const j=await fx('ops-ai',{action:'remove_server',server_id:id,confirm:v.trim()},30000);if(!j.ok)throw new Error(OPS_ERR(j.error))}
-    if(a==='opsapprove'){if(!confirm(t('ops_approve_q'))){b.disabled=false;return}const j=await fx('ops-ai',{action:'approve',run_id:id},120000);if(!j.ok)throw new Error(OPS_ERR(j.error));toast(j.exit_code===0?t('ops_done'):t('ops_failed'),j.exit_code===0?0:1)}
+    if(a==='opswatch'){const v=await ibkPrompt(t('ops_watch_q'),b.dataset.cur||'',b);if(v===null){b.disabled=false;return}const j=await fx('ops-ai',{action:'set_watch',server_id:id,services:v.split(/[\s,]+/).filter(Boolean)},30000);if(!j.ok)throw new Error(OPS_ERR(j.error))}
+    if(a==='opsfp'){if(!await ibkAsk(t('ops_fp_q'),b)){b.disabled=false;return}const j=await fx('ops-ai',{action:'reset_fingerprint',server_id:id},30000);if(!j.ok)throw new Error(OPS_ERR(j.error))}
+    if(a==='opsdel'){const v=await ibkPrompt(t('ops_del_q')+' '+b.dataset.name,undefined,b);if(v===null){b.disabled=false;return}const j=await fx('ops-ai',{action:'remove_server',server_id:id,confirm:v.trim()},30000);if(!j.ok)throw new Error(OPS_ERR(j.error))}
+    if(a==='opsapprove'){if(!await ibkAsk(t('ops_approve_q'),b)){b.disabled=false;return}const j=await fx('ops-ai',{action:'approve',run_id:id},120000);if(!j.ok)throw new Error(OPS_ERR(j.error));toast(j.exit_code===0?t('ops_done'):t('ops_failed'),j.exit_code===0?0:1)}
     if(a==='opsreject'){const j=await fx('ops-ai',{action:'reject',run_id:id},30000);if(!j.ok)throw new Error(OPS_ERR(j.error))}
     if(a==='ctclose'){const o=$('#ctov');if(o)o.remove();return}
     if(a==='ctgo'){const bx=$('#ctsignbox');if(bx){bx.hidden=false;b.hidden=true;bx.scrollIntoView({behavior:'smooth',block:'start'})}b.disabled=false;return}
@@ -3537,13 +3694,13 @@ document.addEventListener('click',async e=>{
       if(name.length<2){toast(t('name_required'),1);b.disabled=false;return}
       const cv=$('#esigncv');if(!(cv&&cv._inked>60)){toast(t('ctr_empty_sig'),1);b.disabled=false;return}
       if(!($('#ctconfirm')&&$('#ctconfirm').checked)){toast(t('ctr_need_agree'),1);b.disabled=false;return}
-      if(!confirm(t('ct_sign_q'))){b.disabled=false;return}
+      if(!await ibkAsk(t('ct_sign_q'),b)){b.disabled=false;return}
       const j=await fx('contract-center',{action:'sign',contract_id:id,agree:true,name_text:name,signature_b64:cv.toDataURL('image/png').split(',')[1],name_b64:await ctNamePng(name)},90000);
       if(!j.ok)throw new Error(ctErr(j.error));
       toast(t('ct_signed_ok'));return render({keep:false});
     }
-    if(a==='ctreject'){const why=prompt(t('ct_reject_why'));if(why===null){b.disabled=false;return}const r=await sb.rpc('ct_admin_action',{p_contract:id,p_action:'reject_customer',p_reason:why});if(r.error)throw r.error;toast(t('saved'));return render({keep:false})}
-    if(a==='ctact'){const k=b.dataset.k;let why=null;if(k==='reject'||k==='cancel'){why=prompt(t('ct_reason'));if(why===null){b.disabled=false;return}}else if(k==='approve'&&!confirm(t('ct_approve_q'))){b.disabled=false;return}
+    if(a==='ctreject'){const why=await ibkPrompt(t('ct_reject_why'),undefined,b);if(why===null){b.disabled=false;return}const r=await sb.rpc('ct_admin_action',{p_contract:id,p_action:'reject_customer',p_reason:why});if(r.error)throw r.error;toast(t('saved'));return render({keep:false})}
+    if(a==='ctact'){const k=b.dataset.k;let why=null;if(k==='reject'||k==='cancel'){why=await ibkPrompt(t('ct_reason'),undefined,b);if(why===null){b.disabled=false;return}}else if(k==='approve'&&!await ibkAsk(t('ct_approve_q'),b)){b.disabled=false;return}
       const r=await sb.rpc('ct_admin_action',{p_contract:id,p_action:k,p_reason:why});if(r.error)throw r.error}
     if(a==='ctfinal'){const j=await fx('contract-center',{action:'urls',contract_id:id},30000);if(!j.ok||!j.final_url)throw new Error(ctErr(j.error||'not_found'));window.open(safeUrl(j.final_url),'_blank','noopener');b.disabled=false;return}
     if(a==='ctlog'){
@@ -3555,7 +3712,7 @@ document.addEventListener('click',async e=>{
     if(a==='ctrm'){const i=+b.dataset.i;URL.revokeObjectURL(CTUP.files[i].url);CTUP.files.splice(i,1);ctUpPaint();return}
     if(a==='ctupload'){
       const f=CTUP.files;if(!f.length){b.disabled=false;return}
-      if(!confirm(t('ct_up_confirm'))){b.disabled=false;return}
+      if(!await ibkAsk(t('ct_up_confirm'),b)){b.disabled=false;return}
       toast(t('ct_uploading'));
       const pages=[];for(const x of f)pages.push({b64:await ctB64(x.file)});
       const L0=CTUP.layout,r4=v=>Math.round(v*10000)/10000;
@@ -3573,7 +3730,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',async e=>{
   const el=e.target.closest&&e.target.closest('[data-chg="opsauto"]');if(!el)return;
   const to=el.checked?'full_auto':'ask_destructive';let confirmText;
-  if(to==='full_auto'){confirmText=prompt(t('ops_full_q'));if(confirmText===null){el.checked=false;return}}
+  if(to==='full_auto'){confirmText=await ibkPrompt(t('ops_full_q'),undefined);if(confirmText===null){el.checked=false;return}}
   el.disabled=true;const j=await fx('ops-ai',{action:'set_autonomy',server_id:el.dataset.id,level:to,confirm:confirmText},30000);
   if(!j.ok){fail(new Error(OPS_ERR(j.error)));el.checked=!el.checked}else toast(t('saved'));
   el.disabled=false;
@@ -3850,7 +4007,7 @@ if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark');
     setTimeout(()=>{loadMe().then(()=>{chrome();if(ev==='SIGNED_OUT')render()})},0);
   });
   banner().catch(()=>{});
-  render();perfProbe();
+  render();perfProbe();setTimeout(()=>uxInit().catch(()=>{}),1500);
 })();
 </script>
 </body>

@@ -72,6 +72,7 @@ async function launch(opts = {}) {
     expiresIn = 3600,
     scale = 1,
     lang = 'ar',
+    native = true,        // keep the browser's own confirm()/prompt() so tests can answer them with page.on('dialog'); pass native:false to use the in-page dialogs
   } = opts;
 
   const browser = await chromium.launch();
@@ -86,13 +87,14 @@ async function launch(opts = {}) {
   const profile = { id: UID, full_name: 'ايوب رضاء', role, lang: 'ar', status: 'active', created_at: new Date().toISOString() };
   const T = { profiles: [profile], notifications: [], websites: [], plans: [], banners: [], ...tables };
 
-  await context.addInitScript(([ref, sess, isIn, isDark, lg]) => {
+  await context.addInitScript(([ref, sess, isIn, isDark, lg, nat]) => {
+    if (nat) window.__ibkNative = 1;
     try {
       if (isIn) localStorage.setItem(`sb-${ref}-auth-token`, JSON.stringify(sess));
       if (isDark) localStorage.setItem('theme', 'dark');
       localStorage.setItem('lang', lg);
     } catch (e) { /* ignore */ }
-  }, [REF, session, signedIn, dark, lang]);
+  }, [REF, session, signedIn, dark, lang, native]);
 
   await context.route('**/*supabase.co/**', async (route) => {
     const req = route.request();

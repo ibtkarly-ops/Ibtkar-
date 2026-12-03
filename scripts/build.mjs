@@ -37,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'public');
 const FONTS = path.join(ROOT, 'scripts', 'fonts');
 const OUT = path.resolve(ROOT, process.argv[2] || 'dist');
-const SEEDS = { admin: ['vAdmin', 'secAct', 'secChg', 'secWire'], dash: ['vApp', 'vCContract'], gen: ['genSite'] };
+const SEEDS = { admin: ['vAdmin', 'secAct', 'secChg', 'secWire'], dash: ['vApp', 'vCContract'], gen: ['genSite'], ux: ['uxInit', 'uxAfter', 'ibkDlg', 'ibkAsk', 'ibkPrompt', 'ibkPalette'] };
 const LAZY_VENDOR = ['fflate', 'qrcode'];          // loadJs('vendor/x.js') داخل التطبيق
 
 const fail = (msg) => { console.error('\nBUILD FAILED: ' + msg + '\n'); process.exit(1); };
@@ -153,7 +153,7 @@ for (const s of S) if (isEnAssign(s.n)) s.chunk = 'en';
 const enCount = S.filter((s) => s.chunk === 'en').length;
 
 /* ---------------------------------------------------------------- safety checks */
-const CHUNKS = ['gen', 'dash', 'admin', 'en'];
+const CHUNKS = ['gen', 'dash', 'admin', 'en', 'ux'];
 const deps = Object.fromEntries(CHUNKS.map((c) => [c, new Set()]));
 const stubs = new Map();
 const problems = [];
