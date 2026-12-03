@@ -12,7 +12,8 @@ const SVC = {
 const HOOK = `
   window.__sent = []; window.__fail = null;
   window.__ibkSlots = function (date, svc) { window.__slotReq = [date, svc]; return new Promise(function (r) { setTimeout(function () { r({ slots: [{ t: 540, ok: false }, { t: 570, ok: true }, { t: 600, ok: true }], dur: 120 }); }, 350); }); };
-  window.__ibkBook = function (b) { window.__sent.push(JSON.parse(JSON.stringify(b))); return new Promise(function (r) { setTimeout(function () {
+  window.__ibkBook = function (b) { if (b.op === 'info') return Promise.resolve({ ok: true, book: true, table: false, quote: true, staff: [], max_party: 0, accounts: false, quote_files: false, coupons: false });
+    window.__sent.push(JSON.parse(JSON.stringify(b))); return new Promise(function (r) { setTimeout(function () {
     if (window.__fail) return r({ error: window.__fail });
     if (b.op === 'book') return r({ ok: true, booking_no: 42, status: 'pending' });
     if (b.op === 'quote') return r({ ok: true, quote_no: 7, status: 'new' });
@@ -183,8 +184,8 @@ const HOOK = `
   const qa = owner.calls.find((c) => c.method === 'PATCH' && /site_quotes/.test(c.url));
   check('answering sends price, time and message as a quote', !!qa && /id=eq\.q1/.test(qa.url) && qa.body.price === 350 && qa.body.eta === 'يومان' && qa.body.reply === 'يشمل المواد' && qa.body.status === 'quoted' && qa.body.currency === 'د.ل');
   await owner.page.click('[data-act="qconvert"]'); await owner.page.waitForTimeout(400);
-  const qc = owner.calls.filter((c) => c.method === 'PATCH' && /site_quotes/.test(c.url)).pop();
-  check('convert marks the accepted quote as an order', qc && /id=eq\.q2/.test(qc.url) && qc.body.status === 'converted');
+  const qc = owner.calls.find((c) => /rpc\/quote_to_order/.test(c.url));
+  check('convert goes through the checked function (quote_to_order), never a direct status write', !!qc && qc.body.p_quote === 'q2' && !owner.calls.some((c) => c.method === 'PATCH' && /site_quotes/.test(c.url) && c.body && c.body.status === 'converted'));
   // service lines are editable with duration and options
   await owner.open('#/app/site/' + SITE + '/items'); await owner.page.waitForTimeout(900);
   check('the items tab edits duration and options for service sites', (await owner.page.locator('.irow [data-k="m"]').count()) === 2 && (await owner.page.locator('.irow [data-k="o"]').first().inputValue()) === 'نوافذ:30؛ سجاد:40');

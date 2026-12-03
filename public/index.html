@@ -131,7 +131,7 @@ main{animation:in .4s cubic-bezier(.2,.7,.2,1) both}
 .wz-steps{display:flex;gap:6px;overflow-x:auto;margin-bottom:22px;font-size:12.5px;color:var(--tx2)}.wz-steps span{white-space:nowrap;padding:3px 10px;border-radius:99px;background:var(--bg2)}.wz-steps span.on{background:var(--ac);color:#fff}.wz-steps span.done{color:var(--ok)}
 .wz-h{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.wz-n{flex:none;width:36px;height:36px;border-radius:50%;background:rgba(36,51,255,.1);color:var(--ac);display:grid;place-items:center;font-weight:700}.wz-h h2{font-size:22px;line-height:1.3}.wz-h p{color:var(--tx2);font-size:14px;margin-top:2px}
 .wz-nav{display:flex;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--bd)}
-.bkcfg{display:none}[data-ty=services] .bkcfg{display:block}.wzsvc{display:none;grid-column:1/-1;grid-template-columns:1fr 2fr;gap:8px}[data-ty=services] .wzsvc{display:grid}.wzrow{display:grid;grid-template-columns:46px 1.4fr .8fr 1.6fr auto;gap:8px;margin-bottom:8px;align-items:center}.ipw.wzi{width:46px;height:46px;margin:0!important;border-radius:12px}@media(max-width:640px){.wzrow{grid-template-columns:46px 1fr 1fr auto}.wzrow [data-wi=d]{grid-column:2/-1}}
+.bkcfg{display:none}[data-ty=services] .bkcfg,[data-ty=restaurant] .bkcfg{display:block}.bktbl{display:none}[data-ty=restaurant] .bktbl{display:block}[data-ty=restaurant] .bksvc{display:none}.wzsvc{display:none;grid-column:1/-1;grid-template-columns:1fr 2fr;gap:8px}[data-ty=services] .wzsvc{display:grid}.wzrow{display:grid;grid-template-columns:46px 1.4fr .8fr 1.6fr auto;gap:8px;margin-bottom:8px;align-items:center}.ipw.wzi{width:46px;height:46px;margin:0!important;border-radius:12px}@media(max-width:640px){.wzrow{grid-template-columns:46px 1fr 1fr auto}.wzrow [data-wi=d]{grid-column:2/-1}}
 .wz-r{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}.wz-r b{flex:none;width:120px;color:var(--tx2);font-weight:500}.wz-r span{word-break:break-word}
 .wz-what{margin:16px 0 0;padding-inline-start:20px;color:var(--tx2);font-size:14px}
 .appchat{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}@media(max-width:900px){.appchat{grid-template-columns:1fr}}
@@ -719,7 +719,12 @@ Object.assign(T.ar,{rules_t:'قواعد IBTIKAR AI',rules_d:'تُرسل مع ك�
 Object.assign(T.en,{rules_t:'IBTIKAR AI rules',rules_d:'Sent with every AI request (design, edit, apps). The core version goes to capped free providers, the full text to uncapped ones.',rules_core:'Core version (always sent)',rules_core_ph:'Leave empty to use the built-in version',rules_full:'Full text'});
 Object.assign(T.ar,{tab_requests:'التعديلات',requests:'التعديلات',tab_chat:'شات الذكاء',bo_wait:'نكتب نصوص موقعك ونرسم تصميمه الفريد… ثوانٍ قليلة.',ed_ask:'اكتب التعديل الذي تريده',ed_ph:'مثال: غيّر اللون للأخضر، أضف قسم أسعار بثلاث باقات، اجعل العنوان «أفضل قهوة في طرابلس»',ed_hint:'ينفّذه الذكاء الاصطناعي فوراً، وتقدر تتراجع بضغطة.',ed_send:'نفّذ التعديل',ed_done:'تم',ed_pending:'لم يُنفّذ',ed_runnow:'نفّذ الآن',ed_ok:'تم تنفيذ التعديل',ed_undo:'تراجع',ed_undone:'تم التراجع',ed_working:'نعدّل موقعك الآن',ed_working_s:'الذكاء الاصطناعي ينفّذ طلبك… ثوانٍ قليلة.',ed_page_d:'كل تعديل يُنفَّذ فوراً بالذكاء الاصطناعي ويُحفظ كنسخة يمكن التراجع عنها.',ed_result:'النتيجة',edits_limit:'وصلت لحد التعديلات اليومي لهذا الموقع، جرّب غداً.',sc_hello:'شات الذكاء لهذا الموقع',sc_hello_d:'اكتب ما تريد تغييره وسترى النتيجة فوراً في المعاينة. كل رد يمكن التراجع عنه.',sc_ex1:'صمّم الموقع بشكل مختلف كلياً',sc_ex2:'غيّر الألوان لتكون أفخم',sc_ex3:'أضف قسم أسعار بثلاث باقات',sc_ex4:'اكتب عنواناً رئيسياً أقوى',sc_ph:'اكتب طلبك… (Enter للإرسال، Shift+Enter لسطر جديد)',sc_working:'يعدّل'});
 Object.assign(T.en,{tab_requests:'Edits',requests:'Edits',tab_chat:'AI chat',bo_wait:'Writing your copy and drawing your unique design… a few seconds.',ed_ask:'Describe the change you want',ed_ph:'e.g. make it green, add a pricing section with three plans, change the headline',ed_hint:'The AI applies it right away, and you can undo in one tap.',ed_send:'Apply change',ed_done:'Done',ed_pending:'Not applied',ed_runnow:'Run now',ed_ok:'Change applied',ed_undo:'Undo',ed_undone:'Undone',ed_working:'Editing your site',ed_working_s:'The AI is applying your request… a few seconds.',ed_page_d:'Every edit is applied instantly by AI and saved as a version you can undo.',ed_result:'Result',edits_limit:'Daily edit limit reached for this site, try tomorrow.',sc_hello:'AI chat for this site',sc_hello_d:'Type what to change and watch the preview update. Every reply can be undone.',sc_ex1:'Redesign the site completely',sc_ex2:'Make the colours more premium',sc_ex3:'Add a pricing section with three plans',sc_ex4:'Write a stronger headline',sc_ph:'Type your request… (Enter to send, Shift+Enter for a new line)',sc_working:'Editing'});
+const BIZ_AR={"tab_biz":"الأعمال","biz_cust":"عملاء مسجّلون","biz_team":"فريق","biz_tables":"طاولات","biz_coupons":"أكواد خصم فعّالة","biz_billed":"مفوتَر","biz_paid":"مدفوع","biz_due":"المتبقي","biz_total":"الإجمالي","biz_set":"إعدادات الأعمال","biz_set_d":"تحدد ما يظهر لعملائك في الموقع المنشور وكيف تُصدر الفواتير.","biz_acc":"حسابات للعملاء (دخول برقم الهاتف وكلمة مرور)","biz_acc_h":"يرى العميل طلباته وفواتيره. لا يوجد تحقق برسالة؛ لذلك لا نعرض سجلاً لا ينشئه العميل وهو مسجّل الدخول.","biz_qf":"السماح بإرفاق صور/PDF مع طلب عرض السعر","biz_qf_h":"حتى 3 ملفات (5 ميغابايت لكل ملف)، تُفحص محتوياتها في الخادم وتُحفظ في مخزن خاص لا يراه أحد غيرك.","biz_tax":"نسبة الضريبة على الفواتير (%)","biz_prefix":"بادئة رقم الفاتورة","biz_paylink":"رابط الدفع الإلكتروني (اختياري)","biz_paylink_h":"رابط https من مزوّد الدفع الذي تتعامل معه. يمكنك وضع {amount} و{ref} و{currency} فيُملآن تلقائياً. تأكيد الدفع يدوي منك (نسجّله في الفاتورة).","biz_paynote":"تعليمات الدفع (تحويل بنكي، محفظة…)","biz_team_t":"الفريق (الموظفون)","biz_team_d":"لكل موظف أيامه وساعاته والخدمات التي يقدّمها؛ يختار العميل موظفاً أو «أي موظف» والموعد يُحجز على الموظف نفسه.","biz_need_book":"فعّل الحجز أولاً من «تفاصيل الموقع» (ساعات العمل) ثم أضف فريقك هنا.","biz_tables_t":"الطاولات","biz_tables_d":"عدد الأشخاص لكل طاولة؛ نختار أصغر طاولة تكفي ضيوف الحجز وأقلها ازدحاماً. بلا طاولات يعمل الحجز بسعة الموقع الواحدة.","biz_member":"الموظف","biz_table":"الطاولة","biz_hours":"الساعات","biz_maxday":"أقصى حجوزات/يوم","biz_seats":"مقاعد","biz_seats_l":"عدد المقاعد","biz_add_member":"إضافة موظف","biz_add_table":"إضافة طاولة","biz_services":"الخدمات (فارغ = كلها)","biz_services_h":"تنظيف شامل، زيارة سريعة","biz_from":"يبدأ","biz_to":"ينتهي","biz_on":"فعّال","biz_off":"موقوف","biz_pause":"إيقاف","biz_resume":"تفعيل","biz_cp_t":"أكواد الخصم","biz_cp_d":"تُحسب على الخادم من جديد عند الطلب أو الحجز، ولا يمكن للعميل تغيير القيمة. إن انتهى الكود لحظة الطلب يُحفظ الطلب بدون خصم مع ملاحظة لك.","biz_code":"الكود","biz_value":"القيمة","biz_scope":"يسري على","biz_uses":"الاستخدام","biz_valid":"الصلاحية","biz_cp_add":"إضافة كود","biz_kind":"النوع","biz_pct":"نسبة %","biz_fixed":"مبلغ ثابت","biz_min":"حد أدنى للمجموع","biz_maxuses":"أقصى استخدامات","biz_sc_all":"الطلبات والحجوزات","biz_sc_orders":"الطلبات","biz_sc_bookings":"الحجوزات","biz_vfrom":"من تاريخ","biz_vto":"إلى تاريخ","biz_per_phone":"مرة واحدة لكل رقم هاتف","biz_once":"مرة لكل هاتف","biz_inv_t":"الفواتير","biz_inv_d":"أنشئ فاتورة من حجز أو طلب أو عرض سعر مقبول (زر «إنشاء فاتورة» في تبويباتها) أو يدوياً. الدفعات تُسجَّل في سجل لا يُعدَّل، والفاتورة المدفوعة لا تُلغى.","biz_inv_cust":"العميل","biz_src":"المصدر","biz_paid_l":"المدفوع","biz_src_booking":"حجز","biz_src_order":"طلب","biz_src_quote":"عرض سعر","biz_src_manual":"يدوية","biz_is_issued":"مستحقة","biz_is_partial":"مدفوعة جزئياً","biz_is_paid":"مدفوعة","biz_is_void":"ملغاة","biz_tax_in":"منها ضريبة","biz_pay":"تسجيل دفعة","biz_record":"سجّل","biz_ref":"مرجع (اختياري)","biz_m_cash":"نقداً","biz_m_bank":"تحويل","biz_m_card":"بطاقة","biz_m_link":"رابط دفع","biz_m_other":"أخرى","biz_print":"طباعة","biz_void":"إلغاء","biz_inv_add":"فاتورة يدوية","biz_discount":"خصم","biz_due_date":"تاريخ الاستحقاق","biz_lines":"البنود (سطر لكل بند: الاسم | الكمية | سعر الوحدة)","biz_lines_h":"تنظيف شقة | 1 | 150\nمواد | 2 | 20","biz_inv_make":"إنشاء الفاتورة","biz_mkinv":"إنشاء فاتورة","biz_made":"أُنشئت الفاتورة","biz_subtotal":"قبل الخصم","biz_tax_l":"الضريبة","biz_payments":"الدفعات","biz_cust_t":"عملاء الموقع","biz_cust_d":"من أنشأ حساباً في موقعك. تظهر هنا بياناته الأساسية فقط؛ كلمة المرور مشفّرة ولا يراها أحد.","biz_cust_none":"لم يسجّل أحد بعد. فعّل «حسابات للعملاء» أعلاه.","biz_joined":"تاريخ التسجيل","biz_last":"آخر دخول","biz_dup":"هذا الاسم أو الكود موجود مسبقاً.","q_files":"مرفقات العميل","q_open":"فتح","q_to_order_ok":"تحوّل العرض إلى طلب","biz_inv_exists":"للمصدر فاتورة مسبقاً","overpay":"المبلغ أكبر من المتبقي على الفاتورة.","invoice_void":"هذه الفاتورة ملغاة.","bad_amount":"المبلغ غير صحيح.","bad_method":"طريقة الدفع غير صحيحة.","has_payments":"عليها دفعات: لا تُلغى.","convert_needs_acceptance":"لا يتحوّل العرض إلى طلب قبل أن يقبله العميل.","no_price":"حدّد سعراً للعرض أولاً.","bad_lines":"بنود الفاتورة غير صحيحة (الاسم | الكمية | السعر).","bad_discount":"الخصم غير صحيح.","too_many_resources":"وصلتَ إلى الحد الأقصى (60).","source_not_billable":"لا يمكن إصدار فاتورة لهذا السجل (لا سعر له).","bad_source":"سجل غير صحيح.","bad_name":"الاسم مطلوب.","not_billable":"لا يمكن إصدار فاتورة لهذا السجل.","invoice_exists":"يوجد فاتورة لهذا السجل."};
+function bizLang(){Object.assign(T.ar,BIZ_AR)}
+Object.assign(T.ar,{bk_table_name:"حجز طاولة",biz_https:"رابط الدفع يجب أن يبدأ بـ https://"});Object.assign(T.ar,{"bkc_tbl":"مدة بقاء الضيوف على الطاولة (بالدقائق) — اتركها فارغة لإيقاف حجز الطاولات","bkc_tbl_h":"يفتح حجز الطاولات لزوار مطعمك: يختارون عدد الأشخاص واليوم والوقت. تحدّد الأيام والساعات أدناه متى تستقبلون، وأضف طاولاتك من تبويب «الأعمال» لتوزيع الحجوزات عليها."});
 Object.assign(T.ar,{tab_orders:'الطلبات والمخزون',fn_t:'رحلة الزائر',fn_s0:'دخل الموقع',fn_s1:'شاهد الأصناف',fn_s2:'أضاف للسلة',fn_s3:'بدأ الطلب',fn_s4:'أرسل الطلب',fn_conv:'عدد الجلسات في كل خطوة ونسبة التحويل من الخطوة السابقة',fn_aband:'سلال مهجورة',fn_aband_d:'جلسات أضافت للسلة أو فتحتها دون إرسال الطلب',fn_orders:'الطلبات المُرسلة',fn_rev:'قيمة الطلبات المُرسلة',fn_top:'الأكثر إضافة للسلة',fn_old:'ملاحظة: المواقع المنشورة قبل آخر إعادة نشر ترسل حدث الزيارة فقط، أعد نشر الموقع لتفعيل تتبّع الرحلة كاملة.',fn_old_none:'لا توجد أحداث رحلة بعد.',ord_total:'إجمالي الطلبات',ord_open:'مفتوحة',ord_rev:'الإيراد',ord_cust:'العميل',ord_items:'الأصناف',ord_short:'نقص مخزون',ord_empty:'لا طلبات بعد.',ost_new:'جديد',ost_confirmed:'مؤكد',ost_preparing:'قيد التجهيز',ost_delivered:'تم التسليم',ost_cancelled:'ملغي',stk_t:'المخزون',stk_d:'اترك الخانة فارغة لكمية غير محدودة. تُخصم الكمية تلقائياً مع كل طلب.',stk_save:'حفظ المخزون',stk_none:'أضف أصنافاً أولاً من تبويب الأصناف.',new_order:'طلب جديد',ord_tap_open:'اضغط لفتح الطلبات',so_t:'ترتيب الأقسام',so_d:'حرّك الأقسام بالأسهم ثم احفظ لتظهر بهذا الترتيب في موقعك.',sec_items:'الأصناف',sec_about:'من نحن',sec_secs:'الأقسام المخصصة',sec_how:'كيف نعمل',sec_faq:'الأسئلة الشائعة',sec_book:'الحجز وطلب السعر'});
+Object.assign(T.en,{"tab_biz":"Business","biz_cust":"Registered customers","biz_team":"Team","biz_tables":"Tables","biz_coupons":"Active coupons","biz_billed":"Invoiced","biz_paid":"Paid","biz_due":"Balance due","biz_total":"Total","biz_set":"Business settings","biz_set_d":"What your published site offers to customers and how invoices are issued.","biz_acc":"Customer accounts (phone number + password)","biz_acc_h":"Customers see their own requests and invoices. There is no SMS verification, so only requests made while signed in appear in the account.","biz_qf":"Allow images/PDF with quote requests","biz_qf_h":"Up to 3 files (5 MB each); the server checks the real content and keeps them in a private store only you can open.","biz_tax":"Tax on invoices (%)","biz_prefix":"Invoice number prefix","biz_paylink":"Online payment link (optional)","biz_paylink_h":"An https link from the payment provider you use. You may put {amount}, {ref} and {currency} in it; they are filled in automatically. You confirm payments yourself (we record them on the invoice).","biz_paynote":"Payment instructions (bank transfer, wallet…)","biz_team_t":"Team (staff)","biz_team_d":"Each member has days, hours and the services they do; the customer picks a member or \"anyone\" and the slot is booked on that member.","biz_need_book":"Turn booking on first (Site details → working hours), then add your team here.","biz_tables_t":"Tables","biz_tables_d":"Seats per table; the smallest table that fits the party (and the least busy) is chosen. With no tables, booking uses the single site-wide capacity.","biz_member":"Member","biz_table":"Table","biz_hours":"Hours","biz_maxday":"Max bookings/day","biz_seats":"seats","biz_seats_l":"Seats","biz_add_member":"Add a member","biz_add_table":"Add a table","biz_services":"Services (empty = all)","biz_services_h":"Deep clean, Quick visit","biz_from":"Starts","biz_to":"Ends","biz_on":"Active","biz_off":"Paused","biz_pause":"Pause","biz_resume":"Resume","biz_cp_t":"Discount codes","biz_cp_d":"Re-computed on the server at order/booking time; customers cannot change the value. If a code runs out at that moment the order is still saved, without the discount, with a note for you.","biz_code":"Code","biz_value":"Value","biz_scope":"Applies to","biz_uses":"Used","biz_valid":"Valid","biz_cp_add":"Add a code","biz_kind":"Type","biz_pct":"Percent %","biz_fixed":"Fixed amount","biz_min":"Minimum total","biz_maxuses":"Max uses","biz_sc_all":"Orders and bookings","biz_sc_orders":"Orders","biz_sc_bookings":"Bookings","biz_vfrom":"From","biz_vto":"Until","biz_per_phone":"Once per phone number","biz_once":"once per phone","biz_inv_t":"Invoices","biz_inv_d":"Create an invoice from a booking, an order or an accepted quote (the \"Create invoice\" button in those tabs) or by hand. Payments go to an append-only ledger and a paid invoice cannot be cancelled.","biz_inv_cust":"Customer","biz_src":"Source","biz_paid_l":"Paid","biz_src_booking":"Booking","biz_src_order":"Order","biz_src_quote":"Quote","biz_src_manual":"Manual","biz_is_issued":"Due","biz_is_partial":"Partly paid","biz_is_paid":"Paid","biz_is_void":"Void","biz_tax_in":"incl. tax","biz_pay":"Record a payment","biz_record":"Record","biz_ref":"Reference (optional)","biz_m_cash":"Cash","biz_m_bank":"Transfer","biz_m_card":"Card","biz_m_link":"Payment link","biz_m_other":"Other","biz_print":"Print","biz_void":"Void","biz_inv_add":"Manual invoice","biz_discount":"Discount","biz_due_date":"Due date","biz_lines":"Lines (one per line: name | quantity | unit price)","biz_lines_h":"Flat cleaning | 1 | 150\nMaterials | 2 | 20","biz_inv_make":"Create invoice","biz_mkinv":"Create invoice","biz_made":"Invoice created","biz_subtotal":"Before discount","biz_tax_l":"Tax","biz_payments":"Payments","biz_cust_t":"Site customers","biz_cust_d":"People who created an account on your site. Only basic details show here; passwords are hashed and nobody can read them.","biz_cust_none":"Nobody has signed up yet. Turn on \"Customer accounts\" above.","biz_joined":"Joined","biz_last":"Last sign-in","biz_dup":"That name or code already exists.","q_files":"Customer attachments","q_open":"Open","q_to_order_ok":"The quote became an order","biz_inv_exists":"This record already has an invoice","overpay":"The amount is more than the invoice balance.","invoice_void":"This invoice is void.","bad_amount":"Invalid amount.","bad_method":"Invalid payment method.","has_payments":"It has payments, so it cannot be voided.","convert_needs_acceptance":"A quote becomes an order only after the customer accepts it.","no_price":"Set a price on the quote first.","bad_lines":"Invoice lines are not valid (name | quantity | price).","bad_discount":"Invalid discount.","too_many_resources":"You reached the limit (60).","source_not_billable":"This record cannot be invoiced (no price).","bad_source":"Invalid record.","bad_name":"Name is required.","not_billable":"This record cannot be invoiced.","invoice_exists":"This record already has an invoice."});
+Object.assign(T.en,{bk_table_name:"Table booking",biz_https:"The payment link must start with https://"});Object.assign(T.en,{"bkc_tbl":"How long guests keep a table (minutes) — leave empty to turn table booking off","bkc_tbl_h":"Opens table reservations for your restaurant: guests pick the party size, day and time. The days and hours below say when you take bookings; add your tables in the \"Business\" tab so bookings are spread over them."});
 Object.assign(T.en,{tab_orders:'Orders & stock',fn_t:'Visitor journey',fn_s0:'Entered the site',fn_s1:'Viewed items',fn_s2:'Added to cart',fn_s3:'Started checkout',fn_s4:'Sent the order',fn_conv:'Sessions reaching each step and the conversion from the previous step',fn_aband:'Abandoned carts',fn_aband_d:'Sessions that added to or opened the cart without sending the order',fn_orders:'Orders sent',fn_rev:'Value of sent orders',fn_top:'Most added to cart',fn_old:'Note: sites published before the latest re-publish send only the page-view event. Re-publish a site to enable the full journey tracking.',fn_old_none:'No journey events yet.',ord_total:'Total orders',ord_open:'Open',ord_rev:'Revenue',ord_cust:'Customer',ord_items:'Items',ord_short:'Stock short',ord_empty:'No orders yet.',ost_new:'New',ost_confirmed:'Confirmed',ost_preparing:'Preparing',ost_delivered:'Delivered',ost_cancelled:'Cancelled',stk_t:'Stock',stk_d:'Leave a field empty for unlimited quantity. The quantity is deducted automatically with each order.',stk_save:'Save stock',stk_none:'Add items first from the Items tab.',new_order:'New order',ord_tap_open:'Tap to open orders',so_t:'Section order',so_d:'Move the sections with the arrows, then save to show them in this order on your site.',sec_items:'Items',sec_about:'About',sec_secs:'Custom sections',sec_how:'How we work',sec_faq:'FAQ',sec_book:'Booking & quotes'});
 Object.assign(T.ar,{ty_services:'مقدّم خدمات',tyd_services:'خدمات مع حجز مواعيد وطلب عرض سعر',tab_bookings:'الحجوزات',new_booking:'حجز جديد',new_quote:'طلب عرض سعر جديد',quote_response:'ردّ العميل على عرض السعر',bk_tap_open:'اضغط لفتح الحجوزات',
  bk_total:'إجمالي الحجوزات',bk_pend:'بانتظار التأكيد',bk_conf:'مؤكدة',bk_done:'مكتملة',bk_rev:'إيراد الحجوزات المكتملة',bk_pop:'الأكثر طلباً',bk_when:'الموعد',bk_svc:'الخدمة',bk_cust:'العميل',bk_empty:'لا توجد حجوزات بعد. تظهر هنا فور أن يحجز أحد العملاء.',bk_opts:'الخيارات',
@@ -1156,12 +1161,12 @@ function funnelBlock(E){
   <div class="c8 card"${legacy?' style="border-color:var(--wa)"':''}><p style="color:var(--tx2);font-size:13.5px">${legacy?'<b>'+t('fn_old_none')+'</b> ':''}${t('fn_old')}</p></div></div>`;
 }
 const ORS=['new','confirmed','preparing','delivered','cancelled'],OPEN_ST=['new','confirmed','preparing'];
-function ordersTab(id,O,S,sd){
+function ordersTab(id,O,S,sd,IV){
   const open=O.filter(o=>OPEN_ST.includes(o.status)).length,rev=O.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+(Number(o.total)||0),0);
   const cur=(O[0]&&O[0].currency)||(sd&&sd.cur)||'';
   const lines=o=>(Array.isArray(o.items)?o.items:[]).map(x=>esc(x.n)+' × '+(+x.q||1)).join('<br>');
   const stats=`<div class="stats"><div class="card stat"><b>${O.length}</b><span>${t('ord_total')}</span></div><div class="card stat"><b>${open}</b><span>${t('ord_open')}</span></div><div class="card stat"><b>${Math.round(rev*100)/100} ${esc(cur)}</b><span>${t('ord_rev')}</span></div></div>`;
-  const table=O.length?tbl(['#',t('when'),t('ord_cust'),t('ord_items'),t('amount'),'',t('status')],O.map(o=>`<tr data-order="${esc(o.id)}"><td><b>#${esc(o.order_no)}</b>${o.ref?`<br><small dir="ltr">${esc(o.ref)}</small>`:''}</td><td>${fmtD(o.created_at)}</td><td>${esc(o.customer_name||'—')}${o.customer_phone?`<br><small dir="ltr">${esc(o.customer_phone)}</small>`:''}${o.note?`<br><small style="color:var(--tx2)">${esc(o.note)}</small>`:''}</td><td>${lines(o)}</td><td>${Number(o.total)||0} ${esc(o.currency||cur)}</td><td>${o.stock_short?`<span class="chip er">${t('ord_short')}</span>`:''}</td><td><select data-ost="${esc(o.id)}">${ORS.map(s=>`<option value="${s}"${s===o.status?' selected':''}>${t('ost_'+s)}</option>`).join('')}</select></td></tr>`)):`<div class="empty">${t('ord_empty')}</div>`;
+  const table=O.length?tbl(['#',t('when'),t('ord_cust'),t('ord_items'),t('amount'),'',t('status')],O.map(o=>`<tr data-order="${esc(o.id)}"><td><b>#${esc(o.order_no)}</b>${o.ref?`<br><small dir="ltr">${esc(o.ref)}</small>`:''}</td><td>${fmtD(o.created_at)}</td><td>${esc(o.customer_name||'—')}${o.customer_phone?`<br><small dir="ltr">${esc(o.customer_phone)}</small>`:''}${o.note?`<br><small style="color:var(--tx2)">${esc(o.note)}</small>`:''}</td><td>${lines(o)}</td><td>${Number(o.total)||0} ${esc(o.currency||cur)}${Number(o.discount)>0?`<br><small style="color:var(--tx2)">${t('biz_discount')} −${esc(o.discount)}${o.coupon?' ('+esc(o.coupon)+')':''}</small>`:''}${o.source==='quote'?`<br><small style="color:var(--tx2)">${t('biz_src_quote')}</small>`:''}${(Number(o.total)||0)>0?'<br>'+invBtn(id,'order',o.id,IV):''}</td><td>${o.stock_short?`<span class="chip er">${t('ord_short')}</span>`:''}</td><td><select data-ost="${esc(o.id)}">${ORS.map(s=>`<option value="${s}"${s===o.status?' selected':''}>${t('ost_'+s)}</option>`).join('')}</select></td></tr>`)):`<div class="empty">${t('ord_empty')}</div>`;
   const sm={};(S||[]).forEach(r=>{sm[r.item_key]=r.qty});
   const seenK={},names=((sd&&sd.items)||[]).map(i=>String(i.n||'').trim()).filter(n=>{const k=n.toLowerCase();if(!n||seenK[k])return false;seenK[k]=1;return true});
   const stock=names.length?`<form data-form="stock" data-id="${esc(id)}" class="card" style="margin-top:18px;max-width:640px"><h3>${t('stk_t')}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t('stk_d')}</p><div style="display:grid;gap:8px">${names.map(n=>{const q=sm[n.toLowerCase()];return `<label class="row2" style="margin:0"><span style="flex:1">${esc(n)}</span><input type="number" min="0" max="1000000" step="1" data-sn="${esc(n)}" value="${q==null?'':q}" placeholder="∞" style="width:120px"></label>`}).join('')}</div><div class="row2" style="margin-top:14px"><span class="sp"></span><button class="btn p">${t('stk_save')}</button></div></form>`:`<div class="empty" style="margin-top:18px">${t('stk_none')}</div>`;
@@ -1170,20 +1175,80 @@ function ordersTab(id,O,S,sd){
 const BKS=['pending','confirmed','in_progress','completed','cancelled','rejected'];
 const hmStr=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 /* bookings and quote requests made from the published site (written by the "bookings" function; the owner only changes status / answers) */
-function bookingsTab(id,B,Q,sd){
+function bookingsTab(id,B,Q,sd,QF,IV,RS){
+  QF=QF||[];IV=IV||[];RS=RS||[];const rname=rid=>{const r=RS.find(x=>x.id===rid);return r?r.name:''};
+  const qfiles=q=>{const a=QF.filter(f=>f.quote_id===q.id);return a.length?`<div style="margin-top:8px"><b style="font-size:13px">${t('q_files')}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${a.map(f=>`<button type="button" class="btn s sm" data-act="qfile" data-path="${esc(f.path)}" data-name="${esc(f.file_name)}">${esc(f.file_name)} · ${Math.max(1,Math.round(f.size/1024))} KB</button>`).join('')}</div></div>`:''};
   const cur=(B[0]&&B[0].currency)||(sd&&sd.cur)||'',n=s=>B.filter(b=>b.status===s).length;
   const rev=B.filter(b=>b.status==='completed').reduce((a,b)=>a+(Number(b.price)||0),0),pop={};
   B.filter(b=>b.status!=='cancelled'&&b.status!=='rejected').forEach(b=>{pop[b.service]=(pop[b.service]||0)+1});const top=Object.entries(pop).sort((a,b)=>b[1]-a[1])[0];
   const st=(v,l,raw)=>`<div class="card stat"><b${raw?'':` data-count="${v}"`}>${raw?v:0}</b><span>${t(l)}</span></div>`;
   const stats=`<div class="stats">${st(B.length,'bk_total')}${st(n('pending'),'bk_pend')}${st(n('confirmed'),'bk_conf')}${st(n('completed'),'bk_done')}${st(Math.round(rev*100)/100+' '+esc(cur),'bk_rev',1)}${top?st(esc(top[0])+' ('+top[1]+')','bk_pop',1):''}</div>`;
   const opts=b=>(Array.isArray(b.options)&&b.options.length?`<br><small style="color:var(--tx2)">${esc(b.options.join('، '))}</small>`:'');
-  const table=B.length?tbl(['#',t('bk_when'),t('bk_svc'),t('bk_cust'),t('amount'),t('status')],B.map(b=>`<tr><td><b>#${esc(b.booking_no)}</b><br><small>${fmtD(b.created_at)}</small></td><td dir="ltr">${esc(b.slot_date)}<br>${hmStr(b.start_min)}–${hmStr(Math.min(1440,b.start_min+b.dur_min))}</td><td>${esc(b.service)}${opts(b)}</td><td>${esc(b.customer_name)}<br><small dir="ltr">${esc(b.customer_phone)}</small>${b.address?`<br><small style="color:var(--tx2)">${esc(b.address)}</small>`:''}${b.note?`<br><small style="color:var(--tx2)">${esc(b.note)}</small>`:''}</td><td>${b.price==null?'—':esc(b.price)+' '+esc(b.currency||cur)}</td><td><select data-bst="${esc(b.id)}">${BKS.map(x=>`<option value="${x}"${x===b.status?' selected':''}>${t('bs_'+x)}</option>`).join('')}</select></td></tr>`)):`<div class="empty">${t('bk_empty')}</div>`;
+  const table=B.length?tbl(['#',t('bk_when'),t('bk_svc'),t('bk_cust'),t('amount'),t('status')],B.map(b=>`<tr><td><b>#${esc(b.booking_no)}</b><br><small>${fmtD(b.created_at)}</small></td><td dir="ltr">${esc(b.slot_date)}<br>${hmStr(b.start_min)}–${hmStr(Math.min(1440,b.start_min+b.dur_min))}</td><td>${b.service==='__table'?t('bk_table_name'):esc(b.service)}${b.party?` · ${esc(b.party)} ${t('biz_seats')}`:''}${b.resource_id&&rname(b.resource_id)?`<br><small style="color:var(--tx2)">${esc(rname(b.resource_id))}</small>`:''}${opts(b)}</td><td>${esc(b.customer_name)}<br><small dir="ltr">${esc(b.customer_phone)}</small>${b.address?`<br><small style="color:var(--tx2)">${esc(b.address)}</small>`:''}${b.note?`<br><small style="color:var(--tx2)">${esc(b.note)}</small>`:''}</td><td>${b.price==null?'—':esc(b.price)+' '+esc(b.currency||cur)}${Number(b.discount)>0?`<br><small style="color:var(--tx2)">${t('biz_discount')} −${esc(b.discount)}${b.coupon?' ('+esc(b.coupon)+')':''}</small>`:''}${b.price==null?'':'<br>'+invBtn(id,'booking',b.id,IV)}</td><td><select data-bst="${esc(b.id)}">${BKS.map(x=>`<option value="${x}"${x===b.status?' selected':''}>${t('bs_'+x)}</option>`).join('')}</select></td></tr>`)):`<div class="empty">${t('bk_empty')}</div>`;
   const qrow=q=>{const open=q.status==='new'||q.status==='quoted';
     const form=open?`<form data-form="quote" data-qid="${esc(q.id)}" style="display:grid;gap:8px;margin-top:10px"><input type="hidden" name="cur" value="${esc(q.currency||cur)}"><div class="fg"><div><label>${t('q_price')}</label><input name="price" type="number" min="0" max="100000000" step="0.01" value="${q.price==null?'':esc(q.price)}"></div><div><label>${t('q_eta')}</label><input name="eta" maxlength="80" value="${esc(q.eta||'')}"></div></div><label>${t('q_reply')}</label><textarea name="reply" maxlength="1000" style="min-height:64px">${esc(q.reply||'')}</textarea><div class="row2"><button class="btn p sm">${t('q_send')}</button></div></form>`
       :`<div style="margin-top:8px;color:var(--tx2);font-size:14px">${q.price==null?'':`<b>${esc(q.price)} ${esc(q.currency||cur)}</b> `}${q.eta?esc(q.eta)+' · ':''}${esc(q.reply||'')}</div>${q.status==='accepted'?`<div class="row2" style="margin-top:10px"><button class="btn p sm" data-act="qconvert" data-qid="${esc(q.id)}">${t('q_convert')}</button><small style="color:var(--tx2)">${t('q_convert_h')}</small></div>`:''}`;
-    return `<div class="card" style="margin-bottom:12px"><div class="row2"><b>#${esc(q.quote_no)}</b><span>${q.service?esc(q.service):''}</span><span class="sp"></span><span class="chip ${q.status==='accepted'||q.status==='converted'?'ok':q.status==='rejected'?'er':'wa'}">${t('qs_'+q.status)}</span></div><p style="margin:8px 0 2px">${esc(q.details)}</p><small style="color:var(--tx2)">${esc(q.customer_name)} · <span dir="ltr">${esc(q.customer_phone)}</span>${q.address?' · '+esc(q.address):''} · ${fmtD(q.created_at)}</small>${form}</div>`};
+    return `<div class="card" style="margin-bottom:12px"><div class="row2"><b>#${esc(q.quote_no)}</b><span>${q.service?esc(q.service):''}</span><span class="sp"></span><span class="chip ${q.status==='accepted'||q.status==='converted'?'ok':q.status==='rejected'?'er':'wa'}">${t('qs_'+q.status)}</span></div><p style="margin:8px 0 2px">${esc(q.details)}</p><small style="color:var(--tx2)">${esc(q.customer_name)} · <span dir="ltr">${esc(q.customer_phone)}</span>${q.address?' · '+esc(q.address):''} · ${fmtD(q.created_at)}</small>${qfiles(q)}${form}${q.price!=null&&(q.status==='accepted'||q.status==='converted')?`<div style="margin-top:8px">${invBtn(id,'quote',q.id,IV)}</div>`:''}</div>`};
   const quotes=sd&&sd.quote?`<br><h3>${t('q_t')}</h3><br>${Q.length?Q.map(qrow).join(''):`<div class="empty">${t('q_empty')}</div>`}`:'';
   return stats+'<br>'+table+quotes;
+}
+/* ---------- «الأعمال»: team / tables, coupons, invoices, customers, per-site switches ---------- */
+const money2=n=>Math.round((Number(n)||0)*100)/100;
+const invCode=i=>esc((i.prefix||'INV')+'-'+String(i.invoice_no).padStart(4,'0'));
+const INV_ST={issued:'wa',partial:'wa',paid:'ok',void:'er'};
+/* "create invoice" button, or the number of the invoice that already exists for this booking / order / quote */
+const invBtn=(sid,src,rid,IV)=>{const i=(IV||[]).find(x=>x.source===src&&x.source_id===rid&&x.status!=='void');return i?`<a class="chip ok" href="#/app/site/${esc(sid)}/biz">${invCode(i)}</a>`:`<button type="button" class="btn s sm" data-act="mkinv" data-id="${esc(sid)}" data-src="${src}" data-rid="${esc(rid)}">${t('biz_mkinv')}</button>`};
+function bizTab(id,F,R,C,I,CU,sd){
+  F=F||{};const cur=(sd&&sd.cur)||'',hasBk=!!(sd&&sd.book),tblMode=!!(sd&&sd.book&&sd.book.tbl),live=I.filter(i=>i.status!=='void');
+  const billed=live.reduce((a,i)=>a+Number(i.total),0),paid=live.reduce((a,i)=>a+Number(i.paid),0);
+  const st=(v,l)=>`<div class="card stat"><b>${v}</b><span>${t(l)}</span></div>`;
+  const stats=`<div class="stats">${st(CU.length,'biz_cust')}${st(R.filter(r=>r.active).length,tblMode?'biz_tables':'biz_team')}${st(C.filter(c=>c.active).length,'biz_coupons')}${st(money2(billed)+' '+esc(cur),'biz_billed')}${st(money2(paid)+' '+esc(cur),'biz_paid')}${st(money2(billed-paid)+' '+esc(cur),'biz_due')}</div>`;
+  const chk=(n,on,l,h)=>`<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="${n}" value="1" ${on?'checked':''}>${t(l)}</label><small style="color:var(--tx2);display:block;margin:2px 0 0">${t(h)}</small>`;
+  const feat=`<form data-form="biz_feat" data-id="${esc(id)}" class="card" style="max-width:780px;margin-top:16px"><h3>${t('biz_set')}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 6px">${t('biz_set_d')}</p>
+    ${chk('accounts',F.accounts,'biz_acc','biz_acc_h')}${sd&&sd.quote?chk('quote_files',F.quote_files,'biz_qf','biz_qf_h'):''}
+    <div class="fg" style="margin-top:12px"><div><label>${t('biz_tax')}</label><input type="number" name="tax_pct" min="0" max="100" step="0.01" value="${esc(F.tax_pct==null?0:F.tax_pct)}"></div><div><label>${t('biz_prefix')}</label><input name="inv_prefix" maxlength="6" dir="ltr" pattern="[A-Za-z0-9]{1,6}" value="${esc(F.inv_prefix||'INV')}"></div></div>
+    <label style="margin-top:12px">${t('biz_paylink')}</label><input name="pay_link" maxlength="300" dir="ltr" placeholder="https://pay.example.com/?amount={amount}&ref={ref}" value="${esc(F.pay_link||'')}"><small style="color:var(--tx2);display:block;margin-top:2px">${t('biz_paylink_h')}</small>
+    <label style="margin-top:12px">${t('biz_paynote')}</label><textarea name="pay_note" maxlength="500" style="min-height:64px">${esc(F.pay_note||'')}</textarea>
+    <div class="row2" style="margin-top:12px"><span class="sp"></span><button class="btn p">${t('save')}</button></div></form>`;
+  /* team (service sites) or tables (restaurants) */
+  const resRows=R.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.kind==='table'?` · ${esc(r.seats)} ${t('biz_seats')}`:''}${r.services&&r.services.length?`<br><small style="color:var(--tx2)">${esc(r.services.join('، '))}</small>`:''}</td><td>${(r.days||[]).map(d=>t('wd'+d)).join('، ')}</td><td dir="ltr">${r.from_min==null?'—':hmStr(r.from_min)+'–'+hmStr(r.to_min)}</td><td>${r.max_per_day||'—'}</td><td><span class="chip ${r.active?'ok':'wa'}">${t(r.active?'biz_on':'biz_off')}</span></td><td style="white-space:nowrap"><button type="button" class="btn s sm" data-act="restog" data-id="${esc(r.id)}" data-to="${r.active?0:1}">${t(r.active?'biz_pause':'biz_resume')}</button> <button type="button" class="btn d sm" data-act="resdel" data-id="${esc(r.id)}">${t('del')}</button></td></tr>`);
+  const kind=tblMode?'table':'staff';
+  const team=!hasBk?`<div class="card" style="margin-top:16px"><h3>${t('biz_team_t')}</h3><p style="color:var(--tx2);margin-top:6px">${t('biz_need_book')}</p></div>`
+    :`<div class="card" style="margin-top:16px"><h3>${t(tblMode?'biz_tables_t':'biz_team_t')}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t(tblMode?'biz_tables_d':'biz_team_d')}</p>${tbl([t(tblMode?'biz_table':'biz_member'),t('bkc_days'),t('biz_hours'),t('biz_maxday'),t('status'),''],resRows)}
+      <form data-form="biz_res" data-id="${esc(id)}" data-kind="${kind}" style="margin-top:14px"><h4 style="margin-bottom:6px">${t(tblMode?'biz_add_table':'biz_add_member')}</h4>
+      <div class="fg"><div><label>${t('name')}</label><input name="name" required maxlength="60"></div>${tblMode?`<div><label>${t('biz_seats_l')}</label><input type="number" name="seats" min="1" max="50" value="4" required></div>`:`<div><label>${t('biz_services')}</label><input name="services" maxlength="400" placeholder="${esc(t('biz_services_h'))}"></div>`}
+      <div><label>${t('biz_from')}</label><input type="time" name="from"></div><div><label>${t('biz_to')}</label><input type="time" name="to"></div>${tblMode?'':`<div><label>${t('biz_maxday')}</label><input type="number" name="maxd" min="1" max="200" placeholder="∞"></div>`}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0">${[0,1,2,3,4,5,6].map(i=>`<label style="display:flex;gap:5px;align-items:center;margin:0"><input type="checkbox" name="d${i}" value="1" checked>${t('wd'+i)}</label>`).join('')}</div>
+      <button class="btn p sm">${t('add')}</button></form></div>`;
+  /* coupons */
+  const cpRows=C.map(c=>`<tr><td dir="ltr"><b>${esc(c.code)}</b></td><td>${c.kind==='pct'?esc(c.value)+'%':esc(c.value)+' '+esc(cur)}${Number(c.min_total)>0?`<br><small style="color:var(--tx2)">${t('biz_min')} ${esc(c.min_total)}</small>`:''}</td><td>${t('biz_sc_'+c.scope)}</td><td>${esc(c.used)}${c.max_uses?' / '+esc(c.max_uses):''}${c.per_phone?`<br><small style="color:var(--tx2)">${t('biz_once')}</small>`:''}</td><td dir="ltr">${c.valid_from||c.valid_to?esc(c.valid_from||'…')+' → '+esc(c.valid_to||'…'):'—'}</td><td><span class="chip ${c.active?'ok':'wa'}">${t(c.active?'biz_on':'biz_off')}</span></td><td style="white-space:nowrap"><button type="button" class="btn s sm" data-act="cptog" data-id="${esc(c.id)}" data-to="${c.active?0:1}">${t(c.active?'biz_pause':'biz_resume')}</button> <button type="button" class="btn d sm" data-act="cpdel" data-id="${esc(c.id)}">${t('del')}</button></td></tr>`);
+  const coupons=`<div class="card" style="margin-top:16px"><h3>${t('biz_cp_t')}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t('biz_cp_d')}</p>${tbl([t('biz_code'),t('biz_value'),t('biz_scope'),t('biz_uses'),t('biz_valid'),t('status'),''],cpRows)}
+    <form data-form="biz_cp" data-id="${esc(id)}" style="margin-top:14px"><h4 style="margin-bottom:6px">${t('biz_cp_add')}</h4>
+    <div class="fg"><div><label>${t('biz_code')}</label><input name="code" required maxlength="20" dir="ltr" pattern="[A-Za-z0-9_-]{3,20}" style="text-transform:uppercase" placeholder="RAMADAN10"></div>
+    <div><label>${t('biz_kind')}</label><select name="kind"><option value="pct">${t('biz_pct')}</option><option value="fixed">${t('biz_fixed')}</option></select></div>
+    <div><label>${t('biz_value')}</label><input type="number" name="value" min="0.01" step="0.01" required></div><div><label>${t('biz_min')}</label><input type="number" name="min_total" min="0" step="0.01" value="0"></div>
+    <div><label>${t('biz_maxuses')}</label><input type="number" name="max_uses" min="1" max="1000000" placeholder="∞"></div>
+    <div><label>${t('biz_scope')}</label><select name="scope"><option value="all">${t('biz_sc_all')}</option><option value="orders">${t('biz_sc_orders')}</option><option value="bookings">${t('biz_sc_bookings')}</option></select></div>
+    <div><label>${t('biz_vfrom')}</label><input type="date" name="valid_from"></div><div><label>${t('biz_vto')}</label><input type="date" name="valid_to"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" name="per_phone" value="1" checked>${t('biz_per_phone')}</label><button class="btn p sm">${t('add')}</button></form></div>`;
+  /* invoices */
+  const invRows=I.map(i=>{const due=money2(Number(i.total)-Number(i.paid)),payF=i.status==='issued'||i.status==='partial'?`<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--ac)">${t('biz_pay')}</summary><form data-form="biz_pay" data-inv="${esc(i.id)}" class="row2" style="margin-top:6px;flex-wrap:wrap"><input type="number" name="amount" min="0.01" max="${due}" step="0.01" value="${due}" required style="width:110px"><select name="method">${['cash','bank','card','link','other'].map(m=>`<option value="${m}">${t('biz_m_'+m)}</option>`).join('')}</select><input name="ref" maxlength="80" placeholder="${esc(t('biz_ref'))}" style="width:130px"><button class="btn p sm">${t('biz_record')}</button></form></details>`:'';
+    return `<tr><td dir="ltr"><b>${invCode(i)}</b><br><small style="color:var(--tx2)">${fmtD(i.created_at)}</small></td><td>${esc(i.customer_name)}${i.customer_phone?`<br><small dir="ltr" style="color:var(--tx2)">${esc(i.customer_phone)}</small>`:''}</td><td>${t('biz_src_'+i.source)}</td><td>${money2(i.total)} ${esc(i.currency||cur)}${Number(i.tax)>0?`<br><small style="color:var(--tx2)">${t('biz_tax_in')} ${money2(i.tax)}</small>`:''}</td><td>${money2(i.paid)}${i.status==='issued'||i.status==='partial'?`<br><small style="color:var(--tx2)">${t('biz_due')}: ${due}</small>`:''}</td><td><span class="chip ${INV_ST[i.status]||'wa'}">${t('biz_is_'+i.status)}</span>${i.due_date?`<br><small dir="ltr" style="color:var(--tx2)">${esc(i.due_date)}</small>`:''}</td><td>${payF}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn s sm" data-act="invprint" data-id="${esc(i.id)}">${t('biz_print')}</button>${i.status==='issued'?`<button type="button" class="btn d sm" data-act="invvoid" data-id="${esc(i.id)}">${t('biz_void')}</button>`:''}</div></td></tr>`});
+  const invoices=`<div class="card" style="margin-top:16px"><h3>${t('biz_inv_t')}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t('biz_inv_d')}</p>${tbl(['#',t('biz_inv_cust'),t('biz_src'),t('amount'),t('biz_paid_l'),t('status'),''],invRows)}
+    <form data-form="biz_inv" data-id="${esc(id)}" data-cur="${esc(cur)}" style="margin-top:14px"><h4 style="margin-bottom:6px">${t('biz_inv_add')}</h4>
+    <div class="fg"><div><label>${t('ord_cust')}</label><input name="name" required maxlength="80"></div><div><label>${t('phone')}</label><input name="phone" maxlength="30" dir="ltr" type="tel"></div><div><label>${t('biz_discount')}</label><input type="number" name="discount" min="0" step="0.01" value="0"></div><div><label>${t('biz_due_date')}</label><input type="date" name="due"></div></div>
+    <label style="margin-top:8px">${t('biz_lines')}</label><textarea name="lines" required style="min-height:84px" placeholder="${esc(t('biz_lines_h'))}"></textarea>
+    <label style="margin-top:8px">${t('note')}</label><input name="note" maxlength="500"><div class="row2" style="margin-top:10px"><span class="sp"></span><button class="btn p sm">${t('biz_inv_make')}</button></div></form></div>`;
+  /* customers (read only; their data stays theirs: only name, phone and dates are shown here) */
+  const custs=`<div class="card" style="margin-top:16px"><h3>${t('biz_cust_t')} (${CU.length})</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t('biz_cust_d')}</p>${CU.length?tbl([t('name'),t('phone'),t('biz_joined'),t('biz_last')],CU.slice(0,100).map(c=>`<tr><td>${esc(c.name)}</td><td dir="ltr">${esc(c.phone)}</td><td>${fmtD(c.created_at)}</td><td>${c.last_login?fmtD(c.last_login):'—'}</td></tr>`)):`<div class="empty">${t('biz_cust_none')}</div>`}</div>`;
+  return stats+feat+team+coupons+invoices+custs;
+}
+/* printable invoice (own window: nothing from the dashboard is printed with it) */
+function invPrintHtml(i,P,cur){
+  const c=esc(i.currency||cur),rows=(Array.isArray(i.lines)?i.lines:[]).map(z=>{const q=+z.q||1,u=Number(z.p);return `<tr><td>${esc(z.n)}${q>1?' × '+q:''}</td><td style="text-align:end">${money2(u*q)} ${c}</td></tr>`}).join('');
+  const sum=[[t('biz_subtotal'),money2(i.subtotal)],...(Number(i.discount)>0?[[t('biz_discount'),'− '+money2(i.discount)]]:[]),...(Number(i.tax_pct)>0?[[t('biz_tax_l')+' '+i.tax_pct+'%',money2(i.tax)]]:[]),[t('biz_total'),money2(i.total)],[t('biz_paid_l'),money2(i.paid)],[t('biz_due'),money2(Number(i.total)-Number(i.paid))]].map(([a,b])=>`<tr><td>${esc(a)}</td><td style="text-align:end"><b>${esc(b)} ${c}</b></td></tr>`).join('');
+  const pay=(P||[]).map(p=>`<li>${money2(p.amount)} ${c} — ${t('biz_m_'+p.method)} — ${esc(String(p.created_at).slice(0,10))}</li>`).join('');
+  return `<!doctype html><html lang="${L}" dir="${L==='ar'?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${invCode(i)}</title><style>body{font:15px/1.7 system-ui,'Segoe UI',Tahoma,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#111}h1{font-size:26px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td{padding:8px 4px;border-bottom:1px solid #ddd}.st{display:inline-block;border:1px solid #111;padding:2px 12px;border-radius:99px;font-size:13px}@media print{button{display:none}}</style></head><body><button onclick="print()">${esc(t('biz_print'))}</button><h1>${invCode(i)}</h1><p><span class="st">${esc(t('biz_is_'+i.status))}</span></p><p>${esc(i.customer_name)}${i.customer_phone?' · <span dir="ltr">'+esc(i.customer_phone)+'</span>':''}<br>${esc(String(i.created_at).slice(0,10))}${i.due_date?' → '+esc(i.due_date):''}</p><table>${rows}</table><table>${sum}</table>${pay?`<h3>${esc(t('biz_payments'))}</h3><ul>${pay}</ul>`:''}${i.note?`<p>${esc(i.note)}</p>`:''}</body></html>`;
 }
 const SEC_KEYS=['items','about','secs','how','faq','book'];
 const normSec=(a,def)=>{def=def||SEC_KEYS;const o=[];if(Array.isArray(a))a.forEach(k=>{if(SEC_KEYS.includes(k)&&!o.includes(k))o.push(k)});if(!o.length)return def.slice();def.forEach(k=>{if(!o.includes(k))o.push(k)});return o};
@@ -1485,6 +1550,7 @@ const itemRow=i=>`<div class="irow card"><div class="irh"><label class="ipw" tit
 async function vSite(id,tab){
   if(tab==='chat')tab='requests';
   const {data:w}=await sb.from('websites').select('*').eq('id',id).maybeSingle();
+  bizLang();
   const S=SIDE_C();
   if(!w)return shell(S,'#/app/sites',`<div class="empty">404</div>`);
   if(w.site_type==='app'){location.replace('#/admin/apps/'+id);return ''}
@@ -1494,8 +1560,8 @@ async function vSite(id,tab){
     const {data:op}=await sb.from('profiles').select('full_name').eq('id',w.owner_id).maybeSingle();
     adminBanner=`<div class="card" style="margin-bottom:14px;border-color:var(--ac);display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>${t('admin_viewing')}<b>${esc(w.name)}${op?.full_name?' — '+esc(op.full_name):''}</b>${t('admin_viewing_s')}</span><span class="sp"></span>${w.owner_id?`<a class="btn s sm" href="#/admin/security/user/${w.owner_id}">${ic('shield')} ${t('sec_panel')}</a>`:''}<a class="btn s sm" href="#/admin/sites">${t('admin_back')}</a></div>`;
   }
-  const html=w.config?.html||'',sdv=readSD(html),isSvc=w.site_type==='services'||!!(sdv&&(sdv.book||sdv.quote)),tabs=['overview','items',isSvc?'bookings':'orders','requests','details','analytics','versions','domains'];
-  const TI={overview:'globe',items:'shop',orders:'card',bookings:'card',details:'list',analytics:'chart',versions:'pulse',requests:'bolt',chat:'chat',domains:'server'};SHEET_EXTRA={title:w.name,cur:'#/app/site/'+id+'/'+tab,items:tabs.map(x=>['#/app/site/'+id+'/'+x,t('tab_'+x),TI[x]])};
+  const html=w.config?.html||'',sdv=readSD(html),isSvc=w.site_type==='services'||!!(sdv&&(sdv.book||sdv.quote)),hasOrd=w.site_type!=='services',tabs=['overview','items',...(hasOrd?['orders']:[]),...(isSvc?['bookings']:[]),'biz','requests','details','analytics','versions','domains'];
+  const TI={overview:'globe',items:'shop',orders:'card',bookings:'card',biz:'list',details:'list',analytics:'chart',versions:'pulse',requests:'bolt',chat:'chat',domains:'server'};SHEET_EXTRA={title:w.name,cur:'#/app/site/'+id+'/'+tab,items:tabs.map(x=>['#/app/site/'+id+'/'+x,t('tab_'+x),TI[x]])};
   const {data:pss}=await sb.from('platform_settings').select('key,value').in('key',['public.sites_base_url','public.sites_root_domain']);const root=((pss||[]).find(x=>x.key==='public.sites_root_domain')||{}).value||'',pbase=((pss||[]).find(x=>x.key==='public.sites_base_url')||{}).value||'';const hostOk=!!(pss&&pss.length);
   const needsCtr=w.status!=='published';let ctrCleared=true;
   let payOk=true;
@@ -1516,19 +1582,23 @@ async function vSite(id,tab){
     <br><h3>${t('settings')}</h3><form data-form="rename" data-id="${id}" class="card row2" style="margin:12px 0"><input name="name" value="${esc(w.name)}" required maxlength="80" style="width:260px"><button class="btn s">${t('rename')}</button><button type="button" class="btn d" data-act="delsite" data-id="${id}">${t('delsite')}</button></form><br><h3>${t('deploys')}</h3><br>${tbl([t('status'),t('message'),t('when')],(dps||[]).map(x=>`<tr><td><span class="chip ${x.status==='live'?'ok':x.status==='failed'?'er':'wa'}">${t(x.status)}</span></td><td>${esc(x.log||'')}</td><td>${fmtD(x.created_at)}</td></tr>`))}`;
   }
   if(tab==='items'){
-    const sd=readSD(html);ITEM_SVC=!!(sd&&(sd.book||sd.quote))||w.site_type==='services';
+    const sd=readSD(html);ITEM_SVC=w.site_type==='services'||!!(sd&&(sd.quote||(sd.book&&!sd.book.tbl)));
     const ab=sd?await sb.rpc('site_asset_bytes',{p_site:id}):null;
     const mbUsed=ab&&!ab.error?(ab.data/1048576).toFixed(1):'0.0';
     b=!html?`<div class="empty">—</div>`:!sd?`<div class="card"><h3>${t('it_none')}</h3><p style="color:var(--tx2);margin:8px 0 14px">${t('it_none_d')}</p><div class="row2"><button class="btn p" data-act="sdenable" data-id="${id}">${t('it_enable')}</button><a class="btn s" href="#/app/site/${id}/details">${t('rebuild')}</a></div></div>`
       :`<form data-form="items" data-id="${id}" data-pub="${w.status==='published'?1:0}"><p style="color:var(--tx2);margin-bottom:4px">${t('it_hint')}</p><p style="color:var(--tx2);font-size:13px;margin-bottom:12px">${t('ctr_storage')}: <b id="storageUse">${mbUsed}</b> ${t('ctr_storage_of')}</p><div class="card irh" style="margin-bottom:14px"><label class="ipw" title="${esc(t('it_logo'))}"><img class="ip" id="logoPrev" alt="" ${sd.logo?`src="${esc(sd.logo)}"`:'hidden'}><span class="ipp"${sd.logo?' hidden':''}>${ic('plus')}</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="logo" hidden></label><input type="hidden" id="logoUrl" value="${esc(sd.logo||'')}"><div style="flex:1"><b>${t('it_logo')}</b><div style="margin-top:6px"><label style="margin:0 0 4px">${t('it_cur')}</label><input name="cur" value="${esc(sd.cur||'')}" maxlength="8" style="max-width:140px" placeholder="د.ل"></div></div></div><div class="card" style="margin-bottom:14px"><h3>${t('it_bn')}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 10px">${t('it_bn_d')}</p><div id="bnrows" style="display:grid;gap:10px">${(sd.banners||[]).map(x=>bnRow(x)).join('')}</div><button type="button" class="btn s" data-act="bnadd" style="margin-top:10px">+ ${t('it_bn_add')}</button></div>${secOrdCard(w.config&&w.config.brief&&w.config.brief.sec_order,!!(sd.book||sd.quote))}<p style="color:var(--tx2);font-size:13.5px;margin-bottom:10px">${t('it_img_tip')}</p>${sd.sample?`<div class="card" style="margin-bottom:14px;border-color:var(--wa)"><b>${t('it_sample')}</b></div>`:''}<div id="irows" style="display:grid;gap:12px">${sd.items.map(itemRow).join('')}</div><div class="row2" style="margin-top:16px"><button type="button" class="btn s" data-act="itemadd">+ ${t('it_add')}</button><span class="sp"></span><button class="btn p">${t('it_save')}</button></div></form>`;
   }
   if(tab==='bookings'){
-    const [bk,qt]=await Promise.all([sb.from('site_bookings').select('*').eq('website_id',id).order('created_at',{ascending:false}).limit(300),sb.from('site_quotes').select('*').eq('website_id',id).order('created_at',{ascending:false}).limit(200)]);
-    b=bookingsTab(id,bk.data||[],qt.data||[],readSD(html));
+    const [bk,qt,qf,iv,rs]=await Promise.all([sb.from('site_bookings').select('*').eq('website_id',id).order('created_at',{ascending:false}).limit(300),sb.from('site_quotes').select('*').eq('website_id',id).order('created_at',{ascending:false}).limit(200),sb.from('site_quote_files').select('id,quote_id,file_name,mime,size,path').eq('website_id',id),sb.from('site_invoices').select('id,invoice_no,prefix,source,source_id,status').eq('website_id',id),sb.from('site_resources').select('id,name,kind').eq('website_id',id)]);
+    b=bookingsTab(id,bk.data||[],qt.data||[],readSD(html),qf.data||[],iv.data||[],rs.data||[]);
   }
   if(tab==='orders'){
-    const [od,sk]=await Promise.all([sb.from('site_orders').select('*').eq('website_id',id).order('created_at',{ascending:false}).limit(200),sb.from('site_stock').select('item_key,qty').eq('website_id',id)]);
-    b=ordersTab(id,od.data||[],sk.data||[],readSD(html));
+    const [od,sk,iv]=await Promise.all([sb.from('site_orders').select('*').eq('website_id',id).order('created_at',{ascending:false}).limit(200),sb.from('site_stock').select('item_key,qty').eq('website_id',id),sb.from('site_invoices').select('id,invoice_no,prefix,source,source_id,status').eq('website_id',id)]);
+    b=ordersTab(id,od.data||[],sk.data||[],readSD(html),iv.data||[]);
+  }
+  if(tab==='biz'){
+    const [ft,rs,cp,iv,cu]=await Promise.all([sb.from('site_features').select('*').eq('website_id',id).maybeSingle(),sb.from('site_resources').select('*').eq('website_id',id).order('created_at'),sb.from('site_coupons').select('*').eq('website_id',id).order('created_at',{ascending:false}),sb.from('site_invoices').select('*').eq('website_id',id).order('invoice_no',{ascending:false}).limit(300),sb.from('site_customers').select('id,name,phone,created_at,last_login').eq('website_id',id).order('created_at',{ascending:false}).limit(300)]);
+    b=bizTab(id,ft.data,rs.data||[],cp.data||[],iv.data||[],cu.data||[],readSD(html));
   }
   if(tab==='details'){
     const bf=(w.config&&w.config.brief)||{name:w.name,type:w.site_type};
@@ -1570,11 +1640,11 @@ const BK_TZ=['Africa/Tripoli','Africa/Cairo','Africa/Tunis','Africa/Algiers','Af
 function bkFields(b){
   b=b||{};const saved=!!b.bk_from,dayOn=i=>saved?!!b['bk_d'+i]:i<=4,sel=(n,l,a,cur)=>`<div><label>${t(l)}</label><select name="${n}">${a.map(x=>`<option value="${x}" ${String(cur)===String(x)?'selected':''}>${x}</option>`).join('')}</select></div>`;
   const nm=(n,l,v,lo,hi)=>`<div><label>${t(l)}</label><input type="number" name="${n}" min="${lo}" max="${hi}" value="${esc(v)}"></div>`;
-  return `<div class="bkcfg card" style="margin-top:14px"><h3>${t('bkc_t')}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 10px">${t('bkc_d')}</p><p style="color:var(--tx2);font-size:13px;margin:0 0 10px">${t('bkc_items_h')}</p>
+  return `<div class="bkcfg card" style="margin-top:14px"><h3>${t('bkc_t')}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 10px">${t('bkc_d')}</p><p class="bksvc" style="color:var(--tx2);font-size:13px;margin:0 0 10px">${t('bkc_items_h')}</p><div class="bktbl"><p style="color:var(--tx2);font-size:13px;margin:0 0 10px">${t('bkc_tbl_h')}</p><label>${t('bkc_tbl')}</label><input type="number" name="bk_tbl" min="0" max="480" step="15" value="${esc(b.bk_tbl||'')}" placeholder="90"></div>
   <label>${t('bkc_days')}</label><div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 12px">${[0,1,2,3,4,5,6].map(i=>`<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" name="bk_d${i}" value="1" ${dayOn(i)?'checked':''}>${t('wd'+i)}</label>`).join('')}</div>
   <div class="fg"><div><label>${t('bkc_from')}</label><input type="time" name="bk_from" value="${esc(b.bk_from||'09:00')}"></div><div><label>${t('bkc_to')}</label><input type="time" name="bk_to" value="${esc(b.bk_to||'17:00')}"></div>${sel('bk_step','bkc_step',[15,20,30,45,60,90,120],b.bk_step||30)}${nm('bk_cap','bkc_cap',b.bk_cap||1,1,50)}${nm('bk_lead','bkc_lead',b.bk_lead==null||b.bk_lead===''?1:b.bk_lead,0,168)}${nm('bk_ahead','bkc_ahead',b.bk_ahead||30,1,180)}${sel('bk_tz','bkc_tz',BK_TZ,b.bk_tz||'Africa/Tripoli')}</div>
   <label>${t('bkc_off')}</label><input name="bk_off" value="${esc(b.bk_off||'')}" maxlength="600" dir="ltr">
-  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="bk_quote" value="1" ${b.bk_quote?'checked':''}>${t('bkc_quote')}</label></div>`;
+  <label class="bksvc" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="bk_quote" value="1" ${b.bk_quote?'checked':''}>${t('bkc_quote')}</label></div>`;
 }
 function briefFields(b){
   b=b||{};const v=k=>esc(b[k]||'');
@@ -1659,10 +1729,10 @@ function genSite(b){
       promo:'Special offers — order now on WhatsApp',home:'Home',search:'Search here…',w1:'Careful service',w1d:'We care about the details of every order.',w2:'Fast reply',w2d:'We answer your calls and messages as soon as we can.',w3:'Full clarity',w3d:'You know what you get before you start.',
       h1:'Get in touch',h1d:'By phone or WhatsApp.',h2:'Choose what suits you',h2d:'Browse what we offer and pick.',h3:'We confirm details',h3d:'We agree on the order and the time, then start.',
       q1:'How do I order?',a1:'Contact us by phone or WhatsApp and we will confirm the details with you.',q2:'How do I know the price?',a2:'Call or message us and we will tell you the right price for your request.',q3:'When do you reply?',a3:'As soon as possible during working hours.'}};
-  Object.assign(TL.ar,{bnmore:'اكتشف الآن',add:'أضف للسلة',added:'في السلة',out:'نفد',oref:'رقم الطلب',cart:'سلة الطلب',cempty:'سلتك فارغة — أضف ما يعجبك.',total:'المجموع',send:'أرسل الطلب عبر واتساب',yname:'اسمك (اختياري)',ynote:'ملاحظات أو عنوان التوصيل (اختياري)',hello:'مرحباً، أود طلب:',onreq:'السعر عند الطلب',nm:'الاسم',nt:'ملاحظات',clear:'إفراغ السلة',service:'اطلب الخدمة',ready:'جاهز تبدأ؟',readyd:'تواصل معنا الآن ونرتّب كل التفاصيل معك.'});
-  Object.assign(TL.en,{bnmore:'Discover now',add:'Add to cart',added:'In cart',out:'Sold out',oref:'Order ref',cart:'Your order',cempty:'Your cart is empty — add what you like.',total:'Total',send:'Send order on WhatsApp',yname:'Your name (optional)',ynote:'Notes or delivery address (optional)',hello:'Hello, I would like to order:',onreq:'price on request',nm:'Name',nt:'Notes',clear:'Clear cart',service:'Request',ready:'Ready to start?',readyd:'Get in touch now and we will arrange every detail with you.'});
-  Object.assign(TL.ar,{book:'احجز',bookT:'احجز موعدك',quoteBtn:'اطلب عرض سعر',track:'تتبّع طلبك',min:'دقيقة'});
-  Object.assign(TL.en,{book:'Book',bookT:'Book an appointment',quoteBtn:'Request a quote',track:'Track your request',min:'min'});
+  Object.assign(TL.ar,{bnmore:'اكتشف الآن',add:'أضف للسلة',added:'في السلة',out:'نفد',oref:'رقم الطلب',cart:'سلة الطلب',cempty:'سلتك فارغة — أضف ما يعجبك.',total:'المجموع',send:'أرسل الطلب عبر واتساب',yname:'اسمك (اختياري)',ynote:'ملاحظات أو عنوان التوصيل (اختياري)',hello:'مرحباً، أود طلب:',onreq:'السعر عند الطلب',nm:'الاسم',nt:'ملاحظات',clear:'إفراغ السلة',service:'اطلب الخدمة',ready:'جاهز تبدأ؟',readyd:'تواصل معنا الآن ونرتّب كل التفاصيل معك.',cphone:'رقم هاتفك (لتطبيق الكود)',ccode:'كود الخصم (اختياري)',capply:'تطبيق',cdisc:'الخصم',cerr:'الكود غير صالح.',cerr_expired:'انتهت صلاحية الكود.',cerr_exhausted:'استُنفد هذا الكود.',cerr_used:'استخدمتَ هذا الكود من قبل.',cerr_min:'قيمة الطلب أقل من الحد الأدنى لهذا الكود.',cerr_needs_phone:'اكتب رقم هاتفك أولاً.',cnet:'تعذّر الاتصال.'});
+  Object.assign(TL.en,{bnmore:'Discover now',add:'Add to cart',added:'In cart',out:'Sold out',oref:'Order ref',cart:'Your order',cempty:'Your cart is empty — add what you like.',total:'Total',send:'Send order on WhatsApp',yname:'Your name (optional)',ynote:'Notes or delivery address (optional)',hello:'Hello, I would like to order:',onreq:'price on request',nm:'Name',nt:'Notes',clear:'Clear cart',service:'Request',ready:'Ready to start?',readyd:'Get in touch now and we will arrange every detail with you.',cphone:'Your phone (to apply the code)',ccode:'Discount code (optional)',capply:'Apply',cdisc:'Discount',cerr:'The code is not valid.',cerr_expired:'The code has expired.',cerr_exhausted:'This code is used up.',cerr_used:'You already used this code.',cerr_min:'The total is below this code\'s minimum.',cerr_needs_phone:'Write your phone number first.',cnet:'Could not connect.'});
+  Object.assign(TL.ar,{book:'احجز',bookT:'احجز موعدك',bookTb:'احجز طاولة',bookTbT:'احجز طاولتك',quoteBtn:'اطلب عرض سعر',track:'تتبّع طلبك',min:'دقيقة'});
+  Object.assign(TL.en,{book:'Book',bookT:'Book an appointment',bookTb:'Book a table',bookTbT:'Reserve your table',quoteBtn:'Request a quote',track:'Track your request',min:'min'});
   const BL={ar:{t_book:'حجز موعد',t_quote:'طلب عرض سعر',t_track:'تتبّع طلبك',close:'إغلاق',back:'رجوع',next:'التالي',confirm:'تأكيد الحجز',submit:'إرسال الطلب',sending:'جارٍ الإرسال…',find:'بحث',retry:'إعادة المحاولة',
       s_service:'اختر الخدمة',s_opts:'خيارات إضافية',s_date:'اختر اليوم',s_time:'اختر الوقت',s_you:'بياناتك',s_review:'راجع حجزك',min:'دقيقة',total:'الإجمالي',when:'الموعد',name:'الاسم',phone:'رقم الهاتف',addr:'العنوان (اختياري)',note:'ملاحظات (اختياري)',details:'اكتب ما تحتاجه',other:'خدمة أخرى',
       none:'لا توجد أوقات متاحة في هذا اليوم.',taken:'محجوز',preview:'هذه معاينة: الحجز الفعلي يعمل بعد نشر الموقع.',wa_send:'أرسل الحجز عبر واتساب',wa_hello:'مرحباً، أودّ حجز موعد:',
@@ -1677,6 +1747,7 @@ function genSite(b){
       kind:'Request type',k_book:'Booking',k_quote:'Quote',nf:'No request was found with these details.',q_price:'Price',q_eta:'Estimated time',q_msg:'Message from the provider',accept:'Accept quote',reject:'Reject quote',
       s_pending:'Waiting for confirmation',s_confirmed:'Confirmed',s_in_progress:'In progress',s_completed:'Completed',s_cancelled:'Cancelled',s_rejected:'Rejected',q_new:'Under review',q_quoted:'A quote was sent to you',q_accepted:'You accepted the quote',q_rejected:'You rejected the quote',q_converted:'Converted to an order',
       e_name:'Write your name (2 letters at least).',e_phone:'Write a valid phone number.',e_details:'Write the request details (5 characters at least).',e_slot:'Sorry, this time is no longer available. Pick another time.',e_rate:'Too many attempts, try again shortly.',e_gen:'The request could not be completed. Try again.',e_net:'Could not connect. Check your internet and try again.',e_off:'This service is not available right now.',e_open:'This quote cannot be answered now.'}};
+  Object.assign(BL.ar,{"t_table":"حجز طاولة","t_acct":"حسابي","t_signup":"إنشاء حساب","t_login":"تسجيل الدخول","t_del":"حذف الحساب","s_party":"عدد الأشخاص","party_h":"نستقبل حتى {n} أشخاص للطاولة الواحدة. لمجموعة أكبر تواصل معنا مباشرة.","s_staff":"الموظف","any_staff":"أي موظف متاح","any_staff_h":"نختار لك الأنسب وقتاً","none_t":"لا توجد طاولات متاحة في هذا اليوم.","done_t":"تم استلام حجز طاولتك","confirm_t":"تأكيد حجز الطاولة","k_table":"حجز طاولة","k_inv":"فاتورة","k_order":"طلبات","signed_as":"مسجّل باسم {n}","my_acct":"حسابي","logout":"تسجيل الخروج","have_acct":"لديك حساب؟ سجّل الدخول لتتابع طلباتك","login":"دخول","signup":"إنشاء الحساب","password":"كلمة المرور","to_login":"لديّ حساب","to_signup":"إنشاء حساب جديد","login_h":"ندخل برقم هاتفك وكلمة مرورك.","signup_h":"كلمة المرور 8 أحرف على الأقل. الحساب يجمع الطلبات التي تنشئها وأنت مسجّل الدخول.","del_h":"سيُحذف حسابك ويبقى سجل طلباتك عند مقدّم الخدمة بلا ربط بحسابك. اكتب كلمة المرور للتأكيد.","del_acct":"حذف حسابي","acct_empty":"لا طلبات بعد. ما تنشئه وأنت مسجّل الدخول يظهر هنا.","acct_note":"تظهر هنا الطلبات التي أنشأتها وأنت مسجّل الدخول فقط.","subtotal":"قبل الخصم","discount":"الخصم","tax":"الضريبة","paid":"المدفوع","due":"المتبقي","due_date":"تاريخ الاستحقاق","payments":"الدفعات","pay_now":"ادفع الآن","print":"طباعة","view_inv":"عرض الفاتورة","coupon":"كود الخصم (اختياري)","apply":"تطبيق","cp_ok":"تم تطبيق الخصم: {d}","files":"مرفقات","files_h":"حتى 3 ملفات (صور أو PDF) وكل ملف حتى 5 ميغابايت.","files_ok":"تم رفع {n} مرفق(ات).","files_fail":"استلمنا طلبك لكن تعذّر رفع {n} ملف(ات).","uploading":"جارٍ رفع الملف {i} من {n}…","i_issued":"مستحقة","i_partial":"مدفوعة جزئياً","i_paid":"مدفوعة","i_void":"ملغاة","m_cash":"نقداً","m_bank":"تحويل بنكي","m_card":"بطاقة","m_link":"رابط دفع","m_other":"أخرى","o_new":"جديد","o_confirmed":"مؤكد","o_preparing":"قيد التجهيز","o_delivered":"تم التسليم","o_cancelled":"ملغى","e_sess":"انتهت جلستك. سجّل الدخول من جديد.","e_cred":"رقم الهاتف أو كلمة المرور غير صحيحة.","e_lock":"تم إيقاف الدخول مؤقتاً بعد محاولات خاطئة. حاول بعد ربع ساعة.","e_taken":"يوجد حساب بهذا الرقم. سجّل الدخول.","e_pw":"كلمة المرور 8 أحرف على الأقل.","e_party":"اختر عدد أشخاص صحيحاً.","e_big":"حجم الملف أكبر من 5 ميغابايت.","e_type":"نوع الملف غير مدعوم (صور أو PDF فقط).","e_many":"الحد الأقصى 3 ملفات.","e_coupon":"الكود غير صالح.","e_coupon_invalid":"الكود غير صحيح.","e_coupon_expired":"انتهت صلاحية الكود.","e_coupon_exhausted":"استُنفد هذا الكود.","e_coupon_used":"استخدمتَ هذا الكود من قبل.","e_coupon_min":"قيمة الطلب أقل من الحد الأدنى لهذا الكود.","e_coupon_needs_phone":"اكتب رقم هاتفك أولاً لتطبيق الكود."});Object.assign(BL.en,{"t_table":"Book a table","t_acct":"My account","t_signup":"Create an account","t_login":"Sign in","t_del":"Delete account","s_party":"Party size","party_h":"Up to {n} guests per table. For a bigger group please contact us directly.","s_staff":"Staff member","any_staff":"Anyone available","any_staff_h":"We pick the best fit for the time","none_t":"No tables are available on this day.","done_t":"Your table booking was received","confirm_t":"Confirm table booking","k_table":"Table booking","k_inv":"Invoice","k_order":"Orders","signed_as":"Signed in as {n}","my_acct":"My account","logout":"Sign out","have_acct":"Have an account? Sign in to follow your requests","login":"Sign in","signup":"Create account","password":"Password","to_login":"I have an account","to_signup":"Create a new account","login_h":"Sign in with your phone number and password.","signup_h":"Password: 8 characters at least. The account collects the requests you make while signed in.","del_h":"Your account will be deleted. Your past requests stay with the provider, no longer linked to you. Type your password to confirm.","del_acct":"Delete my account","acct_empty":"No requests yet. What you create while signed in shows here.","acct_note":"Only requests made while signed in are listed here.","subtotal":"Before discount","discount":"Discount","tax":"Tax","paid":"Paid","due":"Balance due","due_date":"Due date","payments":"Payments","pay_now":"Pay now","print":"Print","view_inv":"View invoice","coupon":"Discount code (optional)","apply":"Apply","cp_ok":"Discount applied: {d}","files":"Attachments","files_h":"Up to 3 files (images or PDF), 5 MB each.","files_ok":"{n} attachment(s) uploaded.","files_fail":"We got your request but {n} file(s) could not be uploaded.","uploading":"Uploading file {i} of {n}…","i_issued":"Due","i_partial":"Partly paid","i_paid":"Paid","i_void":"Void","m_cash":"Cash","m_bank":"Bank transfer","m_card":"Card","m_link":"Payment link","m_other":"Other","o_new":"New","o_confirmed":"Confirmed","o_preparing":"Preparing","o_delivered":"Delivered","o_cancelled":"Cancelled","e_sess":"Your session ended. Sign in again.","e_cred":"Wrong phone number or password.","e_lock":"Sign-in is paused after wrong attempts. Try again in 15 minutes.","e_taken":"An account with this number exists. Sign in.","e_pw":"Password must be 8 characters at least.","e_party":"Choose a valid party size.","e_big":"The file is larger than 5 MB.","e_type":"This file type is not supported (images or PDF only).","e_many":"3 files at most.","e_coupon":"The code is not valid.","e_coupon_invalid":"The code is not correct.","e_coupon_expired":"The code has expired.","e_coupon_exhausted":"This code is used up.","e_coupon_used":"You already used this code.","e_coupon_min":"The total is below this code's minimum.","e_coupon_needs_phone":"Write your phone number first to apply the code."});
   const both=b.lang==='both',lg=b.lang==='en'?'en':'ar',e=esc;
   const c=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#2433ff';
   const sh=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*f).toString(16).padStart(2,'0')).join('');
@@ -1688,12 +1759,13 @@ function genSite(b){
   const data={...siteItems(b)};if(b.logo)data.logo=b.logo;if(b.cur)data.cur=b.cur;const svcSite=b.type==='services',ty=svcSite?'company':['company','store','restaurant','landing'].includes(b.type)?b.type:'company';delete data.book;delete data.quote;
   const waN=dg(b.wa)||dg(b.phone),phN=dg(b.phone);
   let bkc=null;
-  if(svcSite&&!data.sample){
+  if((svcSite||b.type==='restaurant')&&!data.sample){
     const hmv=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||'').trim());return m&&+m[1]<=24&&+m[2]<60&&(+m[1]<24||+m[2]===0)?+m[1]*60+ +m[2]:null},hmf=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
     const f0=hmv(b.bk_from),t0=hmv(b.bk_to),dys=[0,1,2,3,4,5,6].filter(i=>b['bk_d'+i]),ni=(v,lo,hi,df)=>{const n=Math.floor(Number(v));return isFinite(n)&&String(v).trim()!==''?Math.max(lo,Math.min(hi,n)):df};
     if(f0!==null&&t0!==null&&t0>f0&&dys.length)bkc={days:dys,from:hmf(f0),to:hmf(t0),step:ni(b.bk_step,5,240,30),cap:ni(b.bk_cap,1,50,1),ahead:ni(b.bk_ahead,1,180,30),lead:ni(b.bk_lead,0,168,1),off:String(b.bk_off||'').split(/[\s,;،]+/).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(0,400),tz:BK_TZ.includes(b.bk_tz)?b.bk_tz:'Africa/Tripoli'};
+    if(bkc&&!svcSite){const tm=ni(b.bk_tbl,15,480,0);if(tm>=15)bkc.tbl=tm;else bkc=null}
   }
-  const canBook=!!bkc,canQuote=svcSite&&!data.sample&&!!b.bk_quote;
+  const canBook=!!bkc,canQuote=svcSite&&!data.sample&&!!b.bk_quote,bkL=canBook&&bkc.tbl?'bookTb':'book',bkT=canBook&&bkc.tbl?'bookTbT':'bookT';
   if(canBook)data.book=bkc;if(canQuote)data.quote=true;
   let LAY={store:'cards',restaurant:'menu',company:'svc',landing:'bento'}[ty];
   if(ty==='landing'&&b.dna&&b.dna.feat&&b.dna.feat!=='bento')LAY='svc';
@@ -1793,6 +1865,13 @@ ${cleanCSS(b.custom_css)}`;
 .bk-no{display:inline-flex;gap:10px;align-items:baseline;margin:6px 0;padding:8px 18px;border-radius:99px;background:var(--soft)}.bk-no b{font-size:22px;color:var(--c)}
 .bk-res{margin-top:16px;padding:14px;border:1.5px solid var(--bd);border-radius:calc(var(--r)/1.6 + 2px);animation:bkin .35s both}.bk-res p{margin:6px 0}.bk-rh{display:flex;justify-content:space-between;align-items:center;gap:10px}.bk-st{padding:3px 12px;border-radius:99px;font-size:13px;font-weight:600;background:${rgba(c,.14)};color:var(--c)}.bk-st.s-completed,.bk-st.s-confirmed,.bk-st.s-accepted{background:#16a34a22;color:#15803d}.bk-st.s-cancelled,.bk-st.s-rejected{background:#dc262622;color:#b91c1c}
 .bk-two{display:flex;gap:10px;margin-top:12px}
+.bk-acct{margin:0 0 10px;font-size:13.5px;color:var(--mut)}.bk-lnk{border:0;background:none;color:var(--c);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:2px 4px;text-decoration:underline;text-underline-offset:3px}
+.bk-step{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0}.bk-step b{font-size:44px;min-width:2ch;text-align:center;color:var(--c);line-height:1}.bk-step .bk-c{width:52px;height:52px;font-size:26px;display:grid;place-items:center;padding:0}.bk-step .bk-c[disabled]{opacity:.35;cursor:not-allowed}
+.bk-cp{display:flex;gap:8px}.bk-cp input{flex:1;text-transform:uppercase}#bk .bk-cp .btn{flex:none;padding:8px 18px}.bk-ok{color:#15803d;font-size:14.5px;margin:8px 0;font-weight:600}
+.bk-fl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;margin-top:6px;border:1px dashed var(--bd);border-radius:12px;font-size:14px}.bk-fl span{overflow-wrap:anywhere}
+.bk-inv{margin-top:16px;padding:14px;border:1.5px solid var(--bd);border-radius:calc(var(--r)/1.6 + 2px);animation:bkin .35s both}.bk-it{width:100%;border-collapse:collapse;margin:8px 0}.bk-it td{padding:7px 0;border-bottom:1px dashed var(--bd);font-size:14.5px}.bk-it td:last-child{text-align:end;white-space:nowrap;font-weight:600}.bk-st.s-paid{background:#16a34a22;color:#15803d}.bk-st.s-void{background:#dc262622;color:#b91c1c}.bk-st.s-partial,.bk-st.s-issued{background:#f59e0b22;color:#b45309}
+.bk-two a.btn{flex:1;justify-content:center;text-decoration:none;display:inline-flex;align-items:center}
+@media print{body>*:not(#bk){display:none!important}#bk{position:static!important;transform:none!important;visibility:visible!important;opacity:1!important;width:100%!important;max-height:none!important;box-shadow:none!important;height:auto!important}#bk .bk-h .bk-x,#bk .bk-p,#bk .bk-f,#bk .bk-two,#bk .bk-acct,#bk .bk-lnk,#bk label,#bk input,#bk select{display:none!important}.bk-b{overflow:visible!important}}
 @media(prefers-reduced-motion:reduce){.bk-ck svg{stroke-dashoffset:0}.bk-sk{background:var(--soft)}}`;
   const css=`*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
 :root{--c:${c};--a2:${a2};--a3:${a3};--fh:${D?fh:"'Readex Pro'"};--fb:${D?fb:"'Readex Pro','IBM Plex Sans Arabic',system-ui,sans-serif"};--ink:#0b0b0f;--mut:#6b7280;--bg:#fff;--card:#fff;--bd:#ececf1;--soft:#f4f4f8;--r:${st.r}}
@@ -1874,6 +1953,7 @@ footer .fw{font:700 clamp(46px,11vw,150px)/1 var(--fh),sans-serif;color:transpar
 #cart{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);z-index:61;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;transform:translateX(105%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s;box-shadow:0 0 60px -10px rgba(0,0,0,.4)}[dir=rtl] #cart{transform:translateX(-105%)}#cart.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 #cart .ch{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--bd)}#cart .ch h3{font-size:19px}#cart .ch button{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;color:var(--ink)}
 #cart-list{flex:1;overflow:auto;padding:8px 20px}.ci{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd)}.ci .cn{flex:1;min-width:0}.ci .cn b{display:block;font-size:15px}.ci .cn small{color:var(--mut)}.qt{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:3px}.qt button{width:28px;height:28px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-weight:700;color:var(--ink)}.qt span{min-width:20px;text-align:center;font-weight:600}.ci .rm{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}.ce{color:var(--mut);text-align:center;padding:40px 0}
+#cart .cpw{display:grid;gap:8px}#cart .cpr{display:flex;gap:8px}#cart .cpr input{flex:1;text-transform:uppercase}#cart .cpr .btn{flex:none;padding:6px 16px;margin:0}#cart-cpm{font-size:13px;color:var(--mut)}#cart-cpm.ok{color:#15803d;font-weight:600}#cart-cpm.er{color:#dc2626}
 #cart .cf{padding:16px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:grid;gap:10px}#cart .tot{display:flex;justify-content:space-between;font-size:17px}#cart .tot b{color:var(--c)}#cart input,#cart textarea{width:100%;padding:10px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;resize:vertical}#cart-send{justify-content:center;background:#25d366;border-color:#25d366;color:#fff;margin:0;width:100%}#cart-send svg{width:20px;height:20px;fill:#fff}#cart-send.off{opacity:.5;pointer-events:none}.lnk{border:0;background:none;color:var(--mut);font-size:13px;cursor:pointer;text-decoration:underline}
 @media(max-width:820px){.hgrid{grid-template-columns:1fr}.menu{grid-template-columns:1fr}.svcg,.bento{grid-template-columns:1fr}.bento .item:nth-child(4n+1),.bento .item:nth-child(4n){grid-column:auto}.row .tp{flex-direction:row}.row .bd,.svc .bd{padding:0}.tl{grid-template-columns:1fr}.tl::before{display:none}.tl li{display:grid;grid-template-columns:48px 1fr;column-gap:14px;text-align:start}.tl li span{margin:0;grid-row:span 2}.mqc{margin:12px 12px 0}#cart-btn{bottom:78px;inset-inline-end:18px;width:56px;height:56px}#totop{display:none}.cats.mt{top:56px}.hero.big{min-height:480px}}
 .hd{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 80%,transparent)}.hd>.ic{margin-inline-start:auto}
@@ -1901,8 +1981,8 @@ ${dcss}${svcSite?bkCss:''}`;
   const secName=cs(CP.items_title,60)?e(cs(CP.items_title,60)):lb('it_'+ty);
   const IC={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>',grid:'<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/></svg>',moon:'<svg viewBox="0 0 24 24"><path d="M21 12.800A9 9 0 1 1 11.200 3a7 7 0 0 0 9.800 9.800z"/></svg>'};
   const hasAbout=!!(cs(CP.about,900)||String(b.desc||'').trim()||(Array.isArray(CP.why)&&CP.why.length)||String(b.usp||'').trim()||(Array.isArray(CP.highlights)&&CP.highlights.length)),hasContact=!!(b.phone||waN||b.email||b.addr||b.hours);
-  const nav=`<a href="#top" class="on">${lb('home')}</a><a href="#items">${secName}</a>${hasAbout?`<a href="#about">${lb('about')}</a>`:''}${canBook||canQuote?`<a href="#book">${lb(canBook?'book':'quoteBtn')}</a>`:''}${hasContact?`<a href="#contact">${lb('contact')}</a>`:''}`;
-  const cta=`${canBook?`<button type="button" class="btn" data-bk="book">${lb('book')}</button>`:''}${b.phone?`<a class="btn" href="${e(tel(b.phone))}">${lb('call')}</a>`:''}${waN?`<a class="btn o" href="https://wa.me/${waN}" target="_blank" rel="noopener">${lb('wa')}</a>`:''}`;
+  const nav=`<a href="#top" class="on">${lb('home')}</a><a href="#items">${secName}</a>${hasAbout?`<a href="#about">${lb('about')}</a>`:''}${canBook||canQuote?`<a href="#book">${lb(canBook?bkL:'quoteBtn')}</a>`:''}${hasContact?`<a href="#contact">${lb('contact')}</a>`:''}`;
+  const cta=`${canBook?`<button type="button" class="btn" data-bk="book">${lb(bkL)}</button>`:''}${b.phone?`<a class="btn" href="${e(tel(b.phone))}">${lb('call')}</a>`:''}${waN?`<a class="btn o" href="https://wa.me/${waN}" target="_blank" rel="noopener">${lb('wa')}</a>`:''}`;
   const rows=[[b.phone,'call',`<a href="${e(tel(b.phone))}" dir="ltr">${e(b.phone)}</a>`],[dg(b.wa)&&dg(b.wa)!==dg(b.phone)?dg(b.wa):'','wa',`<a href="https://wa.me/${dg(b.wa)}" target="_blank" rel="noopener" dir="ltr">${e(b.wa)}</a>`],[b.email,'email',`<a href="mailto:${e(b.email)}">${e(b.email)}</a>`],[b.addr,'addr',e(b.addr)],[b.hours,'hours',e(b.hours)]].filter(r=>r[0]).map(r=>`<li><b>${lb(r[1])}</b><span>${r[2]}</span></li>`).join('');
   const lbK=['all','price','order','search','add','added','out','oref','cart','cempty','total','send','hello','onreq','nm','nt','service','clear','yname','ynote','book','quoteBtn','min'],labels={ar:Object.fromEntries(lbK.map(k=>[k,TL.ar[k]])),en:Object.fromEntries(lbK.map(k=>[k,TL.en[k]]))};
   const bgHtml=bgT==='aurora'?'<i></i><i></i><i></i>':bgT==='waves'?`<svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="${rgba(st.cls==='light'?c:'#ffffff',.16)}" d="M0 60 C150 120 350 0 600 60 S1050 120 1200 60 V120 H0Z"/></svg><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="${rgba(st.cls==='light'?c:'#ffffff',.1)}" d="M0 70 C200 10 400 110 600 60 S1000 20 1200 70 V120 H0Z"/></svg>`:bgT==='particles'?'<canvas></canvas>':'';
@@ -1945,7 +2025,7 @@ ${dcss}${svcSite?bkCss:''}`;
   const heroHtml=`<section class="hero${heroCls}" id="top">${bgT!=='none'&&moves?`<div class="bg-anim" data-animated-bg="${bgT}">${bgHtml}</div>`:''}${himg}<div class="bigword" aria-hidden="true">${e(String(b.name).slice(0,14))}</div>${heroBody}${slides.length>1?`<div class="dots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</section>`;
   const howSec=cSteps.length?`<section class="s rv"><div class="sh"><div><h2>${lb('how')}</h2></div></div>${ty==='company'||ty==='landing'?TLN():T3(true)}</section>`:'';
   const faqSec=cFaq.length?`<div class="alt"><section class="s rv" style="max-width:820px"><div class="sh"><div><h2>${lb('faq')}</h2></div></div>${cFaq.map(x=>`<details><summary>${e(x.q)}</summary><p>${e(x.a)}</p></details>`).join('')}</section></div>`:'';
-  const bookSec=canBook||canQuote?`<section class="s rv" id="book"><div class="sh"><div><h2>${lb(canBook?'bookT':'quoteBtn')}</h2></div></div><div class="card bkbox">${canBook?`<button type="button" class="btn" data-bk="book">${lb('book')}</button>`:''}${canQuote?`<button type="button" class="btn${canBook?' o':''}" data-bk="quote">${lb('quoteBtn')}</button>`:''}<button type="button" class="btn o" data-bk="track">${lb('track')}</button></div></section>`:'';
+  const bookSec=canBook||canQuote?`<section class="s rv" id="book"><div class="sh"><div><h2>${lb(canBook?bkT:'quoteBtn')}</h2></div></div><div class="card bkbox">${canBook?`<button type="button" class="btn" data-bk="book">${lb(bkL)}</button>`:''}${canQuote?`<button type="button" class="btn${canBook?' o':''}" data-bk="quote">${lb('quoteBtn')}</button>`:''}<button type="button" class="btn o" data-bk="track">${lb('track')}</button></div></section>`:'';
   /* ترتيب الأقسام: المتجر ثابت (الأصناف قبل «من نحن»)، والباقي حسب البصمة */
   const ORD={landing:[['items','about','secs','how','faq','band'],['about','items','band','secs','how','faq'],['items','how','secs','about','faq','band'],['about','secs','how','items','faq','band']],
     company:[['about','items','secs','how','faq','band'],['items','about','secs','how','faq','band'],['about','how','items','secs','faq','band'],['about','items','how','secs','faq','band']],
@@ -1954,7 +2034,7 @@ ${dcss}${svcSite?bkCss:''}`;
   const seq0=ty==='store'?['items','about','secs','how','faq']:D?ORD[ty][D.order].filter(k=>k!=='band'):ty==='restaurant'||ty==='landing'?['items','about','secs','how','faq']:['about','items','secs','how','faq'];
   const seq=normSec(b.sec_order,bookSec?seq0.reduce((a,k)=>{a.push(k);if(k==='items')a.push('book');return a},[]):seq0);
   const order=seq.map(k=>blocks[k]).join('\n');
-  const cartHtml=waN&&!svcSite?`<button type="button" id="cart-btn" hidden aria-label="cart">${SITE_IC.bag}<b id="cart-n">0</b></button><div id="cart-ov" hidden></div><aside id="cart" aria-hidden="true" role="dialog"><div class="ch"><h3 id="cart-t"></h3><button type="button" id="cart-x" aria-label="close">&times;</button></div><div id="cart-list"></div><div class="cf"><div class="tot"><span id="cart-tl"></span><b id="cart-total"></b></div><input id="cart-name" autocomplete="name"><textarea id="cart-note" rows="2"></textarea><a id="cart-send" class="btn off" href="#" target="_blank" rel="noopener">${SITE_IC.wa}<span id="cart-sl"></span></a><button type="button" id="cart-clear" class="lnk"></button></div></aside>`:'';
+  const cartHtml=waN&&!svcSite?`<button type="button" id="cart-btn" hidden aria-label="cart">${SITE_IC.bag}<b id="cart-n">0</b></button><div id="cart-ov" hidden></div><aside id="cart" aria-hidden="true" role="dialog"><div class="ch"><h3 id="cart-t"></h3><button type="button" id="cart-x" aria-label="close">&times;</button></div><div id="cart-list"></div><div class="cf"><div class="tot"><span id="cart-tl"></span><b id="cart-total"></b></div><input id="cart-name" autocomplete="name"><textarea id="cart-note" rows="2"></textarea><div id="cart-cpw" class="cpw" hidden><input id="cart-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30"><div class="cpr"><input id="cart-cp" maxlength="20" dir="ltr" autocapitalize="characters" autocomplete="off"><button type="button" id="cart-cpb" class="btn o"></button></div><small id="cart-cpm" aria-live="polite"></small></div><a id="cart-send" class="btn off" href="#" target="_blank" rel="noopener">${SITE_IC.wa}<span id="cart-sl"></span></a><button type="button" id="cart-clear" class="lnk"></button></div></aside>`:'';
   const J=o=>JSON.stringify(o).replace(/</g,'\\u003c');
   const rtCfg={wa:waN,ph:phN,lb:labels,ic:{plus:SITE_IC.plus,svc:SITE_IC.svc},ty,lay:LAY,mv:moves,name:String(b.name||''),sv:svcSite,bk:canBook,q:canQuote};
   const fxCfg={mv:moves,pc:st.cls==='light'?rgba(c,.8):'rgba(255,255,255,.8)',pl:st.cls==='light'?rgba(c,.18):'rgba(255,255,255,.18)'};
@@ -1977,7 +2057,7 @@ function siteRT(C){
   var D={};try{D=JSON.parse(el.textContent)}catch(e){}
   var items=D.items||[],CUR=D.cur||"",LAY=D.layout||C.lay||"cards",F=d.getElementById("filters"),Q=d.getElementById("q"),cat="",qs="",W=C.wa,P=C.ph,LB=C.lb,IC=C.ic;
   var CART=!!W&&!!d.getElementById("cart")&&(C.ty==="store"||C.ty==="restaurant"||items.some(function(i){return i.p}));
-  var cart={},CK="ibk-cart:"+location.pathname+":"+C.name,STK={},REF="";
+  var cart={},CK="ibk-cart:"+location.pathname+":"+C.name,STK={},REF="",CPN=null;
   /* journey events + orders go through the small script the platform injects when it serves the site (window.__ibk*);
      in the dashboard preview it is absent, so nothing is sent from there */
   function T(ev,it,v){try{if(window.__ibk)window.__ibk(ev,it||null,v==null||isNaN(v)?null:v)}catch(e){}}
@@ -2001,17 +2081,19 @@ function siteRT(C){
     R.innerHTML=h;
     if(C.mv&&window.__rv){var n=R.querySelectorAll(".item");for(var j=0;j<n.length;j++){n[j].classList.add("rv");n[j].style.setProperty("--d",(j%8)*70+"ms")}window.__rv(R)}
     marks()}
-  var cb=d.getElementById("cart-btn"),cbox=d.getElementById("cart"),ov=d.getElementById("cart-ov"),cl=d.getElementById("cart-list"),cn=d.getElementById("cart-name"),cno=d.getElementById("cart-note"),snd=d.getElementById("cart-send");
+  var cb=d.getElementById("cart-btn"),cbox=d.getElementById("cart"),ov=d.getElementById("cart-ov"),cl=d.getElementById("cart-list"),cn=d.getElementById("cart-name"),cno=d.getElementById("cart-note"),snd=d.getElementById("cart-send"),cpw=d.getElementById("cart-cpw"),cph=d.getElementById("cart-phone"),cpi=d.getElementById("cart-cp"),cpb=d.getElementById("cart-cpb"),cpm=d.getElementById("cart-cpm");
   function save(){try{localStorage.setItem(CK,JSON.stringify(cart))}catch(e){}}
   function find(n){for(var i=0;i<items.length;i++)if(items[i].n===n)return items[i];return null}
   function lines(){var a=[];for(var n in cart){var it=find(n);if(it&&cart[n]>0)a.push([it,cart[n]])}return a}
   function total(){var t=0,any=false;lines().forEach(function(z){var v=num(z[0].p);if(!isNaN(v)){t+=v*z[1];any=true}});return any?Math.round(t*100)/100:null}
-  function msg(){var l=L(),t=total(),cu=curOf(),s=l.hello+"\n";if(window.__ibkOrder){if(!REF)REF=Math.random().toString(36).slice(2,8).toUpperCase();s+=l.oref+": "+REF+"\n"}lines().forEach(function(z){s+="• "+z[0].n+" × "+z[1]+(z[0].p?" — "+disp(z[0].p):"")+"\n"});if(t!=null)s+=l.total+": "+t+(cu?" "+cu:"")+"\n";if(cn.value.trim())s+=l.nm+": "+cn.value.trim()+"\n";if(cno.value.trim())s+=l.nt+": "+cno.value.trim()+"\n";return s}
+  function cartKey(){return JSON.stringify(lines().map(function(z){return[z[0].n,z[1]]}))}
+  function cpOk(){return !!CPN&&CPN.key===cartKey()}
+  function msg(){var l=L(),t=total(),cu=curOf(),s=l.hello+"\n";if(window.__ibkOrder){if(!REF)REF=Math.random().toString(36).slice(2,8).toUpperCase();s+=l.oref+": "+REF+"\n"}lines().forEach(function(z){s+="• "+z[0].n+" × "+z[1]+(z[0].p?" — "+disp(z[0].p):"")+"\n"});if(t!=null)s+=l.total+": "+t+(cu?" "+cu:"")+"\n";if(CPN&&cpOk())s+=l.cdisc+": -"+CPN.discount+(cu?" "+cu:"")+" ("+CPN.code+")\n";else if(cpi&&cpi.value.trim())s+=l.ccode+": "+cpi.value.trim().toUpperCase()+"\n";if(cn.value.trim())s+=l.nm+": "+cn.value.trim()+"\n";if(cno.value.trim())s+=l.nt+": "+cno.value.trim()+"\n";return s}
   function drawCart(){if(!CART)return;var l=L(),a=lines(),c=0,t=total(),cu=curOf();a.forEach(function(z){c+=z[1]});
     cb.hidden=false;d.getElementById("cart-n").textContent=c;cb.classList.toggle("has",c>0);
-    d.getElementById("cart-t").textContent=l.cart;d.getElementById("cart-tl").textContent=l.total;d.getElementById("cart-sl").textContent=l.send;d.getElementById("cart-clear").textContent=l.clear;cn.placeholder=l.yname;cno.placeholder=l.ynote;
+    d.getElementById("cart-t").textContent=l.cart;d.getElementById("cart-tl").textContent=l.total;d.getElementById("cart-sl").textContent=l.send;d.getElementById("cart-clear").textContent=l.clear;cn.placeholder=l.yname;cno.placeholder=l.ynote;if(cpw){cph.placeholder=l.cphone;cpi.placeholder=l.ccode;cpb.textContent=l.capply;if(CPN&&!cpOk()){CPN=null;cpm.textContent="";cpm.className=""}}
     cl.innerHTML=a.length?a.map(function(z){var it=z[0];return '<div class="ci"><div class="cn"><b>'+x(it.n)+"</b><small>"+x(it.p?disp(it.p):l.onreq)+'</small></div><div class="qt"><button type="button" data-q="-1" data-n="'+x(it.n)+'" aria-label="-">&minus;</button><span>'+z[1]+'</span><button type="button" data-q="1" data-n="'+x(it.n)+'" aria-label="+">+</button></div><button type="button" class="rm" data-rm="'+x(it.n)+'" aria-label="remove">&times;</button></div>'}).join(""):'<p class="ce">'+x(l.cempty)+"</p>";
-    d.getElementById("cart-total").textContent=t!=null?t+(cu?" "+cu:""):"—";
+    d.getElementById("cart-total").textContent=t!=null?(cpOk()?CPN.total:t)+(cu?" "+cu:""):"—";
     snd.href=a.length?"https://wa.me/"+W+"?text="+encodeURIComponent(msg()):"#";snd.classList.toggle("off",!a.length)}
   function marks(){if(!CART)return;var l=L(),bs=R.querySelectorAll(".add");for(var i=0;i<bs.length;i++){var q=cart[bs[i].getAttribute("data-n")]||0;bs[i].classList.toggle("ok",q>0);bs[i].innerHTML=q>0?"&#10003; "+x(l.added)+" · "+q:IC.plus+x(l.add)}}
   function show(v){cbox.classList.toggle("on",v);cbox.setAttribute("aria-hidden",v?"false":"true");ov.hidden=!v;setTimeout(function(){ov.classList.toggle("on",v)},10);d.body.style.overflow=v?"hidden":""}
@@ -2022,10 +2104,14 @@ function siteRT(C){
     d.addEventListener("keydown",function(e){if(e.key==="Escape"&&cbox.classList.contains("on"))show(false)});
     cl.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-rm"))setQ(b.getAttribute("data-rm"),0);else{var n=b.getAttribute("data-n");setQ(n,(cart[n]||0)+Number(b.getAttribute("data-q")))}});
     cn.addEventListener("input",drawCart);cno.addEventListener("input",drawCart);
+    if(cpb)cpb.onclick=function(){var l=L(),code=cpi.value.trim().toUpperCase(),a=lines();CPN=null;cpm.className="";cpm.textContent="";if(!code||!a.length||!window.__ibkBook){drawCart();return}cpb.disabled=true;
+      window.__ibkBook({op:"coupon",scope:"orders",code:code,phone:cph.value.trim(),items:a.map(function(z){return{n:z[0].n,q:z[1]}})}).then(function(j){cpb.disabled=false;if(j&&j.ok){CPN={code:code,discount:j.discount,total:j.total,key:cartKey()};cpm.className="ok";cpm.textContent=l.cdisc+": -"+j.discount+(curOf()?" "+curOf():"")}else{cpm.className="er";cpm.textContent=l["cerr_"+String(j&&j.error||"").replace("coupon_","")]||l.cerr}drawCart()}).catch(function(){cpb.disabled=false;cpm.className="er";cpm.textContent=l.cnet})};
+    if(cpi)cpi.addEventListener("input",function(){CPN=null;cpm.textContent="";cpm.className="";drawCart()});
+    if(window.__ibkBook&&cpw){try{window.__ibkBook({op:"info"}).then(function(j){if(j&&j.ok&&(j.coupons||j.accounts)){cpw.hidden=false;drawCart()}}).catch(function(){})}catch(e){}}
     d.getElementById("cart-clear").onclick=function(){cart={};save();drawCart();marks()};
     snd.addEventListener("click",function(e){var a=lines();if(!a.length){e.preventDefault();return}
       T("order_sent",null,total());
-      try{if(window.__ibkOrder)window.__ibkOrder({items:a.map(function(z){return{n:z[0].n,q:z[1]}}),name:cn.value.trim(),note:cno.value.trim(),ref:REF})}catch(er){}
+      try{if(window.__ibkOrder)window.__ibkOrder({items:a.map(function(z){return{n:z[0].n,q:z[1]}}),name:cn.value.trim(),note:cno.value.trim(),ref:REF,coupon:cpi&&cpi.value.trim()?cpi.value.trim().toUpperCase():"",phone:cph&&cph.value.trim()||""})}catch(er){}
       if(window.__ibkOrder){REF="";setTimeout(function(){cart={};save();drawCart();marks()},400)}})}
   if(window.IntersectionObserver&&R){var io=new IntersectionObserver(function(es){if(es.some(function(z){return z.isIntersecting})){T("item_view");io.disconnect()}},{threshold:.25});io.observe(R)}
   if(CART&&window.__ibkStock){try{window.__ibkStock().then(function(m){if(m&&typeof m==="object"){STK=m;draw();drawCart()}})}catch(e){}}
@@ -2076,9 +2162,10 @@ function siteBook(C){
   var d=document,el=d.getElementById("site-data"),D={};try{D=JSON.parse(el.textContent)}catch(e){}
   var items=D.items||[],BK=D.book||null,QT=!!D.quote,CUR=D.cur||"",LB=C.lb;
   if(!BK&&!QT)return;
+  var TB=BK&&BK.tbl?+BK.tbl:0,TS={n:"__table",m:TB},MAXF=5242880,FT=["image/jpeg","image/png","image/webp","application/pdf"];
   function mins(v){var m=/^(\d{1,2}):(\d{2})$/.exec(String(v));return m?(+m[1])*60+(+m[2]):0}
   if(BK){BK.fm=mins(BK.from);BK.tm=mins(BK.to)}
-  var ov,box,S,last=null,tmo=0;
+  var ov,box,S,PREV=null,last=null,tmo=0,INFO=null,infoP=null;
   function L(){return LB[d.documentElement.lang==="en"?"en":"ar"]}
   function x(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function K(n){return String(n||"").trim().toLowerCase()}
@@ -2086,6 +2173,7 @@ function siteBook(C){
   function hm(m){return pad(Math.floor(m/60))+":"+pad(m%60)}
   function num(p){var s=String(p==null?"":p).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632)}).replace(/,/g,"");var m=s.match(/[0-9]+([.][0-9]+)?/);return m?parseFloat(m[0]):NaN}
   function disp(p){return p&&CUR&&/^[0-9.,٠-٩]+$/.test(String(p))?p+" "+CUR:p}
+  function money(v,c){return Math.round(Number(v)*100)/100+((c||CUR)?" "+(c||CUR):"")}
   function svcOf(n){for(var i=0;i<items.length;i++)if(K(items[i].n)===K(n))return items[i];return null}
   function dur(s){return s&&s.m?s.m:(BK?BK.step:30)}
   function price(){var s=S.svc;if(!s)return null;var b=num(s.p);if(isNaN(b))return null;var t=b;(s.o||[]).forEach(function(o){if(S.opts[K(o.n)]){var v=num(o.p);if(!isNaN(v))t+=v}});return Math.round(t*100)/100}
@@ -2101,6 +2189,12 @@ function siteBook(C){
       a.push(s)}return a}
   function localSlots(date){var n=nowIn(),dd=dur(S.svc),a=[];for(var k=BK.fm;k+dd<=BK.tm;k+=BK.step)a.push({t:k,ok:!(date===n.date&&k<n.min+BK.lead*60)});return a}
   function stLabel(l,k,q){return l[(q?"q_":"s_")+k]||k}
+  /* the site's own customer account (token kept by the platform script; sandboxed pages keep it in memory only) */
+  function acct(){var a=window.__ibkAcct;return a&&a.tok?a:null}
+  function setAcct(z){if(window.__ibkAcctSet)window.__ibkAcctSet(z);else window.__ibkAcct=z&&z.tok?z:{tok:"",name:"",phone:""}}
+  function loadInfo(){if(infoP||!window.__ibkBook)return;infoP=window.__ibkBook({op:"info"}).then(function(j){if(j&&j.ok)INFO=j;if(box&&S)draw()}).catch(function(){infoP=null})}
+  function elig(){var a=[];if(!INFO||TB||!S.svc)return a;(INFO.staff||[]).forEach(function(r){var sv=r.services||[],ok=!sv.length;for(var i=0;i<sv.length;i++)if(K(sv[i])===K(S.svc.n))ok=true;if(ok)a.push(r)});return a}
+  function staffName(id){var a=(INFO&&INFO.staff)||[];for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i].name;return""}
 
   function build(){
     if(box)return;
@@ -2116,10 +2210,14 @@ function siteBook(C){
       if(e.key==="Escape"){close();return}
       if(e.key==="Tab"){var f=box.querySelectorAll("button:not([disabled]),input:not([disabled]),select,textarea,a[href]");if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&d.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&d.activeElement===z){e.preventDefault();a.focus()}}})
   }
+  function fresh(mode,svcName){
+    var s=svcName?svcOf(svcName):null,a=acct();
+    return{mode:mode,step:0,svc:TB&&mode==="book"?TS:(s||(items.length===1?items[0]:null)),opts:{},staff:"",party:2,date:"",start:null,name:a?a.name||"":"",phone:a?a.phone||"":"",addr:"",note:"",details:"",err:"",busy:false,slots:null,loading:false,done:null,kind:"booking",no:"",res:null,inv:null,
+      coupon:"",cp:null,cpErr:"",cpBusy:false,files:[],up:"",view:"login",pw:"",ov:null}
+  }
   function open(mode,svcName){
-    build();
-    var s=svcName?svcOf(svcName):null;
-    S={mode:mode,step:0,svc:s||(items.length===1?items[0]:null),opts:{},date:"",start:null,name:"",phone:"",addr:"",note:"",details:"",err:"",busy:false,slots:null,loading:false,done:null,kind:"booking",no:"",res:null};
+    build();loadInfo();PREV=null;
+    S=fresh(mode,svcName);
     last=d.activeElement;
     draw();
     ov.hidden=false;
@@ -2131,65 +2229,123 @@ function siteBook(C){
     clearTimeout(tmo);tmo=setTimeout(function(){ov.hidden=true},350);
     if(last&&last.focus)try{last.focus()}catch(e){}
   }
-  function steps(){return S.mode==="book"?["svc","date","time","you","review","done"]:S.mode==="quote"?["quote","done"]:["track"]}
+  function steps(){var m=S.mode;if(m==="book")return TB?["party","date","time","you","review","done"]:elig().length?["svc","staff","date","time","you","review","done"]:["svc","date","time","you","review","done"];if(m==="quote")return["quote","done"];if(m==="acct")return["acct"];return["track"]}
   function go(n){S.step=n;S.err="";draw();var b=d.getElementById("bk-b");if(b)b.scrollTop=0;var f=box.querySelector("input,select,textarea");if(f)f.focus()}
+  function toAcct(){PREV=S;S=fresh("acct");S.view=acct()?"over":"login";draw();if(S.view==="over")loadOver()}
+  function fromAcct(){if(PREV){S=PREV;PREV=null}else{S=fresh("track")}draw()}
 
   /* ---- views ---- */
   function optRow(on,name,sub,aux,attr){return '<div class="bk-opt'+(on?" on":"")+'" role="button" tabindex="0" '+attr+'><b>'+x(name)+(sub?'<small>'+x(sub)+"</small>":"")+"</b>"+(aux?"<span>"+x(aux)+"</span>":"")+"</div>"}
   function field(id,lab,val,extra,tag){return "<label for='"+id+"'>"+x(lab)+"</label>"+(tag==="ta"?'<textarea id="'+id+'" data-f="'+id.slice(3)+'" rows="3" maxlength="1500">'+x(val)+"</textarea>":'<input id="'+id+'" data-f="'+id.slice(3)+'" value="'+x(val)+'" maxlength="'+(extra&&extra.max||120)+'" '+((extra&&extra.attr)||"")+">")}
   function contact(l,wantAddr){return field("bk-name",l.name,S.name,{attr:'autocomplete="name"'})+field("bk-phone",l.phone,S.phone,{attr:'type="tel" inputmode="tel" autocomplete="tel" dir="ltr"',max:30})+(wantAddr?field("bk-addr",l.addr,S.addr,{attr:'autocomplete="street-address"',max:300}):"")}
+  function acctBar(l){if(!INFO||!INFO.accounts||!window.__ibkBook)return"";var a=acct();
+    return '<p class="bk-acct">'+(a?x(l.signed_as.replace("{n}",a.name||""))+' <button type="button" class="bk-lnk" data-a="acct">'+x(l.my_acct)+'</button> <button type="button" class="bk-lnk" data-a="out">'+x(l.logout)+"</button>":'<button type="button" class="bk-lnk" data-a="acct">'+x(l.have_acct)+"</button>")+"</p>"}
   function viewSvc(l){
-    var h='<h4>'+x(l.s_service)+"</h4>";
+    var h=acctBar(l)+'<h4>'+x(l.s_service)+"</h4>";
     items.forEach(function(i){h+=optRow(S.svc&&K(S.svc.n)===K(i.n),i.n,(i.m?i.m+" "+l.min:""),i.p?disp(i.p):"",'data-svc="'+x(i.n)+'"')});
     if(S.svc&&S.svc.o&&S.svc.o.length){h+='<h4>'+x(l.s_opts)+"</h4>";S.svc.o.forEach(function(o){h+=optRow(!!S.opts[K(o.n)],o.n,"",o.p?"+ "+disp(o.p):"",'data-opt="'+x(o.n)+'"')})}
     var p=price();if(p!=null)h+='<div class="bk-tot"><span>'+x(l.total)+"</span><b>"+x(p+(CUR?" "+CUR:""))+"</b></div>";
     return h}
+  function viewParty(l){var mx=(INFO&&INFO.max_party)||12;
+    return acctBar(l)+'<h4>'+x(l.s_party)+'</h4><div class="bk-step"><button type="button" class="bk-c" data-a="pm" aria-label="-"'+(S.party<=1?" disabled":"")+'>&minus;</button><b>'+S.party+'</b><button type="button" class="bk-c" data-a="pp" aria-label="+"'+(S.party>=mx?" disabled":"")+'>+</button></div><p class="bk-n">'+x(l.party_h.replace("{n}",mx))+"</p>"}
+  function viewStaff(l){var h='<h4>'+x(l.s_staff)+"</h4>"+optRow(!S.staff,l.any_staff,l.any_staff_h,"",'data-staff=""');elig().forEach(function(r){h+=optRow(S.staff===r.id,r.name,"","",'data-staff="'+x(r.id)+'"')});return h}
   function viewDate(l){var ds=openDays(),h='<h4>'+x(l.s_date)+"</h4>";if(!ds.length)return h+'<p class="bk-n">'+x(l.none)+"</p>";
     h+='<div class="bk-g">';ds.forEach(function(s){h+='<button type="button" class="bk-c'+(S.date===s?" on":"")+'" data-date="'+s+'"><small>'+x(dayLabel(s,{weekday:"short",timeZone:"UTC"}))+"</small><b>"+x(dayLabel(s,{day:"numeric",timeZone:"UTC"}))+"</b><small>"+x(dayLabel(s,{month:"short",timeZone:"UTC"}))+"</small></button>"});return h+"</div>"}
   function viewTime(l){var h='<h4>'+x(l.s_time)+" · "+x(dayLabel(S.date,{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}))+"</h4>";
     if(S.loading){h+='<div class="bk-g bk-g2">';for(var i=0;i<12;i++)h+='<i class="bk-sk"></i>';return h+"</div>"}
     if(!S.slots)return h+'<p class="bk-n">'+x(l.e_net)+'</p><button type="button" class="btn o" data-a="reload">'+x(l.retry)+"</button>";
-    if(!S.slots.length)return h+'<p class="bk-n">'+x(l.none)+"</p>";
+    if(!S.slots.length)return h+'<p class="bk-n">'+x(TB?l.none_t:l.none)+"</p>";
     h+='<div class="bk-g bk-g2">';S.slots.forEach(function(s){h+='<button type="button" class="bk-c bk-t'+(S.start===s.t?" on":"")+(s.ok?"":" x")+'" data-t="'+s.t+'"'+(s.ok?"":' disabled title="'+x(l.taken)+'"')+">"+hm(s.t)+"</button>"});h+="</div>";
     if(!window.__ibkSlots)h+='<p class="bk-n">'+x(l.preview)+"</p>";return h}
-  function sumRows(l){var p=price(),r=[[l.s_service,S.svc.n+(optNames().length?" + "+optNames().join("، "):"")],[l.when,dayLabel(S.date,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})+" · "+hm(S.start)+" – "+hm(S.start+dur(S.svc))],[l.name,S.name],[l.phone,S.phone]];if(S.addr)r.push([l.addr,S.addr]);if(S.note)r.push([l.note,S.note]);if(p!=null)r.push([l.total,p+(CUR?" "+CUR:"")]);
+  function cpNow(){var p=price();return S.cp&&p!=null&&S.cp.sub===p&&S.cp.code===S.coupon.trim().toUpperCase()?S.cp:null}
+  function sumRows(l){var p=price(),c=cpNow(),r=[];
+    if(TB)r.push([l.s_party,String(S.party)]);else r.push([l.s_service,S.svc.n+(optNames().length?" + "+optNames().join("، "):"")]);
+    if(S.staff)r.push([l.s_staff,staffName(S.staff)]);
+    r.push([l.when,dayLabel(S.date,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})+" · "+hm(S.start)+" – "+hm(S.start+dur(S.svc))],[l.name,S.name],[l.phone,S.phone]);
+    if(S.addr)r.push([l.addr,S.addr]);if(S.note)r.push([l.note,S.note]);
+    if(p!=null){if(c){r.push([l.subtotal,money(p)]);r.push([l.discount,"− "+money(c.discount)]);r.push([l.total,money(c.total)])}else r.push([l.total,money(p)])}
     return '<dl class="bk-sum">'+r.map(function(z){return "<div><dt>"+x(z[0])+"</dt><dd>"+x(z[1])+"</dd></div>"}).join("")+"</dl>"}
-  function viewDone(l){var q=S.mode==="quote",no=S.done&&S.done.no;
-    return '<div class="bk-done"><div class="bk-ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h4>'+x(q?l.done_q:l.done_b)+"</h4>"+(no?'<p class="bk-no"><span>'+x(l.no)+"</span><b dir=\"ltr\">#"+x(no)+"</b></p>":"")+'<p class="bk-n">'+x(l.keep)+"</p></div>"}
-  function viewQuote(l){var h='<h4>'+x(l.t_quote)+"</h4><label for='bk-svc'>"+x(l.s_service)+'</label><select id="bk-svc" data-f="qsvc"><option value="">'+x(l.other)+"</option>";
+  function couponBox(l){if(!INFO||!INFO.coupons||price()==null||!window.__ibkBook)return"";var c=cpNow();
+    return '<label for="bk-coupon">'+x(l.coupon)+'</label><div class="bk-cp"><input id="bk-coupon" data-f="coupon" value="'+x(S.coupon)+'" maxlength="20" dir="ltr" autocapitalize="characters" autocomplete="off"><button type="button" class="btn o" data-a="cp"'+(S.cpBusy?" disabled":"")+">"+x(l.apply)+"</button></div>"
+      +(c?'<p class="bk-ok">'+x(l.cp_ok.replace("{d}",money(c.discount)))+"</p>":"")+(S.cpErr?'<p class="bk-e">'+x(S.cpErr)+"</p>":"")}
+  function viewDone(l){var q=S.mode==="quote",no=S.done&&S.done.no,f=S.done&&S.done.files;
+    return '<div class="bk-done"><div class="bk-ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h4>'+x(q?l.done_q:TB?l.done_t:l.done_b)+"</h4>"+(no?'<p class="bk-no"><span>'+x(l.no)+"</span><b dir=\"ltr\">#"+x(no)+"</b></p>":"")
+      +(S.done&&S.done.resource?'<p class="bk-n">'+x(l.s_staff)+": "+x(S.done.resource)+"</p>":"")+(S.done&&S.done.discount>0?'<p class="bk-ok">'+x(l.discount)+": "+x(money(S.done.discount))+"</p>":"")
+      +(f?'<p class="bk-n">'+x(f.fail?l.files_fail.replace("{n}",f.fail):l.files_ok.replace("{n}",f.ok))+"</p>":"")+'<p class="bk-n">'+x(l.keep)+"</p></div>"}
+  function fileBox(l){if(!INFO||!INFO.quote_files||!window.__ibkBook)return"";var h='<label for="bk-file">'+x(l.files)+'</label><input type="file" id="bk-file" data-f="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"><p class="bk-n">'+x(l.files_h)+"</p>";
+    S.files.forEach(function(f,i){h+='<div class="bk-fl"><span dir="auto">'+x(f.name)+" · "+Math.max(1,Math.round(f.size/1024))+' KB</span><button type="button" class="bk-lnk" data-a="rmf" data-i="'+i+'" aria-label="x">&times;</button></div>'});return h}
+  function viewQuote(l){var h=acctBar(l)+'<h4>'+x(l.t_quote)+"</h4><label for='bk-svc'>"+x(l.s_service)+'</label><select id="bk-svc" data-f="qsvc"><option value="">'+x(l.other)+"</option>";
     items.forEach(function(i){h+='<option value="'+x(i.n)+'"'+(S.svc&&K(S.svc.n)===K(i.n)?" selected":"")+">"+x(i.n)+"</option>"});h+="</select>";
-    return h+field("bk-details",l.details,S.details,null,"ta")+contact(l,true)}
-  function viewTrack(l){
-    var h='<h4>'+x(l.t_track)+'</h4><label for="bk-kind">'+x(l.kind)+'</label><select id="bk-kind" data-f="kind"><option value="booking"'+(S.kind==="booking"?" selected":"")+">"+x(l.k_book)+"</option>"+(QT?'<option value="quote"'+(S.kind==="quote"?" selected":"")+">"+x(l.k_quote)+"</option>":"")+"</select>"
-      +field("bk-no",l.no,S.no,{attr:'inputmode="numeric" dir="ltr"',max:12})+field("bk-phone",l.phone,S.phone,{attr:'type="tel" inputmode="tel" dir="ltr"',max:30});
-    var r=S.res;if(r){h+='<div class="bk-res"><div class="bk-rh"><b>#'+x(r.no)+"</b><span class='bk-st s-"+x(r.status)+"'>"+x(stLabel(l,r.status,r.kind==="quote"))+"</span></div>";
-      if(r.service)h+="<p>"+x(r.service)+"</p>";
-      if(r.kind==="booking"&&r.date)h+='<p dir="auto">'+x(dayLabel(String(r.date).slice(0,10),{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}))+" · "+hm(r.start)+" – "+hm(Math.min(1440,r.start+r.dur))+"</p>";
-      if(r.price!=null)h+="<p><b>"+x(l.q_price)+":</b> "+x(r.price+(r.currency?" "+r.currency:CUR?" "+CUR:""))+"</p>";
-      if(r.eta)h+="<p><b>"+x(l.q_eta)+":</b> "+x(r.eta)+"</p>";
-      if(r.reply)h+="<p><b>"+x(l.q_msg)+":</b> "+x(r.reply)+"</p>";
-      if(r.kind==="quote"&&r.status==="quoted")h+='<div class="bk-two"><button type="button" class="btn" data-a="accept">'+x(l.accept)+'</button><button type="button" class="btn o" data-a="reject">'+x(l.reject)+"</button></div>";
-      h+="</div>"}
+    return h+field("bk-details",l.details,S.details,null,"ta")+contact(l,true)+fileBox(l)}
+  function invHtml(l,i){
+    var code=i.prefix+"-"+pad4(i.no),due=Math.max(0,Math.round((Number(i.total)-Number(i.paid))*100)/100),c=i.currency,h='<div class="bk-inv" id="bk-inv"><div class="bk-rh"><b dir="ltr">'+x(code)+'</b><span class="bk-st s-'+x(i.status)+'">'+x(l["i_"+i.status]||i.status)+"</span></div><p>"+x(i.name||"")+" · "+x(dayLabel(String(i.issued).slice(0,10),{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}))+"</p><table class='bk-it'><tbody>";
+    (i.lines||[]).forEach(function(z){var u=num(z.p),q=+z.q||1;h+="<tr><td>"+x(z.n)+(q>1?" × "+q:"")+"</td><td>"+x(isNaN(u)?z.p:money(u*q,c))+"</td></tr>"});
+    h+="</tbody></table><dl class='bk-sum'>";
+    var rows=[[l.subtotal,money(i.subtotal,c)]];if(Number(i.discount)>0)rows.push([l.discount,"− "+money(i.discount,c)]);if(Number(i.tax_pct)>0)rows.push([l.tax+" "+i.tax_pct+"%",money(i.tax,c)]);rows.push([l.total,money(i.total,c)]);if(Number(i.paid)>0)rows.push([l.paid,money(i.paid,c)]);if(i.status!=="void"&&due>0)rows.push([l.due,money(due,c)]);if(i.due)rows.push([l.due_date,String(i.due).slice(0,10)]);
+    h+=rows.map(function(z){return "<div><dt>"+x(z[0])+"</dt><dd>"+x(z[1])+"</dd></div>"}).join("")+"</dl>";
+    if((i.payments||[]).length){h+='<h4>'+x(l.payments)+"</h4>";i.payments.forEach(function(p){h+='<div class="bk-fl"><span>'+x(money(p.amount,c))+" · "+x(l["m_"+p.method]||p.method)+"</span><small>"+x(String(p.at).slice(0,10))+"</small></div>"})}
+    if(i.note)h+="<p class='bk-n'>"+x(i.note)+"</p>";
+    if(i.pay_note)h+="<p class='bk-n'>"+x(i.pay_note)+"</p>";
+    h+='<div class="bk-two">'+(i.pay_url&&/^https:\/\//i.test(i.pay_url)?'<a class="btn" href="'+x(i.pay_url)+'" target="_blank" rel="noopener noreferrer">'+x(l.pay_now)+"</a>":"")+'<button type="button" class="btn o" data-a="print">'+x(l.print)+"</button></div></div>";
     return h}
+  function pad4(n){var s=String(n);while(s.length<4)s="0"+s;return s}
+  function reqHtml(l,r){var h='<div class="bk-res"><div class="bk-rh"><b>#'+x(r.no)+"</b><span class='bk-st s-"+x(r.status)+"'>"+x(stLabel(l,r.status,r.kind==="quote"))+"</span></div>";
+    if(r.service&&r.service!=="__table")h+="<p>"+x(r.service)+"</p>";
+    if(r.kind==="booking"&&r.date)h+='<p dir="auto">'+x(dayLabel(String(r.date).slice(0,10),{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}))+" · "+hm(r.start)+" – "+hm(Math.min(1440,r.start+r.dur))+"</p>";
+    if(r.party)h+="<p><b>"+x(l.s_party)+":</b> "+x(r.party)+"</p>";
+    if(r.resource)h+="<p><b>"+x(l.s_staff)+":</b> "+x(r.resource)+"</p>";
+    if(r.price!=null)h+="<p><b>"+x(l.q_price)+":</b> "+x(r.price+(r.currency?" "+r.currency:CUR?" "+CUR:""))+"</p>";
+    if(Number(r.discount)>0)h+="<p><b>"+x(l.discount)+":</b> "+x(money(r.discount,r.currency))+"</p>";
+    if(r.eta)h+="<p><b>"+x(l.q_eta)+":</b> "+x(r.eta)+"</p>";
+    if(r.reply)h+="<p><b>"+x(l.q_msg)+":</b> "+x(r.reply)+"</p>";
+    if(r.files)h+="<p><b>"+x(l.files)+":</b> "+x(r.files)+"</p>";
+    if(r.kind==="quote"&&r.status==="quoted")h+='<div class="bk-two"><button type="button" class="btn" data-a="accept">'+x(l.accept)+'</button><button type="button" class="btn o" data-a="reject">'+x(l.reject)+"</button></div>";
+    if(r.invoice)h+='<div class="bk-two"><button type="button" class="btn o" data-a="inv" data-no="'+x(r.invoice.no)+'">'+x(l.view_inv)+" "+x(r.invoice.prefix+"-"+pad4(r.invoice.no))+"</button></div>";
+    return h+"</div>"}
+  function viewTrack(l){
+    var h=acctBar(l)+'<h4>'+x(l.t_track)+'</h4><label for="bk-kind">'+x(l.kind)+'</label><select id="bk-kind" data-f="kind"><option value="booking"'+(S.kind==="booking"?" selected":"")+">"+x(TB?l.k_table:l.k_book)+"</option>"+(QT?'<option value="quote"'+(S.kind==="quote"?" selected":"")+">"+x(l.k_quote)+"</option>":"")+'<option value="invoice"'+(S.kind==="invoice"?" selected":"")+">"+x(l.k_inv)+"</option></select>"
+      +field("bk-no",l.no,S.no,{attr:'inputmode="numeric" dir="ltr"',max:12})+field("bk-phone",l.phone,S.phone,{attr:'type="tel" inputmode="tel" dir="ltr"',max:30});
+    if(S.inv)h+=invHtml(l,S.inv);else if(S.res)h+=reqHtml(l,S.res);
+    return h}
+  /* account: sign in / create / overview / delete */
+  function viewAcct(l){var v=S.view,h='<h4>'+x(l[v==="signup"?"t_signup":v==="over"?"t_acct":v==="del"?"t_del":"t_login"])+"</h4>";
+    if(v==="login"||v==="signup"){
+      if(v==="signup")h+=field("bk-name",l.name,S.name,{attr:'autocomplete="name"'});
+      h+=field("bk-phone",l.phone,S.phone,{attr:'type="tel" inputmode="tel" autocomplete="tel" dir="ltr"',max:30})+field("bk-pw",l.password,S.pw,{attr:'type="password" autocomplete="'+(v==="signup"?"new":"current")+'-password" dir="ltr"',max:72});
+      h+='<p class="bk-n">'+x(v==="signup"?l.signup_h:l.login_h)+'</p><button type="button" class="bk-lnk" data-a="'+(v==="signup"?"tologin":"tosignup")+'">'+x(v==="signup"?l.to_login:l.to_signup)+"</button>";return h}
+    if(v==="del")return h+'<p class="bk-n">'+x(l.del_h)+"</p>"+field("bk-pw",l.password,S.pw,{attr:'type="password" autocomplete="current-password" dir="ltr"',max:72});
+    var o=S.ov;if(!o)return h+'<div class="bk-g bk-g2"><i class="bk-sk"></i><i class="bk-sk"></i></div>';
+    h+='<p class="bk-n"><b>'+x(o.customer.name)+'</b> · <span dir="ltr">'+x(o.customer.phone)+"</span></p>";
+    function list(title,arr,fn){if(!arr||!arr.length)return"";var s="<h4>"+x(title)+"</h4>";arr.forEach(function(z){s+=fn(z)});return s}
+    h+=list(TB?l.k_table:l.k_book,o.bookings,function(z){return optRow(false,"#"+z.no+(z.service&&z.service!=="__table"?" · "+z.service:""),dayLabel(String(z.date).slice(0,10),{day:"numeric",month:"short",timeZone:"UTC"})+" "+hm(z.start),stLabel(l,z.status),'data-open="booking:'+z.no+'"')});
+    h+=list(l.k_quote,o.quotes,function(z){return optRow(false,"#"+z.no+(z.service?" · "+z.service:""),"",stLabel(l,z.status,true),'data-open="quote:'+z.no+'"')});
+    h+=list(l.k_order,o.orders,function(z){return optRow(false,"#"+z.no,(z.items||[]).map(function(i){return i.n+" × "+i.q}).join("، "),money(z.total,z.currency)+" · "+(l["o_"+z.status]||z.status),"")});
+    h+=list(l.k_inv,o.invoices,function(z){return optRow(false,z.prefix+"-"+pad4(z.no),money(z.total,z.currency)+" · "+(l["i_"+z.status]||z.status),"",'data-open="invoice:'+z.no+'"')});
+    if(!(o.bookings.length+o.quotes.length+o.orders.length+o.invoices.length))h+='<p class="bk-n">'+x(l.acct_empty)+"</p>";
+    return h+'<p class="bk-n">'+x(l.acct_note)+'</p><button type="button" class="bk-lnk" data-a="todel">'+x(l.del_acct)+"</button>"}
   function foot(l){var st=steps()[S.step],h="";
     function B(a,t,cls,dis){return '<button type="button" class="btn'+(cls?" "+cls:"")+'" data-a="'+a+'"'+(dis?" disabled":"")+">"+x(t)+"</button>"}
     if(S.mode==="book"){
       if(st==="svc")h=B("next",l.next,"",!S.svc);
+      else if(st==="party"||st==="staff")h=st==="party"?B("next",l.next):B("back",l.back,"o")+B("next",l.next);
       else if(st==="date")h=B("back",l.back,"o")+B("next",l.next,"",!S.date);
       else if(st==="time")h=B("back",l.back,"o")+B("next",l.next,"",S.start==null);
       else if(st==="you")h=B("back",l.back,"o")+B("next",l.next);
-      else if(st==="review"){var sendable=!!window.__ibkBook,wa=C.wa;h=B("back",l.back,"o")+(sendable?B("send",S.busy?l.sending:l.confirm,"",S.busy):wa?B("wa",l.wa_send,""):B("send",l.confirm,"",true))}
+      else if(st==="review"){var sendable=!!window.__ibkBook,wa=C.wa;h=B("back",l.back,"o")+(sendable?B("send",S.busy?l.sending:TB?l.confirm_t:l.confirm,"",S.busy):wa?B("wa",l.wa_send,""):B("send",l.confirm,"",true))}
       else h=B("close",l.close,"")}
-    else if(S.mode==="quote"){h=st==="done"?B("close",l.close,""):B("sendq",S.busy?l.sending:l.submit,"",S.busy)}
+    else if(S.mode==="quote"){h=st==="done"?B("close",l.close,""):B("sendq",S.busy?(S.up||l.sending):l.submit,"",S.busy)}
+    else if(S.mode==="acct"){var v=S.view;
+      h=v==="login"?B("back",l.back,"o")+B("login",S.busy?l.sending:l.login,"",S.busy):v==="signup"?B("back",l.back,"o")+B("signup",S.busy?l.sending:l.signup,"",S.busy):v==="del"?B("tover",l.back,"o")+B("delacct",S.busy?l.sending:l.del_acct,"",S.busy):B("back",l.back,"o")+B("out",l.logout,"o")}
     else h=B("find",S.busy?l.sending:l.find,"",S.busy);
     return h}
   function draw(){
     if(!box)return;
-    var l=L(),st=steps()[S.step],b=d.getElementById("bk-b"),f=d.getElementById("bk-f"),h="";
-    d.getElementById("bk-t").textContent=S.mode==="book"?l.t_book:S.mode==="quote"?l.t_quote:l.t_track;
-    box.querySelector(".bk-p i").style.width=(S.mode==="book"?Math.round((S.step+1)*100/steps().length):S.mode==="quote"?(S.step?100:50):100)+"%";
-    if(S.mode==="book")h=st==="svc"?viewSvc(l):st==="date"?viewDate(l):st==="time"?viewTime(l):st==="you"?"<h4>"+x(l.s_you)+"</h4>"+contact(l,true)+field("bk-note",l.note,S.note,null,"ta"):st==="review"?"<h4>"+x(l.s_review)+"</h4>"+sumRows(l)+(window.__ibkBook?"":'<p class="bk-n">'+x(l.preview)+"</p>"):viewDone(l);
+    var l=L(),st=steps()[S.step],b=d.getElementById("bk-b"),f=d.getElementById("bk-f"),h="",n=steps().length;
+    d.getElementById("bk-t").textContent=S.mode==="book"?(TB?l.t_table:l.t_book):S.mode==="quote"?l.t_quote:S.mode==="acct"?l.t_acct:l.t_track;
+    box.querySelector(".bk-p i").style.width=(S.mode==="book"?Math.round((S.step+1)*100/n):S.mode==="quote"?(S.step?100:50):100)+"%";
+    if(S.mode==="book")h=st==="svc"?viewSvc(l):st==="party"?viewParty(l):st==="staff"?viewStaff(l):st==="date"?viewDate(l):st==="time"?viewTime(l):st==="you"?acctBar(l)+"<h4>"+x(l.s_you)+"</h4>"+contact(l,!TB)+field("bk-note",l.note,S.note,null,"ta"):st==="review"?"<h4>"+x(l.s_review)+"</h4>"+sumRows(l)+couponBox(l)+(window.__ibkBook?"":'<p class="bk-n">'+x(l.preview)+"</p>"):viewDone(l);
     else if(S.mode==="quote")h=st==="quote"?viewQuote(l):viewDone(l);
+    else if(S.mode==="acct")h=viewAcct(l);
     else h=viewTrack(l);
     b.className="bk-b";void b.offsetWidth;b.className="bk-b bk-in";
     b.innerHTML=h+(S.err?'<p class="bk-e" role="alert">'+x(S.err)+"</p>":"");
@@ -2201,54 +2357,109 @@ function siteBook(C){
     S.loading=true;S.slots=null;draw();
     if(!window.__ibkSlots){S.slots=localSlots(S.date);S.loading=false;draw();return}
     var mine=S.date;
-    window.__ibkSlots(S.date,S.svc.n).then(function(j){if(S.date!==mine)return;S.loading=false;S.slots=j&&j.slots?j.slots:null;if(!S.slots)S.err=errText(j&&j.error);draw()}).catch(function(){S.loading=false;S.slots=null;draw()})
+    window.__ibkSlots(S.date,S.svc.n,S.staff,TB?S.party:0).then(function(j){if(S.date!==mine)return;S.loading=false;S.slots=j&&j.slots?j.slots:null;if(!S.slots)S.err=errText(j&&j.error);draw()}).catch(function(){S.loading=false;S.slots=null;draw()})
   }
-  function errText(code){var l=L();return code==="slot_taken"||code==="slot_unavailable"?l.e_slot:code==="rate_limited"?l.e_rate:code==="bad_name"?l.e_name:code==="bad_phone"?l.e_phone:code==="bad_details"?l.e_details:code==="booking_off"||code==="quote_off"||code==="site_not_published"?l.e_off:code==="not_found"?l.nf:code==="not_open"?l.e_open:l.e_gen}
+  function errText(code){var l=L(),c=String(code||"");return c==="slot_taken"||c==="slot_unavailable"?l.e_slot:c==="rate_limited"?l.e_rate:c==="bad_name"?l.e_name:c==="bad_phone"?l.e_phone:c==="bad_details"?l.e_details:c==="booking_off"||c==="quote_off"||c==="site_not_published"||c==="accounts_off"||c==="files_off"?l.e_off:c==="not_found"?l.nf:c==="not_open"?l.e_open:
+    c==="session_expired"?l.e_sess:c==="bad_credentials"?l.e_cred:c==="locked"?l.e_lock:c==="phone_taken"?l.e_taken:c==="bad_password"?l.e_pw:c==="bad_party"?l.e_party:c==="too_big"?l.e_big:c==="bad_type"||c==="bad_file"?l.e_type:c==="too_many"?l.e_many:c.indexOf("coupon_")===0?(l["e_"+c]||l.e_coupon):l.e_gen}
   function checkYou(l){var dg=S.phone.replace(/\D/g,"");if(S.name.trim().length<2)return l.e_name;if(!/^[+\d][\d\s()+-]*$/.test(S.phone.trim())||dg.length<7||dg.length>15)return l.e_phone;return ""}
+  /* quote files: ask for a one-time upload address, PUT the file straight to private storage, then ask the server to verify its content */
+  function upload(no,phone,files,i,okN,failN,cb){
+    if(i>=files.length){cb(okN,failN);return}
+    var f=files[i];S.up=L().uploading.replace("{i}",i+1).replace("{n}",files.length);draw();
+    window.__ibkBook({op:"attach",no:no,phone:phone,name:f.name,mime:f.type,size:f.size}).then(function(j){
+      if(!(j&&j.ok&&j.url))throw 0;
+      var fd=new FormData();fd.append("cacheControl","3600");fd.append("",f);
+      return fetch(j.url,{method:"PUT",body:fd}).then(function(r){if(!r.ok)throw 0;return window.__ibkBook({op:"attach_done",path:j.path})}).then(function(k){if(!(k&&k.ok))throw 0})
+    }).then(function(){upload(no,phone,files,i+1,okN+1,failN,cb)},function(){upload(no,phone,files,i+1,okN,failN+1,cb)})
+  }
   function send(payload,isQuote){
     var l=L();S.busy=true;S.err="";draw();
-    window.__ibkBook(payload).then(function(j){S.busy=false;
-      if(j&&j.ok){S.done={no:isQuote?j.quote_no:j.booking_no};S.step=steps().length-1;S.err="";draw();return}
+    window.__ibkBook(payload).then(function(j){
+      if(j&&j.ok){var no=isQuote?j.quote_no:j.booking_no,fin=function(fl){S.busy=false;S.up="";S.done={no:no,resource:j.resource||"",discount:Number(j.discount)||0,files:fl};S.step=steps().length-1;S.err="";draw()};
+        if(isQuote&&S.files.length&&window.__ibkBook){upload(no,payload.phone,S.files.slice(),0,0,0,function(o,f){fin({ok:o,fail:f})});return}
+        fin(null);return}
+      S.busy=false;
       var c=j&&j.error;S.err=errText(c);
-      if(c==="slot_taken"||c==="slot_unavailable"){S.start=null;S.step=2;S.slots=null;draw();loadSlots();return}
+      if(c==="session_expired")setAcct(null);
+      if(c==="slot_taken"||c==="slot_unavailable"){S.start=null;S.step=steps().indexOf("time");S.slots=null;draw();loadSlots();return}
       draw()}).catch(function(){S.busy=false;S.err=l.e_net;draw()})
   }
-  function waText(){var l=L(),p=price(),s=l.wa_hello+"\n• "+S.svc.n+(optNames().length?" + "+optNames().join(", "):"")+"\n• "+S.date+" "+hm(S.start)+"\n• "+l.name+": "+S.name+"\n• "+l.phone+": "+S.phone;if(S.addr)s+="\n• "+l.addr+": "+S.addr;if(S.note)s+="\n• "+l.note+": "+S.note;if(p!=null)s+="\n• "+l.total+": "+p+(CUR?" "+CUR:"");return s}
-  function lookup(after){
-    var l=L(),no=parseInt(S.no,10);S.err="";S.res=null;
+  function waText(){var l=L(),p=price(),s=l.wa_hello+"\n• "+(TB?l.s_party+": "+S.party:S.svc.n+(optNames().length?" + "+optNames().join(", "):""))+"\n• "+S.date+" "+hm(S.start)+"\n• "+l.name+": "+S.name+"\n• "+l.phone+": "+S.phone;if(S.addr)s+="\n• "+l.addr+": "+S.addr;if(S.note)s+="\n• "+l.note+": "+S.note;if(p!=null)s+="\n• "+l.total+": "+p+(CUR?" "+CUR:"");return s}
+  function lookup(){
+    var l=L(),no=parseInt(S.no,10);S.err="";S.res=null;S.inv=null;
     if(!window.__ibkBook){S.err=l.e_off;draw();return}
     if(!(no>0)){S.err=l.nf;draw();return}
     S.busy=true;draw();
-    window.__ibkBook({op:"lookup",kind:S.kind,no:no,phone:S.phone}).then(function(j){S.busy=false;if(j&&j.ok&&j.request)S.res=j.request;else S.err=errText(j&&j.error);draw()}).catch(function(){S.busy=false;S.err=l.e_net;draw()})
+    var p=S.kind==="invoice"?{op:"invoice",no:no,phone:S.phone}:{op:"lookup",kind:S.kind,no:no,phone:S.phone};
+    window.__ibkBook(p).then(function(j){S.busy=false;if(j&&j.ok&&j.request)S.res=j.request;else if(j&&j.ok&&j.invoice)S.inv=j.invoice;else S.err=errText(j&&j.error);draw()}).catch(function(){S.busy=false;S.err=l.e_net;draw()})
+  }
+  function loadOver(){window.__ibkBook({op:"overview"}).then(function(j){if(j&&j.ok){S.ov=j;draw()}else{if(j&&j.error==="session_expired")setAcct(null);S.view="login";S.err=errText(j&&j.error);draw()}}).catch(function(){S.err=L().e_net;draw()})}
+  function afterAuth(j){var c=j.customer||{};setAcct({tok:j.token,name:c.name||"",phone:c.phone||""});S.name=c.name||S.name;S.phone=c.phone||S.phone;S.pw="";S.view="over";S.ov=null;S.err="";draw();loadOver()}
+  function authCall(op){
+    var l=L(),dg=S.phone.replace(/\D/g,"");S.err="";
+    if(op==="signup"&&S.name.trim().length<2){S.err=l.e_name;draw();return}
+    if(dg.length<7||dg.length>15){S.err=l.e_phone;draw();return}
+    if(S.pw.length<8){S.err=l.e_pw;draw();return}
+    S.busy=true;draw();
+    window.__ibkBook({op:op,name:S.name.trim(),phone:S.phone.trim(),password:S.pw}).then(function(j){S.busy=false;if(j&&j.ok&&j.token)afterAuth(j);else{S.err=errText(j&&j.error);draw()}}).catch(function(){S.busy=false;S.err=l.e_net;draw()})
+  }
+  function applyCoupon(){
+    var l=L(),code=S.coupon.trim().toUpperCase(),p=price();S.cpErr="";S.cp=null;
+    if(!code||p==null||!window.__ibkBook){draw();return}
+    S.cpBusy=true;draw();
+    window.__ibkBook({op:"coupon",scope:"bookings",service:S.svc.n,options:optNames(),code:code,phone:S.phone.trim()}).then(function(j){S.cpBusy=false;if(j&&j.ok)S.cp={code:code,sub:p,discount:j.discount,total:j.total};else S.cpErr=errText(j&&j.error);draw()}).catch(function(){S.cpBusy=false;S.cpErr=l.e_net;draw()})
   }
   function onInput(e){
-    var t=e.target,f=t.getAttribute&&t.getAttribute("data-f");if(!f)return;
-    if(f==="name")S.name=t.value;else if(f==="phone")S.phone=t.value;else if(f==="addr")S.addr=t.value;else if(f==="note")S.note=t.value;else if(f==="details")S.details=t.value;else if(f==="no")S.no=t.value;else if(f==="kind")S.kind=t.value;else if(f==="qsvc")S.svc=svcOf(t.value)
+    var t=e.target,f=t.getAttribute&&t.getAttribute("data-f");if(!f)return;if(f==="file"&&e.type!=="change")return;if(f==="file"&&e.type!=="change")return;
+    if(f==="name")S.name=t.value;else if(f==="phone")S.phone=t.value;else if(f==="addr")S.addr=t.value;else if(f==="note")S.note=t.value;else if(f==="details")S.details=t.value;else if(f==="no")S.no=t.value;else if(f==="kind"){S.kind=t.value;S.res=null;S.inv=null}else if(f==="qsvc")S.svc=svcOf(t.value);else if(f==="pw")S.pw=t.value;else if(f==="coupon"){S.coupon=t.value;S.cpErr=""}
+    else if(f==="file"){var l=L(),fs=t.files||[],i,z;S.err="";for(i=0;i<fs.length;i++){z=fs[i];if(S.files.length>=3){S.err=l.e_many;break}if(FT.indexOf(z.type)<0){S.err=l.e_type;continue}if(z.size<1||z.size>MAXF){S.err=l.e_big;continue}S.files.push(z)}draw()}
   }
   function onClick(e){
     var t=e.target,l=L(),a=t.closest("[data-a]"),o;
     if(a){var act=a.getAttribute("data-a");
       if(act==="close")close();
-      else if(act==="back")go(Math.max(0,S.step-1));
+      else if(act==="back"){if(S.mode==="acct")fromAcct();else go(Math.max(0,S.step-1))}
       else if(act==="next"){var st=steps()[S.step];
-        if(st==="svc"){if(!S.svc)return;go(1)}
-        else if(st==="date"){if(!S.date)return;S.start=null;go(2);loadSlots()}
-        else if(st==="time"){if(S.start==null)return;go(3)}
-        else if(st==="you"){var m=checkYou(l);if(m){S.err=m;draw();return}go(4)}}
+        if(st==="svc"){if(!S.svc)return;go(S.step+1)}
+        else if(st==="party"){go(S.step+1)}
+        else if(st==="staff"){go(S.step+1)}
+        else if(st==="date"){if(!S.date)return;S.start=null;go(S.step+1);loadSlots()}
+        else if(st==="time"){if(S.start==null)return;var ac=acct();if(ac&&!S.name){S.name=ac.name||"";S.phone=ac.phone||""}go(S.step+1)}
+        else if(st==="you"){var m=checkYou(l);if(m){S.err=m;draw();return}go(S.step+1)}}
       else if(act==="reload")loadSlots();
-      else if(act==="send"){if(!window.__ibkBook||S.busy)return;send({op:"book",service:S.svc.n,options:optNames(),date:S.date,start:S.start,name:S.name.trim(),phone:S.phone.trim(),address:S.addr.trim(),note:S.note.trim()},false)}
+      else if(act==="pm"){if(S.party>1){S.party--;draw()}}
+      else if(act==="pp"){var mx=(INFO&&INFO.max_party)||12;if(S.party<mx){S.party++;draw()}}
+      else if(act==="cp")applyCoupon();
+      else if(act==="rmf"){S.files.splice(parseInt(a.getAttribute("data-i"),10)||0,1);draw()}
+      else if(act==="send"){if(!window.__ibkBook||S.busy)return;var cpn=cpNow();
+        send({op:"book",service:S.svc.n,options:optNames(),date:S.date,start:S.start,name:S.name.trim(),phone:S.phone.trim(),address:S.addr.trim(),note:S.note.trim(),staff:S.staff||undefined,party:TB?S.party:undefined,coupon:cpn?cpn.code:undefined},false)}
       else if(act==="wa"){var u="https://wa.me/"+C.wa+"?text="+encodeURIComponent(waText());window.open(u,"_blank","noopener")}
       else if(act==="sendq"){var m2=S.details.trim().length<5?l.e_details:checkYou(l);if(m2){S.err=m2;draw();return}
         if(!window.__ibkBook){S.err=l.e_off;draw();return}
         send({op:"quote",service:S.svc?S.svc.n:"",details:S.details.trim(),name:S.name.trim(),phone:S.phone.trim(),address:S.addr.trim()},true)}
       else if(act==="find"){if(!S.busy)lookup()}
+      else if(act==="inv"){S.kind="invoice";S.no=a.getAttribute("data-no");S.res=null;lookup()}
+      else if(act==="print"){try{window.print()}catch(er){}}
+      else if(act==="acct")toAcct();
+      else if(act==="out"){var tk=acct();if(tk)try{window.__ibkBook({op:"logout"})}catch(er){}setAcct(null);if(S.mode==="acct"){S.view="login";S.ov=null;S.pw=""}draw()}
+      else if(act==="tosignup"){S.view="signup";S.err="";draw()}
+      else if(act==="tologin"){S.view="login";S.err="";draw()}
+      else if(act==="login"||act==="signup"){if(!S.busy)authCall(act)}
+      else if(act==="todel"){S.view="del";S.pw="";S.err="";draw()}
+      else if(act==="tover"){S.view="over";S.pw="";S.err="";draw()}
+      else if(act==="delacct"){if(S.busy||S.pw.length<8){if(S.pw.length<8){S.err=l.e_pw;draw()}return}S.busy=true;draw();
+        window.__ibkBook({op:"delete_account",password:S.pw}).then(function(j){S.busy=false;if(j&&j.ok){setAcct(null);S.view="login";S.ov=null;S.pw="";S.name="";S.phone="";S.err="";draw()}else{S.err=errText(j&&j.error);draw()}}).catch(function(){S.busy=false;S.err=l.e_net;draw()})}
       else if(act==="accept"||act==="reject"){if(!window.__ibkBook||!S.res)return;var acc=act==="accept";S.busy=true;draw();
         window.__ibkBook({op:"respond",no:S.res.no,phone:S.phone,accept:acc}).then(function(j){S.busy=false;if(j&&j.ok){lookup()}else{S.err=errText(j&&j.error);draw()}}).catch(function(){S.busy=false;S.err=l.e_net;draw()})}
       return}
     o=t.closest("[data-svc]");
-    if(o){S.svc=svcOf(o.getAttribute("data-svc"));S.opts={};S.err="";draw();return}
+    if(o){S.svc=svcOf(o.getAttribute("data-svc"));S.opts={};S.staff="";S.cp=null;S.err="";draw();return}
     o=t.closest("[data-opt]");
-    if(o){var k=K(o.getAttribute("data-opt"));S.opts[k]=!S.opts[k];draw();return}
+    if(o){var k=K(o.getAttribute("data-opt"));S.opts[k]=!S.opts[k];S.cp=null;draw();return}
+    o=t.closest("[data-staff]");
+    if(o){S.staff=o.getAttribute("data-staff");draw();return}
+    o=t.closest("[data-open]");
+    if(o){var z=o.getAttribute("data-open").split(":"),ca=acct();S=fresh("track");S.kind=z[0];S.no=z[1];S.phone=ca&&ca.phone||"";PREV=null;lookup();return}
     o=t.closest("[data-date]");
     if(o){S.date=o.getAttribute("data-date");S.start=null;draw();return}
     o=t.closest("[data-t]");
@@ -2321,7 +2532,7 @@ function nsPrefill(f){const v=nsLoad(),dr=v.draft;if(!dr)return;const b=dr.brief
   for(const k of ['name','tag','desc','phone','wa','email','addr','hours','ig','fb','tt','tg','aud','usp','notes','insp'])if(b[k]&&f.elements[k])f.elements[k].value=b[k];
   for(const k of ['goal','tone','lang','style'])if(b[k]&&f.elements[k])f.elements[k].value=b[k];
   if(b.type){const r=f.querySelector('input[name="type"][value="'+b.type+'"]');if(r){r.checked=true;f.dataset.ty=b.type}}
-  for(const k of ['bk_from','bk_to','bk_off','bk_step','bk_cap','bk_lead','bk_ahead','bk_tz'])if(b[k]!=null&&b[k]!==''&&f.elements[k])f.elements[k].value=b[k];
+  for(const k of ['bk_from','bk_to','bk_off','bk_step','bk_cap','bk_lead','bk_ahead','bk_tz','bk_tbl'])if(b[k]!=null&&b[k]!==''&&f.elements[k])f.elements[k].value=b[k];
   if('bk_d0' in b)for(let i=0;i<7;i++){const e=f.elements['bk_d'+i];if(e)e.checked=!!b['bk_d'+i]}
   if('bk_quote' in b&&f.elements.bk_quote)f.elements.bk_quote.checked=!!b.bk_quote;
   if(b.color){const r=f.querySelector('input[name="color"][value="'+b.color+'"]');if(r)r.checked=true;else{$('#wzcolor').value=b.color;const c=$('#wzcustom');c.value=b.color;c.checked=true}}
@@ -3080,10 +3291,10 @@ function siteHook(site,view){
    +'if(!/^[a-z0-9]{8,32}$/.test(sid)){sid=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,24);try{sessionStorage.setItem("ibk-sid",sid)}catch(e){}}'
    +'var off=navigator.doNotTrack==="1";function P(u,b){try{return fetch(A+u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b),keepalive:true})}catch(e){}}'
    +'window.__ibk=function(ev,it,v){if(!off)P("/track",{site:S,ev:ev,item:it||null,value:v==null?null:v,sid:sid,path:location.pathname})};'
-   +'window.__ibkOrder=function(o){return P("/orders",{site:S,sid:sid,items:o.items,name:o.name||"",note:o.note||"",ref:o.ref||""})};'
+   +'var AK="ibk-a:"+S;window.__ibkAcct={tok:"",name:"",phone:""};try{var z0=JSON.parse(localStorage.getItem(AK)||"null");if(z0&&/^[0-9a-f]{48}$/.test(z0.tok))window.__ibkAcct={tok:z0.tok,name:String(z0.name||"").slice(0,80),phone:String(z0.phone||"").slice(0,30)}}catch(e){}window.__ibkAcctSet=function(z){window.__ibkAcct=z&&z.tok?{tok:z.tok,name:String(z.name||"").slice(0,80),phone:String(z.phone||"").slice(0,30)}:{tok:"",name:"",phone:""};try{if(window.__ibkAcct.tok)localStorage.setItem(AK,JSON.stringify(window.__ibkAcct));else localStorage.removeItem(AK)}catch(e){}};window.__ibkOrder=function(o){return P("/orders",{site:S,sid:sid,items:o.items,name:o.name||"",note:o.note||"",ref:o.ref||"",coupon:o.coupon||"",phone:o.phone||"",tok:window.__ibkAcct.tok||""})};'
    +'window.__ibkStock=function(){return fetch(A+"/orders?site="+S).then(function(r){return r.json()}).then(function(j){return j&&j.stock||{}}).catch(function(){return{}})};'
-   +'window.__ibkBook=function(b){b.site=S;b.sid=sid;return fetch(A+"/bookings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()})};'
-   +'window.__ibkSlots=function(date,svc){return fetch(A+"/bookings?site="+S+"&date="+encodeURIComponent(date)+"&service="+encodeURIComponent(svc)).then(function(r){return r.json()})};'
+   +'window.__ibkBook=function(b){b.site=S;b.sid=sid;if(window.__ibkAcct.tok&&!b.tok)b.tok=window.__ibkAcct.tok;return fetch(A+"/bookings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()})};'
+   +'window.__ibkSlots=function(date,svc,staff,party){return fetch(A+"/bookings?site="+S+"&date="+encodeURIComponent(date)+"&service="+encodeURIComponent(svc)+(staff?"&staff="+encodeURIComponent(staff):"")+(party?"&party="+encodeURIComponent(party):"")).then(function(r){return r.json()})};'
    +(view?'if(!off)P("/track",{site:S,ev:"view",sid:sid,path:location.pathname,ref:document.referrer});':'')
    +'})()<\/script>';
 }
@@ -3234,7 +3445,13 @@ document.addEventListener('click',async e=>{
       if(a==='tryother'){const old=dnaKey(s.brief.dna,s.brief.type);let n=newDNA(s.brief.type);for(let i=0;i<8&&dnaKey(n,s.brief.type)===old;i++)n=newDNA(s.brief.type);s.brief.dna=n}
       await renderSave(id,s.brief,s.data,a==='tryother'?'design-new':'design-refresh');if(w.data.status==='published'){toast(t('publishing'));const r=await autoPublish(id);if(!r.ok)throw new Error(t('pubfail')+': '+errText(r.error))}toast(t('saved'));render({keep:true});return}
     if(a==='sdenable'){if(!confirm(t('it_enable_c')))return;const w=await sb.from('websites').select('config,name,site_type').eq('id',id).single();const s=specOf({...w.data,config:{...(w.data.config||{}),html:''}});await renderSave(id,s.brief,null,'items-enable');render({keep:true});return}
-    if(a==='qconvert'){const r=await sb.from('site_quotes').update({status:'converted'}).eq('id',b.dataset.qid);b.disabled=false;if(r.error){toast(errText(r.error),1);return}toast(t('saved'));render({keep:true});return}
+    if(a==='qconvert'){const r=await sb.rpc('quote_to_order',{p_quote:b.dataset.qid});if(r.error)throw r.error;toast(t('q_to_order_ok')+(r.data&&r.data.order_no?' #'+r.data.order_no:''));render({keep:true});return}
+    if(a==='restog'||a==='cptog'){const r=await sb.from(a==='restog'?'site_resources':'site_coupons').update({active:b.dataset.to==='1'}).eq('id',id);if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
+    if(a==='resdel'||a==='cpdel'){if(!confirm(t('del')+'?')){b.disabled=false;return}const r=await sb.from(a==='resdel'?'site_resources':'site_coupons').delete().eq('id',id);if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
+    if(a==='mkinv'){const r=await sb.rpc('invoice_create',{p_site:id,p_source:b.dataset.src,p_source_id:b.dataset.rid,p_due:null,p_note:null});if(r.error)throw r.error;toast(r.data&&r.data.existing?t('biz_inv_exists'):t('biz_made'));render({keep:true});return}
+    if(a==='invvoid'){const why=prompt(t('biz_void')+'?');if(why===null){b.disabled=false;return}const r=await sb.rpc('invoice_void',{p_invoice:id,p_reason:why});if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
+    if(a==='invprint'){const [iv,py]=await Promise.all([sb.from('site_invoices').select('*').eq('id',id).single(),sb.from('site_invoice_payments').select('amount,method,created_at').eq('invoice_id',id).order('created_at')]);if(iv.error)throw iv.error;const win=window.open('','_blank');b.disabled=false;if(!win){toast(t('err'),1);return}win.document.open();win.document.write(invPrintHtml(iv.data,py.data||[],''));win.document.close();return}
+    if(a==='qfile'){const r=await sb.storage.from('quote-files').createSignedUrl(b.dataset.path,120,{download:b.dataset.name||true});b.disabled=false;if(r.error||!r.data){toast(t('err'),1);return}window.open(r.data.signedUrl,'_blank','noopener');return}
     if(a==='itemdel'){const r=b.closest('.irow');if(r)r.remove();return}
     if(a==='secup'||a==='secdn'){const r=b.closest('.secr'),c=r&&r.parentElement;if(c){if(a==='secup'&&r.previousElementSibling)c.insertBefore(r,r.previousElementSibling);else if(a==='secdn'&&r.nextElementSibling)c.insertBefore(r.nextElementSibling,r);const h=$('#secOrd');h.value=JSON.stringify([...c.children].map(x=>x.dataset.sk));h.dataset.dirty='1'}b.disabled=false;return}
     if(a==='bnadd'){const c=$('#bnrows');if(c&&c.children.length<6){c.insertAdjacentHTML('beforeend',bnRow({},b.dataset.wz));c.lastElementChild.querySelector('[data-b="t"]').focus()}b.disabled=false;return}
@@ -3540,6 +3757,17 @@ document.addEventListener('submit',async e=>{
       if(j.type==='plan'){const bb=box.querySelector('[data-act="apbuild"]');if(bb){bb.dataset.i='-1';bb._m={type:'plan',plan:j.plan}}}
       if(j.type==='edit'){btn.disabled=true;await apRunBuild(id,{type:'edit',files:j.files},m);btn.disabled=false}
       return}
+    if(k==='biz_feat'){const pl=String(d.pay_link||'').trim();if(pl&&!/^https:\/\/\S{4,300}$/.test(pl))throw new Error('biz_https');const tx=Number(d.tax_pct||0);if(!(tx>=0&&tx<=100))throw new Error('err');const pf=String(d.inv_prefix||'INV').trim().toUpperCase();if(!/^[A-Z0-9]{1,6}$/.test(pf))throw new Error('err');
+      const r=await sb.rpc('set_site_features',{p_site:f.dataset.id,p_patch:{accounts:!!d.accounts,quote_files:!!d.quote_files,tax_pct:tx,inv_prefix:pf,pay_link:pl,pay_note:String(d.pay_note||'').trim()}});if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
+    if(k==='biz_res'){const kind=f.dataset.kind,days=[0,1,2,3,4,5,6].filter(i=>d['d'+i]),hm=v=>{const m=/^(\d{2}):(\d{2})$/.exec(String(v||''));return m?+m[1]*60+ +m[2]:null},fm=hm(d.from),tm=hm(d.to);if(!days.length||(fm===null)!==(tm===null)||(fm!==null&&tm<=fm))throw new Error('err');
+      const row={website_id:f.dataset.id,kind,name:String(d.name||'').trim(),days,from_min:fm,to_min:tm};if(kind==='table'){row.seats=Math.max(1,Math.min(50,parseInt(d.seats,10)||0));if(!(row.seats>=1))throw new Error('err')}else{row.services=String(d.services||'').split(/[,،;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,100);const mx=parseInt(d.maxd,10);if(mx>=1&&mx<=200)row.max_per_day=mx}
+      const r=await sb.from('site_resources').insert(row);if(r.error){if(r.error.code==='23505')throw new Error('biz_dup');throw r.error}toast(t('saved'));render({keep:true});return}
+    if(k==='biz_cp'){const v=Number(d.value),mu=parseInt(d.max_uses,10),code=String(d.code||'').trim().toUpperCase();if(!/^[A-Z0-9_-]{3,20}$/.test(code)||!(v>0)||(d.kind==='pct'&&v>100))throw new Error('err');
+      const row={website_id:f.dataset.id,code,kind:d.kind==='fixed'?'fixed':'pct',value:v,min_total:Math.max(0,Number(d.min_total)||0),per_phone:!!d.per_phone,scope:['orders','bookings'].includes(d.scope)?d.scope:'all',valid_from:d.valid_from||null,valid_to:d.valid_to||null};if(mu>=1)row.max_uses=mu;
+      const r=await sb.from('site_coupons').insert(row);if(r.error){if(r.error.code==='23505')throw new Error('biz_dup');throw r.error}toast(t('saved'));render({keep:true});return}
+    if(k==='biz_pay'){const amt=Number(d.amount);if(!(amt>0))throw new Error('bad_amount');const r=await sb.rpc('invoice_pay',{p_invoice:f.dataset.inv,p_amount:amt,p_method:d.method,p_ref:String(d.ref||'').trim()||null,p_note:null});if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}
+    if(k==='biz_inv'){const lines=String(d.lines||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|').map(z=>z.trim());return{n:p[0]||'',q:parseInt(p[1],10)||1,p:String(Number(String(p[2]||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/,/g,'.')))}});if(!lines.length||lines.some(z=>!z.n||z.p==='NaN'))throw new Error('bad_lines');
+      const r=await sb.rpc('invoice_create_manual',{p_site:f.dataset.id,p_name:String(d.name||'').trim(),p_phone:String(d.phone||'').trim()||null,p_lines:lines,p_discount:Number(d.discount)||0,p_due:d.due||null,p_note:String(d.note||'').trim()||null,p_currency:f.dataset.cur||null});if(r.error)throw r.error;toast(t('biz_made'));render({keep:true});return}
     if(k==='quote'){const pr=String(d.price||'').trim(),price=pr===''?null:Number(pr);if(price!==null&&!(price>=0&&price<=1e8))throw new Error(t('err'));
       const r=await sb.from('site_quotes').update({price,currency:price===null?null:String(d.cur||'').slice(0,8)||null,eta:(d.eta||'').trim()||null,reply:(d.reply||'').trim()||null,status:'quoted'}).eq('id',f.dataset.qid);if(r.error)throw r.error;toast(t('q_sent'));render({keep:true});return}
     if(k==='stock'){const items=[...f.querySelectorAll('[data-sn]')].map(i=>({n:i.dataset.sn,q:i.value.trim()===''?null:Math.max(0,Math.min(1000000,parseInt(i.value,10)||0))}));const r=await sb.rpc('set_stock',{p_site:f.dataset.id,p_items:items});if(r.error)throw r.error;toast(t('saved'));render({keep:true});return}

@@ -1,5 +1,5 @@
 // deno test --no-check tests/bookings.test.ts
-import { checkContact, dayNum, dayOpen, fmtHM, hm, localNow, pageServices, priceBooking, slotAllowed, slotsFor } from "../supabase/functions/bookings/logic.ts";
+import { TABLE_SVC, checkContact, cleanFileName, dayNum, dayOpen, fmtHM, hm, localNow, pageServices, payUrl, priceBooking, slotAllowed, slotAllowedRes, slotsFor, slotsForResources, sniffFile, toRes, type ResBusy } from "../supabase/functions/bookings/logic.ts";
 
 function eq(a: unknown, b: unknown, msg: string) {
   if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg}\n got  ${JSON.stringify(a)}\n want ${JSON.stringify(b)}`);
@@ -100,4 +100,82 @@ Deno.test("name and phone must look real", () => {
   eq(checkContact("Ali", "123"), "bad_phone", "short phone");
   eq(checkContact("Ali", "call me maybe"), "bad_phone", "letters");
   eq(checkContact("Ali", "1".repeat(20)), "bad_phone", "too long");
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Staff / tables / pay link / uploads (the database function pick_resource() applies the same rules; tests/sql/service_suite.sql
+// checks it against the live database)
+// ---------------------------------------------------------------------------------------------------------------------------
+const MON = "2030-01-07", TUE = "2030-01-08";   // 2030-01-07 is a Monday
+const NOW0 = { date: "2030-01-01", min: 0 };
+const OPEN = { ...CFG, days: [0, 1, 2, 3, 4, 5, 6], off: [], lead: 0, ahead: 400 };
+const TOPEN = { ...OPEN, from: 600, to: 1380 };   // a restaurant open 10:00-23:00
+const R = (o: Record<string, unknown>) => toRes({ kind: "staff", days: [0, 1, 2, 3, 4, 5, 6], services: [], ...o });
+const okAt = (xs: { t: number; ok: boolean }[], t: number) => xs.find((x) => x.t === t)?.ok;
+
+Deno.test("staff: a time is offered while ANY staff member is free; two bookings need two staff", () => {
+  const rs = [R({ id: "a", name: "Ali" }), R({ id: "b", name: "Omar" })];
+  const one: ResBusy[] = [{ resource_id: "a", start: 600, dur: 60 }];
+  const two: ResBusy[] = [...one, { resource_id: "b", start: 600, dur: 60 }];
+  ok(okAt(slotsForResources(OPEN, 60, MON, NOW0, rs, [], "staff", "cut", 1, null), 600) === true, "free with nobody booked");
+  ok(okAt(slotsForResources(OPEN, 60, MON, NOW0, rs, one, "staff", "cut", 1, null), 600) === true, "still free: Omar has no booking");
+  ok(okAt(slotsForResources(OPEN, 60, MON, NOW0, rs, two, "staff", "cut", 1, null), 600) === false, "both busy => not offered");
+  ok(okAt(slotsForResources(OPEN, 60, MON, NOW0, rs, two, "staff", "cut", 1, null), 630) === false, "an overlapping start is not offered either");
+  ok(okAt(slotsForResources(OPEN, 60, MON, NOW0, rs, two, "staff", "cut", 1, null), 660) === true, "after they finish it is free");
+});
+
+Deno.test("staff: a chosen staff member only; services, days, hours and the daily cap are respected", () => {
+  const rs = [R({ id: "a", name: "Ali", services: ["color"] }), R({ id: "b", name: "Omar", days: [2], from_min: 600, to_min: 840, max_per_day: 1 })];
+  ok(okAt(slotsForResources(OPEN, 30, MON, NOW0, rs, [], "staff", "cut", 1, null), 600) === false, "Ali does not do cuts; Omar works Tuesdays only => nothing on Monday");
+  ok(okAt(slotsForResources(OPEN, 30, MON, NOW0, rs, [], "staff", "color", 1, null), 600) === true, "Ali does colour");
+  ok(okAt(slotsForResources(OPEN, 30, MON, NOW0, rs, [], "staff", "color", 1, "b"), 600) === false, "asking for Omar on his day off");
+  ok(okAt(slotsForResources(OPEN, 30, TUE, NOW0, rs, [], "staff", "cut", 1, "b"), 570) === false, "before Omar's own hours");
+  ok(okAt(slotsForResources(OPEN, 30, TUE, NOW0, rs, [], "staff", "cut", 1, "b"), 600) === true, "inside Omar's hours");
+  ok(okAt(slotsForResources(OPEN, 30, TUE, NOW0, rs, [], "staff", "cut", 1, "b"), 840) === false, "a booking may not run past Omar's closing time");
+  ok(okAt(slotsForResources(OPEN, 30, TUE, NOW0, rs, [{ resource_id: "b", start: 600, dur: 30 }], "staff", "cut", 1, "b"), 660) === false, "daily cap 1 reached");
+});
+
+Deno.test("tables: the party must fit, one table per party at a time", () => {
+  const rs = [R({ id: "t1", kind: "table", name: "T2", seats: 2 }), R({ id: "t2", kind: "table", name: "T4", seats: 4 })];
+  const busy1: ResBusy[] = [{ resource_id: "t1", start: 1200, dur: 90 }];
+  const busy2: ResBusy[] = [...busy1, { resource_id: "t2", start: 1200, dur: 90 }];
+  ok(okAt(slotsForResources(TOPEN, 90, MON, NOW0, rs, [], "table", "__table", 2, null), 1200) === true, "party of 2");
+  ok(okAt(slotsForResources(TOPEN, 90, MON, NOW0, rs, busy1, "table", "__table", 2, null), 1200) === true, "the big table is still free for 2");
+  ok(okAt(slotsForResources(TOPEN, 90, MON, NOW0, rs, busy1, "table", "__table", 3, null), 1200) === true, "party of 3 fits the 4-seater");
+  ok(okAt(slotsForResources(TOPEN, 90, MON, NOW0, rs, busy2, "table", "__table", 2, null), 1200) === false, "no table left");
+  ok(okAt(slotsForResources(TOPEN, 90, MON, NOW0, rs, [], "table", "__table", 5, null), 1200) === false, "no table seats 5");
+  ok(slotAllowedRes(TOPEN, 90, MON, 1200, NOW0, rs, busy1, "table", "__table", 2, null) === true, "slotAllowedRes agrees");
+  ok(slotAllowedRes(TOPEN, 90, MON, 1201, NOW0, rs, [], "table", "__table", 2, null) === false, "off-grid start refused");
+});
+
+Deno.test("restaurant page: book.tbl turns the booking into a table reservation (no catalogue service, no price)", () => {
+  const rp = pageServices(page({ items: [{ n: "Burger", p: "20" }], cur: "د.ل", book: { ...SD.book, tbl: 90 } }))!;
+  eq(rp.book!.tbl, 90, "tbl parsed");
+  const p = priceBooking(rp, "anything", ["junk"])!;
+  eq([p.svc.n, p.dur, p.price, p.opts.length], [TABLE_SVC, 90, null, 0], "virtual table service, duration from the page, never a price");
+  eq(pageServices(page({ items: [], book: { ...SD.book, tbl: "x" } }))!.book!.tbl, 90, "garbage falls back to 90");
+  eq(pageServices(page({ items: [], book: { ...SD.book, tbl: 5000 } }))!.book!.tbl, 480, "clamped to 8 hours");
+  eq(pageServices(page(SD))!.book!.tbl, null, "a service site has no tbl");
+});
+
+Deno.test("payUrl: https only, placeholders filled and encoded, nothing else gets through", () => {
+  eq(payUrl("https://pay.example.com/p?a={amount}&r={ref}&c={currency}", { amount: 49.5, ref: "INV-0007", currency: "د.ل" }), "https://pay.example.com/p?a=49.5&r=INV-0007&c=%D8%AF.%D9%84", "filled");
+  eq(payUrl("http://pay.example.com/{amount}", { amount: 1, ref: "x" }), null, "http refused");
+  eq(payUrl("javascript:alert(1)", { amount: 1, ref: "x" }), null, "javascript: refused");
+  eq(payUrl("https://pay.example.com/?r={ref}", { amount: 1, ref: "a&b=1\"><" }), "https://pay.example.com/?r=a%26b%3D1%22%3E%3C", "a hostile ref cannot add parameters or markup");
+  eq(payUrl(null, { amount: 1, ref: "x" }), null, "no link");
+});
+
+Deno.test("sniffFile: the first bytes must match the declared type (a script renamed .png is refused)", () => {
+  const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+  const jpg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
+  const pdf = new TextEncoder().encode("%PDF-1.7\n...");
+  const webp = new TextEncoder().encode("RIFF\0\0\0\0WEBPVP8 ");
+  const html = new TextEncoder().encode("<html><script>alert(1)</script>");
+  ok(sniffFile(png, "image/png") && sniffFile(jpg, "image/jpeg") && sniffFile(pdf, "application/pdf") && sniffFile(webp, "image/webp"), "genuine files pass");
+  ok(!sniffFile(html, "image/png") && !sniffFile(html, "image/jpeg") && !sniffFile(html, "application/pdf") && !sniffFile(html, "image/webp"), "HTML never passes as any allowed type");
+  ok(!sniffFile(png, "application/pdf") && !sniffFile(pdf, "image/png"), "a real file under the wrong type is refused");
+  ok(!sniffFile(png, "image/svg+xml") && !sniffFile(new Uint8Array(0), "image/png"), "unknown type / empty refused");
+  eq(cleanFileName("../../etc/passwd"), ".._.._etc_passwd", "path separators removed");
+  eq(cleanFileName(""), "file", "empty name");
 });

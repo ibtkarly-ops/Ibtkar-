@@ -22,7 +22,9 @@ const BUDGET = {                    // brotli bytes
   'font arabic': 24 * KB,
   'font latin-core': 20 * KB,
   critical: 175 * KB,               // everything the home page needs before it becomes interactive
-  chunk: 30 * KB,                   // each lazy chunk (gen carries the site generator and the booking widget of service sites)
+  chunk: 30 * KB,                   // each lazy chunk
+  chunkOver: { gen: 36 * KB,        // the site generator + the visitor widget of service sites (staff, tables, coupons, attachments, accounts, invoices)
+               admin: 32 * KB },    // the Security Command Center (admins only)
   worker: 12 * KB,
 };
 const sizes = {
@@ -35,7 +37,7 @@ const sizes = {
 for (const [k, v] of Object.entries(sizes)) check(`${k} ≤ ${kb(BUDGET[k])}`, v <= BUDGET[k], kb(v));
 const critical = Object.values(sizes).reduce((a, b) => a + b, 0);
 check(`critical path (page + core + supabase + 2 fonts) ≤ ${kb(BUDGET.critical)}`, critical <= BUDGET.critical, kb(critical));
-for (const c of ['gen', 'dash', 'admin', 'en']) { const f = find(new RegExp('^' + c + '\\.[0-9a-f]+\\.js$')); if (f) { const n = br(f); check(`lazy chunk ${c} ≤ ${kb(BUDGET.chunk)}`, n <= BUDGET.chunk, kb(n)); } }
+for (const c of ['gen', 'dash', 'admin', 'en']) { const f = find(new RegExp('^' + c + '\\.[0-9a-f]+\\.js$')); if (f) { const n = br(f); check(`lazy chunk ${c} ≤ ${kb(BUDGET.chunkOver[c] || BUDGET.chunk)}`, n <= (BUDGET.chunkOver[c] || BUDGET.chunk), kb(n)); } }
 const w = br('_worker.js');
 check(`edge worker ≤ ${kb(BUDGET.worker)}`, w <= BUDGET.worker, kb(w));
 // structure that keeps the first visit fast

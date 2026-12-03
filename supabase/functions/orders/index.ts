@@ -1,9 +1,13 @@
 // Public endpoint used by published customer sites (no login: verify_jwt is off, every input is checked here).
 //   GET  ?site=<id>  -> live stock of the tracked items (so a sold-out item cannot be added)
-//   POST {site, items:[{n,q}], name, note, ref, sid} -> the order is re-priced from the PUBLISHED page and saved by
-//        place_order (stock taken atomically; a short order is flagged, never lost). The owner is notified.
+//   POST {site, items:[{n,q}], name, note, ref, sid, coupon?, phone?, tok?} -> the order is re-priced from the PUBLISHED page and saved by
+//        place_order2 (stock taken atomically; a short order is flagged, never lost). The owner is notified.
+//        A coupon is checked again on the server; if it is refused (used up meanwhile) the order is STILL saved without the
+//        discount and the owner's note says why, so a customer's order is never lost because of a code.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { cleanRef, cleanSid, cleanText, priceCart, publicStock, siteItems } from "./logic.ts";
+
+const COUPON = /coupon_[a-z_]+/;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -45,10 +49,24 @@ Deno.serve(async (req) => {
   if (!page) return out({ error: "no_items" }, 409);
   const priced = priceCart(b.items, page);
   if (!priced.lines.length) return out({ error: "no_items" }, 400);
-  const { data, error } = await db.rpc("place_order", {
+  // a signed-in customer of this site (token from the bookings function's account ops); a bad/expired token just means "guest"
+  let cust: string | null = null;
+  if (typeof b.tok === "string" && /^[0-9a-f]{48}$/.test(b.tok)) {
+    const { data: c } = await db.rpc("cust_from_token", { p_site: site, p_token: b.tok });
+    if (typeof c === "string") cust = c;
+  }
+  const phone = cleanText(b.phone, 30) || null, coupon = cleanText(b.coupon, 20).toUpperCase() || null;
+  const place = (cp: string | null, note: string | null) => db.rpc("place_order2", {
     p_site: site, p_lines: priced.lines, p_total: priced.total, p_currency: priced.currency,
-    p_name: cleanText(b.name, 80) || null, p_phone: null, p_note: cleanText(b.note, 500) || null, p_ref: cleanRef(b.ref) || null, p_session: sid || null,
+    p_name: cleanText(b.name, 80) || null, p_phone: phone, p_note: note, p_ref: cleanRef(b.ref) || null, p_session: sid || null, p_coupon: cp, p_customer: cust,
   });
+  const note0 = cleanText(b.note, 500) || null;
+  let { data, error } = await place(coupon, note0);
+  let couponError: string | null = null;
+  if (error && coupon && COUPON.test(error.message ?? "")) {
+    couponError = COUPON.exec(error.message)![0];
+    ({ data, error } = await place(null, cleanText(`${note0 ?? ""} [${coupon}: ${couponError}]`, 500) || null));
+  }
   if (error) return out({ error: "save_failed" }, 500);
-  return out({ ok: true, order_no: data?.order_no, stock_short: !!data?.stock_short });
+  return out({ ok: true, order_no: data?.order_no, stock_short: !!data?.stock_short, discount: data?.discount ?? 0, total: data?.total ?? null, coupon_error: couponError });
 });

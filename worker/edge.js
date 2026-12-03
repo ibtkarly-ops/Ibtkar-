@@ -45,10 +45,10 @@ function siteHook(sbUrl, site, view) {
    + 'if(!/^[a-z0-9]{8,32}$/.test(sid)){sid=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,24);try{sessionStorage.setItem("ibk-sid",sid)}catch(e){}}'
    + 'var off=navigator.doNotTrack==="1";function P(u,b){try{return fetch(A+u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b),keepalive:true})}catch(e){}}'
    + 'window.__ibk=function(ev,it,v){if(!off)P("/track",{site:S,ev:ev,item:it||null,value:v==null?null:v,sid:sid,path:location.pathname})};'
-   + 'window.__ibkOrder=function(o){return P("/orders",{site:S,sid:sid,items:o.items,name:o.name||"",note:o.note||"",ref:o.ref||""})};'
+   + 'var AK="ibk-a:"+S;window.__ibkAcct={tok:"",name:"",phone:""};try{var z0=JSON.parse(localStorage.getItem(AK)||"null");if(z0&&/^[0-9a-f]{48}$/.test(z0.tok))window.__ibkAcct={tok:z0.tok,name:String(z0.name||"").slice(0,80),phone:String(z0.phone||"").slice(0,30)}}catch(e){}window.__ibkAcctSet=function(z){window.__ibkAcct=z&&z.tok?{tok:z.tok,name:String(z.name||"").slice(0,80),phone:String(z.phone||"").slice(0,30)}:{tok:"",name:"",phone:""};try{if(window.__ibkAcct.tok)localStorage.setItem(AK,JSON.stringify(window.__ibkAcct));else localStorage.removeItem(AK)}catch(e){}};window.__ibkOrder=function(o){return P("/orders",{site:S,sid:sid,items:o.items,name:o.name||"",note:o.note||"",ref:o.ref||"",coupon:o.coupon||"",phone:o.phone||"",tok:window.__ibkAcct.tok||""})};'
    + 'window.__ibkStock=function(){return fetch(A+"/orders?site="+S).then(function(r){return r.json()}).then(function(j){return j&&j.stock||{}}).catch(function(){return{}})};'
-   + 'window.__ibkBook=function(b){b.site=S;b.sid=sid;return fetch(A+"/bookings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()})};'
-   + 'window.__ibkSlots=function(date,svc){return fetch(A+"/bookings?site="+S+"&date="+encodeURIComponent(date)+"&service="+encodeURIComponent(svc)).then(function(r){return r.json()})};'
+   + 'window.__ibkBook=function(b){b.site=S;b.sid=sid;if(window.__ibkAcct.tok&&!b.tok)b.tok=window.__ibkAcct.tok;return fetch(A+"/bookings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()})};'
+   + 'window.__ibkSlots=function(date,svc,staff,party){return fetch(A+"/bookings?site="+S+"&date="+encodeURIComponent(date)+"&service="+encodeURIComponent(svc)+(staff?"&staff="+encodeURIComponent(staff):"")+(party?"&party="+encodeURIComponent(party):"")).then(function(r){return r.json()})};'
    + (view ? 'if(!off)P("/track",{site:S,ev:"view",sid:sid,path:location.pathname,ref:document.referrer});' : '')
    + '})()<\/script>';
 }
