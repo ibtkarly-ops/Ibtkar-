@@ -55,7 +55,21 @@ const SECTIONS = ['', 'threats', 'scanner', 'code', 'firewall', 'access', 'api',
     }
     check('side menu lists the 14 sections', await h.page.locator('#drawer a[href^="#/admin/security"]').count() === 14);
     await h.open('#/admin/security'); await h.page.waitForSelector('.secg', { timeout: 8000 });
-    check('overview shows the risk gauge and level', await h.page.locator('.secg').count() === 1 && /18/.test(await h.page.locator('.secg b').innerText()));
+    await h.page.waitForFunction(() => /18/.test(document.querySelector('.secg b').textContent), null, { timeout: 4000 }).catch(() => {});   // the number counts up for ~0.7 s
+    check('overview shows the risk gauge and level', await h.page.locator('.secg').count() === 1 && /18/.test(await h.page.locator('.secg b').innerText()) && /18/.test(await h.page.locator('.secg').getAttribute('aria-label')));
+    check('overview has the live bar, a 24-hour chart of the real events and severity-tinted tiles',
+      await h.page.locator('#secBar').count() === 1 && await h.page.locator('.secchart .sect i').count() === 24 && (await h.page.locator('.secchart .secsum b').first().innerText()) === '2' && await h.page.locator('.stat[data-t]').count() === 3);
+    await h.open('#/admin/security/scanner'); await h.page.waitForSelector('.secp table', { timeout: 8000 });
+    check('only overview and threats carry the live bar', await h.page.locator('#secBar').count() === 0);
+    await h.open('#/admin/security'); await h.page.waitForSelector('#secBar', { timeout: 8000 });
+    // pause / resume: persisted, and a paused page does not poll
+    const evCalls = () => h.calls.filter((c) => /security_events/.test(c.url)).length;
+    await h.page.locator('[data-act="sec_live"]').click(); await h.page.waitForTimeout(300);
+    const paused = await h.page.locator('#secBar.off').count() === 1 && await h.page.evaluate(() => localStorage.getItem('ibk-sec-live')) === '0';
+    const n0 = evCalls(); await h.page.evaluate(() => { SECST.next = 0 }); await h.page.waitForTimeout(1600);
+    check('pausing the live bar stops polling and is remembered', paused && evCalls() === n0);
+    await h.page.locator('[data-act="sec_live"]').click(); await h.page.waitForTimeout(1800);
+    check('resuming refreshes on the next beat', await h.page.locator('#secBar.off').count() === 0 && evCalls() > n0);
     await h.open('#/admin/security/threats'); await h.page.waitForSelector('.secp table', { timeout: 8000 });
     check('attacker text is escaped (no injected element, no script run)', await h.page.locator('.secp img').count() === 0 && await h.page.evaluate(() => !window.__xss) && /<img/.test(await h.page.locator('.secp').innerText()));
     // actions from the threats table
@@ -101,6 +115,30 @@ const SECTIONS = ['', 'threats', 'scanner', 'code', 'firewall', 'access', 'api',
     await h.close();
   }
 
+  // ---- live updates: new events appear without a reload (highlighted + announced); an empty system shows the all-clear state ----
+  {
+    const T1 = tables();
+    const h = await launch({ role: 'super_admin', viewport: { width: 1280, height: 900 }, tables: T1, rpc });
+    await h.open('#/admin/security/threats'); await h.page.waitForSelector('.secp tbody tr[data-sv]', { timeout: 8000 });
+    check('threat rows carry their severity (accent bar), none highlighted on first paint', await h.page.locator('.secp tbody tr[data-sv="medium"]').count() >= 1 && await h.page.locator('.secp tbody tr.nw').count() === 0);
+    await h.page.evaluate(() => { document.querySelector('#secBody > div').__keep = 1 });
+    T1.security_events.unshift(ev(9, { severity: 'critical', kind: 'auth.brute', path: '/login', ip: '192.0.2.77' }));
+    await h.page.evaluate(() => { SECST.next = 0; return secRefresh() }); await h.page.waitForTimeout(400);
+    check('a new event shows up without a reload, highlighted', await h.page.locator('.secp tbody tr').count() === 3 && await h.page.locator('.secp tbody tr.nw').count() === 1 && /192\.0\.2\.77/.test(await h.page.locator('.secp tbody tr.nw').innerText()));
+    check('a new critical event raises a notification', await h.page.locator('#toast div.e').count() >= 1);
+    check('an unchanged part of the page is left untouched by the refresh (filters keep their node)', await h.page.evaluate(() => !!document.querySelector('#secBody > div').__keep));
+    check('the "updated" label counts from the refresh', /./.test(await h.page.locator('#secAgo').innerText()));
+    check('no page errors while polling', h.errors.length === 0 || (console.log(h.errors), false));
+    await h.close();
+    const e = await launch({ role: 'super_admin', viewport: { width: 1280, height: 900 }, tables: tables({ security_events: [] }), rpc });
+    await e.open('#/admin/security'); await e.page.waitForSelector('.secchart', { timeout: 8000 });
+    check('no events: the overview shows the all-clear state in the chart and in the attention list', await e.page.locator('.secok').count() === 2 && await e.page.locator('.secchart .sect').count() === 0);
+    await e.open('#/admin/security/threats'); await e.page.waitForSelector('.secp .secok', { timeout: 8000 });
+    check('no events: threats shows the all-clear state instead of an empty table', await e.page.locator('.secp .secok').count() === 1 && await e.page.locator('.secp table').count() === 0);
+    check('no page errors on the empty states', e.errors.length === 0 || (console.log(e.errors), false));
+    await e.close();
+  }
+
   // ---- plain Admin: only the per-customer panel ----
   {
     const h = await launch({ role: 'admin', viewport: { width: 1280, height: 900 }, tables: tables({ profiles: [{ id: UID, full_name: 'مدير', role: 'admin', status: 'active', created_at: now }, { id: CUST, full_name: 'سالم العميل', role: 'customer', status: 'active', created_at: now }] }), rpc });
@@ -121,7 +159,7 @@ const SECTIONS = ['', 'threats', 'scanner', 'code', 'firewall', 'access', 'api',
     const h = await launch({ role: 'auditor', viewport: { width: 1280, height: 900 }, tables: tables({ profiles: [{ id: UID, full_name: 'مدقق', role: 'auditor', status: 'active', created_at: now }] }), rpc });
     await h.open('#/admin/security/threats'); await h.page.waitForSelector('.secp table', { timeout: 8000 });
     check('auditor reaches the console from a role that is not an admin', await h.page.locator('.secp h1').count() === 1);
-    check('auditor has no action buttons on threats (filter chips are not actions)', await h.page.locator('[data-act^="sec_"]:not([data-act="sec_f"])').count() === 0);
+    check('auditor has no action buttons on threats (filter chips and the live-bar controls are not actions)', await h.page.locator('[data-act^="sec_"]:not([data-act="sec_f"]):not([data-act="sec_refresh"]):not([data-act="sec_live"])').count() === 0);
     await h.open('#/admin/security/incident'); await h.page.waitForSelector('.secp table', { timeout: 8000 });
     check('auditor sees incident history without approve/rollback', await h.page.locator('[data-act="sec_dec"], [data-act="sec_rb"], [data-act="sec_prop_form"]').count() === 0);
     await h.open('#/admin/security/settings'); await h.page.waitForSelector('.secp', { timeout: 8000 });
