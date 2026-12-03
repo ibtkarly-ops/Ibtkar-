@@ -74,7 +74,10 @@ const SECTIONS = ['', 'threats', 'scanner', 'code', 'firewall', 'access', 'api',
     await h.page.locator('[data-act="sec_prop"][data-a="suspend_site"]').first().click(); await h.page.waitForTimeout(600);
     check('suspending a site proposes with target and a reason', h.calls.some((c) => /rpc\/sec_action_propose/.test(c.url) && c.body.p_action === 'suspend_site' && c.body.p_target === SITE && String(c.body.p_reason).length > 0));
     // run audit
+    await h.open('#/admin/security/code'); await h.page.waitForSelector('.secp table', { timeout: 8000 });
+    check('code auditor asks for site/semgrep/gitleaks findings (the kind column holds the tool name)', h.calls.some((c) => /security_findings/.test(c.url) && /kind=in\.\(site,semgrep,gitleaks\)/.test(decodeURIComponent(c.url))));
     await h.open('#/admin/security/scanner'); await h.page.waitForSelector('[data-act="sec_scan"]', { timeout: 8000 });
+    check('scanner asks for db/trivy/npm-audit/osv/zap/headers findings', h.calls.some((c) => /security_findings/.test(c.url) && /kind=in\.\(db,trivy,npm-audit,osv,zap,headers\)/.test(decodeURIComponent(c.url))));
     await h.page.locator('[data-act="sec_scan"]').first().click(); await h.page.waitForTimeout(400);
     check('database audit calls sec_run_scan', h.calls.some((c) => /rpc\/sec_run_scan/.test(c.url) && c.body.p_kind === 'db'));
     // report + CSV formula guard + SARIF mapping (pure functions of the page)

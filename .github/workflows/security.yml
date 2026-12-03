@@ -1,0 +1,56 @@
+# Security scanners → Security Center.
+# Runs on every push to main, on pull requests, and weekly. Each scanner writes SARIF; scripts/security-ingest.mjs uploads only the findings
+# (rule, severity, file:line, message — never a matched secret) to the database function sec_ingest_findings, using the shared upload key.
+#
+# One-time setup (Super Admin):
+#   1. Security Center → Settings → "Scanner upload key": type a random string of 24+ characters and save.
+#   2. GitHub → Settings → Secrets and variables → Actions → New repository secret: SECURITY_INGEST_KEY = the same string.
+# Until the secret exists the scanners still run and fail the job only on their own errors; uploads are skipped with a clear message.
+name: security
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: '23 3 * * 1' }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env: { SECURITY_INGEST_KEY: '${{ secrets.SECURITY_INGEST_KEY }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+
+      # dependencies: npm audit (registry advisories) + Trivy (lockfiles, config, secrets)
+      - name: npm audit
+        run: npm audit --json > npm-audit.json || true
+      - name: Trivy (filesystem)
+        uses: aquasecurity/trivy-action@0.28.0
+        with: { scan-type: fs, scan-ref: ., format: sarif, output: trivy.sarif, severity: 'CRITICAL,HIGH,MEDIUM', exit-code: '0', skip-dirs: 'node_modules,dist,public/vendor' }
+
+      # static analysis of our own code
+      - name: Semgrep
+        run: |
+          pipx run semgrep --config p/javascript --config p/security-audit --config p/secrets \
+            --exclude node_modules --exclude dist --exclude public/vendor --exclude scripts/fonts \
+            --sarif --output semgrep.sarif --metrics=off --quiet || true
+
+      # secrets in the repository history
+      - name: Gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --report-format sarif --report-path /repo/gitleaks.sarif --exit-code 0 --no-banner || true
+
+      - name: Upload to the Security Center
+        if: github.event_name != 'pull_request'          # pull requests from forks never see the secret; main and the schedule do
+        run: |
+          for pair in "npm-audit npm-audit.json" "trivy trivy.sarif" "semgrep semgrep.sarif" "gitleaks gitleaks.sarif"; do
+            set -- $pair
+            if [ -f "$2" ]; then node scripts/security-ingest.mjs "$1" "$2" || echo "::warning::upload of $1 failed"; else echo "::warning::$2 missing, skipped"; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: scanner-reports, path: '*.sarif npm-audit.json', if-no-files-found: ignore, retention-days: 14 }
