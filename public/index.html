@@ -832,7 +832,7 @@ async function vHome(){
   const {data:pl}=await sb.from('plans').select('*').eq('active',true).order('sort');
   const feat=[['bolt',1],['pulse',2],['chat',3]],types=[['company','build'],['store','shop'],['restaurant','food'],['landing','bolt']];
   return `<section class="lp-hero"><div class="lp-bg" aria-hidden="true"><i></i><i></i><i></i><b></b></div><div class="wrap lp-hin"><div><span class="lp-tag">${t('topsvc')}</span><h1>${t('h1a')} <span>${t('h1b')}</span></h1><p class="lead">${t('sub')}</p><p class="rotw">${t('rot_pre')} <span class="rot">${[1,2,3,4].map(i=>`<b>${t('rot'+i)}</b>`).join('')}</span></p>
-  <div class="row2"><a class="btn lg lp-c" href="#/signup">${t('start')}</a><a class="btn lg lp-g" href="#/pricing">${t('see')}</a></div>
+  <div class="row2"><a class="btn lg lp-c" href="#/login">${t('start')}</a><a class="btn lg lp-g" href="#/pricing">${t('see')}</a></div>
   <div class="pills">${[['bolt',1],['pulse',2],['chat',3],['grid',4]].map(([i,n])=>`<span>${ic(i)}${t('pill'+n)}</span>`).join('')}</div></div>
   <div class="lp-mockw"><span class="lp-float">${t('mk_pub')}</span><div class="lp-mock live"><div class="top"><b></b><b></b><b></b><em>flowers.example</em></div><div class="bd"><div class="chat">${t('mk_chat')}</div><div class="blk" style="height:84px"></div><div class="blk" style="height:34px;width:62%"></div><div class="row"><div class="blk" style="height:60px"></div><div class="blk" style="height:60px"></div><div class="blk" style="height:60px"></div></div><span class="chip ok" style="justify-self:start">${t('published')}</span></div></div></div></div></section>
   <section class="lp-sec lp-hubsec"><div class="wrap"><h2>${t('hub_t')}</h2><p class="sub">${t('hub_d')}</p>${hubCards()}</div></section>
