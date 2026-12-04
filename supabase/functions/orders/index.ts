@@ -32,6 +32,12 @@ Deno.serve(async (req) => {
   if (!UUID.test(site)) return out({ error: "bad_site" }, 400);
   const { data: w } = await db.from("websites").select("id,status").eq("id", site).maybeSingle();
   if (!w || w.status !== "published") return out({ error: "site_not_published" }, 404);
+  // IP guard: the session id below is chosen by the visitor, so a flooder can rotate it; the network address cannot be rotated as cheaply.
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim().slice(0, 64);
+  if (ip) {
+    const { data: allowed } = await db.rpc("sec_rate_hit", { p_key: `ord:${site}:${ip}`, p_window_s: 600, p_max: 12 });
+    if (allowed === false) return out({ error: "rate_limited" }, 429);
+  }
   // flood guard: per tab session and per site
   const sid = cleanSid(b.sid);
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
