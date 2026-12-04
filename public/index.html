@@ -2542,7 +2542,7 @@ async function render(opts){
   }catch(e){html=`<div class="wrap sec"><div class="empty">${e&&e.message==='slow'?t('slow'):t('err')}<br><small dir="ltr" style="color:var(--tx2);word-break:break-all">${esc(String(e&&e.message||e).slice(0,200))}</small><br><br><button class="btn p" data-act="retry">${t('retry')}</button> <button class="btn s" data-act="resetsession">${t('resetsession')}</button></div></div>`}
   clearTimeout(skT);if(n!==busy)return;
   document.body.classList.remove('navbusy');
-  if(!keep&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){await document.startViewTransition(()=>{v.innerHTML=html}).updateCallbackDone.catch(()=>{v.innerHTML=html})}else v.innerHTML=html;paintUnread();fxAfter(v);
+  if(!keep&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){await (vt=>{vt.ready.catch(()=>{});vt.finished.catch(()=>{});return vt.updateCallbackDone})(document.startViewTransition(()=>{v.innerHTML=html})).catch(()=>{v.innerHTML=html})}else v.innerHTML=html;paintUnread();fxAfter(v);
   v.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,t0=performance.now();(function f(now){const p=Math.min((now-t0)/700,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
   const cv=$('#esigncv');if(cv&&!cv._wired){cv._wired=true;wireSignPad(cv)}
   ctWire();
