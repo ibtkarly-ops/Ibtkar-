@@ -47,6 +47,9 @@ async function safeUrl(u: string): Promise<URL | null> {
   } catch { return null; }
 }
 
+const BATCH = 15;       // sites checked in parallel
+const MAX_SITES = 600;  // per run
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -68,11 +71,11 @@ Deno.serve(async (req) => {
     actorId = u.user.id;
   }
 
-  const { data: sites } = await db.from("websites").select("id,name,public_url:url,owner_id").eq("status", "published").not("url", "is", null).limit(200);
-  const results: unknown[] = [];
-  for (const s of sites ?? []) {
+  const { data: sites } = await db.from("websites").select("id,name,public_url:url,owner_id").eq("status", "published").not("url", "is", null).limit(MAX_SITES);
+
+  async function checkOne(s: { id: string; name: string; public_url: unknown; owner_id: string }) {
     const target = await safeUrl(s.public_url as string);
-    if (!target) { results.push({ id: s.id, ok: false, error: "invalid_url" }); continue; }
+    if (!target) return { id: s.id, ok: false, error: "invalid_url" };
     const { data: prevRow } = await db.from("uptime_checks").select("ok").eq("website_id", s.id).order("checked_at", { ascending: false }).limit(1);
     const prevOk = prevRow?.[0]?.ok;   // undefined = first ever check
     const t0 = Date.now();
@@ -90,7 +93,14 @@ Deno.serve(async (req) => {
       await db.from("notifications").insert({ user_id: s.owner_id, type: "site_up", title: "site_up", body: s.name });
       await db.from("audit_logs").insert({ actor_id: actorId, action: "monitor.up", entity: "websites", meta: { id: s.id, code } });
     }
-    results.push({ id: s.id, ok: okv, status_code: code });
+    return { id: s.id, ok: okv, status_code: code };
+  }
+
+  const list = sites ?? [];
+  const results: unknown[] = [];
+  for (let i = 0; i < list.length; i += BATCH) {
+    const settled = await Promise.allSettled(list.slice(i, i + BATCH).map(checkOne));
+    settled.forEach((r, k) => results.push(r.status === "fulfilled" ? r.value : { id: list[i + k].id, ok: false, error: "check_failed" }));
   }
   return json({ checked: results.length, results });
 });
