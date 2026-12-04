@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1b4c">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="ابتكار">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ابتكار">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
 <meta property="og:type" content="website">
@@ -470,6 +470,42 @@ nav:has(>.wrap)>.wrap{height:62px;border-radius:999px;background:color-mix(in sr
 .ph-card{border-color:var(--bd)!important}.ph-card b,.ph-tabs i{background:var(--tint)!important}
 .ph-tabs i:last-child{background:var(--ac)!important}
 body.appmode .hub-c.main{min-height:0!important;padding:28px!important}body.appmode .hub{grid-template-rows:auto!important}body.appmode .hub-c.main h3{font-size:26px!important}
+
+/* ===== v17 app feel ===== */
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+button,a,.btn,.card,summary,.btm-nav *,.dr-i,[role=button]{touch-action:manipulation}
+@media(max-width:900px),(display-mode:standalone){
+ body.appmode :not(input):not(textarea):not([contenteditable]):not(pre):not(code):not(.sel){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ body.appmode input,body.appmode textarea{-webkit-user-select:text;user-select:text}
+ body.appmode .btn:active,body.appmode .card:active,body.appmode .dr-i:active,body.appmode .btm-nav>*:active{transform:scale(.96);transition:transform .08s}
+ body.appmode .btm-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:1px solid var(--bd);border-radius:26px;box-shadow:0 14px 40px #0a1f5c33;backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px)}
+ body.appmode:not(.dark) .btm-nav{background:rgba(255,255,255,.82)}
+ body.appmode.dark .btm-nav{background:rgba(9,20,47,.82)}
+ body.appmode main,body.appmode .app-main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ .dlg-bg{place-items:end center!important;padding:0!important}
+ .dlg{width:100%!important;border-radius:26px 26px 0 0!important;padding-bottom:calc(26px + env(safe-area-inset-bottom))!important;animation:ibkSheet .32s cubic-bezier(.2,.9,.25,1)}
+ .dlg:before{content:"";display:block;width:42px;height:5px;border-radius:9px;background:var(--bd);margin:-10px auto 16px}
+}
+@keyframes ibkSheet{from{transform:translateY(100%)}to{transform:none}}
+body.appmode .tb{backdrop-filter:saturate(1.5) blur(16px);-webkit-backdrop-filter:saturate(1.5) blur(16px)}
+@media(prefers-reduced-motion:no-preference){
+ body.rt-f #app,body.rt-f main{animation:ibkRtF .28s cubic-bezier(.2,.8,.2,1)}
+ body.rt-b #app,body.rt-b main{animation:ibkRtB .28s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes ibkRtF{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes ibkRtB{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+#ibkSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(160deg,#0a5cff,#4cc3ff);transition:opacity .45s,visibility .45s}
+#ibkSplash.o{opacity:0;visibility:hidden}
+#ibkSplash b{font:800 44px system-ui;color:#fff;letter-spacing:.5px;animation:ibkPop .7s cubic-bezier(.2,1.2,.3,1)}
+@keyframes ibkPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#ibkPtr{position:fixed;top:0;left:50%;z-index:9998;width:38px;height:38px;margin-left:-19px;border-radius:50%;display:grid;place-items:center;background:var(--card,#fff);color:#0a5cff;border:1px solid var(--bd);box-shadow:0 8px 24px #0a1f5c33;transform:translateY(-60px);font-size:18px;pointer-events:none}
+#ibkPtr.s{animation:ibkSpin .8s linear infinite}
+@keyframes ibkSpin{to{rotate:360deg}}
+#ibkInst{position:fixed;inset-inline:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;display:none;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--card,#fff);color:var(--tx);border:1px solid var(--bd);box-shadow:0 14px 40px #0a1f5c33;font-size:14px}
+#ibkInst.on{display:flex;animation:ibkSheet .4s cubic-bezier(.2,.9,.25,1)}
+#ibkInst span{flex:1}#ibkInst button{border:0;border-radius:12px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+#ibkInst .go{background:linear-gradient(135deg,#0a5cff,#4cc3ff);color:#fff}#ibkInst .x{background:transparent;color:var(--mut,#667)}
 </style>
 </head>
 <body>
@@ -519,6 +555,33 @@ var fine=matchMedia("(hover:hover) and (pointer:fine)").matches&&!matchMedia("(p
 if(fine)document.addEventListener("pointermove",function(e){var m=document.querySelector(".lp-mock");if(!m)return;var r=m.getBoundingClientRect();if(e.clientY<r.top-80||e.clientY>r.bottom+80){m.style.transform="";return}var x=(e.clientX-(r.left+r.width/2))/r.width,y=(e.clientY-(r.top+r.height/2))/r.height;m.style.transform="perspective(900px) rotateY("+(x*7)+"deg) rotateX("+(-y*6)+"deg)"},{passive:true});
 }catch(e){}})();
 </script>
+<script>(function(){try{
+var D=document,B=D.body,ua=navigator.userAgent,sa=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+D.addEventListener('click',function(e){if(e.target.closest('button,.btn,a[href],.dr-i,.btm-nav>*,summary'))vib(8)},true);
+/* splash on cold start of installed app */
+if(sa&&!sessionStorage.ibkS){sessionStorage.ibkS=1;var sp=D.createElement('div');sp.id='ibkSplash';sp.innerHTML='<b>ابتكار</b>';B.appendChild(sp);setTimeout(function(){sp.classList.add('o');setTimeout(function(){sp.remove()},500)},850)}
+/* directional route transitions */
+var order=0,last=location.hash;function depth(h){return (h.match(/\//g)||[]).length}
+addEventListener('hashchange',function(){var d=depth(location.hash)-depth(last);last=location.hash;B.classList.remove('rt-f','rt-b');void B.offsetWidth;B.classList.add(d<0?'rt-b':'rt-f');vib(6)});
+/* theme-color follows mode */
+var tc=D.querySelector('meta[name=theme-color]');function th(){if(tc)tc.content=B.classList.contains('dark')?'#09142f':'#ffffff'}th();new MutationObserver(th).observe(B,{attributes:true,attributeFilter:['class']});
+/* pull to refresh */
+var p=D.createElement('div');p.id='ibkPtr';p.textContent='↻';B.appendChild(p);var y0=null,dy=0;
+addEventListener('touchstart',function(e){y0=(scrollY<=0&&!e.target.closest('textarea,input,.dlg,[data-nopull]'))?e.touches[0].clientY:null;dy=0},{passive:true});
+addEventListener('touchmove',function(e){if(y0==null)return;dy=Math.max(0,Math.min(110,(e.touches[0].clientY-y0)*.5));p.style.transform='translateY('+(dy-60)+'px) rotate('+dy*3+'deg)'},{passive:true});
+addEventListener('touchend',function(){if(y0==null)return;if(dy>62){vib(14);p.classList.add('s');p.style.transform='translateY(26px)';setTimeout(function(){location.reload()},350)}else p.style.transform='translateY(-60px)';y0=null},{passive:true});
+/* install prompt */
+var bar=D.createElement('div');bar.id='ibkInst';bar.innerHTML='<span></span><button class="go"></button><button class="x">لاحقا</button>';B.appendChild(bar);
+var dp=null,ios=/iphone|ipad|ipod/i.test(ua);
+function show(t,b,f){if(sa||localStorage.ibkNoInst)return;bar.querySelector('span').textContent=t;var g=bar.querySelector('.go');g.textContent=b;g.onclick=f;bar.classList.add('on')}
+bar.querySelector('.x').onclick=function(){bar.classList.remove('on');localStorage.ibkNoInst=1};
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;setTimeout(function(){show('ثبّت ابتكار كتطبيق على جوالك','تثبيت',function(){bar.classList.remove('on');dp.prompt()})},20000)});
+if(ios&&!sa)setTimeout(function(){show('للتثبيت: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية»','حسنا',function(){bar.classList.remove('on');localStorage.ibkNoInst=1})},25000);
+/* connectivity */
+function msg(t){var el=D.getElementById('toast');if(!el)return;var d=D.createElement('div');d.textContent=t;el.appendChild(d);setTimeout(function(){d.remove()},2600)}
+addEventListener('offline',function(){msg('أنت غير متصل بالإنترنت')});addEventListener('online',function(){msg('عاد الاتصال')});
+}catch(e){}})()</script>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/assets/supabase.8816af04d9.js"></script>
 <script src="/assets/core.0f2760a1fe.js"></script>
