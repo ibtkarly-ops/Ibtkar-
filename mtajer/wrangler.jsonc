@@ -1,0 +1,7 @@
+{
+  // MTAJER: static SPA served from public/. Every path falls back to index.html (hash routing is used, so deep links work).
+  // For <store>.mtajer.ly add a wildcard custom domain route (*.mtajer.ly/*) to this Worker and set base_domain in public/config.js.
+  "name": "mtajer",
+  "compatibility_date": "2025-01-01",
+  "assets": { "directory": "./public", "not_found_handling": "single-page-application" }
+}
