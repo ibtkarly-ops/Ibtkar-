@@ -375,6 +375,101 @@ body.dark .card,body.dark .stat{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0
 }
 body.dark .lp-mock .top,body.dark .lp-hero .lp-mock .chat{background:var(--bg2)!important;color:var(--tx)!important}
 body.dark .lp-hero p,body.dark .lp-hero .sub,body.dark .lp-hero .lead{color:var(--tx2)!important}
+
+/* ===== v16: new layout + shapes (colors unchanged) ===== */
+/* floating capsule navbar */
+nav:has(>.wrap){background:transparent!important;border-bottom:0!important;backdrop-filter:none!important;padding-top:10px}
+nav:has(>.wrap)>.wrap{height:62px;border-radius:999px;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--bd);box-shadow:0 14px 40px -22px color-mix(in srgb,var(--ac) 45%,transparent);backdrop-filter:blur(16px) saturate(1.4);padding:0 14px 0 14px;max-width:1120px}
+/* hero: centered, product shot below */
+.lp-hin{grid-template-columns:1fr!important;justify-items:center;text-align:center;padding:76px 22px 36px!important;gap:46px!important}
+.lp-hin>div:first-child{max-width:860px;display:grid;justify-items:center}
+.lp-hero h1{font-size:clamp(38px,6.6vw,82px)!important;letter-spacing:-.045em!important;line-height:1.06!important;margin:14px 0 18px}
+.lp-hero .lead{font-size:clamp(16px,1.7vw,20px);max-width:620px}
+.lp-hin .row2,.lp-hin .pills{justify-content:center}
+.lp-prompt{width:min(680px,100%);margin-inline:auto;border-radius:999px!important;padding:8px 8px 8px 22px}
+.lp-prompt b{border-radius:999px!important;padding:12px 24px!important}
+.btn.lg{border-radius:999px}
+.lp-mockw{width:min(900px,100%)!important}
+.lp-mock{border-radius:26px!important}
+.lp-mock .bd{padding:22px;gap:14px}
+.lp-hero{border-radius:0 0 56px 56px}
+/* sections */
+.lp-sec{padding:92px 0}
+.lp-sec h2{font-size:clamp(28px,4.2vw,48px)!important;letter-spacing:-.04em;line-height:1.12}
+.lp-sec .sub{max-width:560px;margin:10px auto 38px;font-size:17px}
+/* bento: services hub */
+@media(min-width:900px){
+ .hub{grid-template-columns:1.5fr 1fr!important;grid-template-rows:1fr 1fr;gap:18px}
+ .hub-c.main{grid-row:1/span 2;min-height:420px;padding:40px}
+ .hub-c.main h3{font-size:34px!important}
+ .hub-c.main p{font-size:17px;max-width:420px}
+ .hub-c:not(.main){min-height:0}
+ /* bento: features */
+ .lp-grid{grid-template-columns:repeat(3,1fr)!important}
+ .lp-grid>.card:first-child{grid-column:span 2;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;background:linear-gradient(135deg,var(--tint),var(--card))}
+ .lp-grid>.card:first-child .ico{grid-row:1/span 2;width:72px;height:72px}
+}
+.lp-card,.card{border-radius:26px}
+.lp-card .ico{border-radius:18px}
+/* steps: connected timeline */
+.steps{position:relative;counter-reset:s}
+@media(min-width:900px){.steps:before{content:"";position:absolute;inset-block-start:28px;inset-inline:17%;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac3));opacity:.35}}
+.steps .card{text-align:center;position:relative;border:0!important;background:transparent!important;box-shadow:none!important;padding-top:0}
+.steps .card:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:58px;height:58px;border-radius:50%;margin:0 auto 16px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;font-size:22px;box-shadow:0 14px 28px -12px var(--ac);position:relative;z-index:1}
+/* FAQ: title left, answers right */
+@media(min-width:900px){
+ .faq>.wrap{display:grid;grid-template-columns:.8fr 1.5fr;gap:14px 64px;max-width:1080px!important;align-items:start}
+ .faq h2{grid-column:1;grid-row:1/span 6;text-align:start;position:sticky;top:110px;margin:0}
+ .faq .sub{display:none}
+ .faq details{grid-column:2}
+}
+.faq details{border-radius:20px}
+/* CTA band */
+.cta{border-radius:44px!important;padding:72px 32px!important;background:radial-gradient(60% 120% at 100% 0%,rgba(76,195,255,.55),transparent 60%),linear-gradient(135deg,#0a5cff,#0638a8)!important;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(28px,4vw,46px)!important;color:#fff!important}
+.cta .btn{background:#fff!important;color:#0846c9!important;border-radius:999px}
+.cta:before,.cta:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}
+.cta:before{width:260px;height:260px;inset-block-start:-90px;inset-inline-start:-60px}.cta:after{width:180px;height:180px;inset-block-end:-70px;inset-inline-end:8%}
+/* mobile: demos as swipeable row */
+@media(max-width:700px){
+ .demos{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:-22px;padding:4px 22px 14px;max-width:none!important}
+ .demo{flex:0 0 78%;scroll-snap-align:center}
+ .lp-sec{padding:60px 0}
+ nav:has(>.wrap)>.wrap{height:56px;margin-inline:10px}
+ .lp-hero{border-radius:0 0 34px 34px}
+}
+/* dashboard shapes */
+.banner{border-radius:34px!important}
+.stat,.statc{border-radius:24px}
+.dr-i{border-radius:999px!important}
+.dr-i.on{box-shadow:none}
+.tb .search input{border-radius:999px!important}
+.btn{border-radius:14px}
+.plan{border-radius:30px}
+.chip{border-radius:999px}
+
+/* v16b fixes */
+@media(min-width:900px){
+ .lp-grid>.card:first-child{grid-column:auto!important;grid-row:span 2;display:flex!important;flex-direction:column;gap:10px;min-height:340px;padding:34px!important;justify-content:flex-start}
+ .lp-grid>.card:first-child .ico{grid-row:auto;width:64px;height:64px;margin-bottom:auto}
+ .lp-grid>.card:first-child h3{font-size:26px!important}
+ .lp-grid>.card:first-child p{font-size:16px}
+ .hub-c.main{min-height:380px}
+}
+.lp-app p,.lp-app .lead,.lp-apst p{color:var(--tx2)!important}
+.lp-apst h3{color:var(--tx)!important}
+.lp-app .lp-tag{background:var(--tint)!important;color:var(--ac)!important}
+.ph-msg.u{background:linear-gradient(135deg,var(--ac),var(--ac2))!important;color:#fff!important}
+.ph-msg.a{border-color:var(--bd)!important}
+.ph-card i{background:var(--ac)!important}.ph-card:nth-of-type(2) i{background:var(--ac3)!important}
+.ph-tabs i:last-child{background:var(--ac)!important}
+.lp-mock .blk{min-height:30px;background:var(--tint)!important}
+
+/* v16c */
+@media(min-width:900px){.lp-grid{grid-template-columns:1.25fr 1fr!important;grid-auto-rows:1fr}}
+.ph-card{border-color:var(--bd)!important}.ph-card b,.ph-tabs i{background:var(--tint)!important}
+.ph-tabs i:last-child{background:var(--ac)!important}
+body.appmode .hub-c.main{min-height:0!important;padding:28px!important}body.appmode .hub{grid-template-rows:auto!important}body.appmode .hub-c.main h3{font-size:26px!important}
 </style>
 </head>
 <body>
