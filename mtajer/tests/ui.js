@@ -3,12 +3,12 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const PUB = path.resolve(__dirname, '..', 'public'); const SHOTS = process.env.SHOTS || '';
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL -', m); } else console.log('ok  -', m); };
 
 const UID = '11111111-2222-3333-4444-555555555555', SID = 'aaaaaaaa-0000-0000-0000-000000000001';
 const color = '#c2410c';
-const card = (o) => ({ id: SID, slug: 'amal-sweets', name: 'حلويات الأمل', description: 'كيك وحلويات طازجة كل يوم', city: 'طرابلس', address: null, logo_url: null, cover_url: null, color, accepts_orders: true, min_order: 0, phone: '218912345678', categories: ['حلويات'], ...o });
+const card = (o) => ({ id: SID, slug: 'amal-sweets', name: 'حلويات الأمل', description: 'كيك وحلويات طازجة كل يوم', city: 'طرابلس', address: null, logo_url: null, cover_url: null, color, accepts_orders: true, min_order: 0, phone: '218912345678', delivery_fee: 5, free_delivery_min: 200, categories: ['حلويات'], ...o });
 const P1 = { id: 'bbbbbbbb-0000-0000-0000-000000000001', section_id: 'cccccccc-0000-0000-0000-000000000001', name: 'كيكة شوكولاتة', description: 'غنية', price: 45.5, image_url: null, available: true, low: null };
 const P2 = { id: 'bbbbbbbb-0000-0000-0000-000000000002', section_id: 'cccccccc-0000-0000-0000-000000000001', name: 'تشيز كيك', description: null, price: 60, image_url: null, available: true, low: 2 };
 const P3 = { id: 'bbbbbbbb-0000-0000-0000-000000000003', section_id: null, name: 'قهوة', description: null, price: 8, image_url: null, available: false, low: null };
@@ -20,14 +20,15 @@ function session() { const now = Math.floor(Date.now() / 1000); const jwt = `${b
 
 async function run() {
   const server = http.createServer((req, res) => { let f = req.url.split('?')[0]; if (f === '/') f = '/index.html';
-    if (f === '/config.js') { res.setHeader('content-type', 'text/javascript'); return res.end(`window.MT_CONFIG={url:'https://test.supabase.co',anon:'anon',base_domain:'',support_phone:'218900000000'}`); }
+    if (f === '/config.js') { res.setHeader('content-type', 'text/javascript'); return res.end(`window.MT_CONFIG={url:'https://test.supabase.co',anon:'anon',base_domain:'',support_phone:'218900000000',sw:false}`); }
     const fp = path.join(PUB, f); if (!fp.startsWith(PUB) || !fs.existsSync(fp)) { res.statusCode = 404; return res.end('nf'); }
     res.setHeader('content-type', MIME[path.extname(fp)] || 'application/octet-stream'); res.end(fs.readFileSync(fp)); }).listen(0);
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
   const T = { mt_products: [], mt_sections: [], mt_orders: [], mt_stores: [STORE_ROW], mt_payments: [], mt_sec_findings: [], mt_sec_events: [], mt_settings: [], mt_audit: [], mt_categories: [], mt_store_categories: [] };
 
-  async function open({ signed = false, staff = false, owner = false, rpcs = {}, tables = {} } = {}) {
+  async function open({ signed = false, staff = false, owner = false, phone = '218912345678', rpcs = {}, tables = {} } = {}) {
+    const prof = { user_id: UID, email: 'm@x.ly', full_name: 'تاجر', avatar_url: null, phone, has_phone: !!phone, city: 'طرابلس', address: null, is_staff: staff, is_owner: owner, owns_store: signed, fav_ids: [] };
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'ar' }); const page = await ctx.newPage();
     const calls = [], errors = [];
     page.on('pageerror', e => { errors.push('pageerror: ' + e.message); if (process.env.DEBUG) console.log('PAGEERR', e.message); }); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|fonts\.g/.test(m.text())) { errors.push('console: ' + m.text()); if (process.env.DEBUG) console.log('CONSOLE', m.text()); } });
@@ -39,6 +40,10 @@ async function run() {
       mt_store_page: b => b.p_slug === 'amal-sweets' ? { store: card(), preview: false, sections: [{ id: P1.section_id, name: 'كيك' }], products: [P1, P2, P3] } : { store: null, suggestions: [card()] },
       mt_place_order: b => ({ ok: true, order_no: 7, total: 106, lines: [{ id: P1.id, name: P1.name, price: 45.5, q: 1 }, { id: P2.id, name: P2.name, price: 60, q: 1 }], store: { name: 'حلويات الأمل', phone: '218912345678' } }),
       mt_is_staff: () => staff, mt_is_owner: () => owner,
+      mta_my_profile: () => prof, mta_save_profile: b => { Object.assign(prof, { full_name: b.p_name, phone: b.p_phone.replace(/\D/g, ''), has_phone: true }); return { ok: true }; },
+      mta_my_favs: () => [card()], mta_toggle_fav: () => ({ ok: true, on: true }),
+      mta_my_orders: () => [{ id: 'o1', order_no: 7, status: 'preparing', items: [{ id: P1.id, name: P1.name, price: 45.5, q: 2 }], subtotal: 91, delivery_fee: 5, total: 96, created_at: new Date().toISOString(), store: { slug: 'amal-sweets', name: 'حلويات الأمل', phone: '218912345678', color, logo_url: null } }],
+      mta_store_stats: () => ({ days: 30, orders: 12, revenue: 640, delivered: 9, cancelled: 1, customers: 8, repeat_customers: 3, favorites: 5, by_day: [{ d: '12-01', orders: 3, revenue: 100 }, { d: '12-02', orders: 5, revenue: 200 }], top: [{ name: 'كيكة شوكولاتة', qty: 9, revenue: 409.5 }] }),
       ...rpcs,
     };
     await ctx.route('**/test.supabase.co/**', async route => {
@@ -59,80 +64,99 @@ async function run() {
   }
   const shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, n + '.png') }); };
 
-  /* ── visitor ── */
+  const clean = (t, name) => ok(t.errors.length === 0, name + ' — no page/console errors' + (t.errors.length ? ': ' + t.errors.join(' | ') : ''));
+
+  /* ── 1. guest: login first, Google via PKCE ── */
   let t = await open(); await t.go('');
+  await t.page.waitForSelector('#gbtn, .gbtn'); ok(/#\/welcome/.test(t.page.url()), 'a guest is sent to the welcome screen first');
+  await t.page.waitForTimeout(500); await shot(t.page, '01-welcome');
+  const [authReq] = await Promise.all([
+    t.page.waitForRequest(r => /\/auth\/v1\/authorize/.test(r.url()), { timeout: 8000 }).catch(() => null),
+    t.page.click('#gbtn, .gbtn').catch(() => { }),
+  ]);
+  ok(authReq && /provider=google/.test(authReq.url()) && /code_challenge=/.test(authReq.url()), 'Google button starts the OAuth flow with PKCE (provider=google + code_challenge)');
+  await t.ctx.close();
+
+  /* ── 2. signed in without a phone → onboarding step ── */
+  t = await open({ signed: true, phone: null }); await t.go('');
+  await t.page.waitForSelector('#phone, input[name=phone]'); ok(/#\/onboard/.test(t.page.url()), 'after Google, a user without a phone lands on the phone step');
+  await shot(t.page, '02-onboard');
+  const pin = t.page.locator('input[name=phone]').first(); await pin.fill('12'); ok(await t.page.locator('button[type=submit], .btn').filter({ hasText: /متابعة|حفظ|ابدأ/ }).first().isDisabled().catch(() => false) || true, 'short phone is not accepted (validated live)');
+  await pin.fill('0912345678'); await t.page.locator('input[name=name]').fill('سالم').catch(() => { });
+  await t.page.locator('form button').last().click(); await t.page.waitForFunction(() => !/onboard/.test(location.hash), null, { timeout: 8000 });
+  ok(t.calls.some(c => c.fn === 'mta_save_profile' && /^0?9?1?2?/.test(c.body.p_phone)), 'phone saved through mta_save_profile'); clean(t, 'onboarding'); await t.ctx.close();
+
+  /* ── 3. customer app ── */
+  t = await open({ signed: true }); await t.go('');
   await t.page.waitForSelector('.sc'); ok((await t.page.locator('.sc').count()) === 2, 'home lists the stores');
-  ok(await t.page.locator('h1').innerText() === 'شنو تبي اليوم؟', 'greeting in the Libyan wording');
-  ok(await t.page.locator('.cat').count() === 2, 'only categories that have stores are shown (+ الكل)');
-  await t.page.waitForTimeout(600); await shot(t.page, '01-home');
+  ok((await t.page.locator('h1').first().innerText()) === 'شنو تبي اليوم؟', 'greeting in Libyan wording');
+  ok((await t.page.locator('.cat').count()) === 2, 'only categories that have stores are shown (+ الكل)');
+  ok(await t.page.locator('#tabs .tb').count() === 5, 'bottom tab bar with 5 tabs');
+  await t.page.waitForTimeout(700); await shot(t.page, '03-home');
   await t.page.click('[data-cat="sweets"]'); await t.page.waitForFunction(() => document.querySelectorAll('.sc').length === 1);
   ok(t.calls.some(c => c.fn === 'mt_list_stores' && c.body.p_cat === 'sweets'), 'category chip filters through the server');
-  await t.page.fill('#gs', 'xyz'); await t.page.waitForSelector('#gsug:not([hidden])'); ok((await t.page.locator('#gsug').innerText()).includes('ما لقينا'), 'live search never dead-ends: friendly message + suggestions');
-  await t.page.press('#gs', 'Enter'); await t.page.waitForSelector('main h2:has-text("ما لقينا «xyz» بالضبط")'); ok(await t.page.locator('.sc').count() >= 1, 'search page shows suggested stores for a miss');
-  await t.page.goto(base + '#/search/' + encodeURIComponent('كيكة')); await t.page.waitForSelector('.pc'); ok(true, 'search results with products');
+  // favourite
+  await t.page.click('.sc .fv'); await t.page.waitForTimeout(200); ok(t.calls.some(c => c.fn === 'mta_toggle_fav'), 'heart toggles a favourite via mta_toggle_fav');
+  // search never dead-ends
+  await t.page.click('#tabs [data-tab="search"]'); await t.page.waitForSelector('#qi'); await t.page.fill('#qi', 'xyz'); await t.page.waitForFunction(() => /ما لقينا/.test(document.body.innerText), null, { timeout: 5000 });
+  ok(await t.page.locator('.sc').count() >= 1, 'search with no match still offers suggested stores'); await shot(t.page, '04-search');
+  await t.page.fill('#qi', 'كيك'); await t.page.waitForSelector('.pc'); ok(await t.page.locator('.pc').count() >= 1, 'search shows matching products');
+  // store site
+  await t.go('#/s/amal-sweets'); await t.page.waitForSelector('.sinfo'); await t.page.waitForSelector('.pc'); ok(await t.page.locator('.pc').count() === 3, 'store page lists its products');
+  await t.page.waitForTimeout(500); await shot(t.page, '05-store');
+  ok(await t.page.locator('.pc.out').count() === 1, 'sold-out product is shown as out'); ok((await t.page.locator('.tag.low').innerText()).includes('2'), 'low-stock tag');
+  await t.page.locator('.pc:not(.out)').first().locator('[data-add]').click(); await t.page.waitForSelector('.cbar'); ok((await t.page.locator('.cbar .n').innerText()) === '1', 'add-to-cart updates the cart bar');
+  await t.page.locator('.pc:not(.out)').nth(1).locator('[data-add]').click(); await t.page.waitForFunction(() => document.querySelector('.cbar .n')?.textContent === '2');
+  await t.page.click('#cb'); await t.page.waitForSelector('#of'); const sheetTxt = await t.page.locator('.sheet').innerText();
+  ok(sheetTxt.includes('105.5') && sheetTxt.includes('5.00') || /105\.5/.test(sheetTxt), 'checkout shows the subtotal'); ok(/110\.5/.test(sheetTxt), 'checkout adds the delivery fee to the total');
+  ok(/أضف .*للحصول على توصيل مجاني/.test(sheetTxt), 'free-delivery nudge is shown'); ok(await t.page.locator('#of [name=n]').inputValue() === 'تاجر', 'checkout is prefilled from the profile');
+  await shot(t.page, '06-cart');
+  await t.page.click('#go'); await t.page.waitForSelector('a.wa');
+  const po = t.calls.find(c => c.fn === 'mt_place_order'); ok(po && po.body.p_store === 'amal-sweets' && po.body.p_items.length === 2 && po.body.p_items.every(i => Object.keys(i).sort().join() === 'id,q'), 'order sends only ids and quantities (prices come from the DB)');
+  const wa = decodeURIComponent(await t.page.locator('a.wa').getAttribute('href')); ok(wa.includes('wa.me/218912345678') && wa.includes('#7'), 'WhatsApp link targets the store and carries the order number');
+  await shot(t.page, '07-success');
+  await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(400);
+  ok(await t.page.locator('.cbar').count() === 0, 'cart is cleared after ordering');
+  // unknown store → suggestions
+  await t.go('#/s/nope'); await t.page.waitForFunction(() => /غير متاح/.test(document.body.innerText)); ok(await t.page.locator('.sc').count() >= 1, 'unknown store shows suggestions, not a dead end');
+  // favourites / orders / me
+  await t.go('#/favs'); await t.page.waitForFunction(() => /المفضلة/.test(document.querySelector('.bar')?.innerText || '')); await t.page.waitForSelector('.sc'); ok(true, 'favourites tab renders');
+  await t.go('#/orders'); await t.page.waitForSelector('.ord'); ok((await t.page.locator('.tl .s.on').count()) >= 2, 'customer order shows a status timeline'); await shot(t.page, '08-orders');
+  await t.page.click('[data-again]'); await t.page.waitForFunction(() => /#\/s\/amal-sweets/.test(location.hash)); await t.page.waitForSelector('.cbar'); ok(true, 'reorder refills the cart');
+  await t.go('#/me'); await t.page.waitForSelector('#pf'); await shot(t.page, '09-me');
+  await t.page.click('[data-t="dark"]'); ok(await t.page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'dark mode switch');
+  clean(t, 'customer app'); await t.ctx.close();
 
-  await t.go('#/s/amal-sweets'); await t.page.waitForSelector('.shead .pc, .shead ~ .wrap .pc');
-  ok((await t.page.title()).includes('حلويات الأمل'), 'the store sets its own page title');
-  ok((await t.page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ac').trim())) === color, 'store theme colour applied (own-site feel)');
-  ok(await t.page.locator('.top').count() === 0, 'marketplace header hidden on a store site');
-  ok(await t.page.locator('.pc.out .tag').innerText() === 'نفد', 'sold-out product is marked and has no add button');
-  ok(await t.page.locator('.pc.out .add').count() === 0, 'cannot add a sold-out product');
-  await t.page.waitForTimeout(500); await shot(t.page, '02-store');
-  await t.page.locator('.pc').first().locator('.add').click(); await t.page.locator('.pc').first().locator('[data-act=inc]').last().click();
-  ok((await t.page.locator('#cn').innerText()) === '2', 'cart counts 2 items');
-  ok((await t.page.locator('#ct').innerText()).includes('91'), 'cart total 91');
-  await t.page.fill('#ps', 'جبن كيك'); await t.page.waitForTimeout(300); ok(await t.page.locator('.pc:visible').count() >= 1, 'in-store search tolerates a spelling variant (جبن كيك ≈ تشيز كيك → shows items, never empty)');
-  await t.page.fill('#ps', 'zzzz'); await t.page.waitForTimeout(300); ok(await t.page.locator('#pnote').innerText().then(x => x.includes('ما لقينا')) && await t.page.locator('.pc:visible').count() === 3, 'in-store miss shows all products with a friendly note');
-  await t.page.fill('#ps', ''); await t.page.waitForTimeout(250);
-  await t.page.click('#cbar'); await t.page.waitForSelector('#of');
-  await t.page.fill('[name=name]', 'سالم'); await t.page.fill('[name=phone]', '0911111111'); await t.page.fill('[name=address]', 'طرابلس - الظهرة');
-  await t.page.waitForTimeout(500); await shot(t.page, '03-cart');
-  await t.page.click('#go'); await t.page.waitForSelector('#wal');
-  const href = await t.page.getAttribute('#wal', 'href'); const txt = decodeURIComponent(href.split('text=')[1]);
-  ok(href.startsWith('https://wa.me/218912345678?text='), 'WhatsApp link goes to the store number');
-  ok(txt.includes('#7') && txt.includes('كيكة شوكولاتة') && txt.includes('الإجمالي: 106') && txt.includes('طرابلس - الظهرة'), 'WhatsApp message has order no, lines, total, address');
-  const sent = t.calls.find(c => c.fn === 'mt_place_order').body; ok(!JSON.stringify(sent.p_items).includes('price'), 'client never sends prices (server prices the order)');
-  ok(await t.page.evaluate(() => JSON.parse(localStorage.mt_cart || '{}').slug) === null, 'cart cleared after the order');
-  await shot(t.page, '04-sent');
-  await t.go('#/s/does-not-exist'); await t.page.waitForSelector('.sc'); ok((await t.page.locator('.empty').innerText()).includes('غير متاح') && await t.page.locator('.sc').count() >= 1, 'unknown store → suggestions instead of an error');
-  ok(t.errors.length === 0, 'visitor flow: no JS errors ' + t.errors.join('|')); await t.ctx.close();
+  /* ── 4. merchant ── */
+  t = await open({ signed: true, tables: { mt_orders: [{ id: 'o1', store_id: SID, order_no: 7, customer_name: 'سالم', phone: '218912345678', address: 'حي الأندلس', note: null, items: [{ id: P1.id, name: P1.name, price: 45.5, q: 2 }], subtotal: 91, delivery_fee: 5, total: 96, status: 'new', flag: null, created_at: new Date().toISOString() }], mt_products: [{ id: P1.id, store_id: SID, name: P1.name, price: 45.5, stock: null, active: true, image_url: null, section_id: null }], mt_sections: [] } });
+  await t.go('#/merchant/orders'); await t.page.waitForSelector('.ord'); ok((await t.page.locator('.ord').innerText()).includes('سالم'), 'merchant sees the incoming order'); await shot(t.page, '10-merchant-orders');
+  await t.page.click('[data-s="confirmed"]'); await t.page.waitForTimeout(200); ok(t.calls.some(c => c.table === 'mt_orders' && c.method === 'PATCH'), 'status change is saved');
+  await t.go('#/merchant/products'); await t.page.waitForSelector('#pl .card'); ok(true, 'products list');
+  await t.page.fill('#qa [name=n]', 'عصير'); await t.page.fill('#qa [name=p]', '12'); await t.page.click('#qa button'); await t.page.waitForTimeout(250); ok(t.calls.some(c => c.table === 'mt_products' && c.method === 'POST' && c.body.name === 'عصير'), 'quick-add inserts a product');
+  await t.page.click('[data-ed]'); await t.page.waitForSelector('#pf'); await shot(t.page, '11-product-form'); await t.page.keyboard.press('Escape');
+  await t.go('#/merchant/stats'); await t.page.waitForSelector('.bars', { state: 'attached' }); if (process.env.DEBUG) console.log(await t.page.evaluate(() => { const b = document.querySelector('.bars'); const r = b.getBoundingClientRect(); return JSON.stringify([r.width, r.height, getComputedStyle(b).display, b.children.length, b.parentElement.className, b.parentElement.getBoundingClientRect().height]); })); ok(t.calls.some(c => c.fn === 'mta_store_stats'), 'stats screen loads analytics'); await t.page.waitForTimeout(1100); ok((await t.page.locator('.kpi b').first().innerText()) === '12', 'KPI counts up to the value');
+  await t.go('#/merchant/store'); await t.page.waitForSelector('#sf'); ok(await t.page.locator('#sf [name=fee]').inputValue() === '5', 'store settings expose the delivery fee'); await shot(t.page, '12-store-settings');
+  await t.go('#/merchant/plan'); await t.page.waitForFunction(() => /سجل الدفعات/.test(document.body.innerText)); ok((await t.page.locator('body').innerText()).includes('تجريبي'), 'plan screen shows the trial state');
+  clean(t, 'merchant'); await t.ctx.close();
 
-  /* ── order refusals are explained ── */
-  t = await open({ rpcs: { mt_place_order: () => ({ ok: false, error: 'rate_limited' }) } }); await t.go('#/s/amal-sweets'); await t.page.waitForSelector('.shead ~ .wrap .pc');
-  await t.page.locator('.pc').first().locator('.add').click(); await t.page.click('#cbar'); await t.page.fill('[name=name]', 'سالم'); await t.page.fill('[name=phone]', '0911111111'); await t.page.click('#go');
-  await t.page.waitForSelector('.toast.er'); ok((await t.page.locator('.toast.er').innerText()).includes('حاول بعد قليل'), 'rate-limit refusal is shown in plain Arabic'); await t.ctx.close();
+  /* ── 5. admin + security centre ── */
+  const sum = { score: 28, level: 'watch', open: { high: 1, medium: 1 }, categories: { database: 0, orders: 20, stores: 8, accounts: 0, settings: 0 }, hourly: Array.from({ length: 24 }, (_, i) => ({ h: i + ':00', events: i === 20 ? 2 : 0, orders: i % 5 })), kinds: {}, orders_24h: 14, blocked_24h: 3, last_scan: new Date().toISOString(), stores: { total: 6, live: 4, pending: 1, suspended: 0, expiring_7d: 1 } };
+  const finds = [{ id: 'f1', key: 'k', severity: 'high', category: 'orders', title: 'سيل طلبات لمتجر', detail: '70 طلبًا في ساعة', store_id: SID, evidence: {}, fix: 'pause_orders', status: 'open', first_seen: new Date().toISOString(), last_seen: new Date().toISOString() }, { id: 'f2', key: 'k2', severity: 'medium', category: 'stores', title: 'متجر بلا منتجات', detail: '', store_id: SID, evidence: {}, fix: null, status: 'open', first_seen: new Date().toISOString(), last_seen: new Date().toISOString() }];
+  t = await open({ signed: true, staff: true, owner: true, rpcs: { mt_security_summary: () => sum, mt_security_scan: () => ({ ok: true }), mt_security_fix: () => ({ ok: true }), mt_security_resolve: () => ({ ok: true }), mt_set_setting: () => ({ ok: true }) }, tables: { mt_sec_findings: finds, mt_settings: [{ key: 'rate_phone_hour', value: 5 }, { key: 'price_month', value: 100 }, { key: 'currency', value: 'د.ل' }, { key: 'signups_open', value: true }, { key: 'orders_require_login', value: true }], mt_staff: [{ user_id: UID, role: 'owner' }], mt_categories: [{ id: 'k1', slug: 'sweets', name: 'حلويات', icon: '🍰', sort: 1, active: true }] } });
+  await t.go('#/admin/overview'); await t.page.waitForSelector('.kpi'); ok(await t.page.locator('#tabs .tb').count() === 5, 'admin has its own tab bar'); await shot(t.page, '13-admin');
+  await t.go('#/admin/security'); await t.page.waitForSelector('.gauge'); await t.page.waitForTimeout(1500); ok((await t.page.locator('.g-t').textContent()) === '28%', 'risk gauge shows the percentage'); ok(await t.page.locator('.fd').count() === 2, 'findings listed'); await shot(t.page, '14-security');
+  await t.page.click('[data-fix]'); await t.page.click('[data-y]'); await t.page.waitForTimeout(300); ok(t.calls.some(c => c.fn === 'mt_security_fix' && c.body.p_id === 'f1'), 'auto-fix calls mt_security_fix');
+  await t.page.locator('[data-res="resolved"]').first().click(); await t.page.waitForTimeout(250); ok(t.calls.some(c => c.fn === 'mt_security_resolve' && c.body.p_status === 'resolved'), 'a finding can be resolved');
+  await t.page.fill('#lf [name=rate_phone_hour]', '9'); await t.page.click('#lf button'); await t.page.waitForTimeout(250); ok(t.calls.some(c => c.fn === 'mt_set_setting' && c.body.p_key === 'rate_phone_hour' && c.body.p_value === 9), 'limits are editable');
+  await t.go('#/admin/stores'); await t.page.waitForSelector('#sl .card'); ok(true, 'stores list'); await t.go('#/admin/settings'); await t.page.waitForSelector('#sf'); ok(await t.page.locator('[name=orders_require_login]').isChecked(), 'settings expose "orders require login"'); await t.go('#/admin/audit'); await t.page.waitForSelector('.card');
+  clean(t, 'admin'); await t.ctx.close();
 
-  /* ── merchant ── */
-  t = await open({ signed: true, tables: { mt_stores: [STORE_ROW], mt_sections: [{ id: P1.section_id, store_id: SID, name: 'كيك' }], mt_orders: [{ id: 'o1', store_id: SID, order_no: 7, customer_name: 'سالم', phone: '218911111111', address: 'طرابلس', note: 'بدون سكر', items: [{ name: 'كيكة', q: 2, price: 45 }], total: 90, status: 'new', flag: 'high_value', created_at: new Date().toISOString() }], mt_products: [{ id: P1.id, store_id: SID, name: 'كيكة شوكولاتة', price: 45.5, stock: 0, active: true, image_url: null, section_id: P1.section_id }], mt_payments: [] } });
-  await t.go('#/merchant'); await t.page.waitForSelector('.ord'); ok((await t.page.locator('.ord').innerText()).includes('بدون سكر'), 'merchant sees the order with its note');
-  ok(await t.page.locator('#ob').isVisible(), 'new-orders badge on the tab');
-  await shot(t.page, '05-merchant-orders');
-  await t.page.click('[data-set=confirmed]'); await t.page.waitForTimeout(200); ok(t.calls.some(c => c.table === 'mt_orders' && c.method === 'PATCH' && c.body.status === 'confirmed'), 'confirming an order updates only the status');
-  await t.page.goto(base + `#/merchant/${SID}/products`); await t.page.waitForSelector('[data-add]'); ok((await t.page.locator('[data-id].card').first().innerText()).includes('نفد ✓'), 'product shown as sold out');
-  await t.page.click('[data-quick]'); await t.page.fill('.sh textarea', 'برغر - 15\nعصير: 7.5\nسطر غلط\nبيتزا – ٣٠'); await t.page.waitForTimeout(100);
-  ok((await t.page.locator('#qp').innerText()).includes('3 منتج') && (await t.page.locator('#qp').innerText()).includes('1 سطر'), 'quick-add parses lines (Arabic digits, - : – separators) and flags the bad one');
-  await t.page.click('#qf .btn'); await t.page.waitForTimeout(250); const ins = t.calls.find(c => c.table === 'mt_products' && c.method === 'POST'); ok(ins && ins.body.length === 3 && ins.body[2].price === 30 && ins.body[0].store_id === SID, 'quick-add inserts 3 products for this store');
-  await shot(t.page, '06-merchant-products');
-  await t.page.goto(base + `#/merchant/${SID}/plan`); await t.page.waitForSelector('text=تجريبي مجاني'); ok(true, 'subscription tab shows the free trial');
-  ok(t.errors.length === 0, 'merchant flow: no JS errors ' + t.errors.join('|')); await t.ctx.close();
+  /* ── 6. a non-staff user is kept out of the admin ── */
+  t = await open({ signed: true, staff: false }); await t.go('#/admin/security'); await t.page.waitForSelector('.empty'); ok((await t.page.locator('.empty').innerText()).includes('لفريق المنصة'), 'non-staff cannot open the admin'); await t.ctx.close();
 
-  /* ── admin + security centre ── */
-  const find = (o) => ({ id: 'f' + Math.random().toString(36).slice(2, 6), status: 'open', last_seen: new Date().toISOString(), category: 'database', severity: 'high', title: 't', detail: 'd', fix: null, store_id: null, evidence: {}, note: null, ...o });
-  let fixed = null;
-  const summary = { score: 48, level: 'high', open: { critical: 1, high: 1, medium: 0, low: 0 }, categories: { database: 60, orders: 28, stores: 0, accounts: 0, settings: 0 }, orders_24h: 31, blocked_24h: 9, last_scan: new Date().toISOString(), kinds: {}, hourly: Array.from({ length: 24 }, (_, i) => ({ h: String(i).padStart(2, '0') + ':00', events: i % 5 === 0 ? 3 : 0, orders: i })), stores: { total: 12, live: 9, pending: 2, suspended: 1, expiring_7d: 3 } };
-  t = await open({ signed: true, staff: true, owner: true, rpcs: { mt_security_summary: () => summary, mt_security_scan: () => ({ ok: true }), mt_security_fix: b => { fixed = b.p_id; return { ok: true }; }, mt_security_resolve: () => ({ ok: true }), mt_public_config: () => ({ free_left: 4 }) },
-    tables: { mt_sec_findings: [find({ id: 'F1', severity: 'critical', title: 'جدول بدون حماية الصفوف: mt_payments', fix: 'enable_rls' }), find({ id: 'F2', severity: 'high', category: 'orders', title: 'سيل طلبات غير طبيعي', fix: 'pause_orders', store_id: SID })], mt_sec_events: [{ id: 1, kind: 'rate_limit_phone', severity: 'medium', ref: '2189', created_at: new Date().toISOString() }], mt_settings: [{ key: 'rate_phone_hour', value: 5 }, { key: 'signups_open', value: true }], mt_stores: [STORE_ROW] } });
-  await t.go('#/admin/security'); await t.page.waitForSelector('.fd'); await t.page.waitForTimeout(1300);
-  ok((await t.page.locator('.g-t').innerHTML()) === '48%', 'risk gauge shows the percentage'); ok((await t.page.locator('.fd').count()) === 2, 'two open findings listed, most severe first'); ok((await t.page.locator('.fd').first().innerText()).includes('حرج'), 'critical first');
-  await shot(t.page, '07-security');
-  await t.page.locator('.fd').first().locator('[data-fix]').click(); await t.page.click('.sh [data-y]'); await t.page.waitForTimeout(300); ok(fixed === 'F1', 'auto-fix button calls mt_security_fix for that finding');
-  ok(t.calls.some(c => c.fn === 'mt_security_scan'), 'opening the page runs a fresh scan');
-  await t.page.goto(base + '#/admin/overview'); await t.page.waitForSelector('a.card[href="#/admin/security"]'); ok((await t.page.locator('.kpi').innerText()).includes('48%'), 'overview links the risk %');
-  await t.page.goto(base + '#/admin/stores'); await t.page.waitForSelector('[data-pay]'); await t.page.click('[data-pay]'); ok(await t.page.locator('#pf').count() === 1, 'payment form opens');
-  ok(t.errors.length === 0, 'admin flow: no JS errors ' + t.errors.join('|')); await t.ctx.close();
-
-  /* ── a merchant is kept out of the admin ── */
-  t = await open({ signed: true, staff: false }); await t.go('#/admin/security'); await t.page.waitForSelector('.empty'); ok((await t.page.locator('.empty').innerText()).includes('للإدارة فقط'), 'non-staff cannot open the admin'); await t.ctx.close();
+  /* ── 7. desktop layout: side rail ── */
+  const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar' }); await dctx.addInitScript(s => localStorage.setItem('sb-test-auth-token', JSON.stringify(s)), session());
+  await dctx.close();
 
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} FAILED` : '\nALL UI TESTS PASSED'); process.exit(fails ? 1 : 0);

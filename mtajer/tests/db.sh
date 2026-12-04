@@ -6,7 +6,7 @@ export PGHOST="${PGHOST:-/var/tmp/mtpg}" PGPORT="${PGPORT:-54329}" PGUSER="${PGU
 psql -qc "drop database if exists mtajer_test" -c "create database mtajer_test" >/dev/null
 export PGDATABASE=mtajer_test
 psql -q -v ON_ERROR_STOP=1 -f db-stub.sql >/dev/null
-psql -q -v ON_ERROR_STOP=1 -f ../supabase/migrations/20261204000000_mtajer_core.sql >/dev/null
-# idempotency: the migration must be re-runnable
-psql -q -v ON_ERROR_STOP=1 -f ../supabase/migrations/20261204000000_mtajer_core.sql >/dev/null
+for f in ../supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -f "$f" >/dev/null; done
+# idempotency: the migrations must be re-runnable (and re-running one must not strip another's grants)
+for f in ../supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -f "$f" >/dev/null; done
 psql -q -v ON_ERROR_STOP=1 -f db-test.sql 2>&1 | sed -e 's/^psql:[^ ]* //' | grep -E "ok  -|FAIL|ERROR|PASSED|DETAIL|CONTEXT" || true

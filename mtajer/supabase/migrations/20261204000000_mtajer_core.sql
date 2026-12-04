@@ -61,7 +61,7 @@ insert into public.mt_settings(key, value) values
   ('price_month', '100'), ('currency', '"د.ل"'), ('free_slots', '20'), ('free_days', '30'),
   ('max_products', '500'), ('max_stores_per_user', '3'), ('signups_open', 'true'),
   ('rate_phone_hour', '5'), ('rate_session_10min', '6'), ('rate_store_minute', '30'),
-  ('high_value_order', '5000'), ('flood_orders_hour', '60'), ('unusual_reg_hour', '10')
+  ('high_value_order', '5000'), ('orders_require_login', 'true'), ('flood_orders_hour', '60'), ('unusual_reg_hour', '10')
 on conflict (key) do nothing;
 
 create or replace function public.mt_setting(k text) returns jsonb language sql stable security definer set search_path = public as $$
@@ -98,6 +98,8 @@ create table if not exists public.mt_stores (
   cover_url text check (cover_url ~ '^https://' and length(cover_url) <= 500),
   color text not null default '#0B737A' check (color ~ '^#[0-9a-fA-F]{6}$'),
   min_order numeric(12, 2) not null default 0 check (min_order >= 0 and min_order < 10000000),
+  delivery_fee numeric(12, 2) not null default 0 check (delivery_fee >= 0 and delivery_fee < 100000),
+  free_delivery_min numeric(12, 2) check (free_delivery_min is null or (free_delivery_min >= 0 and free_delivery_min < 10000000)),
   accepts_orders boolean not null default true,
   owner_id uuid references auth.users(id) on delete set null,
   claim_code text unique,
@@ -158,7 +160,10 @@ create table if not exists public.mt_orders (
   address text,
   note text,
   items jsonb not null,
+  subtotal numeric(12, 2) not null default 0,
+  delivery_fee numeric(12, 2) not null default 0,
   total numeric(12, 2) not null,
+  user_id uuid references auth.users(id) on delete set null,
   status text not null default 'new' check (status in ('new', 'confirmed', 'preparing', 'delivered', 'cancelled')),
   flag text check (flag in ('high_value')),
   session text,
@@ -169,6 +174,7 @@ create table if not exists public.mt_orders (
 create index if not exists mt_orders_store on public.mt_orders(store_id, created_at desc);
 create index if not exists mt_orders_phone on public.mt_orders(store_id, phone, created_at desc);
 create index if not exists mt_orders_recent on public.mt_orders(created_at desc);
+create index if not exists mt_orders_user on public.mt_orders(user_id, created_at desc);
 
 create table if not exists public.mt_payments (
   id uuid primary key default gen_random_uuid(),
@@ -303,8 +309,8 @@ create trigger mt_products_ai after insert on public.mt_products for each row ex
 
 create or replace function public.mt__orders_bu() returns trigger language plpgsql set search_path = public as $$
 begin
-  if current_user in ('authenticated', 'anon') and (new.store_id, new.order_no, new.customer_name, new.phone, new.address, new.note, new.items, new.total, new.flag, new.session, new.created_at)
-     is distinct from (old.store_id, old.order_no, old.customer_name, old.phone, old.address, old.note, old.items, old.total, old.flag, old.session, old.created_at) then
+  if current_user in ('authenticated', 'anon') and (new.store_id, new.order_no, new.customer_name, new.phone, new.address, new.note, new.items, new.subtotal, new.delivery_fee, new.total, new.user_id, new.flag, new.session, new.created_at)
+     is distinct from (old.store_id, old.order_no, old.customer_name, old.phone, old.address, old.note, old.items, old.subtotal, old.delivery_fee, old.total, old.user_id, old.flag, old.session, old.created_at) then
     raise exception 'order_fields_locked' using errcode = '42501';
   end if;
   new.updated_at := now();
@@ -357,12 +363,13 @@ create or replace function public.mt_public_config() returns jsonb language sql 
     'price', public.mt_setting_n('price_month', 100), 'currency', coalesce(public.mt_setting('currency') #>> '{}', 'د.ل'),
     'free_days', public.mt_setting_n('free_days', 30), 'free_slots', public.mt_setting_n('free_slots', 20),
     'free_left', greatest(0, public.mt_setting_n('free_slots', 20) - (select count(*) from public.mt_stores where trial_granted)),
-    'signups_open', coalesce((public.mt_setting('signups_open') #>> '{}')::boolean, true))
+    'signups_open', coalesce((public.mt_setting('signups_open') #>> '{}')::boolean, true),
+    'orders_require_login', coalesce((public.mt_setting('orders_require_login') #>> '{}')::boolean, true))
 $$;
 
 create or replace function public.mt__card(p_id uuid) returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('id', s.id, 'slug', s.slug, 'name', s.name, 'description', s.description, 'city', s.city, 'address', s.address,
-    'logo_url', s.logo_url, 'cover_url', s.cover_url, 'color', s.color, 'accepts_orders', s.accepts_orders, 'min_order', s.min_order, 'phone', s.phone,
+    'logo_url', s.logo_url, 'cover_url', s.cover_url, 'color', s.color, 'accepts_orders', s.accepts_orders, 'min_order', s.min_order, 'delivery_fee', s.delivery_fee, 'free_delivery_min', s.free_delivery_min, 'phone', s.phone,
     'categories', coalesce((select jsonb_agg(c.name order by c.sort) from public.mt_store_categories sc join public.mt_categories c on c.id = sc.category_id where sc.store_id = s.id), '[]'::jsonb))
   from public.mt_stores s where s.id = p_id
 $$;
@@ -459,8 +466,9 @@ create or replace function public.mt_place_order(p_store text, p_items jsonb, p_
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   s public.mt_stores; v_phone text := public.mt_phone(p_phone); v_name text := btrim(coalesce(p_name, '')); v_sess text := left(regexp_replace(coalesce(p_session, ''), '[^A-Za-z0-9_-]', '', 'g'), 64);
-  el jsonb; ids uuid[] := '{}'; qs jsonb := '{}'::jsonb; q integer; pid text; v_lines jsonb := '[]'::jsonb; v_total numeric(12, 2) := 0; r record; no integer; v_flag text; unavailable text[] := '{}';
+  el jsonb; ids uuid[] := '{}'; qs jsonb := '{}'::jsonb; q integer; pid text; v_lines jsonb := '[]'::jsonb; v_sub numeric(12, 2) := 0; v_fee numeric(12, 2) := 0; v_total numeric(12, 2); r record; no integer; v_flag text; unavailable text[] := '{}';
 begin
+  if auth.uid() is null and coalesce((public.mt_setting('orders_require_login') #>> '{}')::boolean, true) then return jsonb_build_object('ok', false, 'error', 'auth_required'); end if;
   if length(v_name) < 2 or length(v_name) > 80 then return jsonb_build_object('ok', false, 'error', 'bad_name'); end if;
   if v_phone is null then return jsonb_build_object('ok', false, 'error', 'bad_phone'); end if;
   if length(coalesce(p_address, '')) > 200 or length(coalesce(p_note, '')) > 500 then return jsonb_build_object('ok', false, 'error', 'too_long'); end if;
@@ -495,12 +503,14 @@ begin
     if not r.active then unavailable := unavailable || r.name; continue; end if;
     if r.stock is not null and r.stock < q then unavailable := unavailable || r.name; continue; end if;
     v_lines := v_lines || jsonb_build_object('id', r.id, 'name', r.name, 'price', r.price, 'q', q);
-    v_total := v_total + r.price * q;
+    v_sub := v_sub + r.price * q;
   end loop;
   if jsonb_array_length(v_lines) + cardinality(unavailable) < cardinality(ids) then
     return jsonb_build_object('ok', false, 'error', 'bad_items'); end if;     -- an id that is not this store's product
   if cardinality(unavailable) > 0 then return jsonb_build_object('ok', false, 'error', 'unavailable', 'items', to_jsonb(unavailable)); end if;
-  if v_total < s.min_order then return jsonb_build_object('ok', false, 'error', 'below_min', 'min', s.min_order); end if;
+  if v_sub < s.min_order then return jsonb_build_object('ok', false, 'error', 'below_min', 'min', s.min_order); end if;
+  v_fee := case when s.free_delivery_min is not null and v_sub >= s.free_delivery_min then 0 else s.delivery_fee end;
+  v_total := v_sub + v_fee;
 
   update public.mt_products p set stock = p.stock - (qs ->> p.id::text)::integer where p.id = any(ids) and p.store_id = s.id and p.stock is not null;
   update public.mt_stores set order_counter = order_counter + 1 where id = s.id returning order_counter into no;
@@ -508,9 +518,9 @@ begin
     v_flag := 'high_value';
     perform public.mt__event('high_value_order', 'low', s.id, v_phone, jsonb_build_object('total', v_total, 'order_no', no));
   end if;
-  insert into public.mt_orders(store_id, order_no, customer_name, phone, address, note, items, total, flag, session)
-  values (s.id, no, v_name, v_phone, nullif(btrim(coalesce(p_address, '')), ''), nullif(btrim(coalesce(p_note, '')), ''), v_lines, v_total, v_flag, nullif(v_sess, ''));
-  return jsonb_build_object('ok', true, 'order_no', no, 'total', v_total, 'lines', v_lines, 'store', jsonb_build_object('name', s.name, 'phone', s.phone));
+  insert into public.mt_orders(store_id, order_no, customer_name, phone, address, note, items, subtotal, delivery_fee, total, flag, session, user_id)
+  values (s.id, no, v_name, v_phone, nullif(btrim(coalesce(p_address, '')), ''), nullif(btrim(coalesce(p_note, '')), ''), v_lines, v_sub, v_fee, v_total, v_flag, nullif(v_sess, ''), auth.uid());
+  return jsonb_build_object('ok', true, 'order_no', no, 'subtotal', v_sub, 'fee', v_fee, 'total', v_total, 'lines', v_lines, 'store', jsonb_build_object('name', s.name, 'phone', s.phone));
 end $$;
 
 -- ───────────────────────── merchants & staff ─────────────────────────
@@ -612,7 +622,7 @@ create or replace function public.mt_set_setting(p_key text, p_value jsonb) retu
 declare lim jsonb := '{"price_month":[0,100000],"free_slots":[0,10000],"free_days":[0,365],"max_products":[1,5000],"max_stores_per_user":[1,20],"rate_phone_hour":[1,100],"rate_session_10min":[1,100],"rate_store_minute":[1,1000],"high_value_order":[1,10000000],"flood_orders_hour":[5,10000],"unusual_reg_hour":[1,1000]}';
 begin
   if not public.mt_is_owner() then raise exception 'forbidden' using errcode = '42501'; end if;
-  if p_key = 'signups_open' then
+  if p_key in ('signups_open', 'orders_require_login') then
     if jsonb_typeof(p_value) <> 'boolean' then return jsonb_build_object('ok', false, 'error', 'bad_value'); end if;
   elsif p_key = 'currency' then
     if jsonb_typeof(p_value) <> 'string' or length(p_value #>> '{}') not between 1 and 10 then return jsonb_build_object('ok', false, 'error', 'bad_value'); end if;
@@ -642,15 +652,15 @@ begin
   if not (public.mt_is_staff() or coalesce(auth.role(), '') = 'service_role') then raise exception 'forbidden' using errcode = '42501'; end if;
 
   -- database: RLS, anon reachability
-  for r in select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'mt\_%' and not c.relrowsecurity loop
+  for r in select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and c.relname ~ '^mta?_' and not c.relrowsecurity loop
     perform public.mt__finding('rls_off:' || r.relname, 'critical', 'database', 'جدول بدون حماية الصفوف: ' || r.relname, 'أي شخص يستطيع قراءة هذا الجدول وتعديله. فعّل RLS فورًا.', null, jsonb_build_object('table', r.relname), 'enable_rls');
   end loop;
   for r in select p.oid, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname = 'public' and p.proname like 'mt\_%' and p.prosecdef and p.proname <> all (allowed) and has_function_privilege('anon', p.oid, 'execute') loop
+            where n.nspname = 'public' and p.proname ~ '^mta?_' and p.prosecdef and p.proname <> all (allowed) and has_function_privilege('anon', p.oid, 'execute') loop
     perform public.mt__finding('anon_fn:' || r.oid, 'high', 'database', 'دالة إدارية مكشوفة للزوار: ' || r.proname, 'هذه الدالة تعمل بصلاحيات مرتفعة وتستطيع أي جلسة غير مسجّلة استدعاءها.', null, jsonb_build_object('oid', r.oid, 'fn', r.proname), 'revoke_anon');
   end loop;
   for r in select c.oid, c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
-            where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'mt\_%' and c.relname <> 'mt_categories' and has_table_privilege('anon', c.oid, 'select,insert,update,delete') loop
+            where n.nspname = 'public' and c.relkind = 'r' and c.relname ~ '^mta?_' and c.relname <> 'mt_categories' and has_table_privilege('anon', c.oid, 'select,insert,update,delete') loop
     perform public.mt__finding('anon_tbl:' || r.relname, 'high', 'database', 'صلاحيات جدول مفتوحة للزوار: ' || r.relname, 'الزائر غير المسجّل يملك صلاحية مباشرة على الجدول (RLS وحده ليس كافيًا).', null, jsonb_build_object('table', r.relname), 'revoke_anon_table');
   end loop;
 
@@ -752,14 +762,14 @@ begin
   case f.fix
     when 'enable_rls' then
       t := f.evidence ->> 'table';
-      if t !~ '^mt_[a-z_]+$' or to_regclass('public.' || t) is null then return jsonb_build_object('ok', false, 'error', 'bad_target'); end if;
+      if t !~ '^mta?_[a-z_]+$' or to_regclass('public.' || t) is null then return jsonb_build_object('ok', false, 'error', 'bad_target'); end if;
       execute format('alter table public.%I enable row level security', t);
     when 'revoke_anon' then
-      if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = (f.evidence ->> 'oid')::oid and n.nspname = 'public' and p.proname like 'mt\_%') then return jsonb_build_object('ok', false, 'error', 'bad_target'); end if;
+      if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = (f.evidence ->> 'oid')::oid and n.nspname = 'public' and p.proname ~ '^mta?_') then return jsonb_build_object('ok', false, 'error', 'bad_target'); end if;
       execute format('revoke all on function %s from public, anon', ((f.evidence ->> 'oid')::oid)::regprocedure);
     when 'revoke_anon_table' then
       t := f.evidence ->> 'table';
-      if t !~ '^mt_[a-z_]+$' or to_regclass('public.' || t) is null then return jsonb_build_object('ok', false, 'error', 'bad_target'); end if;
+      if t !~ '^mta?_[a-z_]+$' or to_regclass('public.' || t) is null then return jsonb_build_object('ok', false, 'error', 'bad_target'); end if;
       execute format('revoke all on table public.%I from anon, public', t);
     when 'pause_orders' then update public.mt_stores set accepts_orders = false where id = f.store_id;
     when 'clear_flags' then update public.mt_orders set flag = null where store_id = f.store_id and flag = 'high_value';

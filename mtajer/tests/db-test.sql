@@ -6,6 +6,7 @@ insert into auth.users(id,email) values ('00000000-0000-0000-0000-00000000000a',
   ('00000000-0000-0000-0000-0000000000a1','m1@x.ly'),('00000000-0000-0000-0000-0000000000b2','m2@x.ly');
 insert into public.mt_staff(user_id,role) values ('00000000-0000-0000-0000-00000000000a','owner'),('00000000-0000-0000-0000-00000000000b','staff');
 
+update public.mt_settings set value='false' where key='orders_require_login';   -- sections 1-12 test the guest path; section 13 the login-required path
 -- 1. visitors have no direct table access, no admin functions
 select set_config('request.jwt.claims','{}',false); set role anon;
 do $$ begin
@@ -233,6 +234,52 @@ do $$ declare f uuid; r jsonb; begin
   r := public.mt_set_setting('price_month','-5'); perform public.t_ok(r->>'error'='bad_value', '12f. invalid value rejected');
   r := public.mt_set_setting('evil','1');        perform public.t_ok(r->>'error'='unknown_key', '12g. unknown key rejected');
   perform public.t_ok((select count(*) from public.mt_audit)>5, '12h. audit log filled: '||(select count(*) from public.mt_audit));
+end $$;
+reset role;
+
+-- 13. app layer: login-required ordering, delivery fee, profiles, favourites, history, stats
+update public.mt_settings set value='true' where key='orders_require_login';
+select set_config('request.jwt.claims','{}',false); set role anon;
+do $$ declare r jsonb; begin
+  r := public.mt_place_order('amal-sweets', jsonb_build_array(jsonb_build_object('id',current_setting('t.p1'),'q',1)), 'سالم','0911111111','', '', 'g');
+  perform public.t_ok(r->>'error'='auth_required', '13a. guests cannot order when login is required');
+  begin perform public.mta_my_profile(); raise exception 'FAIL anon profile'; exception when insufficient_privilege then null; end;
+  begin perform public.mta_my_orders(); raise exception 'FAIL anon orders'; exception when insufficient_privilege then null; end;
+  perform public.t_ok(true, '13b. profile / history RPCs closed to anon');
+end $$;
+reset role;
+update public.mt_stores set delivery_fee = 5, free_delivery_min = 100 where slug='amal-sweets';
+update public.mt_products set stock = null where store_id=current_setting('t.sid')::uuid;
+select set_config('t.p2', (select id::text from public.mt_products where name='تشيز كيك' limit 1), false);
+select public.t_login('00000000-0000-0000-0000-0000000000b2'); set role authenticated;
+do $$ declare r jsonb; pr jsonb; p2 uuid; begin
+  pr := public.mta_my_profile();
+  perform public.t_ok(pr->>'email'='m2@x.ly' and (pr->>'has_phone')::bool = false and (pr->>'is_staff')::bool = false, '13c. profile created on first use, no phone yet');
+  r := public.mta_save_profile('تاجر ب','12','',''); perform public.t_ok(r->>'error'='bad_phone', '13d. bad phone rejected');
+  r := public.mta_save_profile('x','0922222222','',''); perform public.t_ok(r->>'error'='bad_name', '13e. bad name rejected');
+  r := public.mta_save_profile('سالم الزوي','0922222222','طرابلس','الظهرة');
+  perform public.t_ok((r->>'ok')::bool and r->>'phone'='218922222222' and (public.mta_my_profile()->>'has_phone')::bool, '13f. phone saved and normalised');
+  p2 := current_setting('t.p2')::uuid;
+  r := public.mt_place_order('amal-sweets', jsonb_build_array(jsonb_build_object('id',p2,'q',1)), 'سالم','0922222222','الظهرة','', 's13');
+  perform public.t_ok((r->>'ok')::bool and (r->>'fee')::numeric = 5 and (r->>'total')::numeric = 65, '13g. below the free-delivery minimum: fee added -> total 65');
+  r := public.mt_place_order('amal-sweets', jsonb_build_array(jsonb_build_object('id',p2,'q',2)), 'سالم','0922222222','الظهرة','', 's13b');
+  perform public.t_ok((r->>'ok')::bool and (r->>'fee')::numeric = 0 and (r->>'total')::numeric = 120, '13h. at/above the minimum: free delivery -> total 120');
+  perform public.t_ok(jsonb_array_length(public.mta_my_orders())=2 and (public.mta_my_orders()->0->'store'->>'slug')='amal-sweets', '13i. customer sees his own orders only, with the store');
+  r := public.mta_toggle_fav(current_setting('t.sid')::uuid);
+  perform public.t_ok((r->>'fav')::bool and jsonb_array_length(public.mta_my_favs())=1 and jsonb_array_length(public.mta_my_profile()->'fav_ids')=1, '13j. favourite added');
+  r := public.mta_toggle_fav(current_setting('t.sid')::uuid);
+  perform public.t_ok(not (r->>'fav')::bool and jsonb_array_length(public.mta_my_favs())=0, '13k. favourite toggled off');
+  begin perform public.mta_store_stats((select id from public.mt_stores where slug='amal-sweets'), 30); raise exception 'FAIL customer stats'; exception when insufficient_privilege then null; end;
+  perform public.t_ok(true, '13l. a customer cannot read a store''s stats');
+end $$;
+reset role;
+select public.t_login('00000000-0000-0000-0000-0000000000a1'); set role authenticated;
+do $$ declare s jsonb; begin
+  s := public.mta_store_stats((select id from public.mt_stores where slug='amal-sweets'), 7);
+  perform public.t_ok((s->>'orders')::int >= 2 and jsonb_array_length(s->'by_day')=7 and jsonb_array_length(s->'top')>=1 and (s->>'customers')::int >= 1, '13m. owner stats: orders, 7 daily points, top products');
+  perform public.t_ok(jsonb_array_length(public.mta_my_orders())=0, '13n. the merchant''s own history does not leak other customers'' orders');
+  begin update public.mt_orders set user_id = '00000000-0000-0000-0000-0000000000a1' where order_no=1; raise exception 'FAIL owner reassigned order'; exception when insufficient_privilege then null; end;
+  perform public.t_ok(true, '13o. owner cannot reassign an order to another user');
 end $$;
 reset role;
 \echo ALL DB TESTS PASSED
