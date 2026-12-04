@@ -609,6 +609,55 @@ body.dark .lp-hero .lp-bg i{opacity:.55}
 body.dark #ibkNet{opacity:.9}
 .lp-prompt{background:var(--card)!important}.lp-prompt>span{color:var(--tx)!important;opacity:.85}
 .lp-prompt:before{display:none!important}.lp-prompt{box-shadow:0 0 34px -4px #4cc3ff88,0 18px 40px -18px #0a5cff88!important}
+
+/* ===== v21: new design language "floating workspace" ===== */
+body.appmode:not(.dark){background:radial-gradient(900px 520px at 88% -8%,#cfe0ffaa,transparent 70%),radial-gradient(760px 520px at 0% 105%,#d4efffaa,transparent 70%),#f3f7ff!important}
+body.appmode.dark{background:radial-gradient(900px 520px at 88% -8%,#0a3fb044,transparent 70%),radial-gradient(760px 520px at 0% 105%,#0a8fd733,transparent 70%),#050b1c!important}
+body.appmode .mn{background:transparent!important}
+body.appmode .card,body.appmode .tw{border:0!important;border-radius:28px!important;box-shadow:inset 0 1px 0 #ffffffcc,0 28px 56px -30px #0a3fb04d,0 2px 8px #0a3fb00f!important}
+body.appmode.dark .card,body.appmode.dark .tw{border:1px solid #ffffff12!important;box-shadow:inset 0 1px 0 #ffffff10,0 28px 56px -30px #000c!important}
+body.appmode .tw{overflow:hidden}
+body.appmode .tw th{background:color-mix(in srgb,var(--ac) 7%,var(--card))!important;font-weight:700;letter-spacing:.2px}
+body.appmode .tw tbody tr{transition:background .15s}body.appmode .tw tbody tr:hover{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+body.appmode .stat{border-radius:28px!important}
+body.appmode .stat b{font-size:clamp(28px,2.6vw,38px)!important;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+body.appmode .ph h1{font-size:clamp(26px,3vw,40px)!important;letter-spacing:-.025em;font-weight:800}
+body.appmode h3{letter-spacing:-.01em}
+body.appmode input:not([type=checkbox]):not([type=radio]):not([type=file]),body.appmode select,body.appmode textarea{background:color-mix(in srgb,var(--ac) 5%,var(--card))!important;border:1px solid transparent!important;border-radius:16px!important;transition:border-color .2s,box-shadow .2s,background .2s}
+body.appmode input:focus,body.appmode select:focus,body.appmode textarea:focus{background:var(--card)!important;border-color:#0a5cff!important;box-shadow:0 0 0 4px #0a5cff24!important;outline:0}
+body.appmode .btn{border-radius:16px!important;font-weight:700}
+body.appmode .btn.p{background:linear-gradient(135deg,#0a5cff,#2f8bff 60%,#4cc3ff)!important;box-shadow:inset 0 1px 0 #ffffff66,0 16px 30px -14px #0a5cff!important;position:relative;overflow:hidden}
+body.appmode .btn.p:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s}
+body.appmode .btn.p:hover:after{transform:translateX(120%)}
+body.appmode .btn.s{background:color-mix(in srgb,var(--ac) 7%,var(--card))!important;border-color:transparent!important}
+body.appmode .chip{border-radius:999px;font-weight:600}
+body.appmode .tabs{background:color-mix(in srgb,var(--ac) 6%,var(--card))}
+body.appmode .tb{background:transparent!important;border-bottom:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.appmode .search input{background:var(--card)!important;box-shadow:0 14px 30px -18px #0a3fb066!important;border-radius:999px!important}
+@media(min-width:1024px){
+ body.appmode .app{grid-template-columns:300px minmax(0,1fr)!important}
+ body.appmode .app>.dr{top:14px!important;height:calc(100vh - 28px)!important;margin:14px 14px 14px 0;margin-inline:14px 0;border:0!important;border-radius:32px!important;background:color-mix(in srgb,var(--card) 82%,transparent)!important;backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 1px 0 #ffffffcc,0 40px 80px -36px #0a3fb066!important}
+ body.appmode.dark .app>.dr{box-shadow:inset 0 1px 0 #ffffff14,0 40px 80px -36px #000!important;border:1px solid #ffffff12!important}
+ body.appmode .dr-l,body.appmode .dr-g{padding:6px 12px}
+ body.appmode .dr-i{border-radius:18px!important;padding:12px 14px!important;transition:background .2s,color .2s,transform .2s}
+ body.appmode .dr-i:hover:not(.on){background:color-mix(in srgb,var(--ac) 9%,transparent)!important;transform:translateX(-3px)}
+ body.appmode .dr-i.on{background:linear-gradient(135deg,#0a5cff,#2f8bff 60%,#4cc3ff)!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff55,0 16px 28px -14px #0a5cff!important}
+ body.appmode .dr-i.on svg{color:#fff!important}
+ body.appmode .dr-h{margin:8px 12px 4px;padding:14px!important;border-radius:22px;background:color-mix(in srgb,var(--ac) 7%,transparent)}
+ body.appmode .ct{padding:10px 34px 56px!important;max-width:1320px}
+ body.appmode .tb{padding:20px 34px 8px!important}
+}
+/* auth + public pages */
+body:not(.appmode) .auth,body:not(.appmode) .authw{filter:none}
+.authb{background:radial-gradient(400px 300px at 20% 10%,#4cc3ff88,transparent 60%),linear-gradient(160deg,#0a5cff,#0a3fb0)!important}
+body:not(.appmode):not(.dark){background:radial-gradient(900px 520px at 80% -10%,#d3e3ffaa,transparent 70%),radial-gradient(700px 500px at 0% 60%,#d9f1ffaa,transparent 70%),#f6f9ff}
+
+:has(>.authb){border-radius:40px!important;overflow:hidden;box-shadow:0 60px 110px -46px #0a3fb088!important;border:0!important}
+.authb{background-size:200% 200%!important;position:relative;overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.authb{animation:ibkAuth 12s ease-in-out infinite alternate}}
+@keyframes ibkAuth{to{background-position:100% 100%}}
+:has(>.authb) input:not([type=checkbox]){background:color-mix(in srgb,#0a5cff 5%,var(--card))!important;border:1px solid transparent!important;border-radius:16px!important}
+:has(>.authb) input:focus{background:var(--card)!important;border-color:#0a5cff!important;box-shadow:0 0 0 4px #0a5cff24!important;outline:0}
 </style>
 </head>
 <body>
