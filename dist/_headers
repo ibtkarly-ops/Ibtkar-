@@ -10,5 +10,7 @@
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000
   Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Permitted-Cross-Domain-Policies: none
+  X-DNS-Prefetch-Control: off
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=(), interest-cohort=(), browsing-topics=()

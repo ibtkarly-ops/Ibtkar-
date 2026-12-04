@@ -506,6 +506,66 @@ body.appmode .tb{backdrop-filter:saturate(1.5) blur(16px);-webkit-backdrop-filte
 #ibkInst.on{display:flex;animation:ibkSheet .4s cubic-bezier(.2,.9,.25,1)}
 #ibkInst span{flex:1}#ibkInst button{border:0;border-radius:12px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
 #ibkInst .go{background:linear-gradient(135deg,#0a5cff,#4cc3ff);color:#fff}#ibkInst .x{background:transparent;color:var(--mut,#667)}
+
+/* ===== v19: create-site, my sites, site page ===== */
+/* --- create site --- */
+.nsw{position:relative;border:0!important;border-radius:30px!important;padding:3px!important;background:linear-gradient(135deg,#0a5cff,#4cc3ff,#7aa8ff,#0a5cff)!important;background-size:300% 300%;box-shadow:0 30px 70px -30px #0a5cff77!important}
+@media(prefers-reduced-motion:no-preference){.nsw{animation:ibkGlow 8s ease infinite}}
+@keyframes ibkGlow{50%{background-position:100% 50%}}
+.nsw>*{background:var(--card)}
+.nsw .ac-msgs{border-radius:27px 27px 0 0;padding:26px 22px 10px!important}
+.nsw .ac-in{border-radius:0 0 27px 27px;display:flex;align-items:flex-end;gap:10px;padding:12px 16px 16px!important;border-top:1px dashed var(--bd)}
+.nsw .ac-in textarea{flex:1;min-height:92px;border-radius:20px!important;font-size:16px;resize:none}
+.nsw .ac-in .btn.p{width:54px;height:54px;border-radius:50%!important;padding:0!important;font-size:0!important;position:relative;flex:none}
+.nsw .ac-in .btn.p:after{content:"➤";font-size:20px;color:#fff;position:absolute;inset:0;display:grid;place-items:center;transform:scaleX(-1)}
+.nsw .nsatt{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--bg2,#eef4ff);cursor:pointer;flex:none}
+.nsw .ac-hello{text-align:center}
+.nsw .ac-hello h3{font-size:clamp(22px,4.6vw,30px)!important;background:linear-gradient(135deg,#0a5cff,#4cc3ff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.nsw .ac-hello .row2{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.nsw .chip.pk{border-radius:20px!important;padding:14px 16px!important;text-align:start;line-height:1.7;white-space:normal;transition:transform .2s,box-shadow .2s,border-color .2s;border:1px solid var(--bd)!important}
+.nsw .chip.pk:hover{transform:translateY(-3px);border-color:#0a5cff!important;box-shadow:0 14px 30px -16px #0a5cff88}
+#ibkSteps{display:flex;gap:8px;margin:6px 0 18px;counter-reset:s}
+#ibkSteps span{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--bd);font-size:13px;font-weight:600;color:var(--tx2)}
+#ibkSteps span:before{counter-increment:s;content:counter(s);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#0a5cff,#4cc3ff);color:#fff;font-size:12px;flex:none}
+#ibkSteps span:first-child{color:var(--tx);border-color:#0a5cff66}
+@media(max-width:560px){#ibkSteps span{font-size:11.5px;padding:8px;gap:6px;flex-direction:column;text-align:center}}
+/* --- my sites --- */
+#ibkSiteStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+#ibkSiteStats div{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--bd);text-align:center}
+#ibkSiteStats b{display:block;font-size:26px;background:linear-gradient(135deg,#0a5cff,#4cc3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#ibkSiteStats span{font-size:12px;color:var(--tx2)}
+.sgrid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))!important;gap:18px!important}
+.scard{position:relative;padding:12px!important;border-radius:26px!important;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.scard:hover{transform:translateY(-6px);box-shadow:0 26px 50px -24px #0a5cff77}
+.scard .sthumb{aspect-ratio:16/10;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(135deg,#0a5cff,#4cc3ff)}
+.scard .noth{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 20% 15%,#ffffff40,transparent 45%),linear-gradient(135deg,#0a5cff,#4cc3ff)}
+.scard .noth b{font-size:56px!important;filter:drop-shadow(0 8px 14px #0a1f5c66);transition:transform .35s}
+.scard:hover .noth b{transform:scale(1.15) rotate(-6deg)}
+.scard[data-st=draft] .noth{background:radial-gradient(circle at 20% 15%,#ffffff30,transparent 45%),linear-gradient(135deg,#6b7a99,#9db0d3)}
+.scard .row2:first-of-type{margin-top:12px}
+.scard h3{font-size:18px!important}
+.scard .sdel{padding:7px!important;border-radius:12px!important;font-size:0!important;gap:0!important;opacity:.75}
+.scard .sdel svg{margin:0!important}
+.scard:hover .sdel{opacity:1}
+.scard:after{content:"فتح ←";position:absolute;inset-inline-end:16px;top:calc(12px + 8px);padding:5px 12px;border-radius:999px;background:#ffffffe6;color:#0a3fb0;font-size:12px;font-weight:700;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none}
+.scard:hover:after{opacity:1;transform:none}
+/* --- site page --- */
+body.appmode .ph h1{font-size:clamp(24px,5vw,34px)}
+.tabs{display:flex!important;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px!important;border:1px solid var(--bd)!important;border-radius:999px!important;background:var(--card);scroll-snap-type:x proximity;margin-bottom:18px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs>a{flex:none;scroll-snap-align:center;padding:9px 16px!important;border-radius:999px!important;font-weight:600;white-space:nowrap;border:0!important;transition:background .2s,color .2s}
+.tabs>a.on{background:linear-gradient(135deg,#0a5cff,#4cc3ff)!important;color:#fff!important;box-shadow:0 8px 20px -8px #0a5cff}
+.tabs>.ti{display:none!important}
+#ibkLink{background:linear-gradient(135deg,#0a5cff,#0a3fb0)!important;color:#fff!important;border:0!important;border-radius:24px!important;padding:18px 20px!important;flex-wrap:wrap;position:relative;overflow:hidden}
+#ibkLink:before{content:"";position:absolute;inset-inline-end:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:#ffffff1c}
+#ibkLink span,#ibkLink b{color:#fff!important;position:relative}
+#ibkLink .btn{position:relative;background:#fff!important;color:#0a3fb0!important;border:0!important}
+#ibkLink b{font-size:17px}
+.empty{border-radius:24px!important;border:2px dashed var(--bd)!important;min-height:180px;display:grid;place-items:center}
+form[data-form=rename]{border-radius:22px!important}
+#ibkSiteStats{max-width:560px}.nsw{display:flex!important;flex-direction:column}.nsw .ac-msgs{margin:0!important;flex:1}.nsw .ac-in{margin:0!important}.nsw .nsattn{background:transparent!important;display:block;padding:0 18px 12px;border-radius:0 0 27px 27px;background:var(--card)!important}.nsw .nsattn:empty{display:none}
+.nsw .ac-msgs{overflow-x:hidden!important}.nsw .chip.pk{max-width:100%;box-sizing:border-box}
+.nsw{gap:0!important}
 </style>
 </head>
 <body>
@@ -581,6 +641,23 @@ if(ios&&!sa)setTimeout(function(){show('للتثبيت: اضغط مشاركة ث
 /* connectivity */
 function msg(t){var el=D.getElementById('toast');if(!el)return;var d=D.createElement('div');d.textContent=t;el.appendChild(d);setTimeout(function(){d.remove()},2600)}
 addEventListener('offline',function(){msg('أنت غير متصل بالإنترنت')});addEventListener('online',function(){msg('عاد الاتصال')});
+}catch(e){}})()</script>
+<script>(function(){try{
+var D=document;function el(h){var d=D.createElement('div');d.innerHTML=h;return d.firstChild}
+var ar=(D.documentElement.lang||'ar')==='ar';
+var EM={'متجر':'🛍️','مطعم':'🍽️','خدم':'🛠️','شرك':'🏢','عطور':'🧴','عقار':'🏠','تعريف':'✨','store':'🛍️','restaurant':'🍽️','service':'🛠️'};
+function emo(t){for(var k in EM)if((t||'').toLowerCase().indexOf(k)>-1)return EM[k];return '🌐'}
+function run(){
+ var h=location.hash;
+ if(/^#\/app\/new\/?$/.test(h)){var ph=D.querySelector('.ct .ph');if(ph&&!D.getElementById('ibkSteps')){ph.insertAdjacentElement('afterend',el('<div id="ibkSteps"><span>'+(ar?'صف نشاطك':'Describe it')+'</span><span>'+(ar?'نبني موقعك':'We build it')+'</span><span>'+(ar?'انشر بضغطة':'Publish')+'</span></div>'))}}
+ if(/^#\/app\/sites\/?$/.test(h)){var g=D.querySelector('.sgrid');if(g){var cs=g.querySelectorAll('.scard');
+  cs.forEach(function(c){var b=c.querySelector('.noth b');if(b&&b.textContent==='🌐'){var p=c.querySelector('p');b.textContent=emo(p&&p.textContent)}});
+  var pub=g.querySelectorAll('.scard[data-st=published]').length,old=D.getElementById('ibkSiteStats');
+  var html='<div><b>'+cs.length+'</b><span>'+(ar?'مواقعي':'Sites')+'</span></div><div><b>'+pub+'</b><span>'+(ar?'منشورة':'Live')+'</span></div><div><b>'+(cs.length-pub)+'</b><span>'+(ar?'مسودات':'Drafts')+'</span></div>';
+  if(!old)g.insertAdjacentElement('beforebegin',el('<div id="ibkSiteStats">'+html+'</div>'));else if(old.innerHTML!==html)old.innerHTML=html}}
+ if(/^#\/app\/site\/[^/]+/.test(h)){var c=D.querySelector('.ct>.card.row2');if(c&&!c.id&&c.querySelector('b[dir=ltr]'))c.id='ibkLink';var on=D.querySelector('.tabs>a.on');if(on&&on.scrollIntoView&&!on.dataset.s){on.dataset.s=1;try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}}
+}
+new MutationObserver(function(){clearTimeout(run.t);run.t=setTimeout(run,60)}).observe(D.body,{childList:true,subtree:true});addEventListener('hashchange',function(){setTimeout(run,300)});run();
 }catch(e){}})()</script>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/assets/supabase.8816af04d9.js"></script>
