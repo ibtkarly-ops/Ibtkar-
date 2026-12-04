@@ -2,18 +2,18 @@
 import { CFG, S, $, $$, sb, loadMe, getHome, applyTheme, icon, theme, setMeta, HOSTSTORE, fail, toast } from './core.js';
 
 const VIEWS = {
-  welcome: () => import('./views/welcome.js'), onboard: () => import('./views/onboard.js'), home: () => import('./views/home.js'), search: () => import('./views/search.js'),
+  welcome: () => import('./views/welcome.js'), landing: () => import('./views/landing.js'), onboard: () => import('./views/onboard.js'), home: () => import('./views/home.js'), search: () => import('./views/search.js'),
   favs: () => import('./views/favs.js'), orders: () => import('./views/orders.js'), me: () => import('./views/me.js'), store: () => import('./views/store.js'),
   merchant: () => import('./views/merchant.js'), admin: () => import('./views/admin.js'),
 };
-const NOTABS = ['welcome', 'onboard', 'store'];
+const NOTABS = ['welcome', 'landing', 'onboard', 'store'];
 
 export function parse() {
   const h = decodeURIComponent((location.hash || '#/').slice(1)).split('?')[0]; const p = h.split('/').filter(Boolean); const UUID = /^[0-9a-f-]{36}$/;
   if (HOSTSTORE && (!p.length || p[0] === 's')) return { v: 'store', slug: HOSTSTORE };
   if (!p.length) return { v: 'home' };
   switch (p[0]) {
-    case 'welcome': return { v: 'welcome' }; case 'onboard': return { v: 'onboard' };
+    case 'welcome': return { v: 'welcome' }; case 'landing': return { v: 'landing' }; case 'onboard': return { v: 'onboard' };
     case 'c': return { v: 'home', cat: p[1] }; case 'search': return { v: 'search', q: p.slice(1).join('/') };
     case 'favs': return { v: 'favs' }; case 'orders': return { v: 'orders' }; case 'me': case 'account': return { v: 'me', claim: p[1] === 'claim' ? p[2] || '' : null };
     case 's': return { v: 'store', slug: p[1] };
@@ -42,9 +42,12 @@ function chrome(r) {
 function redirectFor(r) {
   if (!sb) return null;
   if (!S.user) {
+    if (r.v === 'landing') return null;
+    if (r.v === 'home' && !r.cat && !matchMedia('(display-mode: standalone)').matches) return '#/landing';
     if ((CFG.require_login && r.v !== 'welcome') || ['merchant', 'admin', 'onboard'].includes(r.v)) { if (r.v !== 'welcome') sessionStorage.mt_next = location.hash || '#/'; return '#/welcome'; }
     return null;
   }
+  if (r.v === 'landing') return '#/';
   if (S.profile && !S.profile.has_phone && r.v !== 'onboard') { if (!sessionStorage.mt_next && r.v !== 'welcome') sessionStorage.mt_next = location.hash || '#/'; return '#/onboard'; }
   if ((r.v === 'welcome' || (r.v === 'onboard' && S.profile?.has_phone))) { const n = sessionStorage.mt_next; sessionStorage.removeItem('mt_next'); return n && !/welcome|onboard/.test(n) ? n : '#/'; }
   return null;

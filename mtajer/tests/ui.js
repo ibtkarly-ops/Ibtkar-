@@ -66,9 +66,14 @@ async function run() {
 
   const clean = (t, name) => ok(t.errors.length === 0, name + ' — no page/console errors' + (t.errors.length ? ': ' + t.errors.join(' | ') : ''));
 
-  /* ── 1. guest: login first, Google via PKCE ── */
+  /* ── 1. guest: landing page first, then Google via PKCE ── */
   let t = await open(); await t.go('');
-  await t.page.waitForSelector('#gbtn, .gbtn'); ok(/#\/welcome/.test(t.page.url()), 'a guest is sent to the welcome screen first');
+  await t.page.waitForSelector('.lhero'); ok(/#\/landing/.test(t.page.url()), 'a guest first sees the marketing landing page');
+  ok((await t.page.locator('.lhero h1').innerText()).includes('متجرك الخاص'), 'hero headline'); ok(await t.page.locator('.lf').count() === 6, 'six feature cards');
+  ok(await t.page.locator('.lfaq details').count() === 5, 'FAQ accordion'); ok((await t.page.locator('.lprice').innerText()).includes('30'), 'pricing reads the free-trial length from the platform config');
+  ok(await t.page.locator('#lshow .sc').count() === 2, 'landing shows real stores from the database');
+  await t.page.waitForTimeout(800); await shot(t.page, '00-landing'); await t.page.evaluate(() => scrollTo(0, 1400)); await t.page.waitForTimeout(700); await shot(t.page, '00b-landing-mid');
+  await t.page.evaluate(() => scrollTo(0, 0)); await t.page.click('.lnav .btn'); await t.page.waitForSelector('#gbtn, .gbtn'); ok(/#\/welcome/.test(t.page.url()), 'landing CTA leads to the sign-in screen');
   await t.page.waitForTimeout(500); await shot(t.page, '01-welcome');
   const [authReq] = await Promise.all([
     t.page.waitForRequest(r => /\/auth\/v1\/authorize/.test(r.url()), { timeout: 8000 }).catch(() => null),
@@ -117,6 +122,12 @@ async function run() {
   await shot(t.page, '07-success');
   await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(400);
   ok(await t.page.locator('.cbar').count() === 0, 'cart is cleared after ordering');
+  // themed storefront (bold preset: dark, banner hero, list layout, pill buttons)
+  await t.ctx.close(); t = await open({ signed: true, rpcs: { mt_store_page: () => ({ store: card({ theme: { preset: 'bold', btn: 'pill', layout: 'list', tagline: 'أحلى الحلويات في المدينة' } }), preview: false, sections: [], products: [P1, P2] }) } });
+  await t.go('#/s/amal-sweets'); await t.page.waitForSelector('.site'); const sd = await t.page.evaluate(() => { const e = document.querySelector('.site'); return [e.dataset.preset, e.dataset.btn, e.dataset.layout, e.dataset.hero, !!document.querySelector('.hero2'), !!document.querySelector('.sfoot'), document.querySelector('.hero2 p')?.textContent]; });
+  ok(sd[0] === 'bold' && sd[1] === 'pill' && sd[2] === 'list' && sd[3] === 'banner', 'store applies its saved theme (preset defaults + explicit choices)'); ok(sd[4] && sd[5] && sd[6] === 'أحلى الحلويات في المدينة', 'banner hero with tagline + professional footer');
+  await t.page.waitForTimeout(600); await shot(t.page, '05b-store-bold');
+  await t.ctx.close(); t = await open({ signed: true });
   // unknown store → suggestions
   await t.go('#/s/nope'); await t.page.waitForFunction(() => /غير متاح/.test(document.body.innerText)); ok(await t.page.locator('.sc').count() >= 1, 'unknown store shows suggestions, not a dead end');
   // favourites / orders / me
@@ -136,6 +147,9 @@ async function run() {
   await t.page.click('[data-ed]'); await t.page.waitForSelector('#pf'); await shot(t.page, '11-product-form'); await t.page.keyboard.press('Escape');
   await t.go('#/merchant/stats'); await t.page.waitForSelector('.bars', { state: 'attached' }); if (process.env.DEBUG) console.log(await t.page.evaluate(() => { const b = document.querySelector('.bars'); const r = b.getBoundingClientRect(); return JSON.stringify([r.width, r.height, getComputedStyle(b).display, b.children.length, b.parentElement.className, b.parentElement.getBoundingClientRect().height]); })); ok(t.calls.some(c => c.fn === 'mta_store_stats'), 'stats screen loads analytics'); await t.page.waitForTimeout(1100); ok((await t.page.locator('.kpi b').first().innerText()) === '12', 'KPI counts up to the value');
   await t.go('#/merchant/store'); await t.page.waitForSelector('#sf'); ok(await t.page.locator('#sf [name=fee]').inputValue() === '5', 'store settings expose the delivery fee'); await shot(t.page, '12-store-settings');
+  await t.page.click('.tp[data-k=preset] [data-v=sharp]'); ok(await t.page.locator('#lv').getAttribute('data-preset') === 'sharp' && await t.page.locator('#lv').getAttribute('data-btn') === 'square', 'theme editor: live preview follows the chosen preset');
+  await t.page.click('.tp[data-k=layout] [data-v=list]'); await t.page.fill('#sf [name=tag]', 'شعاري'); await shot(t.page, '12b-theme-editor');
+  await t.page.click('#sf > button.btn'); await t.page.waitForTimeout(300); const pt = t.calls.find(c => c.table === 'mt_stores' && c.method === 'PATCH'); ok(pt && pt.body.theme.preset === 'sharp' && pt.body.theme.layout === 'list' && pt.body.theme.tagline === 'شعاري', 'theme is saved on the store row');
   await t.go('#/merchant/plan'); await t.page.waitForFunction(() => /سجل الدفعات/.test(document.body.innerText)); ok((await t.page.locator('body').innerText()).includes('تجريبي'), 'plan screen shows the trial state');
   clean(t, 'merchant'); await t.ctx.close();
 

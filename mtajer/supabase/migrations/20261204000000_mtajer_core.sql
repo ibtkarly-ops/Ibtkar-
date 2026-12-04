@@ -86,6 +86,19 @@ insert into public.mt_categories(slug, name, icon, sort) values
   ('pharmacy', 'صيدلية', '💊', 70), ('gifts', 'هدايا وورود', '🎁', 80), ('home', 'منزل وأثاث', '🛋️', 90), ('other', 'أخرى', '✨', 999)
 on conflict (slug) do nothing;
 
+-- storefront design config: only known keys with known values (the UI never injects free CSS)
+create or replace function public.mt__valid_theme(t jsonb) returns boolean language sql immutable set search_path = '' as $$
+  select jsonb_typeof(t) = 'object' and not exists (
+    select 1 from jsonb_each_text(t) e
+     where not ((e.key = 'preset' and e.value in ('classic', 'soft', 'sharp', 'bold'))
+             or (e.key = 'btn' and e.value in ('round', 'pill', 'square'))
+             or (e.key = 'card' and e.value in ('shadow', 'outline', 'flat'))
+             or (e.key = 'font' and e.value in ('readex', 'tajawal', 'amiri'))
+             or (e.key = 'layout' and e.value in ('grid', 'list'))
+             or (e.key = 'hero' and e.value in ('cover', 'banner'))
+             or (e.key = 'tagline' and length(e.value) <= 90)))
+$$;
+
 create table if not exists public.mt_stores (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$'),
@@ -101,6 +114,7 @@ create table if not exists public.mt_stores (
   delivery_fee numeric(12, 2) not null default 0 check (delivery_fee >= 0 and delivery_fee < 100000),
   free_delivery_min numeric(12, 2) check (free_delivery_min is null or (free_delivery_min >= 0 and free_delivery_min < 10000000)),
   accepts_orders boolean not null default true,
+  theme jsonb not null default '{}'::jsonb check (public.mt__valid_theme(theme)),
   owner_id uuid references auth.users(id) on delete set null,
   claim_code text unique,
   status text not null default 'pending' check (status in ('pending', 'trial', 'active', 'suspended')),
@@ -369,7 +383,7 @@ $$;
 
 create or replace function public.mt__card(p_id uuid) returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('id', s.id, 'slug', s.slug, 'name', s.name, 'description', s.description, 'city', s.city, 'address', s.address,
-    'logo_url', s.logo_url, 'cover_url', s.cover_url, 'color', s.color, 'accepts_orders', s.accepts_orders, 'min_order', s.min_order, 'delivery_fee', s.delivery_fee, 'free_delivery_min', s.free_delivery_min, 'phone', s.phone,
+    'logo_url', s.logo_url, 'cover_url', s.cover_url, 'color', s.color, 'accepts_orders', s.accepts_orders, 'min_order', s.min_order, 'delivery_fee', s.delivery_fee, 'free_delivery_min', s.free_delivery_min, 'theme', s.theme, 'phone', s.phone,
     'categories', coalesce((select jsonb_agg(c.name order by c.sort) from public.mt_store_categories sc join public.mt_categories c on c.id = sc.category_id where sc.store_id = s.id), '[]'::jsonb))
   from public.mt_stores s where s.id = p_id
 $$;
@@ -805,7 +819,7 @@ do $$ declare r record; begin
 end $$;
 -- public RPCs call these helpers while running as the (definer) owner; policies call the helpers as the caller
 grant execute on function public.mt_owns_store(uuid), public.mt_is_staff(), public.mt_is_owner() to anon;
-grant execute on function public.mt_norm(text), public.mt_phone(text), public.mt_live(text, timestamptz, timestamptz) to anon, authenticated;
+grant execute on function public.mt__valid_theme(jsonb), public.mt_norm(text), public.mt_phone(text), public.mt_live(text, timestamptz, timestamptz) to anon, authenticated;
 
 -- ───────────────────────── storage (product / store images) ─────────────────────────
 do $$ begin

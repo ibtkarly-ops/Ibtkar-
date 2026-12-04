@@ -280,6 +280,11 @@ do $$ declare s jsonb; begin
   perform public.t_ok(jsonb_array_length(public.mta_my_orders())=0, '13n. the merchant''s own history does not leak other customers'' orders');
   begin update public.mt_orders set user_id = '00000000-0000-0000-0000-0000000000a1' where order_no=1; raise exception 'FAIL owner reassigned order'; exception when insufficient_privilege then null; end;
   perform public.t_ok(true, '13o. owner cannot reassign an order to another user');
+  update public.mt_stores set theme = '{"preset":"bold","btn":"pill","card":"outline","font":"tajawal","layout":"list","hero":"banner","tagline":"أهلًا"}' where slug='amal-sweets';
+  perform public.t_ok((public.mt_store_page('amal-sweets')->'store'->'theme'->>'preset') = 'bold', '13p. owner saves a storefront theme and the public page serves it');
+  begin update public.mt_stores set theme = '{"preset":"x"}' where slug='amal-sweets'; raise exception 'FAIL bad theme'; exception when check_violation then null; end;
+  begin update public.mt_stores set theme = '{"css":"body{display:none}"}' where slug='amal-sweets'; raise exception 'FAIL free css'; exception when check_violation then null; end;
+  perform public.t_ok(true, '13q. unknown theme values / free-form CSS keys are rejected by the database');
 end $$;
 reset role;
 \echo ALL DB TESTS PASSED

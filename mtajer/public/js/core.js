@@ -155,3 +155,8 @@ export function subState(s) {
 }
 
 export function setBadge(name, n) { const t = $(`#tabs [data-tab="${name}"]`); if (!t) return; let b = $('.badge', t); if (!n) { b?.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'badge'; t.append(b); } b.textContent = n > 99 ? '99+' : n; }
+
+/* ── storefront theme: preset defaults + the merchant's explicit choices (validated again by the database) ── */
+export const THEME_PRE = { classic: { btn: 'round', card: 'shadow', font: 'readex', layout: 'grid', hero: 'cover' }, soft: { btn: 'pill', card: 'shadow', font: 'readex', layout: 'grid', hero: 'cover' }, sharp: { btn: 'square', card: 'outline', font: 'readex', layout: 'grid', hero: 'cover' }, bold: { btn: 'round', card: 'flat', font: 'readex', layout: 'grid', hero: 'banner' } };
+export const themeOf = t => { const x = t && typeof t === 'object' ? t : {}; const preset = THEME_PRE[x.preset] ? x.preset : 'classic'; return { ...THEME_PRE[preset], ...x, preset }; };
+export function loadFont(f) { if (!f || f === 'readex' || document.getElementById('font-' + f)) return; const l = document.createElement('link'); l.id = 'font-' + f; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + (f === 'tajawal' ? 'Tajawal:wght@400;500;700;800' : 'Amiri:wght@400;700') + '&display=swap'; document.head.append(l); }
