@@ -658,6 +658,81 @@ body:not(.appmode):not(.dark){background:radial-gradient(900px 520px at 80% -10%
 @keyframes ibkAuth{to{background-position:100% 100%}}
 :has(>.authb) input:not([type=checkbox]){background:color-mix(in srgb,#0a5cff 5%,var(--card))!important;border:1px solid transparent!important;border-radius:16px!important}
 :has(>.authb) input:focus{background:var(--card)!important;border-color:#0a5cff!important;box-shadow:0 0 0 4px #0a5cff24!important;outline:0}
+
+/* ===== v22: home sections, much stronger ===== */
+.lp-sec .wrap>h2.prv{position:relative;font-size:clamp(30px,4.4vw,54px)!important;letter-spacing:-.03em;font-weight:800;line-height:1.15}
+.ibk-eb{display:table;margin:0 auto 14px;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:700;color:#0a5cff;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#0a5cff,#4cc3ff) border-box;border:1.5px solid transparent;box-shadow:0 10px 24px -14px #0a5cff}
+body.dark .ibk-eb{color:#7cc4ff;background:linear-gradient(#0b1633,#0b1633) padding-box,linear-gradient(135deg,#0a5cff,#4cc3ff) border-box}
+.faq .ibk-eb{margin-inline:0}
+.lp-sec .wrap>p.sub{font-size:clamp(15px,1.4vw,18px)!important;max-width:620px;margin-inline:auto}
+/* section dividers: soft glow line */
+.lp-sec{position:relative}
+.lp-sec+.lp-sec:before{content:"";position:absolute;top:0;left:50%;width:min(720px,80%);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#0a5cff55,transparent)}
+/* feature + type cards */
+.lp-card,.lp-types .card,.hub-c{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s!important}
+.lp-card:hover,.lp-types .card:hover{transform:translateY(-8px)!important;box-shadow:0 34px 60px -30px #0a5cff88!important}
+.lp-card .ico,.lp-types .card .ico,.hub-i{width:58px!important;height:58px!important;border-radius:18px!important;display:grid!important;place-items:center;background:linear-gradient(135deg,#0a5cff,#4cc3ff)!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff66,0 14px 28px -12px #0a5cff;transition:transform .4s cubic-bezier(.2,1.4,.3,1)}
+.lp-card .ico svg,.lp-types .card .ico svg,.hub-i svg{color:#fff!important;stroke:#fff}
+.lp-card:hover .ico,.lp-types .card:hover .ico{transform:rotate(-8deg) scale(1.08)}
+.hub-c.main .hub-i{background:#ffffff26!important;box-shadow:inset 0 1px 0 #ffffff55}
+/* "soon" cards (home + dashboard): glass instead of washed dashed boxes */
+.hub-c.soon{border:1px solid color-mix(in srgb,#0a5cff 18%,transparent)!important;background:radial-gradient(420px 220px at 90% 0%,#4cc3ff22,transparent 70%),radial-gradient(360px 240px at 0% 100%,#0a5cff14,transparent 70%),var(--card)!important;opacity:1!important}
+.hub-c.soon *{opacity:1!important}
+.hub-c.soon .hub-i{background:linear-gradient(135deg,#9fb3d9,#c6d6f2)!important;box-shadow:none}
+/* demos: browser frames */
+.demo{border-radius:26px!important;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s!important}
+.demo:hover{transform:translateY(-10px) rotate(-.6deg)!important;box-shadow:0 40px 70px -34px #0a3fb099!important}
+.demo .fr{overflow:hidden}.demo .fr>*{transition:transform .8s cubic-bezier(.2,.8,.2,1)}.demo:hover .fr>*{transform:scale(1.06)}
+/* steps: animated progress line */
+.steps{position:relative}
+.steps:after{content:"";position:absolute;top:34px;height:3px;inset-inline:16.6%;border-radius:3px;background:linear-gradient(90deg,#4cc3ff,#0a5cff);transform:scaleX(0);transform-origin:right;transition:transform 1.6s cubic-bezier(.2,.8,.2,1) .2s;z-index:0}
+.steps.ibk-in:after{transform:scaleX(1)}
+.steps .card:before{box-shadow:0 0 0 8px color-mix(in srgb,#0a5cff 14%,transparent),0 12px 26px -8px #0a5cff!important;z-index:1}
+@media(prefers-reduced-motion:no-preference){.steps.ibk-in .card:before{animation:ibkRing 2.4s ease-out infinite}.steps.ibk-in .card:nth-child(2):before{animation-delay:.6s}.steps.ibk-in .card:nth-child(3):before{animation-delay:1.2s}}
+@keyframes ibkRing{0%{box-shadow:0 0 0 0 #0a5cff66,0 12px 26px -8px #0a5cff}100%{box-shadow:0 0 0 18px #0a5cff00,0 12px 26px -8px #0a5cff}}
+@media(max-width:899px){.steps:after{display:none}}
+/* pricing */
+.plan{border-radius:32px!important;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s!important}
+.plan:hover{transform:translateY(-8px)}
+.plan.pop{transform:scale(1.04);z-index:2;box-shadow:0 46px 90px -40px #0a5cffcc!important}
+.plan.pop:hover{transform:scale(1.04) translateY(-8px)}
+.plan.pop:after{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--a,0deg),#4cc3ff,#ffffff,#0a5cff,#4cc3ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.plan.pop:after{animation:ibkSpinA 4s linear infinite}}
+.plan .pill-pop{background:linear-gradient(135deg,#ffffff,#dff1ff)!important;color:#0a3fb0!important;box-shadow:0 10px 24px -10px #0a1f5c88}
+@media(max-width:899px){.plan.pop,.plan.pop:hover{transform:none}}
+/* FAQ */
+.faq details{border-radius:20px!important;transition:background .25s,box-shadow .25s,border-color .25s}
+.faq details[open]{background:linear-gradient(135deg,color-mix(in srgb,#0a5cff 7%,var(--card)),var(--card))!important;border-color:color-mix(in srgb,#0a5cff 35%,transparent)!important;box-shadow:0 22px 44px -28px #0a5cff99}
+.faq summary{cursor:pointer;list-style:none;font-weight:700}
+.faq summary::-webkit-details-marker{display:none}
+.faq details[open]>*:not(summary){animation:ibkFaq .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes ibkFaq{from{opacity:0;transform:translateY(-6px)}}
+/* CTA */
+.cta{position:relative;overflow:hidden;background:radial-gradient(600px 300px at 15% 0%,#4cc3ffaa,transparent 60%),radial-gradient(500px 300px at 100% 100%,#0a3fb0,transparent 60%),linear-gradient(135deg,#0a5cff,#0a3fb0)!important;background-size:140% 140%!important}
+@media(prefers-reduced-motion:no-preference){.cta{animation:ibkAuth 10s ease-in-out infinite alternate}}
+.cta h2{font-size:clamp(32px,4.6vw,58px)!important;letter-spacing:-.03em}
+.cta .btn{box-shadow:0 0 0 0 #ffffff88;animation:ibkCta 2.6s ease-out infinite}
+@keyframes ibkCta{0%{box-shadow:0 0 0 0 #ffffffaa}100%{box-shadow:0 0 0 18px #ffffff00}}
+@media(prefers-reduced-motion:reduce){.cta .btn{animation:none}}
+.cta>.ibk-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(70% 80% at 50% 50%,#000,transparent);-webkit-mask-image:radial-gradient(70% 80% at 50% 50%,#000,transparent)}
+.cta>*:not(.ibk-grid){position:relative;z-index:1}
+/* footer */
+footer{position:relative;overflow:hidden}
+footer:before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,transparent,#4cc3ff,#0a5cff,transparent)}
+footer:after{content:"IBTIKAR";position:absolute;bottom:-.18em;left:50%;transform:translateX(-50%);font:900 clamp(80px,17vw,250px)/1 system-ui;letter-spacing:.06em;color:transparent;-webkit-text-stroke:1px #ffffff12;background:linear-gradient(180deg,#ffffff10,transparent);-webkit-background-clip:text;background-clip:text;pointer-events:none;white-space:nowrap}
+footer .wrap{position:relative;z-index:1}
+footer a{background:linear-gradient(#4cc3ff,#4cc3ff) 0 100%/0 1.5px no-repeat;transition:background-size .3s,color .2s}
+footer a:hover{background-size:100% 1.5px;color:#fff}
+/* value band under the hero */
+#ibkBand{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1120px;margin:-10px auto 30px;padding:0 20px;position:relative;z-index:3}
+#ibkBand div{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:22px;background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid color-mix(in srgb,#0a5cff 14%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 40px -28px #0a3fb077}
+#ibkBand i{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:20px;background:linear-gradient(135deg,#0a5cff,#4cc3ff);box-shadow:0 10px 20px -10px #0a5cff}
+#ibkBand b{display:block;font-size:15px}#ibkBand span{font-size:12.5px;color:var(--tx2)}
+@media(max-width:900px){#ibkBand{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){#ibkBand{gap:10px}#ibkBand div{padding:12px;gap:9px}#ibkBand i{width:34px;height:34px;font-size:16px}#ibkBand b{font-size:13px}#ibkBand span{display:none}}
+.faq .ibk-eb{display:none!important}
+body.dark .lp-alt{background:linear-gradient(180deg,#071330,#050d24)!important;border-color:#ffffff10!important}body:not(.dark) .lp-alt{background:linear-gradient(180deg,#f4f8ff,#eef4ff)!important}
+body.dark .faq details{background:#0b1633!important;border:1px solid #ffffff14!important;color:var(--tx)!important}body.dark .faq summary{color:var(--tx)!important}body.dark .faq details[open]{background:linear-gradient(135deg,#0d2150,#0b1633)!important}body.dark .demo,body.dark .demo .dl{background:#0b1633!important;color:var(--tx)!important;border-color:#ffffff14!important}body.dark .demo .dl *{color:inherit}body.dark .demo .dl a{color:#7cc4ff!important}
 </style>
 </head>
 <body>
@@ -784,6 +859,22 @@ function hero(){var h=D.querySelector('.lp-hero');if(!h||h.dataset.v20)return;h.
   G.forEach(function(g){var d=D.createElement('div');d.className='ibk-gl ibk-fl';d.style.cssText=g[2]+';animation-delay:'+g[3]+'s';d.innerHTML='<i>'+g[0]+'</i>'+g[1];hin.appendChild(d)})}
 }
 new MutationObserver(function(){clearTimeout(hero.t);hero.t=setTimeout(hero,80)}).observe(B,{childList:true,subtree:true});hero();
+}catch(e){}})()</script>
+<script>(function(){try{
+var D=document,ar=(D.documentElement.lang||'ar')==='ar';
+var EB=ar?{'اختر خدمتك':'خدماتنا','كل ما تحتاجه في مكان واحد':'المميزات','مواقع حقيقية تُبنى في دقائق':'من أعمالنا','ثلاث خطوات':'كيف يعمل','أي نوع موقع تحتاجه':'القوالب','خطط الأسعار':'الأسعار','أسئلة شائعة':'المساعدة'}:{};
+var EBi=['خدماتنا','المميزات','من أعمالنا','كيف يعمل','تطبيقات','القوالب','الأسعار','المساعدة'],EBe=['Services','Features','Showcase','How it works','Apps','Templates','Pricing','Help'];
+function go(){
+ var secs=D.querySelectorAll('main>.lp-sec');if(!secs.length)return;
+ secs.forEach(function(sec,ix){var h=sec.querySelector('.wrap>h2');if(!h||h.previousElementSibling&&h.previousElementSibling.classList.contains('ibk-eb'))return;if(sec.classList.contains('lp-app'))return;
+  var t=EB[h.textContent.trim()]||(ar?EBi[ix]:EBe[ix]);if(!t)return;var e=D.createElement('span');e.className='ibk-eb';e.textContent=t;h.parentNode.insertBefore(e,h)});
+ var st=D.querySelector('.steps');if(st&&!st.dataset.io){st.dataset.io=1;if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){st.classList.add('ibk-in');io.disconnect()}})},{threshold:.35});io.observe(st)}else st.classList.add('ibk-in')}
+ var c=D.querySelector('.cta');if(c&&!c.querySelector('.ibk-grid')){var g=D.createElement('div');g.className='ibk-grid';c.insertBefore(g,c.firstChild)}
+ var hero=D.querySelector('main>.lp-hero');if(hero&&!D.getElementById('ibkBand')){var B=D.createElement('div');B.id='ibkBand';
+  var it=ar?[['⚡','دقائق لا أسابيع','صف نشاطك ويُبنى موقعك'],['🌐','استضافة مشمولة','رابط جاهز ونطاق خاص'],['✍️','عربي بالكامل','واجهة ومحتوى من اليمين'],['🛡️','حماية مستمرة','مراقبة وجدار حماية']]:[['⚡','Minutes, not weeks','Describe it, we build it'],['🌐','Hosting included','Live link and custom domain'],['✍️','Arabic-first','RTL interface and content'],['🛡️','Always protected','Monitoring and firewall']];
+  B.innerHTML=it.map(function(x){return '<div><i>'+x[0]+'</i><p style="margin:0"><b>'+x[1]+'</b><span>'+x[2]+'</span></p></div>'}).join('');hero.insertAdjacentElement('afterend',B)}
+}
+new MutationObserver(function(){clearTimeout(go.t);go.t=setTimeout(go,120)}).observe(D.body,{childList:true,subtree:true});go();
 }catch(e){}})()</script>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/assets/supabase.8816af04d9.js"></script>
