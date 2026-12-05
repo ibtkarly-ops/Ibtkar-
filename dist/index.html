@@ -760,6 +760,15 @@ html{scroll-behavior:smooth}
 .lp-hero .lp-prompt span{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){.lp-hero h1{font-size:clamp(32px,9.4vw,44px)!important;line-height:1.18!important}}
 .lp-hero .lp-prompt span{text-align:start}
+
+/* v23.1: mobile drawer — real scroll, full height, no blank areas on iOS */
+@media(max-width:1023px){
+.app>.dr{top:0!important;bottom:0!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:90!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+.app>.dr,.app>.dr *{animation:none!important}
+.app>.dr .dr-i{opacity:1!important;transform:none!important}
+}
+.lp-hero h1,.lp-hero h1>span{animation:none!important;filter:none!important;opacity:1!important;transform:none!important}
+@media(max-width:1023px){body.dr-open .btm-nav,body.dr-open #ibkPtr{opacity:0!important;pointer-events:none!important;transform:translateY(120%)!important;transition:transform .25s,opacity .2s}}
 </style>
 </head>
 <body>
@@ -822,7 +831,7 @@ addEventListener('hashchange',function(){var d=depth(location.hash)-depth(last);
 var tc=D.querySelector('meta[name=theme-color]');function th(){if(tc)tc.content=B.classList.contains('dark')?'#09142f':'#ffffff'}th();new MutationObserver(th).observe(B,{attributes:true,attributeFilter:['class']});
 /* pull to refresh */
 var p=D.createElement('div');p.id='ibkPtr';p.textContent='↻';B.appendChild(p);var y0=null,dy=0;
-addEventListener('touchstart',function(e){y0=(scrollY<=0&&!e.target.closest('textarea,input,.dlg,[data-nopull]'))?e.touches[0].clientY:null;dy=0},{passive:true});
+addEventListener('touchstart',function(e){y0=(scrollY<=0&&!e.target.closest('textarea,input,.dlg,.dr,.sres,[data-nopull]')&&!D.querySelector('.app>.dr.open,.dr.open,body.dr-open'))?e.touches[0].clientY:null;dy=0},{passive:true});
 addEventListener('touchmove',function(e){if(y0==null)return;dy=Math.max(0,Math.min(110,(e.touches[0].clientY-y0)*.5));p.style.transform='translateY('+(dy-60)+'px) rotate('+dy*3+'deg)'},{passive:true});
 addEventListener('touchend',function(){if(y0==null)return;if(dy>62){vib(14);p.classList.add('s');p.style.transform='translateY(26px)';setTimeout(function(){location.reload()},350)}else p.style.transform='translateY(-60px)';y0=null},{passive:true});
 /* install prompt */
