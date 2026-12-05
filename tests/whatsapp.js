@@ -1,10 +1,15 @@
 // Playwright: required phone at sign-up, existing-customer prompt, admin WhatsApp broadcast page.
 // Needs a static server on :PORT serving dist/ (default 8772).  node tests/whatsapp.js
 const { launch } = require('./mock');
-const PORT = process.env.PORT || 8772, B = 'http://localhost:' + PORT + '/';
+const http = require('http'), fs = require('fs'), path = require('path');
+const DIST = path.resolve(__dirname, '..', 'dist');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(DIST, path.normalize(p)); if (!f.startsWith(DIST) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); });
+let B = '';
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  ok  ' + m); } else { fail++; console.log('FAIL  ' + m); } };
 (async () => {
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); B = 'http://127.0.0.1:' + srv.address().port + '/';
   // 1) sign-up form
   {
     const b = await launch({ signedIn: false, viewport: { width: 420, height: 900 } });
@@ -66,5 +71,5 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ok  ' + m); } else { fail
     ok(await b.page.$('#wabody') === null, 'customer cannot see the broadcast composer');
     await b.close();
   }
-  console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+  srv.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
