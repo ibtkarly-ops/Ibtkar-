@@ -146,6 +146,8 @@ function siteResponse(request, env, site, canonical) {
     ...BASE_SEC,
     'content-type': 'text/html; charset=utf-8',
     'content-security-policy': SANDBOX,
+    'permissions-policy': APP_SEC['permissions-policy'],
+    'strict-transport-security': 'max-age=31536000',
     'cache-control': 'no-cache',
     etag,
     'x-ibk-edge': site.src,
@@ -268,6 +270,10 @@ async function waf(request, env, ctx, url) {
     if (bl.has(ip) && mode !== 'log') return wafPage(403, id);
     const now = Date.now();
     if (WAF_RL.size > 5000) WAF_RL = new Map();
+    // Distributed limit when a Cloudflare Rate Limiting binding named RATE_LIMITER exists (wrangler: unsafe.bindings / ratelimits); otherwise the per-isolate approximation below
+    if (env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === 'function') {
+      try { const r = await env.RATE_LIMITER.limit({ key: ip }); if (r && r.success === false) { wafReport(env, ctx, 'waf.rate', 'rate_global', ip, request, url); if (mode !== 'log') return wafPage(429, id); } } catch (e) { /* binding error: fall back to the local counter */ }
+    }
     let b = WAF_RL.get(ip);
     if (!b || now - b.t > WAF_RATE_WIN) { b = { t: now, n: 0 }; WAF_RL.set(ip, b); }
     if (++b.n > WAF_RATE) { wafReport(env, ctx, 'waf.rate', 'rate', ip, request, url); if (mode !== 'log') return wafPage(429, id); }
@@ -278,18 +284,32 @@ async function waf(request, env, ctx, url) {
   return mode === 'log' ? null : wafPage(hit.status, id);
 }
 
+/* constant-time comparison of the shared proxy secret */
+function trustedProxy(request, env) {
+  const k = env.PROXY_KEY, got = request.headers.get('x-ibk-proxy');
+  if (typeof k !== 'string' || k.length < 16 || !got || got.length !== k.length) return false;
+  let d = 0;
+  for (let i = 0; i < k.length; i++) d |= k.charCodeAt(i) ^ got.charCodeAt(i);
+  return d === 0;
+}
+function plain404() {
+  return new Response('Not found', { status: 404, headers: { ...BASE_SEC, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-ibk-edge': 'none' } });
+}
+
 /* ---------- نقطة الدخول ---------- */
 const INTERNAL = ['/_worker.js', '/_routes.json', '/_headers', '/_redirects', '/.assetsignore'];
 async function handle(request, env, ctx) {
   const url = new URL(request.url);
   if (INTERNAL.includes(url.pathname)) return new Response('Not found', { status: 404, headers: { ...BASE_SEC, 'content-type': 'text/plain; charset=utf-8' } });
-  try { const blocked = await waf(request, env, ctx, url); if (blocked) return blocked; } catch (e) { /* فشل مفتوح: عطل في الحماية لا يُسقط المنصة */ }
+  try { const blocked = await waf(request, env, ctx, url); if (blocked) return blocked; } catch (e) { /* فشل مفتوح مقصود (الـWAF يفحص المسار فقط)، لكنه لم يعد صامتاً: يُبلَّغ عنه */ try { wafReport(env, ctx, 'waf.error', 'internal', (request.headers.get('cf-connecting-ip') || '').trim(), request, url) } catch (e2) { /* ignore */ } }
   const read = request.method === 'GET' || request.method === 'HEAD';
   if (!read || String(env.EDGE_SITES || '').toLowerCase() === 'off') return app(request, env);
   // worker/sites-proxy.js (route *.your-domain/*) forwards the visitor's host here: the sites are public, so trusting it
   // only selects which public site to show
+  // X-IBK-Host is accepted ONLY together with the shared secret header X-IBK-Proxy (env.PROXY_KEY, set on both the proxy and this Worker).
+  // Without the secret anyone could send "X-IBK-Host: victim.example" and make this origin render another tenant's page / canonical URL.
   const fwd = request.headers.get('x-ibk-host');
-  const viaProxy = !!fwd && /^[a-z0-9.-]{3,253}$/i.test(fwd);
+  const viaProxy = !!fwd && trustedProxy(request, env) && /^(?=.{3,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(fwd);
   const host = (viaProxy ? fwd : url.hostname).toLowerCase();
   const origin = viaProxy ? 'https://' + host : url.origin;
   const home = env.PLATFORM_URL || DEF.PLATFORM_URL;
@@ -313,7 +333,9 @@ async function handle(request, env, ctx) {
       if (!/^[a-z0-9-]+$/.test(sub)) return app(request, env);
       kind = 'slug'; key = sub;
     }
-    if (isFilePath(url.pathname)) return siteHostFiles(url, origin) || app(request, env);
+    // A file path on a customer host is NOT a platform page: answer robots/sitemap, otherwise a real 404.
+    // (It used to fall through to the platform's SPA fallback: HTTP 200 with the platform's HTML for /style.css, /favicon.ico, ...)
+    if (isFilePath(url.pathname)) return siteHostFiles(url, origin) || plain404();
     const site = await getSite(kind, key, env, ctx);
     if (site.none) return kind === 'slug' ? notFound(request, home) : app(request, env); // نطاق غير معروف = المنصة
     return siteResponse(request, env, site, origin + '/');
@@ -325,4 +347,4 @@ async function handle(request, env, ctx) {
 
 // Workers treat every named export of this module as an entrypoint: export the handler only.
 // (__test is read by tests/edge.js; the runtime ignores it.)
-export default { fetch: handle, __test: { siteHook, withHook, seoTags, isPlatformHost, notFoundPage, getSite, SANDBOX, RESERVED, wafInspect, WAF_RULES } };
+export default { fetch: handle, __test: { trustedProxy, siteHook, withHook, seoTags, isPlatformHost, notFoundPage, getSite, SANDBOX, RESERVED, wafInspect, WAF_RULES } };
