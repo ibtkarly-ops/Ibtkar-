@@ -1,0 +1,35 @@
+# Edge + TLS front for IBTIKAR on one VPS.  Supabase runs from its own official compose (see docs/VPS_MIGRATION.md).
+#   docker compose -f vps/docker-compose.yml --env-file vps/.env up -d --build
+services:
+  edge:
+    build: { context: .., dockerfile: vps/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SB_URL: ${SB_URL}
+      SB_KEY: ${SB_ANON_KEY}
+      APP_HOSTS: ${APP_HOSTS}
+      SITES_ROOT_DOMAIN: ${SITES_ROOT_DOMAIN}
+      PROXY_KEY: ${PROXY_KEY:-}
+      SEC_REPORT_KEY: ${SEC_REPORT_KEY:-}
+      RATE_PER_MIN: ${RATE_PER_MIN:-600}
+    expose: ["8080", "9090"]          # reachable only from the compose network (Caddy); never published to the internet
+    networks: [front]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+      SUPABASE_API_HOST: ${SUPABASE_API_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: [edge]
+    networks: [front]
+networks: { front: {} }
+volumes: { caddy_data: {}, caddy_config: {} }

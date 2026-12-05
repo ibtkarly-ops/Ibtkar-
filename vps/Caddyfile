@@ -1,0 +1,28 @@
+{
+	email {$ACME_EMAIL}
+	# a certificate is issued ONLY for hostnames the edge confirms (platform hosts, published subdomains, verified custom domains)
+	on_demand_tls {
+		ask http://edge:9090/ask
+	}
+}
+
+# every HTTPS hostname -> the edge (platform, *.SITES_ROOT_DOMAIN, custom domains)
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy edge:8080 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}
+
+# Supabase API of your self-hosted stack (Kong), e.g. api.example.com — certificate issued normally
+{$SUPABASE_API_HOST} {
+	reverse_proxy host.docker.internal:8000
+}
+
+# plain HTTP only redirects (Caddy answers ACME HTTP challenges itself)
+http:// {
+	redir https://{host}{uri} permanent
+}
