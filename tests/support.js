@@ -4,7 +4,7 @@ const { launch, UID } = require('./mock');
 let fails = 0; const check = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + '  ' + n); if (!c) fails++; };
 (async () => {
   let sent = null;
-  const h = await launch({ role: 'customer', viewport: { width: 1100, height: 900 },
+  const h = await launch({ role: 'super_admin', viewport: { width: 1100, height: 900 },
     tables: { websites: [{ id: 's1', owner_id: UID, name: 'متجري', site_type: 'store', status: 'draft', created_at: new Date().toISOString(), config: {} }], support_tickets: [], ticket_messages: [] },
     rpc: { request_publish: 'dep-1' },
     functions: {

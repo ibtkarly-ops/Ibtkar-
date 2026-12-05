@@ -12,7 +12,7 @@ Workers & Pages ← مشروع `ibtkar-app` ← Custom domains ← Set up a doma
 
 ## 3) الـ Worker الذي يخدم الروابط الفرعية
 1. Workers & Pages ← Create ← Create Worker ← سمّه `sites-proxy` ← Deploy ← Edit code.
-2. الصق محتوى الملف `worker/sites-proxy.js` (غيّر `ibtkar-app.pages.dev` إلى رابط مشروعك إن اختلف) ← Deploy.
+2. الصق محتوى الملف `worker/sites-proxy.js` ← Deploy. ثم أضف **سرّاً مشتركاً** (نص عشوائي من 16 حرفاً فأكثر) باسم `PROXY_KEY` في هذا الـ Worker **وبنفس القيمة** في مشروع Pages (Settings ← Variables and Secrets)، وإن اختلف رابط مشروعك فأضف متغير `UPSTREAM_HOST`. بلا هذا السرّ تتجاهل الحافة ترويسة `X-IBK-Host` عمداً (حماية من انتحال نطاق عميل آخر).
 3. من إعدادات الـ Worker ← Settings ← Domains & Routes ← Add ← Route:
    - Route: `*.mysite.com/*`
    - Zone: `mysite.com`

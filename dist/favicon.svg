@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="ابتكار">
+  <rect width="40" height="40" rx="9" fill="#ffffff"/>
+  <path d="M5 5 33 5 25 14 5 14Z" fill="#2433ff"/>
+  <path d="M5 17 27 17 19 26 5 26Z" fill="#2433ff"/>
+  <path d="M5 29 21 29 13 38 5 38Z" fill="#2433ff" opacity="0.82"/>
+</svg>

@@ -11,6 +11,14 @@ jobs:
         with: { deno-version: v2.x }
       - run: deno check supabase/functions/ai-gateway/index.ts supabase/functions/uptime-check/index.ts supabase/functions/app-export/index.ts supabase/functions/contract-file/index.ts supabase/functions/contract-center/index.ts supabase/functions/ops-ai/index.ts supabase/functions/verify-publish/index.ts
       - run: deno test -A --no-check tests/models.test.ts tests/gateway.test.ts tests/contract.test.ts tests/codecheck.test.ts tests/contract-center.test.ts tests/ops.test.ts
+  edge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/edge-security.mjs
+      - run: node tests/vps-edge.test.mjs
   frontend:
     runs-on: ubuntu-latest
     steps:
@@ -20,4 +28,4 @@ jobs:
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: |
           set -e
-          for t in pricing payments ops engine wizard wizard2 sitechat contracts gensite variety edit admin-chat items cart banners contract-gate storage-cap apps pathsite auth repro-hang freeze admin-browse bottom-nav sweep; do echo "== $t"; node tests/$t.js; done
+          for t in whatsapp pricing payments ops engine wizard wizard2 sitechat contracts gensite variety edit admin-chat items cart banners contract-gate storage-cap apps pathsite auth repro-hang freeze admin-browse bottom-nav sweep; do echo "== $t"; node tests/$t.js; done
