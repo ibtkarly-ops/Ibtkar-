@@ -94,6 +94,86 @@ const LOOKUP = {
   host: (k) => ['get_published_by_host', { p_host: k }],
 };
 
+/* ---------- Multi-file releases (pages + assets) ----------
+ * get_site_ptr() returns either {release_id} (new immutable release) or {html} (legacy single document).
+ * If that RPC is not deployed yet, or fails for any reason other than "no site", we fall back to the legacy lookup,
+ * so deploying this Worker BEFORE the migration cannot take a site offline. */
+const PTR = {
+  slug: (k) => ['get_site_ptr', { p_slug: k, p_host: null }],
+  host: (k) => ['get_site_ptr', { p_slug: null, p_host: k }],
+};
+async function getPtr(kind, key, env, ctx) {
+  const cache = cacheOf();
+  const ck = new Request(`https://ibk-edge.cache/v${CACHE_V}/ptr/${kind}/${encodeURIComponent(key)}`);
+  let cached = null;
+  if (cache) { try { const r = await cache.match(ck); if (r) cached = await r.json(); } catch (e) { cached = null } }
+  const age = cached ? Date.now() - cached.at : Infinity;
+  if (cached && age < (cached.none ? NEG_FRESH : FRESH)) return { ...cached, src: 'hit' };
+  try {
+    const [fn, args] = PTR[kind](key);
+    const rows = await sbFetch(env, '/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });
+    const row = Array.isArray(rows) ? rows[0] : null;
+    const val = row && (row.release_id || row.html)
+      ? { id: row.website_id, rel: row.release_id || null, html: row.release_id ? null : row.html, hash: row.hash || '', at: Date.now() }
+      : { none: true, at: Date.now() };
+    if (cache) later(ctx, cache.put(ck, new Response(JSON.stringify(val), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + (STALE / 1000) } })));
+    return { ...val, src: 'miss' };
+  } catch (e) {
+    if (cached && !cached.none && age < STALE) return { ...cached, src: 'stale' };
+    return getSite(kind, key, env, ctx);            // RPC missing / DB hiccup: legacy path (which has its own stale fallback)
+  }
+}
+const FILE_FRESH = 864e5;
+async function getReleaseFile(rel, path, env, ctx) {
+  const cache = cacheOf();
+  const ck = new Request(`https://ibk-edge.cache/v${CACHE_V}/rf/${rel}/${encodeURIComponent(path)}`);
+  if (cache) { try { const r = await cache.match(ck); if (r) return await r.json(); } catch (e) { /* miss */ } }
+  const rows = await sbFetch(env, '/rest/v1/rpc/get_release_file', { method: 'POST', body: JSON.stringify({ p_release: rel, p_path: path }) });
+  const row = Array.isArray(rows) ? rows[0] : null;
+  const val = row ? { kind: row.kind, mime: row.mime, sha: row.sha256, body: row.body, b64: row.body_b64 } : { none: true };
+  if (cache && !val.none) later(ctx, cache.put(ck, new Response(JSON.stringify(val), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + (FILE_FRESH / 1000) } })));
+  return val;
+}
+/* "/a//b/../c" style input never reaches the DB: anything suspicious is a 404, the rest is normalised to /seg/seg */
+function cleanPath(raw) {
+  let p;
+  try { p = decodeURIComponent(raw) } catch (e) { return null }
+  if (/[\\\0-\x1f]/.test(p) || p.includes('..') || p.includes('//') || p.length > 200) return null;
+  if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+  return p || '/';
+}
+const HASHED = /[.-][0-9a-f]{8,}\.[a-z0-9]+$/i;
+function b64bytes(b64) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u }
+async function serveRelease(request, env, ctx, site, url, origin) {
+  const path = cleanPath(url.pathname);
+  if (!path) return plain404();
+  const hasExt = /\.[a-z0-9]{1,8}$/i.test(path);
+  let f = await getReleaseFile(site.rel, path, env, ctx);
+  if (f.none && !hasExt) f = { none: true };
+  if (f.none) {
+    if (!hasExt) { const nf = await getReleaseFile(site.rel, '/404', env, ctx); if (!nf.none && nf.kind === 'page') { const res = siteResponse(request, env, { id: site.id, html: nf.body, hash: nf.sha, src: site.src }, origin + path); return new Response(res.body, { status: 404, headers: res.headers }); } }
+    return plain404();
+  }
+  if (f.kind === 'page') return siteResponse(request, env, { id: site.id, html: f.body, hash: f.sha, src: site.src }, origin + (path === '/' ? '/' : path));
+  const etag = '"' + f.sha.slice(0, 40) + '"';
+  const headers = {
+    ...BASE_SEC,
+    'content-type': f.mime,
+    'cache-control': HASHED.test(path) ? 'public, max-age=31536000, immutable' : 'public, max-age=300, must-revalidate',
+    etag,
+    'access-control-allow-origin': '*',            // pages run in an opaque (sandboxed) origin: fonts / module scripts / fetch need CORS to load their own assets
+    'cross-origin-resource-policy': 'cross-origin',
+    'strict-transport-security': 'max-age=31536000',
+    'x-ibk-edge': site.src,
+  };
+  if (f.mime.startsWith('image/svg')) headers['content-security-policy'] = "sandbox; default-src 'none'; style-src 'unsafe-inline'";   // an SVG opened directly must not run script
+  const inm = request.headers.get('if-none-match');
+  if (inm && inm.split(',').map((x) => x.trim().replace(/^W\//, '')).includes(etag)) return new Response(null, { status: 304, headers });
+  const bytes = f.b64 != null ? b64bytes(f.b64) : f.body;
+  headers['content-length'] = String(f.b64 != null ? bytes.length : new TextEncoder().encode(bytes).length);
+  return new Response(request.method === 'HEAD' ? null : bytes, { status: 200, headers });
+}
+
 async function getSite(kind, key, env, ctx) {
   const cache = cacheOf();
   const ck = new Request(`https://ibk-edge.cache/v${CACHE_V}/${kind}/${encodeURIComponent(key)}`);
@@ -335,9 +415,17 @@ async function handle(request, env, ctx) {
     }
     // A file path on a customer host is NOT a platform page: answer robots/sitemap, otherwise a real 404.
     // (It used to fall through to the platform's SPA fallback: HTTP 200 with the platform's HTML for /style.css, /favicon.ico, ...)
+    const site = await getPtr(kind, key, env, ctx);
+    if (site.none) {
+      if (isFilePath(url.pathname)) return siteHostFiles(url, origin) || plain404();
+      return kind === 'slug' ? notFound(request, home) : app(request, env); // نطاق غير معروف = المنصة
+    }
+    if (site.rel) {
+      if (url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml') { const own = await getReleaseFile(site.rel, url.pathname, env, ctx); if (own.none) return siteHostFiles(url, origin); }
+      return await serveRelease(request, env, ctx, site, url, origin);
+    }
+    // legacy single-document site: files are never the platform page (real 404), everything else is the one document
     if (isFilePath(url.pathname)) return siteHostFiles(url, origin) || plain404();
-    const site = await getSite(kind, key, env, ctx);
-    if (site.none) return kind === 'slug' ? notFound(request, home) : app(request, env); // نطاق غير معروف = المنصة
     return siteResponse(request, env, site, origin + '/');
   } catch (e) {
     // القاعدة متعطلة ولا نسخة احتياطية: نخدم المنصة كما كانت (تعرض الموقع من المتصفح وتحاول من جديد)

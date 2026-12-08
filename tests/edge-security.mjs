@@ -12,6 +12,7 @@ const SITES = { royal: '<html><head><title>Royal</title></head><body>royal-site<
 globalThis.fetch = async (u, init) => {
   const s = String(u);
   if (s.includes('/rpc/get_published_site')) { const slug = JSON.parse(init.body).p_slug; return new Response(JSON.stringify(SITES[slug] ? [{ website_id: slug, html: SITES[slug], hash: 'h' + slug }] : []), { status: 200, headers: { 'content-type': 'application/json' } }); }
+  if (s.includes('/rpc/get_site_ptr')) { const slug = JSON.parse(init.body).p_slug; return new Response(JSON.stringify(SITES[slug] ? [{ website_id: slug, release_id: null, html: SITES[slug], hash: 'h' + slug }] : []), { status: 200, headers: { 'content-type': 'application/json' } }); }
   if (s.includes('/rpc/get_published_by_host')) return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } });
   return new Response('[]', { status: 200 });
 };

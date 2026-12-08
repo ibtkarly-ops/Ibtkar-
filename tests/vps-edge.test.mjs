@@ -13,6 +13,10 @@ const sb = http.createServer((req, res) => {
     const fn = req.url.split('/').pop(); let a = {}; try { a = JSON.parse(b || '{}'); } catch {}
     let rows = [];
     if (fn === 'get_published_site' && SITES[a.p_slug]) rows = [{ website_id: a.p_slug, html: SITES[a.p_slug], hash: 'h' }];
+    if (fn === 'get_site_ptr') {
+      if (a.p_slug && SITES[a.p_slug]) rows = [{ website_id: a.p_slug, release_id: null, html: SITES[a.p_slug], hash: 'h' }];
+      if (a.p_host === 'www.royal-shop.com') rows = [{ website_id: 'royal', release_id: null, html: SITES.royal, hash: 'h' }];
+    }
     if (fn === 'get_published_by_host' && a.p_host === 'www.royal-shop.com') rows = [{ website_id: 'royal', html: SITES.royal, hash: 'h' }];
     res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(rows));
   });
