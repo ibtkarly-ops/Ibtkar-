@@ -46,7 +46,7 @@ function vNotFound() {
 const SK_DASH = '<div class="skp"><div class="sk skh"></div><div class="sk-row4"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><div class="sk-row2"><i class="sk"></i><i class="sk"></i></div></div>';
 const SK_LIST = '<div class="skp"><div class="sk skt"></div><div class="sk sks"></div>' + '<i class="sk skr"></i>'.repeat(5) + '</div>';
 const SK_PUB = '<div class="wrap sec"><div class="skp"><div class="sk skt"></div><div class="sk sks"></div><div class="sk-row3"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div></div>';
-const skel = (kind, path) => (kind === 'pub' ? SK_PUB : /^(app|admin)\/?$/.test(path || '') ? SK_DASH : SK_LIST);
+const skel = (kind, path) => (kind === 'pub' ? SK_PUB : /^app\/?$/.test(path || '') ? SK_HELLO : /^admin\/?$/.test(path || '') ? SK_DASH : SK_LIST);
 const errorHTML = (e) => `<div class="wrap sec"><div class="empty big"><div class="empty-i er">${ic('bolt')}</div>
   <h2>${e && e.message === 'slow' ? t('slow') : t('err')}</h2>
   <small dir="ltr" class="errd">${esc(String((e && e.message) || e).slice(0, 160))}</small>
@@ -133,6 +133,7 @@ function centerActiveTab(V) {
 
 /* ---------- after every paint ------------------------------------------------------------------------------------------ */
 function afterRender(V, ctx) {
+  stageSync(V);
   setTitle(V, ctx.hash);
   paintUnread();
   stagger(V);
@@ -224,7 +225,7 @@ async function render(opts) {
 
   // signing in/out swaps the whole chrome: the page being left floats away at once instead of flashing in the wrong layout
   let modeSk = false;
-  if (snap && CH.mode && CH.mode !== (appmode ? 'app' : 'pub')) { ghost('m'); V.innerHTML = skel(kind, o); modeSk = true; }
+  if (snap && CH.mode && CH.mode !== (appmode ? 'app' : 'pub')) { ghost('m'); V.innerHTML = skel(kind, o); stageSync(V); modeSk = true; }
   setMode(appmode ? 'app' : 'pub', kind);
   paintActive(hash);
   updateBack(hash);
@@ -264,6 +265,7 @@ async function render(opts) {
       if (tok !== NAV.token) return;
       delete V.dataset.pre;
       V.innerHTML = skel(kind, o);
+      stageSync(V);
       window.scrollTo({ top: 0, behavior: 'instant' });
       ghost(type);
       animate(V, type);

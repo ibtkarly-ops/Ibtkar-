@@ -14,10 +14,24 @@
   if ((h && h !== '#' && h !== '#/') || lang === 'en') d.classList.add('ibk-nopre');
 
   // a stored Supabase session means the visitor is (probably) signed in: the app shell can paint straight away
-  if (get('sb-ppegbmqkcdwopakewetl-auth-token') && /^#\/(app|admin)(\/|$)/.test(h)) d.classList.add('k-auth');
+  var sess = !!get('sb-ppegbmqkcdwopakewetl-auth-token');
+  if (sess) d.classList.add('k-sess');
+  if (sess && /^#\/(app|admin)(\/|$)/.test(h)) d.classList.add('k-auth');
 
   // first visit of this browser session: the whole page plays its opening choreography
-  try { if (!sessionStorage.getItem('ibk-seen')) { d.classList.add('k-first'); sessionStorage.setItem('ibk-seen', '1'); setTimeout(function () { d.classList.remove('k-first'); }, 2200); } } catch (e) {}
+  try { if (!sessionStorage.getItem('ibk-seen')) { d.classList.add('k-first'); sessionStorage.setItem('ibk-seen', '1'); } } catch (e) {}
+
+  // one reveal: the page stays behind the brand splash until the app has drawn the real page once (chrome, content,
+  // fonts, session), then everything enters together. Without this the prerendered hero appeared, then the bars and the
+  // rest of the page popped in a moment later, which looked like the site drawing itself twice.
+  // Not on customers' published sites (path /<slug> or a sub-domain): they must never show the IBTIKAR brand.
+  var hn = location.hostname, hosted = hn.split('.').length > 2 && !/^(app|www|admin)\./.test(hn) && !/\.(pages|workers)\.dev$/.test(hn) && !/^\d+(\.\d+){3}$/.test(hn);
+  var slugPath = /^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/.exec(location.pathname);
+  if (!hosted && !(slugPath && ['app', 'admin', 'vendor', 'assets', 's', 'c'].indexOf(slugPath[1]) < 0)) {
+    d.classList.add('k-wait');
+    // safety net: if the app script never arrives, show the prerendered page anyway
+    setTimeout(function () { d.classList.remove('k-wait'); }, 6000);
+  }
 
   // saved-data / slow devices: skip purely decorative motion (press + page transitions always stay)
   try {

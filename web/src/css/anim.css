@@ -156,3 +156,27 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--tint2);border
   #v.pg-f,#v.pg-b,#v.pg-t{animation-name:fadeIn!important}
   .hero-art .mock,.hero-bg .orb,.authb .orb{animation:none!important}
 }
+
+/* ---------- opening splash + single reveal (boot-inline.js adds html.k-wait, boot.js ibkReady() removes it) ---------- */
+@keyframes splIn{from{opacity:0}to{opacity:1}}
+@keyframes spBar{from{opacity:0;transform:translate3d(-34px,0,0) scaleX(.3)}}
+@keyframes spWord{from{opacity:0;transform:translate3d(0,14px,0)}}
+@keyframes spLn{from{transform:translateX(calc(var(--dx) * -110%))}to{transform:translateX(calc(var(--dx) * 110%))}}
+@keyframes spGlow{50%{filter:drop-shadow(0 0 22px rgba(96,140,255,.75))}}
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#060915;color:#fff;opacity:0;pointer-events:none;
+  background-image:radial-gradient(60% 45% at 50% 42%,rgba(58,96,255,.28),transparent 70%)}
+html.k-wait{overflow:hidden}
+html.k-wait #splash{animation:splIn .3s ease .1s both}
+html.k-wait #app{visibility:hidden}
+html.k-wait #app,html.k-wait #app *,html.k-wait #app ::before,html.k-wait #app ::after{animation-play-state:paused!important}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:16px}
+#splash svg{overflow:visible;animation:spGlow 1.8s ease-in-out .9s infinite}
+#splash svg path{fill:#5b86ff;transform-box:fill-box;transform-origin:left center;animation:spBar .7s cubic-bezier(.34,1.45,.64,1) both}
+#splash svg path:nth-child(1){animation-delay:.12s}
+#splash svg path:nth-child(2){animation-delay:.22s;fill:#7c9bff}
+#splash svg path:nth-child(3){animation-delay:.32s;fill:#2dd4bf}
+#splash b{display:flex;flex-direction:column;align-items:center;font-size:26px;font-weight:700;letter-spacing:-.01em;animation:spWord .7s cubic-bezier(.22,1,.36,1) .35s both}
+#splash small{font-size:10px;letter-spacing:.5em;font-weight:600;color:rgba(255,255,255,.55);margin-top:4px}
+.sp-ln{position:relative;display:block;width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;animation:spWord .5s ease .5s both}
+.sp-ln::after{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,transparent,#5b86ff,#2dd4bf,transparent);animation:spLn 1.1s ease-in-out .6s infinite}
+@media (prefers-reduced-motion:reduce){#splash svg,#splash svg path,.sp-ln::after{animation-duration:.01s;animation-iteration-count:1}}

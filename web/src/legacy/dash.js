@@ -368,16 +368,27 @@ async function vCDash() {
   return shell(
     SIDE_C(),
     "#/app",
-    `<div class="banner"><div><h1>${t("hello")} ${esc(prof.full_name || "")}</h1><p>${t("custsub")}</p><a class="btn" style="background:#fff;color:var(--ac)" href="#/app/new">${t("newsite")}</a></div>${LOGO.replace('class="', 'class="').replace("<svg", '<svg class="bl"')}</div>
-  <div class="qk" role="navigation" aria-label="${AQ("إجراءات سريعة", "Quick actions")}">${[
+    `${helloBand({
+      name: prof.full_name || "",
+      plan: h ? planName(h) : "",
+      used: c.length,
+      limit: j,
+      kpi: [
+        ["#/app/sites", "globe", t("totalS"), c.length, series(c, 14)],
+        ["#/app/sites", "bolt", t("pubN"), c.filter((p) => p.status === "published").length, series(c.filter((p) => p.status === "published"), 14, null, "updated_at")],
+        ["#/app/analytics", "chart", t("visits30"), l.length, b.slice(-14)],
+        ["#/app/support", "chat", t("openT"), (i.data || []).length, null],
+      ],
+    })}
+  <nav class="qk" aria-label="${AQ("إجراءات سريعة", "Quick actions")}">${[
     ["#/app/new", "plus", AQ("موقع جديد", "New site")],
-    ["#/app/link", "link", AQ("ربط موقعي", "Link my site")],
+    ["#/app/link", "link", AQ("ربط موقعي", "Link site")],
     ["#/app/analytics", "chart", AQ("التحليلات", "Analytics")],
     ["#/app/requests", "list", AQ("التعديلات", "Edits")],
     ["#/app/support", "chat", AQ("الدعم", "Support")],
   ]
     .map(([h, i, l]) => `<a class="qk-i" href="${h}"><span>${ic(i)}</span>${l}</a>`)
-    .join("")}</div>
+    .join("")}</nav>
   ${(() => {
     const pb = c.some((p) => p.status === "published");
     if (pb) return "";
@@ -392,18 +403,7 @@ async function vCDash() {
       dn = st.filter((x) => x[0]).length,
       nx = st.find((x) => !x[0]);
     return `<div class="card onb"><div class="row2"><h3>${L === "ar" ? "ابدأ في 3 خطوات" : "Get started in 3 steps"}</h3><span class="sp"></span><b>${dn}/3</b></div><div class="meter"><i style="width:${Math.round((dn / 3) * 100)}%"></i></div><ol>${st.map((x) => `<li class="${x[0] ? "ok" : ""}"><span>${x[1]}</span></li>`).join("")}</ol>${nx ? `<a class="btn p" href="${nx[2]}">${nx[1]}</a>` : ""}</div>`;
-  })()}<div class="s4">${statCard("globe", t("totalS"), c.length, series(c, 14))}${statCard(
-    "bolt",
-    t("pubN"),
-    c.filter((p) => p.status === "published").length,
-    series(
-      c.filter((p) => p.status === "published"),
-      14,
-      null,
-      "updated_at",
-    ),
-  )}${statCard("chart", t("visits30"), l.length, b.slice(-14))}${statCard("chat", t("openT"), (i.data || []).length, [0, 0, 0, 0, 0, 0, 0])}</div>
-  <div class="dgrid d2"><div class="c3 card"><div class="row2"><h3>${t("mysites")}</h3><span class="sp"></span><a class="more" href="#/app/sites">${t("viewAll")}</a></div>${
+  })()}<div class="dgrid d2"><div class="c3 card"><div class="row2"><h3>${t("mysites")}</h3><span class="sp"></span><a class="more" href="#/app/sites">${t("viewAll")}</a></div>${
     c.length
       ? c
           .slice(0, 4)

@@ -69,7 +69,7 @@ function navItems(kind) {
 }
 function tabItems(kind) {
   if (kind === 'admin') return [['#/admin', t('dashT'), 'grid'], ['#/admin/sites', t('allsites'), 'globe'], ['#/admin/users', t('users'), 'users'], ['#/admin/contracts', t('contracts'), 'doc']];
-  if (kind === 'app') return [['#/app', t('dashT'), 'home'], ['#/app/sites', t('mysites'), 'globe'], ['#/app/new', t('newsite'), 'plus', 'fab'], ['#/app/notes', t('notes'), 'bell', 'notes']];
+  if (kind === 'app') return [['#/app', tt('الرئيسية', 'Home'), 'home'], ['#/app/sites', t('mysites'), 'globe'], ['#/app/new', t('newsite'), 'plus', 'fab'], ['#/app/notes', t('notes'), 'bell', 'notes']];
   return [['#/', t('home'), 'home'], ['#/pricing', t('pricing'), 'price'], ['#/apps', t('apps'), 'phone'], me ? ['#/app', t('dash'), 'grid'] : ['#/login', t('login'), 'login']];
 }
 /* '#/app/' -> '#/app', '#/' stays '#/' */
@@ -134,7 +134,7 @@ function barHTML(kind) {
   return `<div class="tb-in">
     <button class="ib back" data-act="back" aria-label="${tt('رجوع', 'Back')}" hidden>${ic('back')}</button>
     <button class="ib menu-btn" data-act="menu" aria-label="${t('sections')}">${ic('menu')}</button>
-    <a class="logo mini" href="${home}" aria-label="ابتكار">${LOGO}</a>
+    <a class="logo mini" href="${home}" aria-label="ابتكار">${LOGO}<span>${tt('ابتكار', 'IBTIKAR')}</span></a>
     <h1 class="tb-t" id="tbt"></h1>
     <div class="search"><span class="search-i">${ic('search')}</span><input id="gs" placeholder="${t('searchph')}" autocomplete="off" aria-label="${t('searchph')}"><kbd class="gk" data-act="palette" aria-hidden="true">Ctrl K</kbd><div id="sres" class="sres" hidden></div></div>
     <span class="sp"></span>

@@ -31,14 +31,14 @@ const mkdir = (p) => fs.mkdirSync(p, { recursive: true });
 // ---- chunk definitions ---------------------------------------------------------------------------------------------
 // order matters inside a chunk. `deps` are loaded first by the runtime loader.
 const CHUNKS = {
-  core: { files: ['js/kernel/ui.js', 'legacy/core.js', 'js/kernel/shell.js', 'js/kernel/nav.js', 'js/kernel/fx.js', 'js/views/public.js', 'js/kernel/boot.js'], deps: [] },
+  core: { files: ['js/kernel/ui.js', 'legacy/core.js', 'js/kernel/shell.js', 'js/kernel/nav.js', 'js/kernel/fx.js', 'js/views/public.js','js/views/band.js', 'js/kernel/boot.js'], deps: [] },
   ux: { files: ['legacy/ux.js'], deps: [] },
   dash: { files: ['legacy/dash.js', 'js/views/app.js'], deps: ['ux'] },
   admin: { files: ['legacy/admin.js'], deps: ['ux', 'dash'] },
   gen: { files: ['legacy/gen.js'], deps: [] },
   en: { files: ['legacy/en.js'], deps: [] },
 };
-const CSS_FILES = ['css/tokens.css', 'css/base.css', 'css/shell.css', 'css/public.css', 'css/app.css', 'css/ported.css', 'css/motion.css', 'css/anim.css'];
+const CSS_FILES = ['css/tokens.css', 'css/base.css', 'css/shell.css', 'css/public.css', 'css/app.css', 'css/ported.css', 'css/motion.css', 'css/anim.css', 'css/skin.css'];
 
 fs.rmSync(DIST, { recursive: true, force: true });
 mkdir(path.join(DIST, 'assets'));

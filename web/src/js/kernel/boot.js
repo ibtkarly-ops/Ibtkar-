@@ -10,11 +10,41 @@
    ========================================================================================================== */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* the single reveal (see boot-inline.js): the splash steps aside and the page's opening choreography plays once, with
+   everything already in place. Called after the first real render, or by the time cap below. */
+let READY = false;
+function ibkReady() {
+  if (READY) return;
+  READY = true;
+  const D = document.documentElement;
+  const show = () => {
+    const sp = document.getElementById('splash');
+    let op = 0;
+    try { op = sp ? +getComputedStyle(sp).opacity : 0; } catch (e) {}
+    D.classList.remove('k-wait');
+    try { movePill(); FX.sidePill(); countUp(document.getElementById('v')); } catch (e) {}
+    if (sp) {
+      if (op > 0.05 && sp.animate && !RM()) {
+        sp.style.opacity = op;
+        const a = sp.animate([{ opacity: op, transform: 'none' }, { opacity: 0, transform: 'scale(1.18)' }], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+        a.onfinish = () => sp.remove();
+      } else sp.remove();
+    }
+    if (D.classList.contains('k-first')) setTimeout(() => D.classList.remove('k-first'), 2400);
+  };
+  if (!D.classList.contains('k-wait')) { show(); return; }
+  // text must not jump right after the reveal: give the web font a short moment
+  const f = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, sleep(450)]) : Promise.resolve();
+  f.then(() => requestAnimationFrame(show));
+}
+
 async function boot() {
   // customers' published sites are served by the same page (/<slug> or <slug>.ibtkar.ly): hand over to the site viewer
   const hosted = await resolveHosted();
-  if (hosted) { await showSite(hosted); return; }
-  if (PATH_SLUG) { await showSite(PATH_SLUG, true); return; }
+  if (hosted) { ibkReady(); await showSite(hosted); return; }
+  if (PATH_SLUG) { ibkReady(); await showSite(PATH_SLUG, true); return; }
+  // never keep anyone behind the splash for long: on a very slow connection the page shows what it has by then
+  const cap = setTimeout(ibkReady, 2600);
 
   const D = document.documentElement;
   D.classList.remove('ibk-site');
@@ -27,6 +57,8 @@ async function boot() {
   try { history.replaceState(Object.assign({}, st || {}, { i: NAV.idx }), ''); } catch (e) {}
 
   const meP = loadMe().catch(() => {});
+  // the announcement bar is fetched now (not later) so it is in place before the reveal instead of pushing the page down
+  const barP = banner().catch(() => {});
   const returning = OAUTH_RET || sessionStorage.getItem('ibk_oauth');
   let h = location.hash || '#/';
 
@@ -44,13 +76,18 @@ async function boot() {
     // a session is stored on this device: draw the frame right now, the page appears once it is confirmed
     setMode('app', r0.l === 'admin' ? 'admin' : 'app');
     updateBack(h);
-    document.getElementById('v').innerHTML = skel('app', r0.o);
+    document.getElementById('v').innerHTML = skel(r0.l, r0.o);
+    stageSync(document.getElementById('v'));
   }
-  // public pages do not wait for the session (at most a moment, so signed-in people do not see "Log in" flash)
-  if (!appRoute) await Promise.race([meP, sleep(400)]); else await meP;
+  // public pages wait for the session only when one is stored on this device (so signed-in people do not see the page
+  // redraw itself with "Dashboard" instead of "Log in" a moment later)
+  if (!appRoute) await Promise.race([meP, sleep(D.classList.contains('k-sess') ? 1800 : 350)]); else await meP;
   const hadMe = !!me;
 
   await render({ first: true, dir: 'r' });
+  if (!READY) await Promise.race([barP, sleep(250)]);
+  clearTimeout(cap);
+  ibkReady();
 
   // the session answered after the first paint and changed who the visitor is: refresh frame + page once
   if (!appRoute && !hadMe) meP.then(() => { if (me) { chrome(); invalidateCache(); render({ keep: true }); } });
@@ -71,7 +108,6 @@ async function boot() {
 
   // ---- optional work: only when the browser is idle, never in the way of a tap -----------------------------------
   const idle = (fn, ms) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: ms || 3000 }) : setTimeout(fn, 1200));
-  idle(() => { banner().catch(() => {}); });
   idle(() => { uxInit().catch(() => {}); }, 4000);
   idle(() => {
     const c = navigator.connection;
