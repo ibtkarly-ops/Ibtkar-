@@ -19,6 +19,7 @@ jobs:
         with: { node-version: 22 }
       - run: node tests/edge-security.mjs
       - run: node tests/site-releases.mjs
+      - run: node tests/site-import.mjs
       - run: node tests/vps-edge.test.mjs
   frontend:
     runs-on: ubuntu-latest
