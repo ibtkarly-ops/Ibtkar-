@@ -173,6 +173,8 @@ function setMode(mode, kind) {
   app.classList.toggle('m-pub', mode !== 'app');
   app.dataset.kind = kind;
   document.documentElement.classList.remove('k-auth');
+  if (modeChanged && CH.entered) FX.enter(app);
+  CH.entered = true;
   document.documentElement.lang = L;
   document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
   if (mode === 'app') {
@@ -212,6 +214,7 @@ function paintActive(hash) {
   set('.dr-i[data-h], .bn-i[data-h], .plinks a[data-h]', all);
   // the "More" tab lights up when the page is not one of the 4 tabs but belongs to the drawer
   movePill();
+  FX.sidePill();
 }
 function paintUnread() {
   document.querySelectorAll('[data-bdg="notes"]').forEach((e) => {

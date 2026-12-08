@@ -21,7 +21,7 @@ function ibkBusy(d) {
       __busyT = 0;
       clearTimeout(__progHide);
       if (__busy > 0) { el.className = ''; void el.offsetWidth; el.className = 'on'; }
-    }, 250);
+    }, 60);
   } else {
     clearTimeout(__busyT); __busyT = 0;
     if (el.className === 'on') {
@@ -94,6 +94,7 @@ function toast(msg, err) {
   if (!host) return;
   var el = document.createElement('div');
   el.className = 'tst' + (err ? ' e' : '');
+  try { err ? FX.shake() : FX.pop(); } catch (e) {}
   el.setAttribute('role', err ? 'alert' : 'status');
   var ic = document.createElement('i');
   ic.innerHTML = err

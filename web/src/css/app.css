@@ -92,3 +92,19 @@ iframe.emb.ok{animation:none;background:transparent}
 .qk-i:active{transform:scale(.94)}
 @media(hover:hover){.qk-i:hover{border-color:var(--ac);box-shadow:var(--sh2);transform:translateY(-2px)}}
 @media(min-width:1024px){.qk{margin-inline:0;padding-inline:0;flex-wrap:wrap;overflow:visible}}
+
+/* ---- each stat tile gets its own colour (the local --ac also tints its icon and sparkline) ---- */
+.s4>.card:nth-child(1){--ac:#1d5bff;--tc2:#4cc3ff}
+.s4>.card:nth-child(2){--ac:#7c3aed;--tc2:#c084fc}
+.s4>.card:nth-child(3){--ac:#0d9488;--tc2:#2dd4bf}
+.s4>.card:nth-child(4){--ac:#ea580c;--tc2:#fbbf24}
+html.dark .s4>.card:nth-child(1){--ac:#5b8dff}
+html.dark .s4>.card:nth-child(2){--ac:#a78bfa}
+html.dark .s4>.card:nth-child(3){--ac:#2dd4bf}
+html.dark .s4>.card:nth-child(4){--ac:#fb923c}
+.s4 .statc .ico{background:linear-gradient(135deg,var(--ac),var(--tc2,var(--ac)));color:#fff;box-shadow:0 10px 20px -10px var(--ac)}
+.s4>.card{position:relative;overflow:hidden}
+.s4>.card::before{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 16%,transparent),transparent 70%);pointer-events:none}
+
+/* ---- ambient light behind the app (one fixed layer, painted once) ---- */
+.m-app::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 100% 0%,color-mix(in srgb,var(--ac) 10%,transparent),transparent 70%),radial-gradient(50% 35% at 0% 100%,color-mix(in srgb,var(--ac2) 9%,transparent),transparent 70%)}

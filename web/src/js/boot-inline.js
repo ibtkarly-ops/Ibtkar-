@@ -16,6 +16,9 @@
   // a stored Supabase session means the visitor is (probably) signed in: the app shell can paint straight away
   if (get('sb-ppegbmqkcdwopakewetl-auth-token') && /^#\/(app|admin)(\/|$)/.test(h)) d.classList.add('k-auth');
 
+  // first visit of this browser session: the whole page plays its opening choreography
+  try { if (!sessionStorage.getItem('ibk-seen')) { d.classList.add('k-first'); sessionStorage.setItem('ibk-seen', '1'); setTimeout(function () { d.classList.remove('k-first'); }, 2200); } } catch (e) {}
+
   // saved-data / slow devices: skip purely decorative motion (press + page transitions always stay)
   try {
     var c = navigator.connection;

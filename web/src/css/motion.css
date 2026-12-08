@@ -33,11 +33,7 @@
 /* dialogs and sheets from the old code */
 .dlg-bg.out{animation:fadeIn .18s var(--e3) reverse forwards}
 
-/* ---------- when not to animate ------------------------------------------------------------------------------------- */
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-  .rv{opacity:1;transform:none}
-}
+/* ---------- when not to animate (the reduced-motion rules live in anim.css) ---------------------------------------------- */
 html[data-perf=lite] :is(.marq>div,.m-badge,.hub-b i,.prompt-t b){animation:none}
 html[data-perf=lite] .prompt-t b:not(:first-child){display:none}
 html[data-perf=lite] #v.pg-f,html[data-perf=lite] #v.pg-b,html[data-perf=lite] #v.pg-t{animation-duration:.18s}

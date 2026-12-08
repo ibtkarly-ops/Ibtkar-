@@ -952,9 +952,6 @@ body.dark .fr:after{background: linear-gradient(
   padding: 4px 10px;
   border-radius: 99px;}
 .dl{color: #7cf3c6;}
-.statc .ico{background: linear-gradient(135deg, #0a5cff, #4cc3ff);
-  color: #fff;
-  border-radius: 16px;}
 .sgrid{grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));}
 .scard{padding: 12px 12px 18px;}
 .scard h3, .scard p{padding: 0 6px;}
@@ -1372,8 +1369,6 @@ html[data-perf="lite"] [style*="--i:"]{animation-duration: 0.18s;
 }
 .side{background: var(--card) !important;
   border-inline-end: 1px solid var(--bd) !important;}
-.statc .ico{background: var(--tint) !important;
-  color: var(--ac) !important;}
 .sthumb{background: linear-gradient(
     135deg,
     var(--tint),

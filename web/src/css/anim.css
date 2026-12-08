@@ -1,0 +1,158 @@
+/* ==========================================================================================================
+   anim.css — the strong motion layer: entrance choreography, page push transition, spring buttons, ripples, loading
+   and feedback states. transform / opacity only (plus colour); nothing here runs on scroll or pointer-move.
+   The JS side is js/kernel/fx.js.
+   ========================================================================================================== */
+@keyframes rise{from{opacity:0;transform:translate3d(0,26px,0)}}
+@keyframes dropIn{from{opacity:0;transform:translate3d(0,-100%,0)}}
+@keyframes riseUp{from{opacity:0;transform:translate3d(0,140%,0) scale(.9)}}
+@keyframes sideIn{from{opacity:0;transform:translate3d(calc(var(--dx) * -70px),0,0)}}
+@keyframes drIn{from{opacity:0;transform:translate3d(calc(var(--dx) * 34px),0,0)}}
+@keyframes emIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.82)}}
+@keyframes artIn{from{opacity:0;transform:translate3d(calc(var(--dx) * -60px),24px,0) scale(.94) rotate(calc(var(--dx) * 2deg))}}
+@keyframes logoIn{from{opacity:0;transform:translate3d(calc(var(--dx) * -26px),0,0) scaleX(.2)}}
+@keyframes drift{to{transform:translate3d(calc(var(--dx) * 34px),22px,0) scale(1.08)}}
+@keyframes rpl{0%{transform:scale(0);opacity:.28}100%{transform:scale(1);opacity:0}}
+@keyframes popk{40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes navBounce{0%{transform:translateY(7px) scale(.7)}55%{transform:translateY(-5px) scale(1.22)}100%{transform:translateY(-1px) scale(1.1)}}
+@keyframes ldsweep{to{transform:translateX(calc(var(--dx) * 100%))}}
+@keyframes bdgPop{from{transform:scale(0)}60%{transform:scale(1.35)}}
+@keyframes gOutF{to{opacity:0;transform:translate3d(calc(var(--dx) * -72px),0,0) scale(.95)}}
+@keyframes gOutB{to{opacity:0;transform:translate3d(calc(var(--dx) * 72px),0,0) scale(.95)}}
+@keyframes gOutM{to{opacity:0;transform:translate3d(0,-26px,0) scale(1.08)}}
+@keyframes gOutT{to{opacity:0;transform:translate3d(0,-18px,0) scale(.97)}}
+
+/* ---------- page push: the new page arrives with weight, the old one leaves the other way (ghost, see fx.js) ---------- */
+@keyframes pgF{from{opacity:0;transform:translate3d(calc(var(--dx) * 64px),0,0) scale(.97)}}
+@keyframes pgB{from{opacity:0;transform:translate3d(calc(var(--dx) * -64px),0,0) scale(.97)}}
+@keyframes pgT{from{opacity:0;transform:translate3d(0,26px,0) scale(.985)}}
+#v.pg-f{animation:pgF .5s var(--e1) both}
+#v.pg-b{animation:pgB .45s var(--e1) both}
+#v.pg-t{animation:pgT .45s var(--e1) both}
+.ghost{position:fixed;z-index:5;overflow:hidden;pointer-events:none;will-change:transform,opacity}
+.fx-gf{animation:gOutF .38s var(--e1) both}
+.fx-gb{animation:gOutB .38s var(--e1) both}
+.fx-gt{animation:gOutT .3s var(--e1) both}
+.fx-gm{animation:gOutM .5s var(--e1) both}
+/* children of a freshly pushed page arrive in a cascade */
+#v.pg-f :is(.stats,.s4,.sgrid,.dgrid,.hub,.lp-grid,.steps,.demos,.pcs,.qk)>*,#v.pg-t :is(.stats,.s4,.sgrid,.dgrid,.hub,.lp-grid,.steps,.demos,.pcs,.qk)>*{animation:rise .6s var(--e1) both;animation-delay:calc(var(--i,0) * 55ms + 80ms)}
+#v.pg-f .ph,#v.pg-t .ph,#v.pg-f .banner,#v.pg-t .banner{animation:rise .6s var(--e1) both}
+
+/* ---------- first open + hero choreography ---------- */
+html.k-first .pt{animation:dropIn .8s var(--e1) both}
+html.k-first .pt .logo svg path,.k-enter .logo svg path{transform-box:fill-box;transform-origin:center;animation:logoIn .7s var(--e2) both}
+html.k-first .pt .logo svg path:nth-child(2),.k-enter .logo svg path:nth-child(2){animation-delay:.12s}
+html.k-first .pt .logo svg path:nth-child(3),.k-enter .logo svg path:nth-child(3){animation-delay:.24s}
+.hero-copy>*{animation:rise .85s var(--e1) both}
+.hero-copy>:nth-child(1){animation-delay:.05s}
+.hero-copy>:nth-child(2){animation-delay:.16s}
+.hero-copy>:nth-child(3){animation-delay:.3s}
+.hero-copy>:nth-child(4){animation-delay:.42s}
+.hero-copy>:nth-child(5){animation-delay:.54s}
+.hero-copy>:nth-child(n+6){animation-delay:.66s}
+.hero h1 em{display:inline-block;animation:emIn .9s var(--e2) .5s both}
+.hero-art{animation:artIn 1.1s var(--e1) .25s both}
+.hero-art .mock{animation:float 7s ease-in-out 1.4s infinite}
+.hero-bg .orb.a{will-change:transform;animation:drift 15s ease-in-out infinite alternate}
+.hero-bg .orb.b{will-change:transform;animation:drift 19s ease-in-out infinite alternate-reverse}
+.marq{animation:rise .9s var(--e1) .6s both}
+
+/* ---------- sign-in / sign-up screens ---------- */
+.authb .orb{will-change:transform;animation:drift 14s ease-in-out infinite alternate}
+.authb .orb.o2{animation-duration:18s;animation-direction:alternate-reverse}
+.authb>div{animation:rise .9s var(--e1) .15s both}
+.authw form>*{animation:rise .6s var(--e1) both}
+
+.authw form>:nth-child(1){animation-delay:.12s}
+.authw form>:nth-child(2){animation-delay:.2s}
+.authw form>:nth-child(3){animation-delay:.28s}
+.authw form>:nth-child(4){animation-delay:.36s}
+.authw form>:nth-child(5){animation-delay:.44s}
+.authw form>:nth-child(n+6){animation-delay:.52s}
+.authw h1,.authw .auth-h{animation:rise .7s var(--e1) both}
+
+/* ---------- after signing in or out: the chrome arrives piece by piece ---------- */
+.k-enter .pt,.k-enter .tb{animation:dropIn .65s var(--e1) both}
+.k-enter .bn{animation:riseUp .8s var(--e2) .25s both}
+.k-enter #v>*{animation:rise .75s var(--e1) both}
+.18s}
+.k-enter #v>:nth-child(2){animation-delay:.18s}
+.k-enter #v>:nth-child(3){animation-delay:.26s}
+.k-enter #v>:nth-child(4){animation-delay:.34s}
+.k-enter #v>:nth-child(n+5){animation-delay:.42s}
+@media(min-width:1024px){.k-enter .dr{animation:sideIn .8s var(--e1) both}.k-enter .dr-i{animation:drIn .6s var(--e1) both;animation-delay:calc(var(--n,0) * 40ms + 200ms)}}
+
+/* ---------- buttons: spring press, lift, shine, nudging icons ---------- */
+.btn{transition:transform .4s var(--e2),box-shadow .3s var(--e1),background-color .2s,border-color .2s,color .2s,opacity .2s}
+.btn:active:not([disabled]){transform:scale(.92);transition-duration:.09s}
+.btn.p{overflow:hidden}
+.btn.p::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 28%,rgba(255,255,255,.38) 50%,transparent 72%);transform:translateX(calc(var(--dx) * -130%));pointer-events:none}
+.btn .ics{transition:transform .4s var(--e2)}
+@media(hover:hover){
+  .btn:hover:not([disabled]){transform:translateY(-3px)}
+  .btn.p:hover:not([disabled]){box-shadow:0 18px 32px -12px var(--glow),inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn.p:hover:not([disabled])::after{transform:translateX(calc(var(--dx) * 130%));transition:transform .8s var(--e1)}
+  .btn:hover:not([disabled]) .ics,a.more:hover .ics,.hub-c:hover .hub-go .ics{transform:translateX(calc(var(--dx) * 4px))}
+  .card.h:hover,.scard:hover,.hub-c:hover,.qk-i:hover{transform:translateY(-6px);box-shadow:var(--sh3)}
+  .ib:hover{transform:scale(1.1)}
+}
+.card.h:active,.scard:active,.hub-c:active,.li[href]:active{transform:scale(.965)}
+.ib{transition:transform .35s var(--e2),background-color .2s,color .2s}
+.ib:active{transform:scale(.82)}
+.qk-i,.hub-c,.card.h,.scard{transition:transform .4s var(--e2),box-shadow .35s var(--e1),border-color .2s}
+/* loading: spinner + a light sweep across the button */
+.btn.ld{overflow:hidden}
+.btn.ld[disabled]::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.4) 50%,transparent 80%);transform:translateX(calc(var(--dx) * -100%));animation:ldsweep 1s linear infinite;pointer-events:none}
+/* press ripple + feedback states (fx.js) */
+.fx{position:relative;overflow:hidden}
+.fx-c{overflow:hidden}
+.rpl{position:absolute;z-index:0;border-radius:50%;background:currentColor;pointer-events:none;transform:scale(0);animation:rpl .7s var(--e1) forwards}
+.fx-shk{animation:shk .55s cubic-bezier(.36,.07,.19,.97) both}
+form.fx-shk{box-shadow:0 0 0 2px var(--er-t),0 0 28px -8px var(--er)}
+.fx-pop{animation:popk .6s var(--e2)}
+/* inputs */
+input,select,textarea{transition:border-color .2s,box-shadow .35s var(--e1),background-color .2s}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--tint2);border-color:var(--ac)}
+
+/* ---------- navigation chrome ---------- */
+.bn-i.on .ics{animation:navBounce .55s var(--e2) both}
+.bdg:not([hidden]){animation:bdgPop .55s var(--e2)}
+.dr-l{position:relative}
+.dr-pill{position:absolute;inset-inline:0;top:0;z-index:0;border-radius:14px;background:var(--tint2);opacity:0;pointer-events:none}
+.dr-pill.ready{transition:transform .5s var(--e2),height .3s var(--e1),opacity .2s}
+.dr-l .dr-i{position:relative;z-index:1}
+.dr-l.has-pill .dr-i.on{background:transparent}
+.dr-i{transition:transform .35s var(--e2),color .2s,background-color .2s}
+@media(hover:hover){.dr-i:hover{transform:translateX(calc(var(--dx) * -5px))}}
+.dr-i.on .ics{animation:popk .5s var(--e2)}
+.dr-l>:nth-child(1){--n:1}
+.dr-l>:nth-child(2){--n:2}
+.dr-l>:nth-child(3){--n:3}
+.dr-l>:nth-child(4){--n:4}
+.dr-l>:nth-child(5){--n:5}
+.dr-l>:nth-child(6){--n:6}
+.dr-l>:nth-child(7){--n:7}
+.dr-l>:nth-child(8){--n:8}
+.dr-l>:nth-child(9){--n:9}
+.dr-l>:nth-child(10){--n:10}
+.dr-l>:nth-child(11){--n:11}
+.dr-l>:nth-child(12){--n:12}
+.dr-l>:nth-child(13){--n:13}
+.dr-l>:nth-child(14){--n:14}
+.dr-l>:nth-child(15){--n:15}
+.dr-l>:nth-child(16){--n:16}
+.dr-l>:nth-child(17){--n:17}
+.dr-l>:nth-child(18){--n:18}
+.dr-l>:nth-child(19){--n:19}
+@media(max-width:1023px){
+  body.dr-open .dr-me,body.dr-open .dr-i,body.dr-open .dr-g{animation:drIn .55s var(--e1) both;animation-delay:calc(var(--n,0) * 32ms + 60ms)}
+}
+.dr-bg{transition:opacity .4s var(--e1)}
+
+/* ---------- reduced motion: shorter and calmer, never off (fades and press feedback stay) ---------- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.3s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.2s!important}
+  .ghost,.rpl{display:none}
+  #v.pg-f,#v.pg-b,#v.pg-t{animation-name:fadeIn!important}
+  .hero-art .mock,.hero-bg .orb,.authb .orb{animation:none!important}
+}

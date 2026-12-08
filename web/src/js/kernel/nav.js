@@ -217,6 +217,14 @@ async function render(opts) {
 
   const appmode = !!me && !!prof && (l === 'app' || (l === 'admin' && (isAdm() || isSec())));
   const kind = appmode ? (l === 'admin' ? 'admin' : 'app') : 'pub';
+  // the page being left is cloned so it can slide out while the new one slides in (see fx.js)
+  const snap = !keep && !opts.first ? FX.snap(V) : null;
+  let snapUsed = false;
+  const ghost = (ty) => { if (snap && !snapUsed && ty) { snapUsed = true; FX.ghost(snap, ty); } };
+
+  // signing in/out swaps the whole chrome: the page being left floats away at once instead of flashing in the wrong layout
+  let modeSk = false;
+  if (snap && CH.mode && CH.mode !== (appmode ? 'app' : 'pub')) { ghost('m'); V.innerHTML = skel(kind, o); modeSk = true; }
   setMode(appmode ? 'app' : 'pub', kind);
   paintActive(hash);
   updateBack(hash);
@@ -239,30 +247,35 @@ async function render(opts) {
   // 1) back navigation paints from memory immediately
   let showed = false;
   const ck = NAV.cache.get(hash);
-  if (!keep && dir === 'b' && ck && Date.now() - ck.ts < 180000) {
+  if (!keep && ck && Date.now() - ck.ts < (dir === 'b' ? 180000 : 60000)) {
     V.innerHTML = ck.html;
     delete V.dataset.pre;
     afterRender(V, { l, u, keep: true, hash });
     window.scrollTo({ top: wantY, behavior: 'instant' });
-    animate(V, 'b');
+    const ct = dir === 'b' ? 'b' : type || 't';
+    ghost(ct);
+    animate(V, ct);
     showed = true;
   }
-  // 2) otherwise a skeleton after 90 ms if the page is not ready yet (the old page stays until then: no blank flash)
+  // 2) otherwise a skeleton after 320 ms if the page is not ready yet (the old page stays until then: no blank flash)
   let skT = 0;
-  if (!keep && !showed && !V.dataset.pre) {
+  if (!keep && !showed && !V.dataset.pre && !modeSk) {
     skT = setTimeout(() => {
       if (tok !== NAV.token) return;
       delete V.dataset.pre;
       V.innerHTML = skel(kind, o);
       window.scrollTo({ top: 0, behavior: 'instant' });
+      ghost(type);
       animate(V, type);
       type = ''; // already animated with the skeleton; the real content then just replaces it
-    }, 90);
+    }, 320);
   }
 
   let f;
   try {
-    f = await withTimeout(Promise.resolve(routeView(l, u)), 20000, 'slow');
+    const pre = !keep && NAV.pre && NAV.pre.hash === hash && Date.now() - NAV.pre.ts < 5000 ? NAV.pre.p : null;
+    NAV.pre = null;
+    f = await withTimeout(pre || Promise.resolve(routeView(l, u)), 20000, 'slow');
   } catch (e) {
     if (window.console) console.error(e);
     if (/ibk: chunk/.test(String(e && e.message)) && !sessionStorage.getItem('ibk_heal')) {
@@ -295,7 +308,7 @@ async function render(opts) {
     else {
       window.scrollTo({ top: wantY, behavior: 'instant' });
     }
-    if (!hadPre) animate(V, type);
+    if (!hadPre) { ghost(type); animate(V, type); }
   }
   if (CACHEABLE(o)) { NAV.cache.set(hash, { html, ts: Date.now() }); if (NAV.cache.size > 14) NAV.cache.delete(NAV.cache.keys().next().value); }
   NAV.lastPath = o;
@@ -384,3 +397,16 @@ document.addEventListener('click', (e) => {
   addEventListener('touchend', () => end(false), { passive: true });
   addEventListener('touchcancel', () => end(true), { passive: true });
 })();
+
+/* ---------- start loading a page the moment a finger (or mouse) lands on its link ------------------------------------------- *
+   Only for navigation chrome, where a press nearly always becomes a tap (lists are skipped: a press there is often a scroll). */
+const PREFETCH_SEL = '.bn-i[href],.dr-i[href],.tabs a[href],.qk-i,.plinks a[href],.hub-c[href],a.btn[href^="#/"],a.more[href]';
+function prefetch(a) {
+  const h = a.getAttribute('href');
+  if (!h || h[0] !== '#' || h === location.hash || (NAV.pre && NAV.pre.hash === h)) return;
+  const { l, u } = routeOf(h);
+  if (!/^(app|admin|pricing|apps|help)$/.test(l) || /(^|\/)(notes|new|settings|support|billing|link|contracts)(\/|$)/.test(u)) return;
+  if (/^(app|admin)$/.test(l) && !me) return;
+  try { const p = Promise.resolve(routeView(l, u)); p.catch(() => {}); NAV.pre = { hash: h, p, ts: Date.now() }; } catch (e) {}
+}
+addEventListener('pointerdown', (e) => { const a = e.target.closest && e.target.closest(PREFETCH_SEL); if (a) prefetch(a); }, { passive: true });
