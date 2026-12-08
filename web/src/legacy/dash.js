@@ -530,6 +530,7 @@ async function vSite(e, i) {
     h = s.site_type !== "services",
     j = [
       "overview",
+      "qr",
       "items",
       ...(h ? ["orders"] : []),
       ...(v ? ["bookings"] : []),
@@ -542,6 +543,7 @@ async function vSite(e, i) {
     ],
     p = {
       overview: "globe",
+      qr: "qr",
       items: "shop",
       orders: "card",
       bookings: "card",
@@ -708,6 +710,7 @@ async function vSite(e, i) {
           "</div></details>"
         : "");
   }
+  if (i === "qr") x = await qrTab(s);
   if (i === "domains") {
     const { data: a } = await sb.from("domains").select("*").eq("website_id", e).order("created_at");
     x =
@@ -1326,6 +1329,7 @@ async function vApp(e) {
   if (e === "sites") return vSites();
   if (e === "analytics" || e.startsWith("analytics/")) return vCAnalytics(e.slice(10));
   if (e === "requests") return vCRequests();
+  if (e === "services") return vServices();
   if (e === "settings") return vSettings();
   if (e === "support") {
     const { data: s } = await sb.from("support_tickets").select("*").order("created_at", { ascending: !1 });

@@ -874,6 +874,7 @@ async function vAdmin(e) {
   if (e && e.startsWith("apps/"))
     return canApps() ? shell(c, "#/admin/apps", await appChat(e.slice(5), "#/admin/apps")) : shell(c, "#/admin/apps", await appsBody());
   if (e === "subs") return shell(c, "#/admin/subs", await vSubsAdm());
+  if (e === "services") return shell(c, "#/admin/services", await vAdServices());
   if (e === "analytics") return vAAnalytics();
   if (e === "prompts") return vAPrompts();
   if (e === "settings") {
@@ -2794,7 +2795,7 @@ function svcCard() {
       ["soon", L === "ar" ? "قريبًا (مقفلة للعملاء)" : "Coming soon (locked)"],
       ["open", L === "ar" ? "مفتوحة للجميع" : "Open to everyone"],
     ];
-  return `<div class="card" style="max-width:640px;margin-bottom:16px"><h3>${L === "ar" ? "الخدمات ووضع الصيانة" : "Services & maintenance"}</h3><p class="mut">${L === "ar" ? "الإدارة ترى كل الخدمات دائمًا، حتى وهي مقفلة للعملاء." : "Admins always see every service, even when locked for customers."}</p><label>${L === "ar" ? "بوت ابتكار" : "Ibtikar Bot"}<select data-svc="svc_bot">${o.map((x) => S("bot", x)).join("")}</select></label><label>${L === "ar" ? "بناء التطبيقات" : "App building"}<select data-svc="svc_apps">${o.map((x) => S("apps", x)).join("")}</select></label><label>${L === "ar" ? "وضع الصيانة (يُغلق المنصة أمام غير الإدارة)" : "Maintenance mode (locks the platform for non-admins)"}<select data-svc="maintenance"><option value="off" ${SVC.maint !== "on" ? "selected" : ""}>${L === "ar" ? "متوقف" : "Off"}</option><option value="on" ${SVC.maint === "on" ? "selected" : ""}>${L === "ar" ? "مفعّل" : "On"}</option></select></label><label>${L === "ar" ? "رسالة الصيانة" : "Maintenance message"}<textarea data-svc="maintenance_msg" rows="3" maxlength="300" style="width:100%">${esc(SVC.msg || "")}</textarea></label></div>`;
+  return `<div class="card" style="max-width:640px;margin-bottom:16px"><h3>${L === "ar" ? "الخدمات ووضع الصيانة" : "Services & maintenance"}</h3><p class="mut">${L === "ar" ? "الإدارة ترى كل الخدمات دائمًا، حتى وهي مقفلة للعملاء." : "Admins always see every service, even when locked for customers."}</p><label>${L === "ar" ? "بوت ابتكار" : "Ibtikar Bot"}<select data-svc="svc_bot">${o.map((x) => S("bot", x)).join("")}</select></label><label>${L === "ar" ? "بناء التطبيقات" : "App building"}<select data-svc="svc_apps">${o.map((x) => S("apps", x)).join("")}</select></label><label>${L === "ar" ? "ختمات (khatm.ibtkar.ly)" : "Khatmat (khatm.ibtkar.ly)"}<select data-svc="svc_khatm">${[["soon", L === "ar" ? "مخفية عن العملاء" : "Hidden from customers"], ["open", L === "ar" ? "ظاهرة للجميع" : "Visible to everyone"]].map((x) => S("khatm", x)).join("")}</select></label><label>${L === "ar" ? "وضع الصيانة (يُغلق المنصة أمام غير الإدارة)" : "Maintenance mode (locks the platform for non-admins)"}<select data-svc="maintenance"><option value="off" ${SVC.maint !== "on" ? "selected" : ""}>${L === "ar" ? "متوقف" : "Off"}</option><option value="on" ${SVC.maint === "on" ? "selected" : ""}>${L === "ar" ? "مفعّل" : "On"}</option></select></label><label>${L === "ar" ? "رسالة الصيانة" : "Maintenance message"}<textarea data-svc="maintenance_msg" rows="3" maxlength="300" style="width:100%">${esc(SVC.msg || "")}</textarea></label></div>`;
 }
 document.addEventListener("change", async (e) => {
   const s = e.target.closest("[data-svc]");

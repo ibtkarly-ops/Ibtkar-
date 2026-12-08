@@ -274,3 +274,38 @@ html.dark .sthumb{background:linear-gradient(135deg,#131a3a,#1c1540)}
 .scard h3{font-size:17px}
 .scard .sdel{width:36px;min-height:36px;padding:0;border-radius:12px;font-size:0;gap:0}
 .scard .sdel .ics{width:17px;height:17px}
+
+/* ---------- QR tab ------------------------------------------------------------------------------------------------------------ */
+.qrx{display:grid;gap:18px;align-items:start}
+.qrx-c{display:grid;justify-items:center;gap:10px;padding:26px 20px;text-align:center}
+.qrx-box{width:min(280px,100%);padding:14px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--bd),var(--sh2)}
+.qrx-box svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+.qrx-l{font-weight:800;font-size:18px;margin-top:6px}
+.qrx-u{color:var(--tx2);font-size:13.5px;word-break:break-all}
+.qrx-s h3{margin-bottom:6px}
+.qrx-s .row2{margin-top:16px}
+@media(min-width:820px){.qrx{grid-template-columns:340px 1fr;gap:28px}.qrx-s{padding-top:12px}}
+
+/* ---------- domain & email ------------------------------------------------------------------------------------------------------ */
+.sv-g{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.sv-c{padding:20px}
+.sv-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+.sv-h>div{flex:1;min-width:0}
+.sv-h h3{font-size:18px}
+.sv-h p{font-size:13.5px;margin-top:2px}
+.sv-i{flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--gb);color:#fff;box-shadow:0 10px 22px -10px var(--glow)}
+.sv-i.s{width:40px;height:40px;border-radius:14px;box-shadow:none}
+.sv-c:nth-child(2) .sv-i{background:linear-gradient(135deg,#0d9488,#2dd4bf);box-shadow:0 10px 22px -10px rgba(13,148,136,.6)}
+.sv-p{flex:none;padding:4px 12px;border-radius:99px;background:var(--tint);color:var(--ac);font-size:14px;font-weight:800;white-space:nowrap}
+.sv-t{margin:26px 0 12px}
+.sv-l{display:grid;gap:10px}
+.sv-r{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.sv-m{flex:1;min-width:0;display:flex;flex-direction:column}
+.sv-m b{overflow:hidden;text-overflow:ellipsis;text-align:start}
+.sv-m small{color:var(--tx2)}
+.sv-n{margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--bg2);font-size:13.5px}
+.sv-pf label{display:block;margin:0;font-weight:600}
+.sv-pf input{margin-top:6px;width:130px}
+.sv-pf .row2{align-items:flex-end;gap:14px}
+/* a page title with a long sentence under it: the subtitle sits below the title instead of pulling up into it */
+.ph>div>p{width:auto;order:0;margin-top:6px}

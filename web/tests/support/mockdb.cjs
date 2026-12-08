@@ -16,8 +16,8 @@ function demoData(role){
     websites:sites, notifications:[{id:'n1',user_id:UID,title:'تم نشر موقعك',body:'موقع متجر الورد صار منشوراً',created_at:now(),read_at:null}],
     plans:[{id:'p1',code:'free',name_ar:'مجاني',name_en:'Free',price:0,websites_limit:1,storage_mb:512,edits_per_month:0,features:['موقع واحد'],sort:1,active:true},{id:'p2',code:'pro',name_ar:'احترافي',name_en:'Pro',price:49,websites_limit:5,storage_mb:5120,edits_per_month:20,popular:true,features:['5 مواقع','دعم'],sort:2,active:true}],
     banners:[], support_tickets:[{id:'t1',user_id:UID,subject:'سؤال عن النطاق',status:'open',created_at:now()}],
-    platform_settings:[{key:'public.svc_apps',value:'open'},{key:'public.svc_bot',value:'soon'},{key:'public.maintenance',value:'off'}],
-    modification_requests:[], deployments:[], site_orders:[], site_bookings:[], analytics_events:[], contracts:[], invoices:[]
+    platform_settings:[{key:'public.svc_apps',value:'open'},{key:'public.svc_bot',value:'soon'},{key:'public.svc_khatm',value:'soon'},{key:'public.price_domain',value:'40'},{key:'public.price_email',value:'10'},{key:'public.maintenance',value:'off'}],
+    modification_requests:[], service_requests:[{id:'r1',user_id:UID,kind:'domain',wanted:'flowers.ly',notes:null,price:40,currency:'LYD',status:'new',admin_note:null,created_at:now()},{id:'r2',user_id:UID,kind:'email',wanted:'info@flowers.ly',notes:null,price:10,currency:'LYD',status:'in_progress',admin_note:'نجهّز البريد خلال يومين',created_at:now()}], deployments:[], site_orders:[], site_bookings:[], analytics_events:[], contracts:[], invoices:[]
   };
 }
 async function install(context, {role='customer', signedIn=true, lang='ar', dark=false, tables={}, rpc={}}={}){

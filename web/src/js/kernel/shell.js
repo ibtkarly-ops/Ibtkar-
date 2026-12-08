@@ -25,7 +25,12 @@ Object.assign(ICP, {
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
-  external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'
+  external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  copy: 'M9 9h11v11H9zM5 15V4h11',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z',
+  mail: 'M3 6h18v12H3zM3.5 7l8.5 6.5L20.5 7',
+  print: 'M7 9V3h10v6M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v7H7z',
+  book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13M9 7h6'
 });
 const tt = (ar, en) => (L === 'ar' ? ar : en);
 
@@ -41,7 +46,7 @@ function navItems(kind) {
     const all = [
       ['#/admin', t('dashT'), 'grid', g.ov], ['#/admin/analytics', t('navAnalytics'), 'chart', g.ov],
       ['#/admin/users', t('users'), 'users', g.pe], ['#/admin/sites', t('allsites'), 'globe', g.pe], ['#/admin/apps', t('apps'), 'phone', g.pe],
-      ['#/admin/requests', t('requests'), 'list', g.pe], ['#/admin/tickets', t('tickets'), 'chat', g.pe],
+      ['#/admin/requests', t('requests'), 'list', g.pe], ['#/admin/services', tt('دومين وإيميل', 'Domain & email'), 'mail', g.pe], ['#/admin/tickets', t('tickets'), 'chat', g.pe],
       ['#/admin/invoices', t('invs'), 'receipt', g.mo], ['#/admin/contracts', t('contracts'), 'doc', g.mo], ['#/admin/payments', t('ct_pay_title'), 'wallet', g.mo],
       ['#/admin/subs', tt('الاشتراكات', 'Subscriptions'), 'card', g.mo], ['#/admin/plans', t('plans'), 'price', g.mo],
       ['#/admin/ops', t('ops_title'), 'server', g.op, 1], ['#/admin/monitor', t('monitor'), 'pulse', g.op], ['#/admin/wa', tt('رسائل واتساب', 'WhatsApp'), 'wa', g.op],
@@ -58,7 +63,7 @@ function navItems(kind) {
   const list = [
     ['#/app', t('dashT'), 'home', g.m], ['#/app/sites', t('mysites'), 'globe', g.m], ['#/app/new', t('newsite'), 'plus', g.m],
     ['#/app/link', tt('ربط موقعي', 'Link my site'), 'link', g.b], ['#/app/analytics', t('navAnalytics'), 'chart', g.b], ['#/app/requests', t('requests'), 'list', g.b],
-    ['#/app/apps', t('apps'), 'phone', g.b]
+    ['#/app/apps', t('apps'), 'phone', g.b], ['#/app/services', tt('دومين وإيميل', 'Domain & email'), 'mail', g.b]
   ];
   if (svcOpen('bot')) list.push(['#/app/bot', tt('بوت ابتكار', 'Ibtikar Bot'), 'chat', g.b]);
   list.push(

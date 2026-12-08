@@ -1481,14 +1481,14 @@ const fail = (s) => {
   },
   stChip = (s) =>
     `<span class="chip ${s === "published" ? "ok" : s === "stopped" ? "er" : "wa"}">${t(s === "building" ? "building_" : s)}</span>`;
-const SVC = { bot: "soon", apps: "soon", maint: "off", msg: "" };
+const SVC = { bot: "soon", apps: "soon", khatm: "soon", maint: "off", msg: "" };
 async function loadSvc() {
   try {
     const r = await withTimeout(
       sb
         .from("platform_settings")
         .select("key,value")
-        .in("key", ["public.svc_bot", "public.svc_apps", "public.maintenance", "public.maintenance_msg"]),
+        .in("key", ["public.svc_bot", "public.svc_apps", "public.svc_khatm", "public.maintenance", "public.maintenance_msg"]),
       4e3,
     );
     (r.data || []).forEach((x) => {
@@ -1496,6 +1496,8 @@ async function loadSvc() {
         ? (SVC.bot = x.value)
         : x.key === "public.svc_apps"
           ? (SVC.apps = x.value)
+          : x.key === "public.svc_khatm"
+            ? (SVC.khatm = x.value)
           : x.key === "public.maintenance"
             ? (SVC.maint = x.value)
             : (SVC.msg = x.value);
