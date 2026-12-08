@@ -38,9 +38,17 @@ Deno.serve(async (req) => {
   const day = new Date().toISOString().slice(0, 10);
   const visitor = await sha(`${site}|${ip}|${ua}|${day}`); // daily anonymous hash, no raw IP stored
 
+  // The visitor hash includes the User-Agent, which a flooder can vary; so also cap by network address and by site.
+  if (ip) {
+    const { data: allowed } = await db.rpc("sec_rate_hit", { p_key: `trk:${ip}`, p_window_s: 60, p_max: 120 });
+    if (allowed === false) return ok(429);
+  }
   const since = new Date(Date.now() - 60_000).toISOString();
-  const { count } = await db.from("site_events").select("id", { count: "exact", head: true }).eq("website_id", site).eq("visitor", visitor).gte("created_at", since);
-  if ((count ?? 0) >= 60) return ok(429);
+  const [{ count }, { count: siteCount }] = await Promise.all([
+    db.from("site_events").select("id", { count: "exact", head: true }).eq("website_id", site).eq("visitor", visitor).gte("created_at", since),
+    db.from("site_events").select("id", { count: "exact", head: true }).eq("website_id", site).gte("created_at", since),
+  ]);
+  if ((count ?? 0) >= 60 || (siteCount ?? 0) >= 1500) return ok(429);
 
   await db.from("site_events").insert({ website_id: site, path, referrer: ref, device, country: req.headers.get("cf-ipcountry"), visitor, event: e.ev, item: e.item, value: e.value, session: e.sid });
   return ok();
