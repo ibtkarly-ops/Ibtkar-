@@ -9,3 +9,5 @@
 ## Site importer (backend only)
 - `supabase/functions/site-import/` (core.js + index.ts): SSRF-guarded URL import (public http/https, ports 80/443, DNS re-checked at every redirect hop, size/page/time caps, third-party JS never copied) that publishes through `publish_release` with the owner's own session.
 - `tests/site-import.mjs`: 9 tests with fake fetch/DNS (all pass locally). NOT deployed, NOT run against a real site, NO UI yet. Residual risk: DNS-rebinding between our lookup and fetch (Deno cannot pin the IP). It imports the rendered storefront only (design/pages/CSS/images/fonts), not products/orders/backend; JS-rendered stores may import blank (a warning is returned).
+- UI: "Import a site from a URL" card on `#/app/site/<id>` (inline layer in `dist/index.html`; state survives the app's re-renders). `tests/site-import-ui.js`: 9 tests pass locally. A pre-existing console error (`<path> attribute d` with Arabic text) occurs on that page independent of this change; not fixed.
+- The function must be deployed before the card works: `supabase functions deploy site-import` (needs your approval; nothing deployed yet).
