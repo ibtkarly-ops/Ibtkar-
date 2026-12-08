@@ -1,0 +1,41 @@
+/* Runs inline in <head>, before the first paint. Keep it tiny and dependency-free.
+   1. theme (no flash)   2. which prerendered block to keep   3. signed-in hint   4. published-site mode (/<slug>) */
+(function () {
+  var d = document.documentElement, ls = null;
+  try { ls = window.localStorage; } catch (e) {}
+  var get = function (k) { try { return ls && ls.getItem(k); } catch (e) { return null; } };
+
+  var th = get('theme');
+  if (th === 'dark') d.classList.add('dark');
+
+  var lang = get('lang') === 'en' ? 'en' : 'ar';
+  var h = location.hash;
+  // the prerendered landing hero is only valid for the Arabic home route
+  if ((h && h !== '#' && h !== '#/') || lang === 'en') d.classList.add('ibk-nopre');
+
+  // a stored Supabase session means the visitor is (probably) signed in: the app shell can paint straight away
+  if (get('sb-ppegbmqkcdwopakewetl-auth-token') && /^#\/(app|admin)(\/|$)/.test(h)) d.classList.add('k-auth');
+
+  // saved-data / slow devices: skip purely decorative motion (press + page transitions always stay)
+  try {
+    var c = navigator.connection;
+    if (c && c.saveData) d.dataset.perf = 'lite';
+  } catch (e) {}
+
+  // published customer site served by the SPA at /<slug>: start fetching it before any script is loaded
+  var e = location.pathname, m = e.match(/^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/), key = 'sb_publishable_5Ch9XW29qSLTxPuqvVVBnA_jjHsHtu0';
+  if (m && ['app', 'admin', 'vendor', 'assets', 's', 'c'].indexOf(m[1]) < 0) {
+    if (e.slice(-1) === '/') try { history.replaceState(history.state, '', '/' + m[1] + location.search + location.hash); } catch (x) {}
+    d.classList.add('ibk-site');
+    try {
+      window.__ibkPre = {
+        slug: m[1],
+        p: fetch('https://ppegbmqkcdwopakewetl.supabase.co/rest/v1/rpc/get_published_site', {
+          method: 'POST',
+          headers: { apikey: key, authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+          body: JSON.stringify({ p_slug: m[1] })
+        }).then(function (a) { return a.ok ? a.json() : null; }).catch(function () { return null; })
+      };
+    } catch (x) {}
+  }
+})();

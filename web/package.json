@@ -1,0 +1,15 @@
+{
+  "name": "ibtikar-web",
+  "private": true,
+  "version": "20.0.0",
+  "description": "IBTIKAR platform frontend (source + build). Output: web/dist (deploy folder) and web/ibtikar-deploy-v20.zip",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node scripts/test.mjs",
+    "prerender": "node scripts/prerender.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}

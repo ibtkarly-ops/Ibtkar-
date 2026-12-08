@@ -1,0 +1,45 @@
+/* ==========================================================================================================
+   motion.css — keyframes and the rules about when NOT to animate.
+   Page changes move #v by transform + opacity only (see .pg-* in shell.css). Nothing here animates layout properties.
+   ========================================================================================================== */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shim{to{transform:translateX(calc(var(--dx) * 100%))}}
+@keyframes tin{from{opacity:0;transform:translate3d(0,14px,0) scale(.96)}}
+@keyframes tout{to{opacity:0;transform:translate3d(0,8px,0) scale(.96)}}
+@keyframes prog{0%{transform:scaleX(0)}30%{transform:scaleX(.55)}100%{transform:scaleX(.92)}}
+@keyframes pgF{from{opacity:0;transform:translate3d(calc(var(--dx) * 28px),0,0)}}
+@keyframes pgB{from{opacity:0;transform:translate3d(calc(var(--dx) * -22px),0,0)}}
+@keyframes pgT{from{opacity:0;transform:translate3d(0,10px,0)}}
+@keyframes tabpop{from{transform:scaleX(.3);opacity:0}}
+@keyframes cin{from{opacity:0;transform:translate3d(0,12px,0)}}
+@keyframes popin{from{opacity:0;transform:translate3d(0,10px,0) scale(.94)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes rot{0%{opacity:0;transform:translateY(10px)}4%,21%{opacity:1;transform:none}25%,100%{opacity:0;transform:translateY(-10px)}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes marq{to{transform:translateX(-50%)}}
+@keyframes marqr{to{transform:translateX(50%)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 50%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
+
+/* lists get a light stagger on page change (never on in-place refreshes) */
+#v.pg-f :is(.stats,.s4,.sgrid,.dgrid,.hub,.lp-grid,.steps,.demos,.pcs)>*,
+#v.pg-t :is(.stats,.s4,.sgrid,.dgrid,.hub,.lp-grid,.steps,.demos,.pcs)>*,
+#v.pg-f .tw tbody>tr,#v.pg-t .tw tbody>tr{animation:cin .38s var(--e1) both;animation-delay:calc(var(--i,0) * 32ms)}
+
+/* reveal on scroll (landing): content already on screen is never hidden */
+.rv{opacity:0;transform:translate3d(0,22px,0)}
+.rv.in{opacity:1;transform:none;transition:opacity .55s var(--e1) var(--rd,0ms),transform .55s var(--e1) var(--rd,0ms)}
+
+/* dialogs and sheets from the old code */
+.dlg-bg.out{animation:fadeIn .18s var(--e3) reverse forwards}
+
+/* ---------- when not to animate ------------------------------------------------------------------------------------- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+html[data-perf=lite] :is(.marq>div,.m-badge,.hub-b i,.prompt-t b){animation:none}
+html[data-perf=lite] .prompt-t b:not(:first-child){display:none}
+html[data-perf=lite] #v.pg-f,html[data-perf=lite] #v.pg-b,html[data-perf=lite] #v.pg-t{animation-duration:.18s}
+html[data-perf=lite] #v :is(.stats,.s4,.sgrid,.dgrid,.hub,.lp-grid,.steps,.demos,.pcs)>*,html[data-perf=lite] #v .tw tbody>tr{animation:none}
+@media(max-width:719px){.marq>div{animation-duration:28s}}
