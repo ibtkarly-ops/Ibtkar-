@@ -16,7 +16,13 @@
   // a stored Supabase session means the visitor is (probably) signed in: the app shell can paint straight away
   var sess = !!get('sb-ppegbmqkcdwopakewetl-auth-token');
   if (sess) d.classList.add('k-sess');
-  if (sess && /^#\/(app|admin)(\/|$)/.test(h)) d.classList.add('k-auth');
+  if (sess && /^#\/(app|admin)(\/|$)/.test(h)) {
+    d.classList.add('k-auth');
+    // the signed-in code is needed the moment the session is confirmed: download it alongside the main script instead of after it
+    var pre = function (u) { try { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; l.setAttribute('fetchpriority', 'low'); document.head.appendChild(l); } catch (e) {} };
+    pre('{{PRE_UX}}'); pre('{{PRE_DASH}}');
+    if (/^#\/admin/.test(h)) pre('{{PRE_ADMIN}}');
+  }
 
   // first visit of this browser session: the whole page plays its opening choreography
   try { if (!sessionStorage.getItem('ibk-seen')) { d.classList.add('k-first'); sessionStorage.setItem('ibk-seen', '1'); } } catch (e) {}

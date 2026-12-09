@@ -43,10 +43,20 @@ async function boot() {
   const hosted = await resolveHosted();
   if (hosted) { ibkReady(); await showSite(hosted); return; }
   if (PATH_SLUG) { ibkReady(); await showSite(PATH_SLUG, true); return; }
-  // never keep anyone behind the splash for long: on a very slow connection the page shows what it has by then
-  const cap = setTimeout(ibkReady, 2600);
-
   const D = document.documentElement;
+  // How long the splash may wait. Public pages draw from code and need nothing from the network: a short cap is enough.
+  // Signed-in pages need the session and their data. Revealing them earlier shows the frame with grey blocks and fills it in a
+  // moment later, which is exactly what "the platform draws twice" looks like on a slow connection (measured: 900 ms per call).
+  // So they stay behind the splash until the real page exists, with a long fallback so nobody waits forever.
+  const needsNet = D.classList.contains('k-auth') || D.classList.contains('k-sess');
+  const cap = setTimeout(ibkReady, needsNet ? 12000 : 2600);
+  if (needsNet) setTimeout(() => {
+    const s = document.getElementById('splash');
+    if (!s || READY) return;
+    const m = s.querySelector('.sp-sl');
+    if (m) m.textContent = tt('الاتصال بطيء… لحظات', 'Slow connection… one moment');
+    s.classList.add('slow');
+  }, 4500);
   D.classList.remove('ibk-site');
   document.body.classList.toggle('dark', isDark());
   if (L === 'en') { await ibkNeed('en'); if (!T.en.home) L = 'ar'; }
@@ -57,6 +67,8 @@ async function boot() {
   try { history.replaceState(Object.assign({}, st || {}, { i: NAV.idx }), ''); } catch (e) {}
 
   const meP = loadMe().catch(() => {});
+  // the app code is downloaded while the session and profile are being confirmed, not after them
+  if (D.classList.contains('k-auth')) { const hh = location.hash || ''; try { window.__ibkNeed('dash', /^#\/admin/.test(hh) ? 'admin' : null).catch(() => {}); } catch (e) {} }
   // the announcement bar is fetched now (not later) so it is in place before the reveal instead of pushing the page down
   const barP = banner().catch(() => {});
   const returning = OAUTH_RET || sessionStorage.getItem('ibk_oauth');
@@ -82,7 +94,7 @@ async function boot() {
   }
   // public pages wait for the session only when one is stored on this device (so signed-in people do not see the page
   // redraw itself with "Dashboard" instead of "Log in" a moment later)
-  if (!appRoute) await Promise.race([meP, sleep(D.classList.contains('k-sess') ? 1800 : 350)]); else await meP;
+  if (!appRoute) await Promise.race([meP, sleep(D.classList.contains('k-sess') ? 4000 : 350)]); else await meP;
   const hadMe = !!me;
 
   await render({ first: true, dir: 'r' });

@@ -67,3 +67,12 @@ npm run prerender    # يعيد توليد src/prerender/hero.html (أول شا�
 ### Phone polish
 
 - Page headers are more compact on phones, and the new-site chat and the site's edit chat fill exactly the visible height (messages scroll inside; the composer stays above the bottom bar). The new-site composer is one compact row that grows when focused.
+
+### Start-up on a slow connection ("the platform draws twice")
+
+Measured with the mock backend slowed down (CPU x4, 1.6 Mbps, 450-900 ms per API call), see `tests/boot.test.cjs`:
+
+- **Signed-in pages** (`#/app`, `#/admin`, or any page for a person with a stored session): the splash used to step aside after a fixed 2.6 s. On a slow line the real page was not there yet, so people saw splash -> app frame with grey blocks -> the page. Now the splash waits for the real page (fallback 12 s). After 4.5 s it shows a quiet "slow connection" note so the wait never looks like a freeze.
+- **Signed-in person on the landing page, session needs a refresh on a slow line**: the page was drawn as a guest first (after 1.8 s) and redrawn as the signed-in person later. Now it waits up to 4 s for the session first.
+- **Moving inside the app over a slow line**: grey blocks, then the full build-in animation of every block played again. Now the content fades into the blocks (`pg-fill`); the full build-in is only used when no blocks were shown.
+- **Shorter wait**: the API host is pre-connected, the signed-in code (`ux`, `dash`, and `admin` for `#/admin`) is preloaded at low priority while the main script downloads (the build writes the hashed names into the inline boot script), and the app code is requested at the same time as the session/profile instead of after them. The dashboard's visits query now fetches only the timestamp column (it used to download 11 columns for up to 10,000 rows).

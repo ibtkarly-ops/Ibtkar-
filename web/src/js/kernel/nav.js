@@ -203,6 +203,13 @@ function buildIn(V) {
   clearTimeout(V.__b);
   V.__b = setTimeout(() => V.classList.remove('pg-in'), 1400);
 }
+/* content arriving over a skeleton that was already on screen: the blocks were "drawn" once, so they only fade into place */
+function softFill(V) {
+  if (RM()) return;
+  V.classList.remove('pg-in', 'pg-fill'); void V.offsetWidth; V.classList.add('pg-fill');
+  clearTimeout(V.__b);
+  V.__b = setTimeout(() => V.classList.remove('pg-fill'), 700);
+}
 function animate(V, type) {
   if (RM() || !type) return;
   V.classList.remove('pg-f', 'pg-b', 'pg-t');
@@ -296,13 +303,14 @@ async function render(opts) {
     showed = true;
   }
   // 2) otherwise a skeleton after 320 ms if the page is not ready yet (the old page stays until then: no blank flash)
-  let skT = 0;
+  let skT = 0, skShown = false;
   if (tabSw && !showed) skT = setTimeout(() => { if (tok === NAV.token) V.classList.add('tab-busy'); }, 220);
   else if (!keep && !showed && !V.dataset.pre && !modeSk) {
     skT = setTimeout(() => {
       if (tok !== NAV.token) return;
       delete V.dataset.pre;
       V.innerHTML = skel(kind, o);
+      skShown = true;
       stageSync(V);
       window.scrollTo({ top: 0, behavior: 'instant' });
       ghost(type);
@@ -353,7 +361,7 @@ async function render(opts) {
     else {
       window.scrollTo({ top: wantY, behavior: 'instant' });
     }
-    if (!hadPre && !tabSw) { ghost(type); animate(V, type); if (appmode && !keep) buildIn(V); }
+    if (!hadPre && !tabSw) { ghost(type); animate(V, type); if (appmode && !keep) (skShown || modeSk ? softFill(V) : buildIn(V)); }
   }
   if (CACHEABLE(o)) { NAV.cache.set(hash, { html, ts: Date.now() }); if (NAV.cache.size > 14) NAV.cache.delete(NAV.cache.keys().next().value); }
   NAV.lastPath = o;

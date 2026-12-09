@@ -365,7 +365,9 @@ async function vCDash() {
     c = e.data || [],
     d = c.map((p) => p.id);
   let l = [];
-  d.length && (l = (await sb.from("site_events").select(EVSEL).in("website_id", d).gte("created_at", since(90)).limit(1e4)).data || []);
+  // the dashboard only counts visits and draws a daily series, so only the timestamp is fetched (the full row is ~8x heavier and
+  // up to 10,000 of them were downloaded before the page could show)
+  d.length && (l = (await sb.from("site_events").select("created_at").in("website_id", d).gte("created_at", since(90)).limit(1e4)).data || []);
   const b = series(l, 90),
     v = lbls(90),
     h = s.data && s.data[0] && s.data[0].plans,

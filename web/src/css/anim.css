@@ -228,3 +228,12 @@ body.dr-open .dr-pill{animation:fadeIn .45s var(--e1) calc(.24s + min(var(--n,0)
 .pl-pill.ready{transition:transform .5s var(--e2),width .35s var(--e1),height .3s var(--e1),opacity .2s}
 .plinks a{position:relative;z-index:1}
 .plinks.has-pill a.on,.plinks.has-pill a.on:hover{background:transparent}
+
+/* splash: a quiet note appears if the connection is slow, so the wait never looks like a freeze */
+.sp-sl{position:absolute;top:calc(100% + 18px);inset-inline:-60px;text-align:center;font-size:13px;color:rgba(255,255,255,.62);opacity:0;transform:translate3d(0,6px,0);transition:opacity .5s ease,transform .5s var(--e1);pointer-events:none}
+#splash.slow .sp-sl{opacity:1;transform:none}
+.sp-in{position:relative}
+/* content filling a skeleton that was already visible: a short fade, no second "build" of every block */
+@keyframes fillIn{from{opacity:.0}}
+#v.pg-fill>*{animation:fillIn .32s var(--e1) both}
+@media (prefers-reduced-motion:reduce){#v.pg-fill>*{animation-duration:.01s}}
