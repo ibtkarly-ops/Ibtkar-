@@ -85,7 +85,39 @@ const { start, context, reporter } = require('./support/run.cjs');
   await dp.click('.dr-x'); await dp.waitForTimeout(500);
   await dp.click('#tabs [data-act=menu]'); await dp.waitForTimeout(150);
   R.ok('it plays again every time the drawer is opened', await dp.evaluate(() => getComputedStyle(document.querySelector('.dr-i')).animationName === 'drUp'));
+  // ---- the highlight glides between sections like the bottom bar's: it is seen moving, then the drawer closes ----
+  await dp.waitForTimeout(1500);
+  const gl = await dp.evaluate(() => { const on = document.querySelector('#drawer .dr-i.on'); const to = [...document.querySelectorAll('#drawer .dr-l .dr-i')].find((a) => a !== on); return { href: to.getAttribute('href'), pill: document.querySelector('.dr-pill').style.transform, ready: document.querySelector('.dr-pill').classList.contains('ready') }; });
+  await dp.evaluate(() => { window.__g = []; const f = () => { const pl = document.querySelector('.dr-pill'); window.__g.push({ t: performance.now(), y: new DOMMatrix(getComputedStyle(pl).transform).m42, open: document.body.classList.contains('dr-open') }); if (window.__g.length < 80) requestAnimationFrame(f); }; f(); });
+  await dp.tap('#drawer .dr-i[href="' + gl.href + '"]'); await dp.waitForTimeout(1300);
+  const gs = await dp.evaluate(() => window.__g);
+  const mid = gs.filter((x) => x.open && x.y > 0.5);
+  const ys = [...new Set(gs.filter((x) => x.open).map((x) => Math.round(x.y)))];
+  R.ok('tapping a section: the highlight glides while the drawer is still open (many in-between positions)', ys.length >= 6, ys.length + ' positions');
+  R.ok('the drawer closes only after the glide, and the page changes', gs.some((x) => !x.open) && await dp.evaluate((h) => location.hash === h, gl.href));
+  await dp.click('#tabs [data-act=menu]'); await dp.waitForTimeout(250);
+  R.ok('reopened: the highlight already sits on the current section (no sliding from the old place)', await dp.evaluate(() => { const a = document.querySelector('#drawer .dr-i.on'); const pl = document.querySelector('.dr-pill'); return !!a && new DOMMatrix(pl.style.transform).m42 === a.offsetTop; }));
+  R.ok('the highlight enters together with the sections (it is not visible before them)', await dp.evaluate(() => getComputedStyle(document.querySelector('.dr-pill')).animationName === 'fadeIn'));
+  await dp.click('.dr-x'); await dp.waitForTimeout(400);
+  // double tap during the glide must not double navigate
+  await dp.click('#tabs [data-act=menu]'); await dp.waitForTimeout(1500);
+  const two = await dp.evaluate(() => [...document.querySelectorAll('#drawer .dr-l .dr-i:not(.on)')].slice(0, 2).map((a) => a.getAttribute('href')));
+  const h0 = await dp.evaluate(() => history.length);
+  await dp.tap('#drawer .dr-i[href="' + two[0] + '"]'); await dp.waitForTimeout(60); await dp.evaluate((h) => { const a = document.querySelector('#drawer .dr-i[href="' + h + '"]'); a && a.click(); }, two[1]);
+  await dp.waitForTimeout(1200);
+  R.ok('a second tap during the glide is ignored (goes to the first choice only)', await dp.evaluate((h) => location.hash === h, two[0]));
   R.ok('drawer: no console errors', dc.errors.length === 0, dc.errors.slice(0, 2).join(' | '));
+  // ---- public top bar: one highlight that glides between the links ----
+  const pb = await context(env, { signedIn: false, viewport: { width: 1280, height: 800 } }); const pq = await pb.newPage();
+  await pq.goto(env.base + '/', { waitUntil: 'load' }); await pq.waitForTimeout(2200);
+  const pt = await pq.evaluate(() => { const n = document.getElementById('plinks'); const pl = n.querySelector('.pl-pill'); const a = n.querySelector('a.on'); return { pill: !!pl, onLeft: a.offsetLeft, tf: pl && new DOMMatrix(pl.style.transform).m41, bg: a && getComputedStyle(a).backgroundColor }; });
+  R.ok('public top bar has one highlight, sitting under the current link', pt.pill && Math.abs(pt.tf - pt.onLeft) < 1, JSON.stringify(pt));
+  R.ok('the link itself has no background of its own (the highlight is the only one)', /rgba\(0, 0, 0, 0\)|transparent/.test(pt.bg), pt.bg);
+  await pq.evaluate(() => { window.__t = []; const f = () => { const pl = document.querySelector('.pl-pill'); window.__t.push(new DOMMatrix(getComputedStyle(pl).transform).m41); if (window.__t.length < 60) requestAnimationFrame(f); }; f(); });
+  await pq.click('#plinks a[href="#/pricing"]'); await pq.waitForTimeout(1000);
+  const tt = await pq.evaluate(() => ({ xs: [...new Set(window.__t.map(Math.round))], to: document.querySelector('#plinks a.on').offsetLeft, now: new DOMMatrix(document.querySelector('.pl-pill').style.transform).m41 }));
+  R.ok('clicking another link: the highlight glides there (in-between positions)', tt.xs.length >= 6 && Math.abs(tt.now - tt.to) < 1, tt.xs.length + ' positions');
+  R.ok('public: no console errors', pb.errors.length === 0, pb.errors.slice(0, 2).join(' | '));
   // ---- the sidebar's first appearance ----
   const sd = await context(env, { role: 'customer', viewport: { width: 1280, height: 800 } }); const sp = await sd.newPage();
   await sp.goto(env.base + '/#/app', { waitUntil: 'commit' }); await sp.waitForSelector('.dr-i', { timeout: 9000 });

@@ -84,8 +84,28 @@ FX.sidePill = function () {
   if (!a) { if (p) p.style.opacity = '0'; return; }
   if (!p) { p = document.createElement('i'); p.className = 'dr-pill'; nav.prepend(p); nav.classList.add('has-pill'); }
   if (!a.offsetHeight) return;
+  // a closed phone drawer is off-screen: move the highlight there without gliding, so it is already in place when the drawer opens
+  const hidden = matchMedia('(max-width:1023px)').matches && !document.body.classList.contains('dr-open');
+  if (hidden) p.classList.remove('ready');
+  p.style.setProperty('--n', a.style.getPropertyValue('--n') || '0');
   p.style.height = a.offsetHeight + 'px';
   p.style.transform = `translate3d(0,${a.offsetTop}px,0)`;
   p.style.opacity = '1';
   if (!p.classList.contains('ready')) requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('ready')));
 };
+
+/* ---------- the public top bar: the active link's highlight glides like the bottom bar's ----------------------------------- */
+FX.topPill = function () {
+  const nav = document.getElementById('plinks');
+  if (!nav || !nav.offsetWidth) return;
+  let p = nav.querySelector('.pl-pill');
+  const a = nav.querySelector('a.on');
+  if (!a) { if (p) p.style.opacity = '0'; return; }
+  if (!p) { p = document.createElement('i'); p.className = 'pl-pill'; nav.prepend(p); nav.classList.add('has-pill'); }
+  p.style.width = a.offsetWidth + 'px';
+  p.style.height = a.offsetHeight + 'px';
+  p.style.transform = `translate3d(${a.offsetLeft}px,${a.offsetTop}px,0)`;
+  p.style.opacity = '1';
+  if (!p.classList.contains('ready')) requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('ready')));
+};
+addEventListener('resize', () => FX.topPill());

@@ -238,6 +238,7 @@ function paintActive(hash) {
   // the "More" tab lights up when the page is not one of the 4 tabs but belongs to the drawer
   movePill();
   FX.sidePill();
+  FX.topPill();
 }
 function paintUnread() {
   document.querySelectorAll('[data-bdg="notes"]').forEach((e) => {
@@ -259,9 +260,18 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('#drawer a[href^="#/"]');
   if (!a || !drawerOpen() || e.metaKey || e.ctrlKey) return;
   e.preventDefault();
+  if (DR_BUSY) return;
   const h = a.getAttribute('href');
-  closeDrawer(() => { if (location.hash === h) render({ keep: true }); else location.hash = h; });
+  const go = () => { DR_BUSY = false; closeDrawer(() => { if (location.hash === h) render({ keep: true }); else location.hash = h; }); };
+  const it = a.closest('.dr-l .dr-i');
+  if (!it || it.classList.contains('on') || RM()) return go();
+  DR_BUSY = true;
+  document.querySelectorAll('#drawer .dr-i.on').forEach((x) => x.classList.remove('on'));
+  it.classList.add('on');
+  FX.sidePill();
+  setTimeout(go, 300);
 });
+let DR_BUSY = false;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerOpen()) closeDrawer(); });
 
 /* ---------- views hand their html to the shell ----------------------------------------------------------------------- */

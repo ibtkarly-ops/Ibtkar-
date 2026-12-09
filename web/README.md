@@ -52,3 +52,9 @@ npm run prerender    # يعيد توليد src/prerender/hero.html (أول شا�
 - مغطّى آلياً (`npm test`): كل المسارات (عامة/عميل/إدارة) × موبايل/ديسكتوب × فاتح/داكن × عربي/إنجليزي بلا أخطاء كونسول ولا تمدد أفقي؛ قواعد زر الرجوع؛ السحب من الحافة (أحداث لمس اصطناعية)؛ مسار `/<slug>` للمواقع المنشورة؛ ميزانيات زمن الاستجابة تحت CPU مُبطَّأ 4×.
 - **كل ذلك على Supabase وهمي** (`tests/support/mockdb.cjs`): لم تُختبر الصفحات على بيانات حقيقية، ولا تسجيل الدخول عبر OAuth، ولا الدفع، ولا Cloudflare الفعلي. الأرقام ليست أرقام أجهزة حقيقية.
 - لم تُجرَّب الواجهة على iOS Safari أو أجهزة لمس حقيقية.
+
+### Highlight that glides (sidebar, drawer, public top bar)
+
+- One highlight per list (`.dr-pill` in the sidebar/drawer, `.pl-pill` in the public top bar, `.bn-pill` in the bottom bar) glides to the active item with the same spring curve.
+- Phone drawer: tapping a section moves the highlight first (300 ms, visible), then the drawer closes and the page changes. A second tap during the glide is ignored. Reduced motion skips the wait.
+- While the phone drawer is closed the highlight is moved without gliding, so it is already in place when the drawer opens; it then fades in together with the section it sits behind.

@@ -217,3 +217,14 @@ html.k-wait #app,html.k-wait #app *,html.k-wait #app ::before,html.k-wait #app :
 #v.tab-busy>.tabs~*{opacity:.45}
 @media(prefers-reduced-motion:reduce){#v>.tab-in{animation-name:fadeIn;animation-duration:.2s}}
 .dr-me .dr-n{animation:fadeIn .4s var(--e1) both}
+
+/* the highlight takes part in the entrance: it appears together with the section it sits behind */
+.dr-pill{animation:none}
+body.dr-open .dr-pill{animation:fadeIn .45s var(--e1) calc(.24s + min(var(--n,0),30) * 30ms) backwards}
+@media(min-width:1024px){.k-side .dr-pill{animation:fadeIn .5s var(--e1) calc(var(--n,0) * 40ms + 120ms) backwards}}
+/* public top bar: one highlight that glides between the links */
+.plinks{position:relative}
+.pl-pill{position:absolute;top:0;z-index:0;border-radius:99px;background:rgba(255,255,255,.1);opacity:0;pointer-events:none;left:0}
+.pl-pill.ready{transition:transform .5s var(--e2),width .35s var(--e1),height .3s var(--e1),opacity .2s}
+.plinks a{position:relative;z-index:1}
+.plinks.has-pill a.on,.plinks.has-pill a.on:hover{background:transparent}
