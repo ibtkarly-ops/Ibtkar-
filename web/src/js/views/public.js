@@ -35,11 +35,11 @@ const demoMock = (k) => {
 /* the three service cards (also used at the top of the customer dashboard) */
 Object.assign(T.ar, {
   hub_dom: 'دومين وإيميل', hub_dom_d: 'اطلب اسم نطاق لموقعك وبريداً احترافياً باسم نشاطك، ونتولى الترتيب.',
-  hub_khatm: 'ختمات', hub_khatm_d: 'نظّم ختمة جماعية وتابع تقدّم المشاركين فيها.'
+  hub_khatm: 'ختمات', hub_khatm_d: 'بطاقات ولاء رقمية بالأختام: زبائنك يجمعون ختماً مع كل زيارة ويستلمون مكافأتهم.'
 });
 Object.assign(T.en, {
   hub_dom: 'Domain & email', hub_dom_d: 'Ask for a domain name and a professional mailbox in your business name. We arrange it.',
-  hub_khatm: 'Khatmat', hub_khatm_d: 'Organise a group Quran completion and follow everyone\'s progress.'
+  hub_khatm: 'Khatmat', hub_khatm_d: 'Digital stamp loyalty cards: your customers collect a stamp on every visit and earn a reward.'
 });
 function hubCards() {
   const go = me ? '#/app/new' : '#/signup';
@@ -48,7 +48,7 @@ function hubCards() {
   return `<div class="hub">${hubOpen(go, 'site', 'globe', ' main')}${me && svcOpen('bot') ? hubOpen('#/app/bot', 'bot', 'chat') : hubSoon('bot', 'chat')}${me && svcOpen('apps') ? hubOpen(canApps() ? '#/app/apps' : '#/app/billing', 'apps', 'phone') : hubSoon('apps', 'phone')}
     <a class="hub-c" href="${me ? '#/app/link' : '#/signup'}"><span class="hub-b ok"><i></i>${t('hub_avail')}</span><div class="hub-i">${ic('link')}</div><h3>${tt('ربط موقعك الحالي', 'Link your current site')}</h3><p>${tt('موقعك على منصة ثانية؟ اربطه وتابع زواره ورحلة زبائنه، ونبهك إذا توقف.', 'Built elsewhere? Link it to follow visitors and the customer journey, with downtime alerts.')}</p><span class="hub-go">${t('hub_open')}${ic('arrow')}</span></a>
     ${hubOpen(me ? '#/app/services' : '#/signup', 'dom', 'mail')}
-    ${svcOpen('khatm') ? `<a class="hub-c" href="https://khatm.ibtkar.ly" target="_blank" rel="noopener"><span class="hub-b ok"><i></i>${t('hub_avail')}</span><div class="hub-i">${ic('book')}</div><h3>${t('hub_khatm')}</h3><p>${t('hub_khatm_d')}</p><span class="hub-go">${t('hub_open')}${ic('external')}</span></a>` : ''}</div>`;
+    ${svcOpen('khatm') ? `<a class="hub-c" href="https://khatm.ibtkar.ly" target="_blank" rel="noopener"><span class="hub-b ok"><i></i>${t('hub_avail')}</span><div class="hub-i">${ic('card')}</div><h3>${t('hub_khatm')}</h3><p>${t('hub_khatm_d')}</p><span class="hub-go">${t('hub_open')}${ic('external')}</span></a>` : ''}</div>`;
 }
 
 async function vHome() {

@@ -17,7 +17,10 @@ function demoData(role){
     plans:[{id:'p1',code:'free',name_ar:'مجاني',name_en:'Free',price:0,websites_limit:1,storage_mb:512,edits_per_month:0,features:['موقع واحد'],sort:1,active:true},{id:'p2',code:'pro',name_ar:'احترافي',name_en:'Pro',price:49,websites_limit:5,storage_mb:5120,edits_per_month:20,popular:true,features:['5 مواقع','دعم'],sort:2,active:true}],
     banners:[], support_tickets:[{id:'t1',user_id:UID,subject:'سؤال عن النطاق',status:'open',created_at:now()}],
     platform_settings:[{key:'public.svc_apps',value:'open'},{key:'public.svc_bot',value:'soon'},{key:'public.svc_khatm',value:'soon'},{key:'public.price_domain',value:'40'},{key:'public.price_email',value:'10'},{key:'public.maintenance',value:'off'}],
-    modification_requests:[], service_requests:[{id:'r1',user_id:UID,kind:'domain',wanted:'flowers.ly',notes:null,price:40,currency:'LYD',status:'new',admin_note:null,created_at:now()},{id:'r2',user_id:UID,kind:'email',wanted:'info@flowers.ly',notes:null,price:10,currency:'LYD',status:'in_progress',admin_note:'نجهّز البريد خلال يومين',created_at:now()}], deployments:[], site_orders:[], site_bookings:[], analytics_events:[], contracts:[], invoices:[]
+    modification_requests:[], service_requests:[
+      {id:'r1',user_id:UID,kind:'domain',wanted:'flowers.ly',notes:null,price:40,currency:'LYD',status:'awaiting_payment',receipt_path:null,pay_ref:null,paid_at:null,admin_note:null,created_at:now()},
+      {id:'r2',user_id:UID,kind:'email',wanted:'info@flowers.ly',notes:null,price:10,currency:'LYD',status:'in_progress',receipt_path:UID+'/svc-r2.png',pay_ref:'TX-77',paid_at:now(),admin_note:'نجهّز البريد خلال يومين',created_at:now()},
+      {id:'r3',user_id:UID,kind:'domain',wanted:'rose.ly',notes:'للمتجر',price:40,currency:'LYD',status:'receipt_sent',receipt_path:UID+'/svc-r3.png',pay_ref:'TX-88',paid_at:null,admin_note:null,created_at:now()}], deployments:[], site_orders:[], site_bookings:[], analytics_events:[], contracts:[], invoices:[]
   };
 }
 async function install(context, {role='customer', signedIn=true, lang='ar', dark=false, tables={}, rpc={}}={}){
@@ -34,8 +37,9 @@ async function install(context, {role='customer', signedIn=true, lang='ar', dark
     if(url.pathname.startsWith('/auth/v1/user'))return json(200,sess.user);
     if(url.pathname.startsWith('/auth/v1/'))return json(200,{});
     if(url.pathname.startsWith('/functions/v1/'))return json(200,{ok:true});
+    if(url.pathname.startsWith('/storage/v1/object/sign/'))return json(200,{signedURL:url.pathname.replace('/storage/v1','')+'?token=t'});
     if(url.pathname.startsWith('/rest/v1/rpc/')){const fn=url.pathname.split('/')[4];
-      const R={my_apps_quota:{allowed:1,used:0},get_published_site:null,site_publish_block:null,slug_available:true,...rpc};
+      const R={my_apps_quota:{allowed:1,used:0},get_published_site:null,site_publish_block:null,slug_available:true,service_request_receipt:{ok:true},service_request_cancel:{ok:true},service_request_review:{ok:true},...rpc};
       return json(200,fn in R?R[fn]:true)}
     if(url.pathname.startsWith('/rest/v1/')){
       const table=url.pathname.split('/')[3];const accept=req.headers()['accept']||'';let rows=T[table]||[];
