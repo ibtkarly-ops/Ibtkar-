@@ -34,8 +34,7 @@
 .fx-gb{animation:gOutB .38s var(--e1) both}
 .fx-gt{animation:gOutT .3s var(--e1) both}
 .fx-gm{animation:gOutM .5s var(--e1) both}
-/* children of a freshly pushed page arrive in a cascade */
-#v.pg-f :is(.stats,.s4,.sgrid,.dgrid,.hub,.lp-grid,.steps,.demos,.pcs,.qk)>*,#v.pg-t :is(.stats,.s4,.sgrid,.dgrid,.hub,.lp-grid,.steps,.demos,.pcs,.qk)>*{animation:rise .6s var(--e1) both;animation-delay:calc(var(--i,0) * 55ms + 80ms)}
+/* children of a freshly pushed page: staggered items (inline --i) have ONE rule, further down; only the page header rises here */
 #v.pg-f .ph,#v.pg-t .ph,#v.pg-f .banner,#v.pg-t .banner{animation:rise .6s var(--e1) both}
 
 /* ---------- first open + hero choreography ---------- */
@@ -74,12 +73,12 @@ html.k-first .pt .logo svg path:nth-child(3),.k-enter .logo svg path:nth-child(3
 /* ---------- after signing in or out: the chrome arrives piece by piece ---------- */
 .k-enter .pt,.k-enter .tb{animation:dropIn .65s var(--e1) both}
 .k-enter .bn{animation:riseUp .8s var(--e2) .25s both}
-.k-enter #v>*{animation:rise .75s var(--e1) both}
-.18s}
-.k-enter #v>:nth-child(2){animation-delay:.18s}
-.k-enter #v>:nth-child(3){animation-delay:.26s}
-.k-enter #v>:nth-child(4){animation-delay:.34s}
-.k-enter #v>:nth-child(n+5){animation-delay:.42s}
+/* (not when the content arrived over a skeleton, #v[data-soft]: those blocks only fade into place, see softFill) */
+.k-enter #v:where(:not([data-soft]))>*{animation:rise .75s var(--e1) both}
+.k-enter #v:where(:not([data-soft]))>:nth-child(2){animation-delay:.18s}
+.k-enter #v:where(:not([data-soft]))>:nth-child(3){animation-delay:.26s}
+.k-enter #v:where(:not([data-soft]))>:nth-child(4){animation-delay:.34s}
+.k-enter #v:where(:not([data-soft]))>:nth-child(n+5){animation-delay:.42s}
 @media(min-width:1024px){.k-enter .dr{animation:sideIn .8s var(--e1) both}.k-enter .dr-i{animation:drIn .6s var(--e1) both;animation-delay:calc(var(--n,0) * 40ms + 200ms)}}
 
 /* ---------- buttons: spring press, lift, shine, nudging icons ---------- */
@@ -192,8 +191,6 @@ html.k-wait #app,html.k-wait #app *,html.k-wait #app ::before,html.k-wait #app :
 #v.pg-in>:nth-child(5){animation-delay:.28s}
 #v.pg-in>:nth-child(6){animation-delay:.35s}
 #v.pg-in>:nth-child(n+7){animation-delay:.42s}
-#v.pg-in :is(.stats,.s4,.sgrid,.dgrid,.hub,.qk,.grid,.tcards,.scards,.att,.sv-l,.ib-l)>*{animation:rise .55s var(--e1) both;animation-delay:calc(var(--i,0) * 45ms + 140ms)}
-#v.pg-in .tw tbody>tr{animation:cin .38s var(--e1) both;animation-delay:calc(var(--i,0) * 32ms + 140ms)}
 .dr-l>:nth-child(n+9){--n:9}
 @media(min-width:1024px){.k-side .dr{animation:sideIn .7s var(--e1) both}.k-side .dr-i{animation:drIn .55s var(--e1) both;animation-delay:calc(var(--n,0) * 40ms + 120ms)}}
 /* phone drawer: when it opens its parts are drawn one under another, top to bottom: header, profile card, then every group title and section */
@@ -237,3 +234,12 @@ body.dr-open .dr-pill{animation:fadeIn .45s var(--e1) calc(.24s + min(var(--n,0)
 @keyframes fillIn{from{opacity:.0}}
 #v.pg-fill>*{animation:fillIn .32s var(--e1) both}
 @media (prefers-reduced-motion:reduce){#v.pg-fill>*{animation-duration:.01s}}
+
+/* ---------- staggered items arrive once ----------
+   Items with an inline --i got one animation from the old global rule, a different one from the page-push and build-in
+   classes while those were on #v, and the old one again the moment the class came off (about a second later). So every
+   card rose, then rose a second time. Now the rule is the same whatever classes #v carries: taking a class off changes
+   nothing. (Only #v content; sheets, menus and the shell keep their own rules.) */
+#v [style*="--i:"]{animation:rise .58s var(--e1) backwards;animation-delay:calc(min(var(--i,0),12) * 48ms + 90ms)}
+#v .tw tbody>tr[style*="--i:"]{animation:cin .38s var(--e1) backwards;animation-delay:calc(min(var(--i,0),14) * 32ms + 120ms)}
+@media(prefers-reduced-motion:reduce){#v [style*="--i:"],#v .tw tbody>tr[style*="--i:"]{animation-name:fadeIn}}

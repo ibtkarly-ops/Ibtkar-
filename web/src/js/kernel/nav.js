@@ -199,6 +199,7 @@ function tabSwap(V, html, sgn) {
 /* inside the app every page "builds in": its blocks rise one after the other (not only grids, and also right after a skeleton) */
 function buildIn(V) {
   if (RM()) return;
+  delete V.dataset.soft;
   V.classList.remove('pg-in'); void V.offsetWidth; V.classList.add('pg-in');
   clearTimeout(V.__b);
   V.__b = setTimeout(() => V.classList.remove('pg-in'), 1400);
@@ -206,12 +207,14 @@ function buildIn(V) {
 /* content arriving over a skeleton that was already on screen: the blocks were "drawn" once, so they only fade into place */
 function softFill(V) {
   if (RM()) return;
+  V.dataset.soft = '1'; /* keeps the first-open rule (.k-enter #v>*) from rising these blocks again when pg-fill comes off */
   V.classList.remove('pg-in', 'pg-fill'); void V.offsetWidth; V.classList.add('pg-fill');
   clearTimeout(V.__b);
   V.__b = setTimeout(() => V.classList.remove('pg-fill'), 700);
 }
 function animate(V, type) {
   if (RM() || !type) return;
+  delete V.dataset.soft;
   V.classList.remove('pg-f', 'pg-b', 'pg-t');
   void V.offsetWidth;
   V.classList.add('pg-' + type);

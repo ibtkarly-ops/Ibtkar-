@@ -76,3 +76,21 @@ Measured with the mock backend slowed down (CPU x4, 1.6 Mbps, 450-900 ms per API
 - **Signed-in person on the landing page, session needs a refresh on a slow line**: the page was drawn as a guest first (after 1.8 s) and redrawn as the signed-in person later. Now it waits up to 4 s for the session first.
 - **Moving inside the app over a slow line**: grey blocks, then the full build-in animation of every block played again. Now the content fades into the blocks (`pg-fill`); the full build-in is only used when no blocks were shown.
 - **Shorter wait**: the API host is pre-connected, the signed-in code (`ux`, `dash`, and `admin` for `#/admin`) is preloaded at low priority while the main script downloads (the build writes the hashed names into the inline boot script), and the app code is requested at the same time as the session/profile instead of after them. The dashboard's visits query now fetches only the timestamp column (it used to download 11 columns for up to 10,000 rows).
+
+### Entrance animations run once ("cards fade in, then again a second later")
+
+A page can look drawn twice without being rendered twice: the same cards rise, and about a second later they rise again.
+Cause: items with an inline `--i` (cards, list rows, quick actions) got one animation from the old global rule
+(`[style*="--i:"]` in `ported.css`), a different one from the page classes (`pg-f`, `pg-t`, `pg-in`) while those were on
+`#v`, and the old one again when the class timer took the class off, so the animation *name* changed and the browser started it
+over. It affected 12 of 48 routes, including the dashboard and the first screen after signing in. Two more rules did the same
+thing: the first-open rule (`.k-enter #v>*`) after a content-over-skeleton fade (`pg-fill`).
+
+- Staggered items now have **one** rule for every state, `#v [style*="--i:"]` in `anim.css` (rows: `#v .tw tbody>tr[style*="--i:"]`).
+  Do not give them a different animation under a page class; take a class off and nothing may change.
+- `softFill` marks `#v[data-soft]`; the first-open rule skips it. `animate` / `buildIn` clear the mark.
+- `tests/once.test.cjs` records every `animationstart` and fails when one element (or pseudo-element) starts an animation twice
+  while a page settles: every route (phone, plus the main pages on desktop), the first screen after signing in, Back/forward to a visited
+  page, tab swaps inside a site, and a slow network. It fails 24 of 70 checks on the old CSS and passes all on the new.
+- Also fixed in the same pass: the Pricing page stayed on grey placeholders after coming from the landing page (and the other way round),
+  because the plans were written into the slot of the page being left. Each render now owns its slot (`tests/nav.test.cjs`, `tests/routes.test.cjs`).

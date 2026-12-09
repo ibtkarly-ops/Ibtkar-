@@ -21,10 +21,7 @@
 @keyframes marqr{to{transform:translateX(50%)}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 50%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
 
-/* lists get a light stagger on page change (never on in-place refreshes) */
-#v.pg-f :is(.stats,.s4,.sgrid,.dgrid,.hub,.lp-grid,.steps,.demos,.pcs)>*,
-#v.pg-t :is(.stats,.s4,.sgrid,.dgrid,.hub,.lp-grid,.steps,.demos,.pcs)>*,
-#v.pg-f .tw tbody>tr,#v.pg-t .tw tbody>tr{animation:cin .38s var(--e1) both;animation-delay:calc(var(--i,0) * 32ms)}
+/* list stagger: one rule for every state, see "staggered items arrive once" in anim.css */
 
 /* reveal on scroll (landing): content already on screen is never hidden */
 .rv{opacity:0;transform:translate3d(0,22px,0)}
