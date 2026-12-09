@@ -70,38 +70,49 @@ async function vHome() {
     <div class="lp-phone" aria-hidden="true" data-rv><div class="ph-scr"><div class="ph-bar"><span>9:41</span><span>●●●</span></div><div class="ph-msg u">${tt('تطبيق لحجز مواعيد صالون', 'A salon booking app')}</div><div class="ph-msg a">${tt('خطة: 4 شاشات · ألوان وردية · حجز وتذكير', 'Plan: 4 screens · pink theme · booking & reminders')}</div><div class="ph-card"><i></i><div><b></b><b style="width:60%"></b></div></div><div class="ph-card"><i style="background:#f59e0b"></i><div><b></b><b style="width:45%"></b></div></div><div class="ph-tabs"><i></i><i></i><i></i><i></i></div></div></div></div></section>
   <section class="lp-sec"><div class="wrap"><div class="sec-h" data-rv><h2>${t('typesT')}</h2><p class="sub">${t('typesD')}</p></div>
     <div class="lp-types">${SITE_TYPES.map(([r, c]) => `<div class="card lp-card" data-rv><div class="ico">${ic(c)}</div><h3>${t('ty_' + r)}</h3><p>${t('tyd_' + r)}</p></div>`).join('')}<a class="card lp-card" href="#/apps" data-rv><span class="chip wa">${t('soon')}</span><div class="ico">${ic('phone')}</div><h3>${t('apps')}</h3><p>${t('appsD')}</p></a></div></div></section>
-  <section class="lp-sec alt" id="plans"><div class="wrap"><div class="sec-h" data-rv><h2>${t('plansT')}</h2><p class="sub">${t('plansD')}</p></div><div id="planslot" class="planslot"><div class="grid pcs">${'<div class="card plan sk-card"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>'.repeat(3)}</div></div></div></section>
+  <section class="lp-sec alt" id="plans"><div class="wrap"><div class="sec-h" data-rv><h2>${t('plansT')}</h2><p class="sub">${t('plansD')}</p></div>${plansHTML()}</div></section>
   <section class="lp-sec faq"><div class="wrap narrow"><div class="sec-h" data-rv><h2>${t('faqT')}</h2></div><div data-rv>${[1, 2, 3, 4].map((n) => `<details><summary>${t('q' + n)}${ic('chev')}</summary><p>${t('a' + n)}</p></details>`).join('')}</div></div></section>
   <div class="wrap"><section class="cta" data-rv><h2>${t('ctaT')}</h2><p>${t('ctaD')}</p><a class="btn lg" href="${me ? '#/app/new' : '#/signup'}">${t('start')}</a></section></div>`;
-  fillPlans();
   return html;
 }
-/* plans arrive after the page is already on screen. The slot does not exist yet when this is first called (the html is
-   still being returned), so wait for it briefly. */
-function planSlot() {
+/* Plans are fetched once and kept. When they are already known they are printed straight into the page: no placeholder and
+   no second paint. Otherwise placeholders are shown and the slot belonging to THIS render is filled when they arrive.
+   The slot is found by a per-render token, not by id: the landing page and the pricing page both have a plan slot, and
+   while the new page was still being returned the old one was in the document, so the plans were written into the old
+   (about to be removed) slot and the new page stayed on grey placeholders for good. */
+let planTok = 0;
+const PLAN_SK = `<div class="grid pcs">${'<div class="card plan sk-card"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>'.repeat(3)}</div>`;
+function plansHTML() {
+  const tok = ++planTok;
+  if (!fillPlans.cache) fillPlans(tok);
+  return `<div id="planslot" class="planslot" data-pt="${tok}">${fillPlans.cache ? planCards(fillPlans.cache) : PLAN_SK}</div>`;
+}
+/* the slot only exists once the html being returned has been put on the page, so wait for it (up to 10 s) */
+function planSlot(tok) {
   return new Promise((res) => {
     let n = 0;
     (function f() {
-      const s = document.getElementById('planslot');
-      if (s || n++ > 50) res(s); else setTimeout(f, 40);
+      const s = document.querySelector('.planslot[data-pt="' + tok + '"]');
+      if (s || n++ > 250) res(s); else setTimeout(f, 40);
     })();
   });
 }
-async function fillPlans() {
+function loadPlans() {
+  return fillPlans.p || (fillPlans.p = withTimeout(sb.from('plans').select('*').eq('active', true).order('sort'), 12000, 'slow')
+    .then((r) => (fillPlans.cache = r.data || []))
+    .catch((e) => { fillPlans.p = null; throw e; }));
+}
+async function fillPlans(tok) {
   try {
-    if (!fillPlans.cache) {
-      const r = await withTimeout(sb.from('plans').select('*').eq('active', true).order('sort'), 12000, 'slow');
-      fillPlans.cache = r.data || [];
-    }
-    const slot = await planSlot();
-    if (slot) { slot.innerHTML = planCards(fillPlans.cache); slot.classList.add('in'); }
+    const plans = await loadPlans();
+    const slot = await planSlot(tok);
+    if (slot) { slot.innerHTML = planCards(plans); slot.classList.add('in'); }
   } catch (e) {
-    const slot = await planSlot();
+    const slot = await planSlot(tok);
     if (slot) slot.innerHTML = `<div class="empty">${t('slow')}<br><br><button class="btn s" data-act="retry">${t('retry')}</button></div>`;
   }
 }
 async function vPricing() {
-  const html = `<div class="wrap sec"><div class="ph c"><h1>${t('pricing')}</h1><p class="mut">${t('plansD')}</p></div><div id="planslot" class="planslot"><div class="grid pcs">${'<div class="card plan sk-card"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>'.repeat(3)}</div></div></div>`;
-  fillPlans();
+  const html = `<div class="wrap sec"><div class="ph c"><h1>${t('pricing')}</h1><p class="mut">${t('plansD')}</p></div>${plansHTML()}</div>`;
   return html;
 }

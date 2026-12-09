@@ -1,5 +1,6 @@
 // Route sweep against the mock backend: every route renders, no console errors, no horizontal overflow, no leaked
-// "undefined"/"[object Object]"/"NaN" text, and the Back button appears exactly on non-root routes.
+// "undefined"/"[object Object]"/"NaN" text, no grey placeholder blocks left on screen once the page settled, and the
+// Back button appears exactly on non-root routes.
 const { start, context, reporter } = require('./support/run.cjs');
 const PUBLIC = ['#/', '#/pricing', '#/apps', '#/login', '#/signup', '#/forgot', '#/help'];
 const APP = ['#/app', '#/app/sites', '#/app/new', '#/app/site/s1', '#/app/site/s1/items', '#/app/billing', '#/app/settings', '#/app/support', '#/app/notes', '#/app/link', '#/app/apps', '#/app/bot', '#/app/contracts', '#/app/analytics', '#/app/requests', '#/app/services', '#/app/site/s1/qr'];
@@ -26,7 +27,7 @@ const MATRIX = [
           const V = document.getElementById('v'); const txt = (V.innerText || '').trim();
           const vis = (e) => !!e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
           const back = [...document.querySelectorAll('#tb .back, #pback')].find(vis);
-          return { hash: location.hash, len: txt.length + (V.querySelector('iframe.emb, table') ? 100 : 0), text: txt.slice(0, 4000), bad: (txt.match(/\bundefined\b|\[object Object\]|\bNaN\b/g) || []).slice(0, 3), over: document.documentElement.scrollWidth - document.documentElement.clientWidth, back: vis(back), dark: document.documentElement.classList.contains('dark') || document.body.classList.contains('dark'), dir: document.documentElement.dir };
+          return { sk: V.querySelectorAll('.sk, .skp, .sk-card').length, hash: location.hash, len: txt.length + (V.querySelector('iframe.emb, table') ? 100 : 0), text: txt.slice(0, 4000), bad: (txt.match(/\bundefined\b|\[object Object\]|\bNaN\b/g) || []).slice(0, 3), over: document.documentElement.scrollWidth - document.documentElement.clientWidth, back: vis(back), dark: document.documentElement.classList.contains('dark') || document.body.classList.contains('dark'), dir: document.documentElement.dir };
         });
         const label = `${m.name} ${h}`;
         const problems = [];
@@ -34,6 +35,7 @@ const MATRIX = [
         if (r.len < 20) problems.push('empty (' + r.len + ' chars)');
         if (r.bad.length) problems.push('leaked ' + r.bad.join(',') + ' in: ' + (r.text.match(/.{0,30}(undefined|\[object Object\]|NaN).{0,30}/) || [''])[0].replace(/\s+/g, ' '));
         if (r.over > 1) problems.push('h-overflow ' + r.over + 'px');
+        if (r.sk) problems.push(r.sk + ' grey placeholder blocks still on screen after the page settled');
         if (ctx.errors.length) problems.push('errors: ' + ctx.errors.slice(0, 2).join(' | ').slice(0, 160));
                 if (!ROOTS.has(h) && !r.back) problems.push('missing Back button');
         if (ROOTS.has(h) && r.back) problems.push('Back button on root');

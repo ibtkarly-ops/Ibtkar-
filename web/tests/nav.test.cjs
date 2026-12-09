@@ -57,6 +57,31 @@ const { start, context, reporter } = require('./support/run.cjs');
   R.ok('public inner page shows Back', await p3.evaluate(() => { const b = document.getElementById('pback'); return !!b && !b.hidden && getComputedStyle(b).display !== 'none'; }));
   await p3.click('#pback'); await p3.waitForTimeout(700);
   R.ok('public Back -> home', (await p3.evaluate(() => location.hash)).replace(/^#\/?/, '') === '');
+  // plan cards must be on every visit of the landing and pricing pages, whichever page came before. The page being left
+  // also has a plan slot; plans used to be written into that stale slot and the new page stayed on grey placeholders.
+  const pl = await context(env, { signedIn: false }); const p4 = await pl.newPage();
+  const plansIn = (pg) => pg.evaluate(() => { const sl = document.querySelector('#v .planslot'); return !!sl && sl.querySelectorAll('.plan:not(.sk-card)').length >= 1 && !sl.querySelector('.sk-card'); });
+  const plansSoon = async (pg, n = 25) => { for (let i = 0; i < n; i++) { if (await plansIn(pg)) return true; await pg.waitForTimeout(120); } return false; };
+  const bar = async (pg, h) => { await pg.click('#tabs a[href="' + h + '"]'); await pg.waitForTimeout(250); };
+  await p4.goto(env.base + '/#/', { waitUntil: 'load' }); await p4.waitForTimeout(1200);
+  R.ok('plans: landing shows plan cards (first visit)', await plansSoon(p4));
+  await bar(p4, '#/pricing'); R.ok('plans: landing -> pricing shows plan cards', await plansSoon(p4));
+  await bar(p4, '#/'); R.ok('plans: pricing -> landing shows plan cards', await plansSoon(p4));
+  await bar(p4, '#/pricing'); R.ok('plans: landing -> pricing again', await plansSoon(p4));
+  await bar(p4, '#/apps'); await bar(p4, '#/pricing'); R.ok('plans: apps -> pricing', await plansSoon(p4));
+  R.ok('plans: warm visit prints the cards in the first paint (no placeholder step)', await (async () => {
+    await bar(p4, '#/apps'); await p4.waitForTimeout(500);
+    await p4.evaluate(() => { window.__skSeen = false; new MutationObserver(() => { if (document.querySelector('#v .planslot .sk-card')) window.__skSeen = true; }).observe(document.getElementById('v'), { childList: true, subtree: true }); });
+    await bar(p4, '#/pricing'); await p4.waitForTimeout(900);
+    return !(await p4.evaluate(() => window.__skSeen)) && (await plansIn(p4));
+  })());
+  // slow plans request: leave the landing page before the plans arrive, the pricing page must still get them
+  const sl = await context(env, { signedIn: false }); const p5 = await sl.newPage();
+  await sl.route('**/rest/v1/plans*', async (r) => { await new Promise((res) => setTimeout(res, 1800)); r.fallback(); });
+  await p5.goto(env.base + '/#/', { waitUntil: 'load' }); await p5.waitForTimeout(700);
+  R.ok('plans: slow request shows placeholders first', !(await plansIn(p5)) && (await p5.evaluate(() => !!document.querySelector('#v .planslot .sk-card'))));
+  await bar(p5, '#/pricing'); R.ok('plans: slow request, left the landing page early, pricing still gets its plans', await plansSoon(p5, 40));
+  R.ok('plans: no console errors', pl.errors.length + sl.errors.length === 0, [...pl.errors, ...sl.errors].slice(0, 3).join(' | '));
   R.ok('no console errors', ctx.errors.length + pub.errors.length === 0, [...ctx.errors, ...pub.errors].slice(0, 3).join(' | '));
   await env.stop(); R.done();
 })().catch((e) => { console.error(e); process.exit(1); });
