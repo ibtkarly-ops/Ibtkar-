@@ -112,7 +112,8 @@ const bdg = (k) => `<em class="bdg" data-bdg="${k}"${k === 'notes' && UNREAD ? '
 function logoHTML(href) { return `<a class="logo" href="${href}" aria-label="ابتكار IBTIKAR">${LOGO}<span>ابتكار<small>IBTIKAR</small></span></a>`; }
 
 function sideHTML(kind) {
-  const items = navItems(kind);
+  // the staff menu depends on the role: until the profile is known draw no items (a short list that is then replaced by the real one looks like a redraw)
+  const items = kind === 'admin' && !prof ? [] : navItems(kind);
   const name = esc((prof && prof.full_name) || (me && me.email) || '');
   const init = esc(((prof && prof.full_name) || (me && me.email) || '?').trim().charAt(0).toUpperCase());
   let body = '', last = null;
@@ -167,6 +168,20 @@ function footHTML() {
 
 /* ---------- mode + chrome --------------------------------------------------------------------------------------- */
 var CH = { mode: '', kind: '', sig: '' };
+/* The frame (sidebar, top bar, tabs) is drawn as soon as a stored session is seen, then again when the profile arrives.
+   Rebuilding it from scratch replayed its animations and reset the sliding highlight, so it looked drawn twice.
+   Now identical HTML is not touched, and when only one part changed (e.g. the name appeared) only that part is replaced. */
+function putPart(id, html) {
+  const el = document.getElementById(id);
+  if (!el || el.__h === html) return;
+  const had = el.__h != null && el.children.length > 0;
+  el.__h = html;
+  if (!had || !html) { el.innerHTML = html; [...el.children].forEach((c) => { c.__h = c.outerHTML; }); return; }
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  const next = [...tpl.content.children], cur = [...el.children];
+  if (next.length !== cur.length) { el.innerHTML = html; [...el.children].forEach((c) => { c.__h = c.outerHTML; }); return; }
+  next.forEach((n, i) => { if (cur[i].__h !== n.outerHTML) { n.__h = n.outerHTML; cur[i].replaceWith(n); } });
+}
 const $app = () => document.getElementById('app');
 function setMode(mode, kind) {
   const app = $app();
@@ -183,15 +198,17 @@ function setMode(mode, kind) {
   document.documentElement.lang = L;
   document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
   if (mode === 'app') {
-    document.getElementById('drawer').innerHTML = sideHTML(kind);
-    document.getElementById('tb').innerHTML = barHTML(kind);
-    document.getElementById('tabs').innerHTML = tabsHTML(kind);
-    document.getElementById('foot').innerHTML = '';
+    putPart('drawer', sideHTML(kind));
+    putPart('tb', barHTML(kind));
+    putPart('tabs', tabsHTML(kind));
+    putPart('foot', '');
+    // first time the app frame is drawn: the sidebar items arrive one by one (once, never replayed by later refreshes)
+    if (!CH.sideDone) { CH.sideDone = 1; app.classList.add('k-side'); setTimeout(() => app.classList.remove('k-side'), 1500); }
   } else {
-    document.getElementById('drawer').innerHTML = '';
-    document.getElementById('tb').innerHTML = '';
-    document.getElementById('tabs').innerHTML = tabsHTML('pub');
-    document.getElementById('foot').innerHTML = footHTML();
+    putPart('drawer', '');
+    putPart('tb', '');
+    putPart('tabs', tabsHTML('pub'));
+    putPart('foot', footHTML());
     publicTop();
   }
   if (modeChanged) document.body.classList.remove('dr-open');

@@ -76,7 +76,8 @@ async function boot() {
     // a session is stored on this device: draw the frame right now, the page appears once it is confirmed
     setMode('app', r0.l === 'admin' ? 'admin' : 'app');
     updateBack(h);
-    document.getElementById('v').innerHTML = skel(r0.l, r0.o);
+    // "late": invisible for the first 300 ms, so a quick load shows the page once instead of grey blocks then the page
+    document.getElementById('v').innerHTML = skel(r0.l, r0.o).replace('class="skp"', 'class="skp late"');
     stageSync(document.getElementById('v'));
   }
   // public pages wait for the session only when one is stored on this device (so signed-in people do not see the page

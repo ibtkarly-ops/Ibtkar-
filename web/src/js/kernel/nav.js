@@ -107,7 +107,7 @@ function reveal(V) {
   setTimeout(() => V.querySelectorAll('.rv:not(.in)').forEach((e) => e.classList.add('in')), 5000); // never leave anything hidden
 }
 function stagger(V) {
-  V.querySelectorAll('.sgrid,.stats,.s4,.dgrid,.tcards,.tpls,.lp-types,.tkl,.qa,.secgrid,.grid,.tw tbody').forEach((p) => {
+  V.querySelectorAll('.sgrid,.stats,.s4,.dgrid,.tcards,.tpls,.lp-types,.tkl,.qa,.secgrid,.grid,.tw tbody,.hub,.qk,.scards,.att,.sv-l,.ib-l').forEach((p) => {
     for (let i = 0, c = 0; i < p.children.length && c < 14; i++) { const k = p.children[i]; if (k.style) k.style.setProperty('--i', c++); }
   });
 }
@@ -160,6 +160,7 @@ function tabPills(V) {
   V.querySelectorAll('.tabs').forEach((bar) => {
     const on = bar.querySelector('a.on');
     if (!on) return;
+    bar.querySelectorAll('.tpill').forEach((x) => x.remove());
     const sig = [...bar.children].map((a) => a.getAttribute('href')).join('|');
     const pill = document.createElement('i');
     pill.className = 'tpill';
@@ -174,6 +175,32 @@ function tabPills(V) {
     }
     TP.sig = sig; TP.x = x;
   });
+}
+/* Moving between the tabs of one site (overview, items, QR, requests…): the page header and the tab bar stay where they are,
+   only the highlight glides and the body below swaps, entering from the side of the new tab. No page-wide slide, no skeleton. */
+const SITE_TAB = /^(app\/site\/[^/]+)\/([^/]+)/;
+function tabSwap(V, html, sgn) {
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  const next = [...tpl.content.children], cur = [...V.children];
+  const ti = next.findIndex((n) => n.classList.contains('tabs')), ci = cur.findIndex((n) => n.classList.contains('tabs'));
+  if (ti < 0 || ti !== ci) { V.innerHTML = html; return; }
+  for (let i = 0; i < ti; i++) if (cur[i].outerHTML !== next[i].outerHTML) cur[i].replaceWith(next[i]);
+  const links = (bar) => [...bar.children].filter((a) => a.tagName === 'A');
+  const same = links(next[ti]).map((a) => a.getAttribute('href')).join('|') === links(cur[ci]).map((a) => a.getAttribute('href')).join('|');
+  if (same) {
+    const on = next[ti].querySelector('a.on');
+    links(cur[ci]).forEach((a) => a.classList.toggle('on', !!on && a.getAttribute('href') === on.getAttribute('href')));
+  } else cur[ci].replaceWith(next[ti]);
+  cur.slice(ci + 1).forEach((e) => e.remove());
+  V.style.setProperty('--ts', sgn);
+  next.slice(ti + 1).forEach((n, k) => { n.classList.add('tab-in'); n.style.setProperty('--k', Math.min(k, 6)); V.append(n); });
+}
+/* inside the app every page "builds in": its blocks rise one after the other (not only grids, and also right after a skeleton) */
+function buildIn(V) {
+  if (RM()) return;
+  V.classList.remove('pg-in'); void V.offsetWidth; V.classList.add('pg-in');
+  clearTimeout(V.__b);
+  V.__b = setTimeout(() => V.classList.remove('pg-in'), 1400);
 }
 function animate(V, type) {
   if (RM() || !type) return;
@@ -219,7 +246,16 @@ async function render(opts) {
   const appmode = !!me && !!prof && (l === 'app' || (l === 'admin' && (isAdm() || isSec())));
   const kind = appmode ? (l === 'admin' ? 'admin' : 'app') : 'pub';
   // the page being left is cloned so it can slide out while the new one slides in (see fx.js)
-  const snap = !keep && !opts.first ? FX.snap(V) : null;
+  const mm = SITE_TAB.exec(o), pm = SITE_TAB.exec(NAV.lastPath || '');
+  const tabSw = !keep && !opts.first && appmode && !!mm && !!pm && mm[1] === pm[1] && mm[2] !== pm[2] && !!V.querySelector(':scope>.tabs');
+  let sgn = 1;
+  if (tabSw) {
+    const hs = [...V.querySelectorAll(':scope>.tabs a')].map((a) => a.getAttribute('href'));
+    const a = hs.indexOf(V.querySelector(':scope>.tabs a.on') ? V.querySelector(':scope>.tabs a.on').getAttribute('href') : ''), b = hs.indexOf(hash);
+    sgn = a >= 0 && b >= 0 && b < a ? -1 : 1;
+  }
+  V.classList.remove('tab-busy');
+  const snap = !keep && !opts.first && !tabSw ? FX.snap(V) : null;
   let snapUsed = false;
   const ghost = (ty) => { if (snap && !snapUsed && ty) { snapUsed = true; FX.ghost(snap, ty); } };
 
@@ -234,7 +270,7 @@ async function render(opts) {
   let type = 't';
   if (dir === 'b') type = 'b';
   else if (dir === 'f') type = depth > NAV.lastDepth ? 'f' : 't';
-  if (keep || opts.first) type = '';
+  if (keep || opts.first || tabSw) type = '';
   NAV.lastDepth = depth;
 
   if (appmode && !keep) {
@@ -249,10 +285,10 @@ async function render(opts) {
   let showed = false;
   const ck = NAV.cache.get(hash);
   if (!keep && ck && Date.now() - ck.ts < (dir === 'b' ? 180000 : 60000)) {
-    V.innerHTML = ck.html;
+    if (tabSw) tabSwap(V, ck.html, sgn); else V.innerHTML = ck.html;
     delete V.dataset.pre;
     afterRender(V, { l, u, keep: true, hash });
-    window.scrollTo({ top: wantY, behavior: 'instant' });
+    if (!tabSw) window.scrollTo({ top: wantY, behavior: 'instant' });
     const ct = dir === 'b' ? 'b' : type || 't';
     ghost(ct);
     animate(V, ct);
@@ -260,7 +296,8 @@ async function render(opts) {
   }
   // 2) otherwise a skeleton after 320 ms if the page is not ready yet (the old page stays until then: no blank flash)
   let skT = 0;
-  if (!keep && !showed && !V.dataset.pre && !modeSk) {
+  if (tabSw && !showed) skT = setTimeout(() => { if (tok === NAV.token) V.classList.add('tab-busy'); }, 220);
+  else if (!keep && !showed && !V.dataset.pre && !modeSk) {
     skT = setTimeout(() => {
       if (tok !== NAV.token) return;
       delete V.dataset.pre;
@@ -289,6 +326,7 @@ async function render(opts) {
     f = errorHTML(e);
   }
   clearTimeout(skT); clearTimeout(slow);
+  V.classList.remove('tab-busy');
   ibkBusy(-1);
   if (tok !== NAV.token) return; // a newer navigation took over
 
@@ -303,14 +341,18 @@ async function render(opts) {
     delete V.dataset.pre;
     const sy = keep ? scrollY : 0;
     // the prerendered landing hero is kept as-is (no re-created nodes, so its animation does not restart)
-    if (hadPre) swapIn(V, html); else V.innerHTML = html;
-    afterRender(V, { l, u, keep: keep || hadPre, hash });
+    if (hadPre) swapIn(V, html); else if (tabSw) tabSwap(V, html, sgn); else V.innerHTML = html;
+    afterRender(V, { l, u, keep: keep || hadPre || tabSw, hash });
     if (hadPre) { /* stay where the person already is */ }
     else if (keep) window.scrollTo({ top: sy, behavior: 'instant' });
+    else if (tabSw) {
+      const tb = V.querySelector(':scope>.tabs');
+      if (tb && scrollY > tb.getBoundingClientRect().top + scrollY - 70) window.scrollTo({ top: Math.max(0, tb.getBoundingClientRect().top + scrollY - 70), behavior: 'instant' });
+    }
     else {
       window.scrollTo({ top: wantY, behavior: 'instant' });
     }
-    if (!hadPre) { ghost(type); animate(V, type); }
+    if (!hadPre && !tabSw) { ghost(type); animate(V, type); if (appmode && !keep) buildIn(V); }
   }
   if (CACHEABLE(o)) { NAV.cache.set(hash, { html, ts: Date.now() }); if (NAV.cache.size > 14) NAV.cache.delete(NAV.cache.keys().next().value); }
   NAV.lastPath = o;

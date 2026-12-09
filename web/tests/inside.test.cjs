@@ -1,0 +1,75 @@
+// Inside the app: the frame (sidebar, top bar, tabs) is drawn once, and every page builds in block by block.
+const { start, context, reporter } = require('./support/run.cjs');
+(async () => {
+  const env = await start(); const R = reporter('inside');
+  const probe = () => {
+    window.__m = []; const t0 = performance.now();
+    const go = () => {
+      const d = document.getElementById('drawer'), tb = document.getElementById('tb'), tabs = document.getElementById('tabs');
+      if (!d) return requestAnimationFrame(go);
+      const seen = (name) => (ms) => ms.forEach((m) => { if (m.type === 'childList' && [...m.addedNodes].some((n) => /^(ASIDE|DIV|NAV|A|HEADER|BUTTON)$/.test(n.nodeName) && !/bdg|dr-pill|tpill|bn-pill/.test(n.className || ''))) window.__m.push([name, Math.round(performance.now() - t0), m.target.nodeName + '.' + (m.target.className || '').toString().slice(0, 12), [...m.addedNodes].map((n) => n.className || n.nodeName).join(',').slice(0, 60)]); });
+      new MutationObserver(seen('drawer')).observe(d, { childList: true, subtree: true });
+      new MutationObserver(seen('tb')).observe(tb, { childList: true, subtree: true });
+      new MutationObserver(seen('tabs')).observe(tabs, { childList: true, subtree: true });
+    };
+    requestAnimationFrame(go);
+  };
+  for (const [name, o, route] of [['customer desktop', { role: 'customer', viewport: { width: 1280, height: 800 } }, '#/app'], ['customer phone', { role: 'customer', touch: true }, '#/app'], ['admin desktop', { role: 'super_admin', viewport: { width: 1280, height: 800 } }, '#/admin']]) {
+    const c = await context(env, o); await c.addInitScript(probe);
+    const p = await c.newPage(); await p.goto(env.base + '/' + route, { waitUntil: 'commit' }); await p.waitForTimeout(2600);
+    const m = await p.evaluate(() => window.__m);
+    // the first batch is the draw itself; afterwards only the name block (sidebar) and the bar's inner block (avatar) may change in place
+    const first = (n) => m.findIndex((x) => x[0] === n);
+    const later = (n, ok) => m.filter((x, i) => x[0] === n && i > first(n) && !ok.test(x[3]));
+    R.ok(`${name}: the sidebar is drawn once (afterwards only the name block (and, for staff, the role-based list once) arrives)`, first('drawer') >= 0 && later('drawer', o.role === 'super_admin' ? /^(dr-me|dr-l has-pill)$/ : /^dr-me$/).length === 0, JSON.stringify(later('drawer', o.role === 'super_admin' ? /^(dr-me|dr-l has-pill)$/ : /^dr-me$/)));
+    R.ok(`${name}: the tab bar is never rebuilt and the top bar only swaps its inner block`, later('tabs', /^$/).length === 0 && later('tb', /^tb-in$/).length === 0, JSON.stringify([...later('tabs', /^$/), ...later('tb', /^tb-in$/)]));
+    if (o.viewport) {
+      const side = await p.evaluate(() => { const i = [...document.querySelectorAll('.dr-i')]; return { n: i.length, pill: !!document.querySelector('.dr-pill.ready'), on: document.querySelectorAll('.dr-i.on').length }; });
+      R.ok(`${name}: sidebar sections present with one highlighted and the sliding pill ready`, side.n >= 6 && side.on === 1 && side.pill, JSON.stringify(side));
+    }
+    R.ok(`${name}: no console errors`, c.errors.length === 0, c.errors.slice(0, 2).join(' | '));
+    await c.close();
+  }
+
+  // every page inside the app builds in: blocks rise one after the other
+  const c = await context(env, { role: 'customer', viewport: { width: 1280, height: 800 } }); const p = await c.newPage();
+  await p.goto(env.base + '/#/app', { waitUntil: 'load' }); await p.waitForTimeout(1800);
+  await p.click('#drawer a[href="#/app/support"]'); await p.waitForTimeout(80);
+  const a = await p.evaluate(() => ({ cls: document.getElementById('v').className, anims: [...document.querySelectorAll('#v>*')].map((e) => getComputedStyle(e).animationName).join(','), delays: [...document.querySelectorAll('#v>*')].slice(0, 4).map((e) => getComputedStyle(e).animationDelay) }));
+  R.ok('opening a page from the sidebar builds it in (class + a rise animation on its blocks)', /pg-in/.test(a.cls) && /rise/.test(a.anims), JSON.stringify(a));
+  R.ok('the blocks are staggered (increasing delays)', a.delays.length >= 2 && parseFloat(a.delays[a.delays.length - 1]) > parseFloat(a.delays[0]), a.delays.join(' '));
+  await p.waitForTimeout(1700);
+  R.ok('the build-in class is removed afterwards (nothing keeps animating)', await p.evaluate(() => !/pg-in/.test(document.getElementById('v').className)));
+  // ---- tabs inside one site: header + tab bar stay, only the body swaps ----
+  const t = await context(env, { role: 'customer', viewport: { width: 1280, height: 800 } }); const tp = await t.newPage();
+  await tp.goto(env.base + '/#/app/site/s1/overview', { waitUntil: 'load' }); await tp.waitForSelector('#v>.tabs', { timeout: 9000 }); await tp.waitForTimeout(1500);
+  await tp.evaluate(() => { const v = document.getElementById('v'); window.__ph = v.querySelector(':scope>.ph'); window.__tabs = v.querySelector(':scope>.tabs'); window.__ghost = 0; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.className && /ghost|fx-g/.test(n.className)) window.__ghost++; }))).observe(document.getElementById('app'), { childList: true, subtree: true }); });
+  await tp.click('#v>.tabs a[href="#/app/site/s1/items"]'); await tp.waitForTimeout(120);
+  const sw = await tp.evaluate(() => { const v = document.getElementById('v'); const body = v.querySelector(':scope>.tab-in'); return { sameHead: v.querySelector(':scope>.ph') === window.__ph, sameTabs: v.querySelector(':scope>.tabs') === window.__tabs, on: v.querySelector('.tabs a.on')?.getAttribute('href'), pg: /pg-/.test(v.className), body: !!body && getComputedStyle(body).animationName === 'tabIn', ts: v.style.getPropertyValue('--ts'), pills: v.querySelectorAll('.tabs .tpill').length, ghost: window.__ghost }; });
+  R.ok('switching a site tab keeps the header and the tab bar (same elements), only the body is new', sw.sameHead && sw.sameTabs && /items/.test(sw.on) && sw.body, JSON.stringify(sw));
+  R.ok('…no page-wide slide, no ghost copy, one sliding pill, entering from the next tab\'s side', !sw.pg && sw.ghost === 0 && sw.pills === 1 && sw.ts === '1', JSON.stringify(sw));
+  await tp.click('#v>.tabs a[href="#/app/site/s1/overview"]'); await tp.waitForTimeout(150);
+  R.ok('going back to an earlier tab enters from the other side', await tp.evaluate(() => document.getElementById('v').style.getPropertyValue('--ts') === '-1'));
+  await tp.click('#tb .back'); await tp.waitForTimeout(700);
+  R.ok('the Back button still steps back through the tabs', await tp.evaluate(() => /items/.test(location.hash) && /items/.test(document.querySelector('#v>.tabs a.on')?.getAttribute('href') || '')));
+  await tp.waitForTimeout(500);
+  R.ok('a tab body is complete after the swap (not left half-rendered)', await tp.evaluate(() => document.querySelectorAll('#v>.tab-in').length >= 1 && document.getElementById('v').innerText.length > 80));
+  // ---- the sidebar's first appearance ----
+  const sd = await context(env, { role: 'customer', viewport: { width: 1280, height: 800 } }); const sp = await sd.newPage();
+  await sp.goto(env.base + '/#/app', { waitUntil: 'commit' }); await sp.waitForSelector('.dr-i', { timeout: 9000 });
+  const sa = await sp.evaluate(() => ({ cls: document.getElementById('app').className, side: getComputedStyle(document.querySelector('.dr')).animationName, item: getComputedStyle(document.querySelector('.dr-i')).animationName }));
+  R.ok('the sidebar slides in once and its sections arrive one after another', /k-side/.test(sa.cls) && sa.side === 'sideIn' && sa.item === 'drIn', JSON.stringify(sa));
+  await sp.waitForTimeout(2000);
+  R.ok('afterwards nothing keeps animating', await sp.evaluate(() => !/k-side/.test(document.getElementById('app').className)));
+  const late = await context(env, { role: 'customer', viewport: { width: 1280, height: 800 } }); await late.addInitScript(() => { window.__sk = []; });
+  const q = await late.newPage(); await q.goto(env.base + '/#/app', { waitUntil: 'commit' }); await q.waitForTimeout(40);
+  R.ok('a skeleton drawn while the session is confirmed starts invisible (a quick load never flashes grey blocks)', await q.evaluate(() => { const s = document.querySelector('#v .skp.late'); return !s || getComputedStyle(s).opacity === '0'; }));
+  const rm = await env.browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  require('./support/mockdb.cjs').install(rm, { role: 'customer', signedIn: true, lang: 'ar', dark: false, rpc: {}, tables: {} }).then(async () => {
+    const r = await rm.newPage(); await r.goto(env.base + '/#/app', { waitUntil: 'load' }); await r.waitForTimeout(1500);
+    await r.click('#drawer a[href="#/app/support"]'); await r.waitForTimeout(200);
+    R.ok('reduced motion: no build-in animation', await r.evaluate(() => !/pg-in/.test(document.getElementById('v').className)));
+    for (const [n, cx] of [['sidebar navigation', c], ['site tabs', t], ['sidebar first draw', sd], ['early skeleton', late]]) R.ok(`${n}: no console errors`, cx.errors.length === 0, cx.errors.slice(0, 2).join(' | '));
+    await env.stop(); R.done();
+  });
+})();
