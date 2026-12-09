@@ -41,15 +41,26 @@ FX.pop = function () {
 };
 
 /* ---------- page exit: the page being left is cloned and slides/fades out while the new one slides in ------------------------ */
-FX.snap = function (V) {
+FX.snap = function (V, skeletonToo) {
   try {
-    if (RM() || !V.firstElementChild || V.dataset.pre || V.querySelector('.sk,.sk3,.sk4,.skr')) return null;
+    if (RM() || !V.firstElementChild || V.dataset.pre || (!skeletonToo && V.querySelector('.sk,.sk3,.sk4,.skr'))) return null;
     const r = V.getBoundingClientRect(), cs = getComputedStyle(V);
     const c = V.cloneNode(true);
     c.removeAttribute('tabindex'); c.removeAttribute('data-pre'); c.className = '';
     c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
     c.querySelectorAll('iframe,video,canvas').forEach((n) => { const d = document.createElement('div'); d.className = n.className; d.style.cssText = n.getAttribute('style') || ''; n.replaceWith(d); });
     c.querySelectorAll('[data-count]').forEach((n) => { n.textContent = n.dataset.count; });
+    if (skeletonToo) {
+      // a skeleton that is being dissolved must look exactly as it does now: carry over the opacity/position of anything still animating
+      // (the clone's own animations are switched off, see .fx-gd), and never start from the "late" (hidden) state
+      const o = V.querySelectorAll('*'), k = c.querySelectorAll('*');
+      for (let i = 0; i < o.length && i < k.length; i++) {
+        if (!o[i].getAnimations || !o[i].getAnimations().length) continue;
+        const st = getComputedStyle(o[i]);
+        k[i].classList.remove('late'); k[i].style.opacity = st.opacity;
+        if (st.transform !== 'none') k[i].style.transform = st.transform;
+      }
+    }
     c.setAttribute('aria-hidden', 'true'); c.inert = true;
     return { c, r, pad: cs.padding, mw: cs.maxWidth, mi: cs.marginInline };
   } catch (e) { return null; }

@@ -88,15 +88,46 @@ const batches = (ts) => { const o = []; for (const t of ts) if (!o.length || t -
   await pn.goto(env.base + '/#/app', { waitUntil: 'load' }); await pn.waitForTimeout(1800);
   process.env.MOCK_DELAY = '900';
   await pn.evaluate(() => { window.__cls = []; new MutationObserver(() => { const v = document.getElementById('v'); window.__cls.push([v.className, !!v.querySelector('.skp')]); }).observe(document.getElementById('v'), { attributes: true, attributeFilter: ['class'], childList: true }); });
+  await pn.evaluate(() => { window.__dis = false; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('fx-gd')) window.__dis = true; }))).observe(document.getElementById('app'), { childList: true }); });
   await pn.evaluate(() => { location.hash = '#/app/requests'; });
   await pn.waitForTimeout(3500);
-  const cls = await pn.evaluate(() => window.__cls);
+  const cls = await pn.evaluate(() => window.__cls); const dissolved = await pn.evaluate(() => window.__dis);
   process.env.MOCK_DELAY = '0';
   R.ok('in-app: a skeleton was shown while waiting', cls.some((x) => x[1]), JSON.stringify(cls.slice(0, 4)));
   const iSk = cls.findIndex((x) => x[1]); const later = iSk >= 0 ? cls.slice(iSk + 1) : [];
-  R.ok('in-app: the content then fades in (pg-fill) over the blocks', later.some((x) => /pg-fill/.test(x[0])), JSON.stringify(cls.map((x) => x[0].replace(/\s+/g, '.') + (x[1] ? '*' : '')).slice(-6)));
+  R.ok('in-app: the skeleton dissolves over the content (a ghost of it fades out), the blocks are not rebuilt', dissolved, JSON.stringify(cls.map((x) => x[0].replace(/\s+/g, '.') + (x[1] ? '*' : '')).slice(-6)));
   R.ok('in-app: it does not replay the full build-in (pg-in) after the blocks were already shown', !later.some((x) => /pg-in/.test(x[0])), JSON.stringify(cls.map((x) => x[0].replace(/\s+/g, '.')).slice(-6)));
   R.ok('in-app: no console errors', cn.errors.length === 0, cn.errors.slice(0, 2).join(' | '));
+
+  // ---- 7. skeleton -> content must never leave the page blank for a moment (it used to: the skeleton vanished, then the page rose from nothing) ----
+  const cover = (p) => p.evaluate(() => {
+    window.__cov = { phase: 0, min: 1, frames: 0 };
+    const V = document.getElementById('v'); const t0 = performance.now(); const op = (e) => (e ? +getComputedStyle(e).opacity : 0);
+    (function f() {
+      const c = window.__cov; const sk = !!V.querySelector('.sk, .skp'); const vo = op(V);
+      const blocks = Math.max(0, ...[...V.children].map(op)) * vo;
+      const dis = Math.max(0, ...[...document.querySelectorAll('.ghost.fx-gd')].map(op));
+      const seen = Math.max(blocks, dis);
+      if (c.phase === 0 && sk && blocks >= 0.5) c.phase = 1;
+      else if (c.phase === 1) { c.frames++; c.min = Math.min(c.min, seen); if (!sk && blocks >= 0.9) c.phase = 2; }
+      if (c.phase < 2 && performance.now() - t0 < 6000) requestAnimationFrame(f);
+    })();
+  });
+  const coverage = async (label, setup, delay) => {
+    process.env.MOCK_DELAY = String(delay);
+    const c = await context(env, setup.ctx); const p = await c.newPage();
+    await setup.before(p); process.env.MOCK_DELAY = String(delay);
+    await cover(p); await setup.go(p); await p.waitForTimeout(setup.wait);
+    const r = await p.evaluate(() => window.__cov); process.env.MOCK_DELAY = '0';
+    R.ok(`${label}: the skeleton was on screen before the content arrived`, r.phase === 2 && r.frames > 3, JSON.stringify(r));
+    R.ok(`${label}: no blank frame between the skeleton and the content (lowest visibility ${r.min.toFixed(2)})`, r.min >= 0.3, JSON.stringify(r));
+    R.ok(`${label}: no console errors`, c.errors.length === 0, c.errors.slice(0, 2).join(' | '));
+    await c.close();
+  };
+  await coverage('sign in', { ctx: { signedIn: false, touch: true }, before: async (p) => { process.env.MOCK_DELAY = '0'; await p.goto(env.base + '/#/login', { waitUntil: 'load' }); await p.waitForTimeout(1500); await p.fill('input[name=email]', 'a@b.ly'); await p.fill('input[name=pass]', 'secret123'); },
+    go: (p) => p.tap('form[data-form=login] button:not([type=button])'), wait: 5200 }, 400);
+  await coverage('in-app, slow line', { ctx: { role: 'customer', touch: true }, before: async (p) => { process.env.MOCK_DELAY = '0'; await p.goto(env.base + '/#/app', { waitUntil: 'load' }); await p.waitForTimeout(1800); },
+    go: (p) => p.evaluate(() => { location.hash = '#/app/requests'; }), wait: 5000 }, 900);
 
   for (const [n, x] of [['fast', f.c], ['very slow', b.c], ['preload customer', ca], ['preload admin', cb], ['preload visitor', cg]]) R.ok(`${n}: no console errors`, x.errors.length === 0, x.errors.slice(0, 2).join(' | '));
   await env.stop(); R.done();

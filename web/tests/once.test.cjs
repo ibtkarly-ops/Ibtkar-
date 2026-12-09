@@ -1,6 +1,6 @@
 // Entrance animations run ONCE. A page that "draws twice" is usually not a second render: it is the same cards rising again
 // about a second after they arrived, because the rule that animated them changed when a transient class (pg-f, pg-t,
-// pg-in, pg-fill) came off #v and a different rule took over. This test records every animationstart inside the page and
+// pg-in) came off #v and a different rule took over. This test records every animationstart inside the page and
 // fails when one element (or one pseudo-element) starts an animation twice while a page settles.
 //   - every route, arrived at from the previous one (phone), and a few on desktop
 //   - the first screen after signing in, Back/forward to a visited page (painted from cache), tab swaps inside a site

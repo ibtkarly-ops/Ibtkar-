@@ -204,13 +204,14 @@ function buildIn(V) {
   clearTimeout(V.__b);
   V.__b = setTimeout(() => V.classList.remove('pg-in'), 1400);
 }
-/* content arriving over a skeleton that was already on screen: the blocks were "drawn" once, so they only fade into place */
-function softFill(V) {
-  if (RM()) return;
-  V.dataset.soft = '1'; /* keeps the first-open rule (.k-enter #v>*) from rising these blocks again when pg-fill comes off */
-  V.classList.remove('pg-in', 'pg-fill'); void V.offsetWidth; V.classList.add('pg-fill');
+/* content arriving over a skeleton that was already on screen: the skeleton had "drawn" the page once, so the content is simply there
+   (no build-in, no fade from nothing: the skeleton vanished and the page went blank for a moment) and the skeleton, kept as a ghost on
+   top, dissolves away. #v[data-soft] keeps the first-open rule (.k-enter #v>*) from rising the blocks again; animate/buildIn clear it. */
+function dissolveSkeleton(V, sk) {
+  V.dataset.soft = '1';
   clearTimeout(V.__b);
-  V.__b = setTimeout(() => V.classList.remove('pg-fill'), 700);
+  V.classList.remove('pg-in');
+  FX.ghost(sk, 'd');
 }
 function animate(V, type) {
   if (RM() || !type) return;
@@ -281,7 +282,7 @@ async function render(opts) {
   let type = 't';
   if (dir === 'b') type = 'b';
   else if (dir === 'f') type = depth > NAV.lastDepth ? 'f' : 't';
-  if (keep || opts.first || tabSw) type = '';
+  if (keep || opts.first || tabSw || modeSk) type = ''; // (modeSk: the skeleton is already the new page; the content then replaces it)
   NAV.lastDepth = depth;
 
   if (appmode && !keep) {
@@ -352,6 +353,7 @@ async function render(opts) {
     const hadPre = !!V.dataset.pre;
     delete V.dataset.pre;
     const sy = keep ? scrollY : 0;
+    const sk = (skShown || modeSk) && !hadPre && !tabSw && !keep ? FX.snap(V, true) : null; // the skeleton as it is right now
     // the prerendered landing hero is kept as-is (no re-created nodes, so its animation does not restart)
     if (hadPre) swapIn(V, html); else if (tabSw) tabSwap(V, html, sgn); else V.innerHTML = html;
     afterRender(V, { l, u, keep: keep || hadPre || tabSw, hash });
@@ -364,7 +366,11 @@ async function render(opts) {
     else {
       window.scrollTo({ top: wantY, behavior: 'instant' });
     }
-    if (!hadPre && !tabSw) { ghost(type); animate(V, type); if (appmode && !keep) (skShown || modeSk ? softFill(V) : buildIn(V)); }
+    if (!hadPre && !tabSw) {
+      ghost(type); animate(V, type);
+      if (sk) dissolveSkeleton(V, sk);
+      else if (appmode && !keep && !(skShown || modeSk)) buildIn(V);
+    }
   }
   if (CACHEABLE(o)) { NAV.cache.set(hash, { html, ts: Date.now() }); if (NAV.cache.size > 14) NAV.cache.delete(NAV.cache.keys().next().value); }
   NAV.lastPath = o;
