@@ -324,3 +324,23 @@ html.dark .sthumb{background:linear-gradient(135deg,#131a3a,#1c1540)}
 .sv-pf .row2{align-items:flex-end;gap:14px}
 /* a page title with a long sentence under it: the subtitle sits below the title instead of pulling up into it */
 .ph>div>p{width:auto;order:0;margin-top:6px}
+
+/* ---- site chat extras: attached pictures + dictation (js/views/chatx.js) ---- */
+.sitechat .ac-in{flex-wrap:wrap}
+.sitechat .ac-in textarea{flex:1 1 200px;min-width:0}
+.ac-tray{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap}
+.ac-tray[hidden],.chx-st[hidden]{display:none}
+.chx-t{position:relative;width:58px;height:58px;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:var(--bg2);flex:none}
+.chx-t img{width:100%;height:100%;object-fit:cover;display:block}
+.chx-t button{position:absolute;top:3px;inset-inline-end:3px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(10,14,28,.72);color:#fff;display:grid;place-items:center;cursor:pointer}
+.chx-t button .ics{width:12px;height:12px}
+.chx-ic{width:46px;height:46px;min-width:46px;padding:0;display:inline-grid;place-items:center;border-radius:14px;flex:none}
+.chx-ic .ics{width:20px;height:20px}
+.chx-ic:disabled{opacity:.45}
+.chx-ic.rec{background:#e5484d;border-color:#e5484d;color:#fff;animation:chxPulse 1.3s ease-in-out infinite}
+@keyframes chxPulse{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}50%{box-shadow:0 0 0 9px rgba(229,72,77,0)}}
+.chx-st{flex:1 1 100%;order:10;font-size:12.5px;color:var(--tx2)}
+.ac-b .chx-g{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ac-b .chx-g img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
+@media (max-width:560px){.sitechat .ac-in .btn.p{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.chx-ic.rec{animation:none}}

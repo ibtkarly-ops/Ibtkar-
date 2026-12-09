@@ -1824,7 +1824,7 @@ const soonCard = (ti, de) =>
 const acBubble = (s, e) => `<div class="ac-b ${s === "user" ? "u" : s === "err" ? "e" : "a"}">${esc(e)}</div>`,
   scBubble = (s, e) =>
     s.role === "user"
-      ? `<div class="ac-b u">${esc(s.content)}</div>`
+      ? `<div class="ac-b u">${esc(s.content)}${s.imgs && typeof chxThumbs === "function" ? chxThumbs(s.imgs) : ""}</div>`
       : s.role === "err"
         ? `<div class="ac-b e">${esc(s.content)}</div>`
         : `<div class="ac-b a">${esc(s.content)}${s.v ? `<button type="button" class="btn s sm scu" data-act="edundo" data-site="${e}" data-v="${s.v}">${t("ed_undo")}</button>` : ""}${s.pid && EDREQ[s.pid] ? edCard(EDREQ[s.pid], e) : ""}</div>`;
@@ -2257,7 +2257,7 @@ async function runEdit(s, e, i, r) {
       (await sb.from("website_versions").select("version").eq("website_id", s).order("version", { ascending: !1 }).limit(1)).data?.[0]
         ?.version || 0;
   (_ || (await saveHtml(s, n.data.config?.html || d, "before-edit", { brief: o.brief })),
-    await saveHtml(s, d, "edit: " + e.slice(0, 150), { brief: l, ...(r ? { ai_chat: r(a.reply, _ || 1) } : {}) }));
+    await saveHtml(s, d, "edit: " + (typeof chxStrip === "function" ? chxStrip(e) : e).slice(0, 150), { brief: l, ...(r ? { ai_chat: r(a.reply, _ || 1) } : {}) }));
   const p = n.data.status === "published" ? await autoPublish(s) : null;
   return { ok: !0, reply: a.reply, html: d, before: _ || 1, pub: p };
 }
@@ -5047,13 +5047,33 @@ async function audit(s, e, i) {
         const a = e.dataset.id,
           n = (r.m || "").trim();
         if (!n) return;
+        // pictures attached in the box: upload them first; their links go with the request text
+        const fl = typeof chxTake === "function" ? chxTake() : [];
+        let up = [];
+        if (fl.length) {
+          if (n.length > chxRoom(fl.length)) {
+            chxBack(fl);
+            throw new Error(L === "ar" ? "النص طويل مع الصور المرفقة: اختصره أو أزل صورة" : "The text is too long with the pictures: shorten it or remove one");
+          }
+          chxSay(L === "ar" ? "يرفع الصور…" : "Uploading pictures…");
+          try {
+            up = await chxUpload(a, fl);
+          } catch (x) {
+            (chxBack(fl), chxSay(""));
+            throw x;
+          }
+          (chxDone(fl), chxSay(""));
+        }
+        const sfx = typeof chxSuffix === "function" ? chxSuffix(up) : "",
+          ui = up.length ? { imgs: up } : {};
+        typeof chxStop === "function" && chxStop(!0);
         const o = $("#scm"),
           l = o.querySelector(".ac-hello"),
           d = $("#scprev");
         (l && l.remove(),
           o.insertAdjacentHTML(
             "beforeend",
-            scBubble({ role: "user", content: n }, a) + `<div class="ac-b t" id="sctyping">${esc(t("sc_working"))}</div>`,
+            scBubble({ role: "user", content: n, ...ui }, a) + `<div class="ac-b t" id="sctyping">${esc(t("sc_working"))}</div>`,
           ),
           (o.scrollTop = o.scrollHeight),
           (e.elements.m.value = ""),
@@ -5062,12 +5082,12 @@ async function audit(s, e, i) {
           _ = Array.isArray(u.data?.config?.ai_chat) ? u.data.config.ai_chat : [],
           p = await runEdit(
             a,
-            n,
-            _.slice(-6).map((m) => ({ role: m.role, content: m.content })),
+            n + sfx,
+            _.slice(-6).map((m) => ({ role: m.role, content: m.content + (m.imgs && typeof chxSuffix === "function" ? chxSuffix(m.imgs) : "") })),
             (m, h, b) =>
               [
                 ..._,
-                { role: "user", content: n },
+                { role: "user", content: n, ...ui },
                 { role: "assistant", content: m, ...(h ? { v: h } : {}), ...(b ? { pid: b } : {}) },
               ].slice(-40),
           ),
