@@ -158,7 +158,7 @@ html.dark .sk::after,html.dark .sk-card i::after{background:linear-gradient(100d
 .sk-row4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .sk-row3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .sk-row2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.sk-row4 i{height:92px}.sk-row3 i{height:190px}.sk-row2 i{height:220px}
+.sk-row4 i{height:92px}.sk-row3 i{height:190px;border-radius:var(--r3,20px)}.sk-row2 i{height:220px}
 .sk-card{padding:22px}
 .sk-card i{height:16px;margin-bottom:12px}.sk-card i:first-child{height:22px;width:50%}.sk-card i:last-child{height:120px;margin:0}
 

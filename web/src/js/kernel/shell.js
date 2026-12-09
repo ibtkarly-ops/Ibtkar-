@@ -116,17 +116,18 @@ function sideHTML(kind) {
   const items = kind === 'admin' && !prof ? [] : navItems(kind);
   const name = esc((prof && prof.full_name) || (me && me.email) || '');
   const init = esc(((prof && prof.full_name) || (me && me.email) || '?').trim().charAt(0).toUpperCase());
-  let body = '', last = null;
+  let body = '', last = null, k = 0;
+  // --n = position from the top: the phone drawer draws its sections one under another in this order (see anim.css)
   items.forEach((it) => {
-    if (it.g !== last) { last = it.g; if (it.g) body += `<div class="dr-g">${esc(it.g)}</div>`; }
-    body += `<a class="dr-i" href="${it.h}" data-h="${it.h}">${ic(it.i)}<span>${esc(it.l)}</span>${it.h === '#/app/notes' ? bdg('notes') : ''}</a>`;
+    if (it.g !== last) { last = it.g; if (it.g) body += `<div class="dr-g" style="--n:${k++}">${esc(it.g)}</div>`; }
+    body += `<a class="dr-i" style="--n:${k++}" href="${it.h}" data-h="${it.h}">${ic(it.i)}<span>${esc(it.l)}</span>${it.h === '#/app/notes' ? bdg('notes') : ''}</a>`;
   });
   const sw = kind === 'admin' ? `<a class="dr-i" href="#/app" data-h="#/app">${ic('grid')}<span>${t('dash')}</span></a>`
     : (isAdm() || isSec()) ? `<a class="dr-i" href="${admHome()}" data-h="${admHome()}">${ic('shield')}<span>${t('admin')}</span></a>` : '';
   return `<div class="dr-top">${logoHTML(kind === 'admin' ? '#/admin' : '#/app')}<button class="ib dr-x" data-act="menu" aria-label="${tt('إغلاق', 'Close')}">${ic('x')}</button></div>
   <a class="dr-me" href="#/app/settings" data-h="#/app/settings"><span class="av">${init}</span><span class="dr-n"><b>${name}</b><small>${esc(roleLabel((prof && prof.role) || 'customer'))}</small></span></a>
   <nav class="dr-l" aria-label="${t('sections')}">${body}</nav>
-  <div class="dr-f">${sw}<div class="dr-tools"><button class="ib" data-act="theme" aria-label="${tt('المظهر', 'Theme')}">${ic(isDark() ? 'sun' : 'moon')}</button><button class="ib" data-act="lang" aria-label="${tt('اللغة', 'Language')}">${L === 'ar' ? 'EN' : 'ع'}</button><span class="sp"></span><button class="dr-out" data-act="logout">${ic('logout')}<span>${t('logout')}</span></button></div></div>`;
+  <div class="dr-f" style="--n:${k}">${sw}<div class="dr-tools"><button class="ib" data-act="theme" aria-label="${tt('المظهر', 'Theme')}">${ic(isDark() ? 'sun' : 'moon')}</button><button class="ib" data-act="lang" aria-label="${tt('اللغة', 'Language')}">${L === 'ar' ? 'EN' : 'ع'}</button><span class="sp"></span><button class="dr-out" data-act="logout">${ic('logout')}<span>${t('logout')}</span></button></div></div>`;
 }
 function tabsHTML(kind) {
   return tabItems(kind).map(([h, l, i, x]) =>

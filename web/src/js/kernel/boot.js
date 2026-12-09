@@ -110,6 +110,7 @@ async function boot() {
   // ---- optional work: only when the browser is idle, never in the way of a tap -----------------------------------
   const idle = (fn, ms) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: ms || 3000 }) : setTimeout(fn, 1200));
   idle(() => { uxInit().catch(() => {}); }, 4000);
+  if (appRoute) idle(() => { warmPages().catch(() => {}); }, 2500);
   idle(() => {
     const c = navigator.connection;
     if (c && c.saveData) return;

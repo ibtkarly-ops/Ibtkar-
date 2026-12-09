@@ -46,7 +46,8 @@ function vNotFound() {
 const SK_DASH = '<div class="skp"><div class="sk skh"></div><div class="sk-row4"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><div class="sk-row2"><i class="sk"></i><i class="sk"></i></div></div>';
 const SK_LIST = '<div class="skp"><div class="sk skt"></div><div class="sk sks"></div>' + '<i class="sk skr"></i>'.repeat(5) + '</div>';
 const SK_PUB = '<div class="wrap sec"><div class="skp"><div class="sk skt"></div><div class="sk sks"></div><div class="sk-row3"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div></div>';
-const skel = (kind, path) => (kind === 'pub' ? SK_PUB : /^app\/?$/.test(path || '') ? SK_HELLO : /^admin\/?$/.test(path || '') ? SK_DASH : SK_LIST);
+const SK_CARDS = '<div class="skp"><div class="sk skt"></div><div class="sk-row3">' + '<i class="sk"></i>'.repeat(3) + '</div></div>';
+const skel = (kind, path) => (kind === 'pub' ? SK_PUB : /^app\/?$/.test(path || '') ? SK_HELLO : /^admin\/?$/.test(path || '') ? SK_DASH : /^(app|admin)\/sites\/?$/.test(path || '') ? SK_CARDS : SK_LIST);
 const errorHTML = (e) => `<div class="wrap sec"><div class="empty big"><div class="empty-i er">${ic('bolt')}</div>
   <h2>${e && e.message === 'slow' ? t('slow') : t('err')}</h2>
   <small dir="ltr" class="errd">${esc(String((e && e.message) || e).slice(0, 160))}</small>
@@ -284,7 +285,7 @@ async function render(opts) {
   // 1) back navigation paints from memory immediately
   let showed = false;
   const ck = NAV.cache.get(hash);
-  if (!keep && ck && Date.now() - ck.ts < (dir === 'b' ? 180000 : 60000)) {
+  if (!keep && ck && Date.now() - ck.ts < (dir === 'b' ? 600000 : 300000)) {
     if (tabSw) tabSwap(V, ck.html, sgn); else V.innerHTML = ck.html;
     delete V.dataset.pre;
     afterRender(V, { l, u, keep: true, hash });
@@ -359,6 +360,25 @@ async function render(opts) {
   return true;
 }
 function invalidateCache() { NAV.cache.clear(); }
+/* While the person reads the first page, quietly fetch the pages they are most likely to open next (one at a time, read-only),
+   so the first tap shows the page at once and refreshes it in the background instead of waiting on the network behind grey blocks. */
+const WARM = { done: false };
+async function warmPages() {
+  if (WARM.done || !me || !prof || document.visibilityState !== 'visible') return;
+  const c = navigator.connection; if (c && c.saveData) return;
+  WARM.done = true;
+  const list = isAdm() ? ['#/admin/sites', '#/admin/users'] : ['#/app/sites'];
+  for (const h of list) {
+    if (NAV.cache.has(h) || location.hash === h) continue;
+    const { l, u, o } = routeOf(h);
+    if (!CACHEABLE(o)) continue;
+    try {
+      const html = String(await withTimeout(Promise.resolve(routeView(l, u)), 15000, 'slow'));
+      if (!NAV.cache.has(h) && html.length > 40) NAV.cache.set(h, { html, ts: Date.now() });
+    } catch (e) {}
+    await sleep(500);
+  }
+}
 /* replace only what changed; used when the page was prerendered into index.html */
 function swapIn(V, html) {
   const tpl = document.createElement('template');

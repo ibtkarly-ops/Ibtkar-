@@ -21,7 +21,7 @@ const { start, context, reporter } = require('./support/run.cjs');
     // the first batch is the draw itself; afterwards only the name block (sidebar) and the bar's inner block (avatar) may change in place
     const first = (n) => m.findIndex((x) => x[0] === n);
     const later = (n, ok) => m.filter((x, i) => x[0] === n && i > first(n) && !ok.test(x[3]));
-    R.ok(`${name}: the sidebar is drawn once (afterwards only the name block (and, for staff, the role-based list once) arrives)`, first('drawer') >= 0 && later('drawer', o.role === 'super_admin' ? /^(dr-me|dr-l has-pill)$/ : /^dr-me$/).length === 0, JSON.stringify(later('drawer', o.role === 'super_admin' ? /^(dr-me|dr-l has-pill)$/ : /^dr-me$/)));
+    R.ok(`${name}: the sidebar is drawn once (afterwards only the name block (and, for staff, the role-based list once) arrives)`, first('drawer') >= 0 && later('drawer', o.role === 'super_admin' ? /^(dr-me|dr-l has-pill|dr-l|dr-f)$/ : /^dr-me$/).length === 0, JSON.stringify(later('drawer', o.role === 'super_admin' ? /^(dr-me|dr-l has-pill|dr-l|dr-f)$/ : /^dr-me$/)));
     R.ok(`${name}: the tab bar is never rebuilt and the top bar only swaps its inner block`, later('tabs', /^$/).length === 0 && later('tb', /^tb-in$/).length === 0, JSON.stringify([...later('tabs', /^$/), ...later('tb', /^tb-in$/)]));
     if (o.viewport) {
       const side = await p.evaluate(() => { const i = [...document.querySelectorAll('.dr-i')]; return { n: i.length, pill: !!document.querySelector('.dr-pill.ready'), on: document.querySelectorAll('.dr-i.on').length }; });
@@ -54,6 +54,38 @@ const { start, context, reporter } = require('./support/run.cjs');
   R.ok('the Back button still steps back through the tabs', await tp.evaluate(() => /items/.test(location.hash) && /items/.test(document.querySelector('#v>.tabs a.on')?.getAttribute('href') || '')));
   await tp.waitForTimeout(500);
   R.ok('a tab body is complete after the swap (not left half-rendered)', await tp.evaluate(() => document.querySelectorAll('#v>.tab-in').length >= 1 && document.getElementById('v').innerText.length > 80));
+  // ---- the likely next page is fetched quietly, so the first tap on a slow network shows it at once ----
+  const wc = await context(env, { role: 'customer', touch: true }); const wp = await wc.newPage();
+  await wp.goto(env.base + '/#/app', { waitUntil: 'load' }); await wp.waitForTimeout(4500);
+  const warmed = await wp.evaluate(() => NAV.cache.has('#/app/sites'));
+  R.ok('the sites list was fetched in the background while the dashboard was open', warmed);
+  const before = wc.mock.calls.length;
+  process.env.MOCK_DELAY = '700';
+  await wp.click('#tabs a[href="#/app/sites"]'); await wp.waitForTimeout(250);
+  const fast = await wp.evaluate(() => ({ grid: !!document.querySelector('#v .sgrid .scard, #v .sgrid>*'), skel: !!document.querySelector('#v .skp') }));
+  R.ok('on a slow network (700 ms per request) the first tap shows the page within 250 ms, no grey blocks', fast.grid && !fast.skel, JSON.stringify(fast));
+  await wp.click('#tabs a[href="#/app/notes"]'); await wp.waitForTimeout(500);
+  R.ok('a page that was not warmed still works (skeleton, then the page)', await wp.evaluate(() => !!document.querySelector('#v .skp')));
+  await wp.waitForTimeout(2500); process.env.MOCK_DELAY = '0';
+  R.ok('…and it completes', await wp.evaluate(() => !document.querySelector('#v .skp') && document.getElementById('v').innerText.length > 20));
+  R.ok('the remembered page is refreshed in the background (a new request was made)', wc.mock.calls.slice(before).some((x) => /rest\/v1\/websites/.test(x.url)));
+  R.ok('warming made no writes (read-only)', wc.mock.calls.every((x) => ['GET', 'HEAD', 'OPTIONS'].includes(x.method) || /rpc|auth|notifications/.test(x.url)));
+  // ---- phone drawer: its sections are drawn one under another, top to bottom ----
+  const dc = await context(env, { role: 'super_admin', touch: true }); const dp = await dc.newPage();
+  await dp.goto(env.base + '/#/admin', { waitUntil: 'load' }); await dp.waitForSelector('#tabs [data-act=menu]', { timeout: 9000 }); await dp.waitForTimeout(1500);
+  const shut = await dp.evaluate(() => getComputedStyle(document.querySelector('.dr-i')).animationName);
+  await dp.click('#tabs [data-act=menu]'); await dp.waitForTimeout(150);
+  const dr = await dp.evaluate(() => { const els = [...document.querySelectorAll('.dr-top,.dr-me,.dr-l>:not(.dr-pill),.dr-f')]; return els.map((e) => ({ c: e.className.split(' ')[0], n: getComputedStyle(e).animationName, d: parseFloat(getComputedStyle(e).animationDelay) })); });
+  const ds = dr.map((x) => x.d);
+  R.ok('closed drawer has no animation running', shut === 'none');
+  R.ok('open: every part (header, profile, group titles, sections, footer) rises in', dr.length >= 15 && dr.every((x) => x.n === 'drUp'), dr.length + ' parts');
+  R.ok('the delays grow from top to bottom (a real cascade, not all at once)', ds.every((d, i) => i === 0 || d >= ds[i - 1] - 0.001) && ds[ds.length - 1] - ds[0] > 0.45, ds.map((d) => d.toFixed(2)).join(' '));
+  R.ok('the footer comes last', dr[dr.length - 1].c === 'dr-f' && dr[dr.length - 1].d >= Math.max(...ds.slice(0, -1)));
+  await dp.waitForTimeout(1800);
+  await dp.click('.dr-x'); await dp.waitForTimeout(500);
+  await dp.click('#tabs [data-act=menu]'); await dp.waitForTimeout(150);
+  R.ok('it plays again every time the drawer is opened', await dp.evaluate(() => getComputedStyle(document.querySelector('.dr-i')).animationName === 'drUp'));
+  R.ok('drawer: no console errors', dc.errors.length === 0, dc.errors.slice(0, 2).join(' | '));
   // ---- the sidebar's first appearance ----
   const sd = await context(env, { role: 'customer', viewport: { width: 1280, height: 800 } }); const sp = await sd.newPage();
   await sp.goto(env.base + '/#/app', { waitUntil: 'commit' }); await sp.waitForSelector('.dr-i', { timeout: 9000 });
@@ -69,7 +101,7 @@ const { start, context, reporter } = require('./support/run.cjs');
     const r = await rm.newPage(); await r.goto(env.base + '/#/app', { waitUntil: 'load' }); await r.waitForTimeout(1500);
     await r.click('#drawer a[href="#/app/support"]'); await r.waitForTimeout(200);
     R.ok('reduced motion: no build-in animation', await r.evaluate(() => !/pg-in/.test(document.getElementById('v').className)));
-    for (const [n, cx] of [['sidebar navigation', c], ['site tabs', t], ['sidebar first draw', sd], ['early skeleton', late]]) R.ok(`${n}: no console errors`, cx.errors.length === 0, cx.errors.slice(0, 2).join(' | '));
+    for (const [n, cx] of [['sidebar navigation', c], ['site tabs', t], ['warm', wc], ['sidebar first draw', sd], ['early skeleton', late]]) R.ok(`${n}: no console errors`, cx.errors.length === 0, cx.errors.slice(0, 2).join(' | '));
     await env.stop(); R.done();
   });
 })();

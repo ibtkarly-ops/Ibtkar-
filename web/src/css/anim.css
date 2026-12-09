@@ -196,7 +196,15 @@ html.k-wait #app,html.k-wait #app *,html.k-wait #app ::before,html.k-wait #app :
 #v.pg-in .tw tbody>tr{animation:cin .38s var(--e1) both;animation-delay:calc(var(--i,0) * 32ms + 140ms)}
 .dr-l>:nth-child(n+9){--n:9}
 @media(min-width:1024px){.k-side .dr{animation:sideIn .7s var(--e1) both}.k-side .dr-i{animation:drIn .55s var(--e1) both;animation-delay:calc(var(--n,0) * 40ms + 120ms)}}
-@media(max-width:1023px){body.dr-open .dr-i{animation:drIn .5s var(--e1) both;animation-delay:calc(var(--n,0) * 32ms + 120ms)}}
+/* phone drawer: when it opens its parts are drawn one under another, top to bottom: header, profile card, then every group title and section */
+@keyframes drUp{from{opacity:0;transform:translate3d(calc(var(--dx) * -16px),16px,0)}}
+@media(max-width:1023px){
+  body.dr-open .dr-top{animation:drUp .5s var(--e1) .1s both}
+  body.dr-open .dr-me{animation:drUp .55s var(--e1) .16s both}
+  body.dr-open .dr-g,body.dr-open .dr-i{animation:drUp .52s var(--e1) both;animation-delay:calc(.24s + min(var(--n,0),30) * 30ms)}
+  body.dr-open .dr-f{animation:drUp .55s var(--e1) both;animation-delay:calc(.3s + min(var(--n,0),30) * 30ms)}
+}
+@media(max-width:1023px) and (prefers-reduced-motion:reduce){body.dr-open .dr-top,body.dr-open .dr-me,body.dr-open .dr-g,body.dr-open .dr-i,body.dr-open .dr-f{animation-name:fadeIn;animation-duration:.2s;animation-delay:0s}}
 .dr-i .ics{transition:transform .4s var(--e2)}
 @media(hover:hover){.dr-i:hover .ics{transform:scale(1.18) rotate(-7deg)}}
 .dr-i:active{transform:scale(.97)}
