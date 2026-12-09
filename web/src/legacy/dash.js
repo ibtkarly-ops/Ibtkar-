@@ -592,7 +592,7 @@ async function vSite(e, i) {
     const { data: a } = await sb.from("deployments").select("*").eq("website_id", e).order("created_at", { ascending: !1 }).limit(5),
       g = +((/name="ibtikar-tpl" content="(\d+)"/.exec(l) || [])[1] || 0);
     x =
-      ctlHub(e, s, j, { canPub: w, why: r, dirty: ctlDirty(s) }) +
+      ctlHub(e, s, j, { canPub: w, why: r, dirty: ctlDirty(s), fail: a && a[0] && a[0].status === "failed" ? { log: String(a[0].log || "") } : null }) +
       (!!l && s.site_type !== "app" && (g ? g < 8 : !/data-animated-bg="/.test(l))
         ? `<div class="card" style="margin-bottom:16px;border-color:var(--ac)"><h3>${t("upg_t")}</h3><p style="color:var(--tx2);margin:6px 0 12px">${t("upg_d")}</p><div class="row2"><button class="btn p" data-act="tplrefresh" data-id="${e}" data-pub="${s.status === "published" ? 1 : 0}">${t("upg_btn")}</button><a class="btn s" href="#/app/site/${e}/details">${t("upg_ai")}</a></div></div>`
         : "") +

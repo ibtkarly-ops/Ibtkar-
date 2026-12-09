@@ -2959,7 +2959,7 @@ const itemRow = (s) =>
       })
       .filter((e) => e.n),
   fmtOpts = (s) => (Array.isArray(s) ? s : []).map((e) => (e.p ? e.n + ":" + e.p : e.n)).join("؛ "),
-  sdPrice = (s, e) => (e && /^[\d.,]+$/.test(String(s)) ? s + " " + e : s),
+  sdPrice = (s, e) => (e && /^[\d.,٠-٩٫٬۰-۹]+$/.test(String(s)) ? s + " " + e : s),
   SITE_IC = {
     plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>',
@@ -2981,10 +2981,10 @@ const itemRow = (s) =>
       n = s.d ? `<p>${esc(s.d)}</p>` : "",
       o = s.img ? `<img class="${r === "menu" ? "th" : "im"}" loading="lazy" src="${esc(s.img)}" alt="${esc(s.n)}">` : "";
     return r === "menu"
-      ? `<div class="item row">${o || `<span class="th ph">${esc(String(s.n).charAt(0))}</span>`}<div class="bd"><div class="tp"><h3>${esc(s.n)}</h3><i class="ld"></i>${c}</div>${n}</div></div>`
+      ? `<div class="item row">${o || `<span class="th ph">${esc(firstCh(s.n))}</span>`}<div class="bd"><div class="tp"><h3>${esc(s.n)}</h3><i class="ld"></i>${c}</div>${n}</div></div>`
       : r === "svc" || r === "bento"
         ? `<div class="card item svc">${o || `<span class="sic">${SITE_IC.svc[e % SITE_IC.svc.length]}</span>`}<div class="bd">${a}<div class="tp"><h3>${esc(s.n)}</h3>${c}</div>${n}</div></div>`
-        : `<div class="card item${s.img ? "" : " noimg"}">${o || `<div class="im ph"><b>${esc(String(s.n).charAt(0))}</b></div>`}<div class="bd">${a}<div class="tp"><h3>${esc(s.n)}</h3>${c}</div>${n}</div></div>`;
+        : `<div class="card item${s.img ? "" : " noimg"}">${o || `<div class="im ph"><b>${esc(firstCh(s.n))}</b></div>`}<div class="bd">${a}<div class="tp"><h3>${esc(s.n)}</h3>${c}</div>${n}</div></div>`;
   },
   sdStatic = (s) => (s.items || []).map((e, i) => sdCard(e, i, s)).join("");
 function bnRT() {
@@ -3106,6 +3106,15 @@ const withBnRT = (s, e) =>
     },
   };
 SAMPLE.clinic = SAMPLE.portfolio = SAMPLE.education = SAMPLE.blog = SAMPLE.other = SAMPLE.company;
+// Arabic-Indic (٠-٩) / Persian (۰-۹) digits -> 0-9, and the first character of a text as a whole symbol (an emoji is two code units).
+function latinDigits(s) {
+  return String(s ?? "")
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776));
+}
+function firstCh(s) {
+  return Array.from(String(s ?? ""))[0] || "";
+}
 function siteItems(s) {
   if (s._data && s._data.items && s._data.items.length) return s._data;
   const e = String(s.items || "")
@@ -3119,7 +3128,7 @@ function siteItems(s) {
     .map((c) => {
       const a = c.split("|").map((d) => d.trim()),
         n = { n: a[0], c: "", p: a[1] || "", d: a[2] || "" },
-        o = parseInt(a[3], 10);
+        o = parseInt(latinDigits(a[3]), 10);
       o >= 5 && o <= 1440 && (n.m = o);
       const l = parseOpts(a[4]);
       return (l.length && (n.o = l), n);

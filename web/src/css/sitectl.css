@@ -66,6 +66,7 @@
 .ctl-steps li.wait i{border-color:var(--wa);color:var(--wa)}
 .ctl-pt{margin:0;color:var(--tx2);font-size:14.5px;line-height:1.65;text-align:center}
 .ctl-pw{margin:0;color:var(--wa);font-size:13.5px;text-align:center}
+.ctl-fail{margin-bottom:14px;border-color:var(--wa)}.ctl-fail b{display:block;font-size:14.5px}.ctl-fail p{margin:4px 0 0;color:var(--tx2);font-size:13.5px}.ctl-fail small{display:block;margin-top:6px;color:var(--tx2);font-size:12px;word-break:break-word;opacity:.85}
 .ctl-pa{justify-content:center;gap:8px}
 .ctl-pa .ctl-un{flex-basis:100%;min-height:34px;background:transparent;border-color:transparent;box-shadow:none;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ctl-ha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

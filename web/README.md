@@ -95,6 +95,39 @@ thing: the first-open rule (`.k-enter #v>*`) after a fade over a skeleton.
 - Also fixed in the same pass: the Pricing page stayed on grey placeholders after coming from the landing page (and the other way round),
   because the plans were written into the slot of the page being left. Each render now owns its slot (`tests/nav.test.cjs`, `tests/routes.test.cjs`).
 
+### Published customer sites (the generated page)
+
+Code: `src/legacy/gen.js` (`genSite` runs in the app; `siteRT` / `siteBook` are serialised into the published page and run in the
+visitor's browser, so a helper they use must be defined *inside* them). Tests: `tests/sitegen.test.cjs` + `tests/support/site.cjs`
+(serves a generated page with the edge hook over a mocked backend); 68 checks, 35 of which fail on the old generator.
+
+- **Arabic keyboard digits** (٠-٩, ۰-۹) are accepted everywhere a number is typed: the owner's WhatsApp/phone (a number written this way used
+  to remove the call and WhatsApp buttons *and the whole cart*), booking hours and steps, service minutes, prices with `٬` `٫`, the visitor's
+  phone in the booking form, the quote form and the discount box (sent to the server as 0-9), and the order-number lookup.
+- **Discount box labels** (`cphone`, `capply`, `cdisc`, `cerr_*`...) were read by the cart but never embedded, so the button was empty and the
+  placeholders and the result said "undefined". Every key the runtime reads must be in the `Ut` list of `genSite`.
+- **Search** ignores hamza / ya / ta marbuta / tashkeel and the order of the words (`nz()` + `hit()` in `siteRT`).
+- **Cart dialog**: `aria-modal`, focus moves in on open and back to the cart button on close, Tab is kept inside, keyboard focus survives the
+  list being rebuilt after +/-, labels follow the site language, `+` is disabled at the stock limit, `add_to_cart` is only tracked when the
+  quantity really changed, and the send link has no dead `href="#"` while the cart is empty.
+- Names that start with an emoji no longer show a broken half-character as the placeholder image.
+- **Long business names** broke the phone layout: the header kept the name on one line (`white-space:nowrap`), so a name of about 37
+  characters («مؤسسة النور للتجارة العامة والمقاولات») made the whole page 95 px wider than the screen (26 characters still fit). The name now
+  wraps to two lines (then an ellipsis) below 700 px, shrinks with an ellipsis above, and long values in the contact card or text sections
+  (a pasted link, an e-mail address) break instead of widening the page (`.brand`, `.ct li span`, `section,footer,#cart{overflow-wrap:anywhere}`).
+  Measured on 10 site types x two 70-character names (with and without spaces) plus unbroken links: all 20 pages scrolled sideways before, none after.
+- **Mixed cart:** when some items in the cart have no price, the total (which only sums the priced ones) is labelled "Total (items with no
+  price not included)" in the cart and in the WhatsApp message instead of looking like the full amount (`pp()` in `siteRT`, label `totalp`).
+- **Owner text is text:** every field an owner can type (name, description, address, hours, items, links, AI copy and sections, custom CSS)
+  was filled with quotes, tags, a script and image handlers on 3 sites (shop ar/en, services): nothing runs, the cart and WhatsApp message keep
+  the item name literally. Pinned by the `hostile text` block of `tests/sitegen.test.cjs`.
+- **Reserved sub-domains** (`supabase/migrations/20261210000000_reserved_subdomains.sql`, **not applied from here**): the setup wizard
+  (`slug_available` -> `slug_ok`) and the save triggers (`validate_website_slug` -> `reserved_slugs()`) used two different lists, so for
+  `register` / `billing` / `pay` / `email` the wizard said "available" and the save then failed, and nothing reserved `khatm.ibtkar.ly`
+  (the Khatmat service). The file makes `reserved_slugs()` the only list (both old lists + `auth`, `khatm`, `khatmat`) and `slug_ok()` read
+  it. It stops without changing anything if a site already holds a reserved name. Tested against the live function bodies on a throwaway
+  Postgres (not in `npm test`). To reserve another name later, add it to `reserved_slugs()` only.
+
 ### Site control center (`#/app/site/:id/*`)
 
 Code: `src/js/views/sitectl.js` + `src/css/sitectl.css` (dash chunk), tests: `tests/sitectl.test.cjs`.

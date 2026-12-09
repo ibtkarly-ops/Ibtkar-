@@ -85,7 +85,8 @@ function ctlHub(id, s, tabs, o) {
   const pubd = s.status === 'published', has = (k) => tabs.includes(k), go = (k) => `#/app/site/${id}/${k}`;
   const step = (n, label, st) => `<li class="${st}"><i>${st === 'done' ? ic('check') : n}</i><span>${label}</span></li>`;
   const st = !pubd ? ['done', 'on', ''] : o.dirty ? ['done', 'on', 'wait'] : ['done', 'done', 'done'];
-  const msg = !pubd ? tt('موقعك الآن مسودة لا يراها أحد. اختبره، وعندما يعجبك انشره ليراه الجميع.', 'Your site is a draft nobody can see yet. Test it, and when you like it publish it for everyone.')
+  const msg = !pubd && o.fail ? tt('آخر محاولة نشر لم تكتمل. قد يكون موقعك ظاهراً للزوار مع ذلك؛ اضغط «انشر للجميع» لإعادة التحقق.', 'The last publish attempt did not finish. Your site may still be visible to visitors; press "Publish to everyone" to check again.')
+    : !pubd ? tt('موقعك الآن مسودة لا يراها أحد. اختبره، وعندما يعجبك انشره ليراه الجميع.', 'Your site is a draft nobody can see yet. Test it, and when you like it publish it for everyone.')
     : o.dirty ? tt('عندك تعديلات لم تُنشر بعد. الزوار يرون النسخة المنشورة السابقة إلى أن تنشرها.', 'You have changes that are not published yet. Visitors see the previously published version until you publish them.')
     : tt('موقعك منشور ويطابق آخر نسخة عندك.', 'Your site is published and matches your latest version.');
   const btns = (pubd && s.url ? `<a class="btn s" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${t('openlive')}</a>` : '')
@@ -93,6 +94,7 @@ function ctlHub(id, s, tabs, o) {
     + (!pubd || o.dirty ? `<button type="button" class="btn p" data-act="publish" data-id="${id}" ${o.canPub ? '' : 'disabled'}>${tt('انشر للجميع', 'Publish to everyone')}</button>` : '')
     + (pubd ? `<button type="button" class="btn d sm ctl-un" data-act="unpublish" data-id="${id}">${t('unpublish')}</button>` : '');
   const why = !pubd || o.dirty ? (!o.canPub && o.why ? `<p class="ctl-pw">${esc(o.why)}</p>` : '') : '';
+  const fail = o.fail ? `<div class="card ctl-fail" role="status" style="--i:0"><b>${tt('آخر محاولة نشر لم تكتمل', 'The last publish attempt did not finish')}</b><p>${pubd ? tt('موقعك المنشور لم يتغيّر. اضغط «انشر التعديلات» لإعادة المحاولة.', 'Your published site did not change. Press "Publish changes" to try again.') : tt('اضغط «انشر للجميع» لإعادة المحاولة.', 'Press "Publish to everyone" to try again.')}</p>${o.fail.log ? `<small dir="ltr">${esc(o.fail.log)}</small>` : ''}</div>` : '';
   const tile = (href, icon, title, sub, cls, n) => `<a class="ctl-tile ${cls || ''}" href="${href}" style="--i:${n}"><span class="ctl-ti">${ic(icon)}</span><b>${title}</b><small>${sub}</small></a>`;
   const act = (data, icon, title, sub, n) => `<button type="button" class="ctl-tile" ${data} style="--i:${n}"><span class="ctl-ti">${ic(icon)}</span><b>${title}</b><small>${sub}</small></button>`;
   const tiles = [
@@ -108,7 +110,7 @@ function ctlHub(id, s, tabs, o) {
     tile(go('details'), 'list', tt('بيانات الموقع', 'Site details'), tt('الاسم، الهاتف، الألوان', 'Name, phone, colours'), '', 10),
     tile(go('domains'), 'server', tt('نطاقك الخاص', 'Your own domain'), tt('اربط اسمك بموقعك', 'Use your own name'), '', 11)
   ].filter(Boolean).join('');
-  return `<div class="card ctl-pipe" style="--i:0"><ol class="ctl-steps" aria-label="${esc(tt('مراحل النشر', 'Publishing steps'))}">${step(1, tt('تعديل', 'Edit'), st[0])}${step(2, tt('اختبار', 'Test'), st[1])}${step(3, tt('نشر', 'Publish'), st[2])}</ol><p class="ctl-pt">${msg}</p>${why}<div class="row2 ctl-pa">${btns}</div></div>`
+  return fail + `<div class="card ctl-pipe" style="--i:0"><ol class="ctl-steps" aria-label="${esc(tt('مراحل النشر', 'Publishing steps'))}">${step(1, tt('تعديل', 'Edit'), st[0])}${step(2, tt('اختبار', 'Test'), st[1])}${step(3, tt('نشر', 'Publish'), st[2])}</ol><p class="ctl-pt">${msg}</p>${why}<div class="row2 ctl-pa">${btns}</div></div>`
     + `<h3 class="ctl-h" style="--i:1">${tt('ماذا تريد أن تفعل؟', 'What do you want to do?')}</h3><div class="ctl-grid">${tiles}</div>`;
 }
 

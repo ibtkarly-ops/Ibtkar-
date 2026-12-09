@@ -52,6 +52,12 @@ const FW = {
       .replace(/[<>]/g, "")
       .replace(/@import|url\s*\(|expression\s*\(|javascript:|behavior\s*:|-moz-binding/gi, ""),
   GALLERY_OK = (r) => /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/site-assets\/[^\s"'()<>]+$/i.test(String(r || ""));
+// Arabic-Indic (٠-٩) and Persian (۰-۹) digits -> 0-9, so a number typed on an Arabic keyboard still works.
+function nd(v) {
+  return String(v ?? "")
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776));
+}
 function genSite(r) {
   const l = {
     ar: {
@@ -170,6 +176,11 @@ function genSite(r) {
     cerr_min: "قيمة الطلب أقل من الحد الأدنى لهذا الكود.",
     cerr_needs_phone: "اكتب رقم هاتفك أولاً.",
     cnet: "تعذّر الاتصال.",
+    closeb: "إغلاق",
+    rmv: "حذف",
+    qinc: "زيادة الكمية",
+    qdec: "إنقاص الكمية",
+    totalp: "المجموع (دون الأصناف التي بلا سعر)",
   }),
     Object.assign(l.en, {
       bnmore: "Discover now",
@@ -202,6 +213,11 @@ function genSite(r) {
       cerr_min: "The total is below this code's minimum.",
       cerr_needs_phone: "Write your phone number first.",
       cnet: "Could not connect.",
+      closeb: "Close",
+      rmv: "Remove",
+      qinc: "Increase quantity",
+      qdec: "Decrease quantity",
+      totalp: "Total (items with no price not included)",
     }),
     Object.assign(l.ar, {
       book: "احجز",
@@ -227,6 +243,9 @@ function genSite(r) {
       t_quote: "طلب عرض سعر",
       t_track: "تتبّع طلبك",
       close: "إغلاق",
+      fewer: "أقل",
+      more: "أكثر",
+      rmfile: "إزالة الملف",
       back: "رجوع",
       next: "التالي",
       confirm: "تأكيد الحجز",
@@ -293,6 +312,9 @@ function genSite(r) {
       t_quote: "Request a quote",
       t_track: "Track your request",
       close: "Close",
+      fewer: "Fewer",
+      more: "More",
+      rmfile: "Remove file",
       back: "Back",
       next: "Next",
       confirm: "Confirm booking",
@@ -543,7 +565,7 @@ function genSite(r) {
         .join(""),
     _ = (i) => (E ? `<span data-ar="${d(l.ar[i])}" data-en="${d(l.en[i])}">${d(l[N][i])}</span>` : d(l[N][i])),
     lt = (i) => {
-      let m = String(i || "")
+      let m = nd(i)
         .trim()
         .replace(/[^\d+]/g, "");
       return m
@@ -560,7 +582,16 @@ function genSite(r) {
     },
     ot = (i) => (lt(i) ? "tel:+" + lt(i) : ""),
     at = (i) => lt(i),
-    vt = (i, m) => ((i = String(i || "").trim()), i ? (/^https?:\/\//i.test(i) ? i : m + encodeURIComponent(i.replace(/^@/, ""))) : ""),
+    vt = (i, m) => (
+      (i = String(i || "").trim()),
+      i
+        ? /^https?:\/\//i.test(i)
+          ? i
+          : /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S*$/i.test(i)
+            ? "https://" + i
+            : m + encodeURIComponent(i.replace(/^@/, ""))
+        : ""
+    ),
     ct = [
       ["Instagram", vt(r.ig, "https://instagram.com/")],
       ["Facebook", vt(r.fb, "https://facebook.com/")],
@@ -577,7 +608,7 @@ function genSite(r) {
   let I = null;
   if ((t || r.type === "restaurant") && !g.sample) {
     const i = (pt) => {
-        const Ct = /^(\d{1,2}):(\d{2})$/.exec(String(pt || "").trim());
+        const Ct = /^(\d{1,2}):(\d{2})$/.exec(nd(pt).trim());
         return Ct && +Ct[1] <= 24 && +Ct[2] < 60 && (+Ct[1] < 24 || +Ct[2] == 0) ? +Ct[1] * 60 + +Ct[2] : null;
       },
       m = (pt) => String(Math.floor(pt / 60)).padStart(2, "0") + ":" + String(pt % 60).padStart(2, "0"),
@@ -585,7 +616,7 @@ function genSite(r) {
       T = i(r.bk_to),
       yt = [0, 1, 2, 3, 4, 5, 6].filter((pt) => r["bk_d" + pt]),
       Bt = (pt, Ct, ye, we) => {
-        const pe = Math.floor(Number(pt));
+        const pe = Math.floor(Number(nd(pt)));
         return isFinite(pe) && String(pt).trim() !== "" ? Math.max(Ct, Math.min(ye, pe)) : we;
       };
     if (
@@ -601,7 +632,7 @@ function genSite(r) {
           cap: Bt(r.bk_cap, 1, 50, 1),
           ahead: Bt(r.bk_ahead, 1, 180, 30),
           lead: Bt(r.bk_lead, 0, 168, 1),
-          off: String(r.bk_off || "")
+          off: nd(r.bk_off)
             .split(/[\s,;،]+/)
             .filter((pt) => /^\d{4}-\d{2}-\d{2}$/.test(pt))
             .slice(0, 400),
@@ -845,8 +876,10 @@ ${cleanCSS(r.custom_css)}`
 :root{--c:${b};--a2:${L};--a3:${At};--fh:${w ? x : "'Readex Pro'"};--fb:${w ? q : "'Readex Pro','IBM Plex Sans Arabic',system-ui,sans-serif"};--ink:#0b0b0f;--mut:#6b7280;--bg:#fff;--card:#fff;--bd:#ececf1;--soft:#f4f4f8;--r:${j.r}}
 [data-theme=dark]{--ink:#f4f4f7;--mut:#a3a3b2;--bg:#0b0b10;--card:#14141c;--bd:#26262f;--soft:#1b1b25}
 body{font:400 16px/1.8 var(--fb);color:var(--ink);background:var(--bg);padding-bottom:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
+section,footer,#cart{overflow-wrap:anywhere}
 .hd{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:14px;padding:10px 20px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;font-family:${j.h};white-space:nowrap}.brand img{height:38px;width:38px;border-radius:50%;object-fit:cover}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;font-family:${j.h};white-space:nowrap;min-width:0}.brand img{height:38px;width:38px;flex:none;border-radius:50%;object-fit:cover}.brand span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.brand{white-space:normal;line-height:1.3}.brand span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}}
 .pill{display:flex;gap:4px;margin:0 auto;font-size:15px}.pill a{padding:7px 16px;border-radius:99px;color:var(--mut);font-weight:500;transition:.2s}.pill a:hover,.pill a.on{background:var(--soft);color:var(--ink)}
 .ic{display:flex;gap:6px;align-items:center}.ic button,.ic a{width:38px;height:38px;border-radius:50%;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink)}.ic button:hover,.ic a:hover{background:var(--soft)}.ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #lt{border:1px solid var(--bd);border-radius:99px;padding:3px 12px;width:auto;height:auto;font-size:13px}
@@ -880,7 +913,7 @@ body{font:400 16px/1.8 var(--fb);color:var(--ink);background:var(--bg);padding-b
 .item .go{margin-top:auto;padding-top:8px}.item .go a{display:inline-block;border:1.5px solid var(--c);color:var(--c);border-radius:99px;padding:6px 18px;font-size:14px;font-weight:600;transition:.2s}.item .go a:hover{background:var(--c);color:#fff}
 .num{width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;margin-bottom:10px}
 .alt{background:var(--soft)}.rvw{border-radius:var(--r)}
-.ct li{list-style:none;padding:12px 0;border-bottom:1px solid var(--bd);display:flex;gap:12px;flex-wrap:wrap}.ct li b{min-width:130px}
+.ct li{list-style:none;padding:12px 0;border-bottom:1px solid var(--bd);display:flex;gap:12px;flex-wrap:wrap}.ct li b{min-width:130px}.ct li span{min-width:0;overflow-wrap:anywhere}
 details{border-bottom:1px solid var(--bd);padding:14px 0}summary{cursor:pointer;font-weight:600;font-size:17px}details p{color:var(--mut);margin-top:8px}
 footer{margin:20px;border-radius:var(--r);background:#0b0b0f;color:#cfd3dd;text-align:center;padding:30px 5vw;font-size:14px}footer a{margin:0 8px;color:#fff}
 .js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}.js .rv.in{opacity:1;transform:none}
@@ -920,7 +953,7 @@ footer .fw{font:700 clamp(46px,11vw,150px)/1 var(--fh),sans-serif;color:transpar
 #cart-ov{position:fixed;inset:0;z-index:60;background:rgba(5,6,13,.5);opacity:0;transition:opacity .3s}#cart-ov.on{opacity:1}#cart-ov[hidden]{display:none}
 #cart{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);z-index:61;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;transform:translateX(105%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s;box-shadow:0 0 60px -10px rgba(0,0,0,.4)}[dir=rtl] #cart{transform:translateX(-105%)}#cart.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 #cart .ch{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--bd)}#cart .ch h3{font-size:19px}#cart .ch button{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;color:var(--ink)}
-#cart-list{flex:1;overflow:auto;padding:8px 20px}.ci{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd)}.ci .cn{flex:1;min-width:0}.ci .cn b{display:block;font-size:15px}.ci .cn small{color:var(--mut)}.qt{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:3px}.qt button{width:28px;height:28px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-weight:700;color:var(--ink)}.qt span{min-width:20px;text-align:center;font-weight:600}.ci .rm{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}.ce{color:var(--mut);text-align:center;padding:40px 0}
+#cart-list{flex:1;overflow:auto;padding:8px 20px}.ci{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd)}.ci .cn{flex:1;min-width:0}.ci .cn b{display:block;font-size:15px}.ci .cn small{color:var(--mut)}.qt{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:3px}.qt button{width:28px;height:28px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-weight:700;color:var(--ink)}.qt button:disabled{opacity:.35;cursor:not-allowed}.qt span{min-width:20px;text-align:center;font-weight:600}.ci .rm{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}.ce{color:var(--mut);text-align:center;padding:40px 0}
 #cart .cpw{display:grid;gap:8px}#cart .cpr{display:flex;gap:8px}#cart .cpr input{flex:1;text-transform:uppercase}#cart .cpr .btn{flex:none;padding:6px 16px;margin:0}#cart-cpm{font-size:13px;color:var(--mut)}#cart-cpm.ok{color:#15803d;font-weight:600}#cart-cpm.er{color:#dc2626}
 #cart .cf{padding:16px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:grid;gap:10px}#cart .tot{display:flex;justify-content:space-between;font-size:17px}#cart .tot b{color:var(--c)}#cart input,#cart textarea{width:100%;padding:10px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;resize:vertical}#cart-send{justify-content:center;background:#25d366;border-color:#25d366;color:#fff;margin:0;width:100%}#cart-send svg{width:20px;height:20px;fill:#fff}#cart-send.off{opacity:.5;pointer-events:none}.lnk{border:0;background:none;color:var(--mut);font-size:13px;cursor:pointer;text-decoration:underline}
 @media(max-width:820px){.hgrid{grid-template-columns:1fr}.menu{grid-template-columns:1fr}.svcg,.bento{grid-template-columns:1fr}.bento .item:nth-child(4n+1),.bento .item:nth-child(4n){grid-column:auto}.row .tp{flex-direction:row}.row .bd,.svc .bd{padding:0}.tl{grid-template-columns:1fr}.tl::before{display:none}.tl li{display:grid;grid-template-columns:48px 1fr;column-gap:14px;text-align:start}.tl li span{margin:0;grid-row:span 2}.mqc{margin:12px 12px 0}#cart-btn{bottom:78px;inset-inline-end:18px;width:56px;height:56px}#totop{display:none}.cats.mt{top:56px}.hero.big{min-height:480px}}
@@ -1007,6 +1040,22 @@ ${h}${t ? S : ""}`,
       "book",
       "quoteBtn",
       "min",
+      "cphone",
+      "ccode",
+      "capply",
+      "cdisc",
+      "cerr",
+      "cerr_expired",
+      "cerr_exhausted",
+      "cerr_used",
+      "cerr_min",
+      "cerr_needs_phone",
+      "cnet",
+      "closeb",
+      "rmv",
+      "qinc",
+      "qdec",
+      "totalp",
     ],
     oe = { ar: Object.fromEntries(Ut.map((i) => [i, l.ar[i]])), en: Object.fromEntries(Ut.map((i) => [i, l.en[i]])) },
     Pt =
@@ -1145,7 +1194,7 @@ ${h}${t ? S : ""}`,
         : "",
     p =
       A === "company" && (!w || nt === "split")
-        ? `<div class="glass">${g.logo ? `<img src="${d(g.logo)}" alt="">` : `<i class="mono">${d(String(r.name).charAt(0))}</i>`}<h3>${d(r.name)}</h3>${
+        ? `<div class="glass">${g.logo ? `<img src="${d(g.logo)}" alt="">` : `<i class="mono">${d(firstCh(r.name))}</i>`}<h3>${d(r.name)}</h3>${
             It.length
               ? `<ul>${It.slice(0, 4)
                   .map((i) => `<li>${d(i)}</li>`)
@@ -1155,7 +1204,7 @@ ${h}${t ? S : ""}`,
         : "",
     B = `<div class="slides">${Wt}${f ? `<div class="hchips">${f}</div>` : ""}</div>`,
     R = ["splitL", "splitR", "stack"].includes(nt)
-      ? `<div class="hart" aria-hidden="true"><div class="ha-main">${g.logo ? `<img src="${d(g.logo)}" alt="">` : `<b>${d(String(r.name).charAt(0))}</b>`}</div>${(g.sample
+      ? `<div class="hart" aria-hidden="true"><div class="ha-main">${g.logo ? `<img src="${d(g.logo)}" alt="">` : `<b>${d(firstCh(r.name))}</b>`}</div>${(g.sample
           ? It.map((i) => ({ n: i }))
           : g.items || []
         )
@@ -1212,7 +1261,7 @@ ${h}${t ? S : ""}`,
 `),
     fe =
       V && !t
-        ? `<button type="button" id="cart-btn" hidden aria-label="cart">${SITE_IC.bag}<b id="cart-n">0</b></button><div id="cart-ov" hidden></div><aside id="cart" aria-hidden="true" role="dialog"><div class="ch"><h3 id="cart-t"></h3><button type="button" id="cart-x" aria-label="close">&times;</button></div><div id="cart-list"></div><div class="cf"><div class="tot"><span id="cart-tl"></span><b id="cart-total"></b></div><input id="cart-name" autocomplete="name"><textarea id="cart-note" rows="2"></textarea><div id="cart-cpw" class="cpw" hidden><input id="cart-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30"><div class="cpr"><input id="cart-cp" maxlength="20" dir="ltr" autocapitalize="characters" autocomplete="off"><button type="button" id="cart-cpb" class="btn o"></button></div><small id="cart-cpm" aria-live="polite"></small></div><a id="cart-send" class="btn off" href="#" target="_blank" rel="noopener">${SITE_IC.wa}<span id="cart-sl"></span></a><button type="button" id="cart-clear" class="lnk"></button></div></aside>`
+        ? `<button type="button" id="cart-btn" hidden aria-label="cart">${SITE_IC.bag}<b id="cart-n">0</b></button><div id="cart-ov" hidden></div><aside id="cart" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cart-t"><div class="ch"><h3 id="cart-t"></h3><button type="button" id="cart-x" aria-label="close">&times;</button></div><div id="cart-list"></div><div class="cf"><div class="tot"><span id="cart-tl"></span><b id="cart-total"></b></div><input id="cart-name" autocomplete="name"><textarea id="cart-note" rows="2"></textarea><div id="cart-cpw" class="cpw" hidden><input id="cart-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30"><div class="cpr"><input id="cart-cp" maxlength="20" dir="ltr" autocapitalize="characters" autocomplete="off"><button type="button" id="cart-cpb" class="btn o"></button></div><small id="cart-cpm" aria-live="polite"></small></div><a id="cart-send" class="btn off" aria-disabled="true" target="_blank" rel="noopener">${SITE_IC.wa}<span id="cart-sl"></span></a><button type="button" id="cart-clear" class="lnk"></button></div></aside>`
         : "",
     ee = (i) => JSON.stringify(i).replace(/</g, "\\u003c"),
     be = {
@@ -1315,18 +1364,50 @@ function siteRT(r) {
         .replace(/[٠-٩]/g, function (S) {
           return String(S.charCodeAt(0) - 1632);
         })
-        .replace(/,/g, ""),
+        .replace(/[۰-۹]/g, function (S) {
+          return String(S.charCodeAt(0) - 1776);
+        })
+        .replace(/٫/g, ".")
+        .replace(/[,٬]/g, ""),
       h = u.match(/[0-9]+([.][0-9]+)?/);
     return h ? parseFloat(h[0]) : NaN;
   }
   function qt(s) {
-    return s && b && /^[0-9.,٠-٩]+$/.test(String(s)) ? s + " " + b : s;
+    return s && b && /^[0-9.,٠-٩٫٬۰-۹]+$/.test(String(s)) ? s + " " + b : s;
+  }
+  function fc(s) {
+    return Array.from(String(s == null ? "" : s))[0] || "";
+  }
+  function dg(s) {
+    return String(s == null ? "" : s)
+      .replace(/[٠-٩]/g, function (S) {
+        return String(S.charCodeAt(0) - 1632);
+      })
+      .replace(/[۰-۹]/g, function (S) {
+        return String(S.charCodeAt(0) - 1776);
+      });
+  }
+  function nz(s) {
+    return dg(s)
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function hit(M) {
+    for (var s = nz(M.n + " " + (M.d || "") + " " + (M.c || "")), u = ot.split(" "), h = 0; h < u.length; h++) if (u[h] && s.indexOf(u[h]) < 0) return !1;
+    return !0;
   }
   function it() {
     if (b) return b;
     for (var s = 0; s < d.length; s++) {
       var u = String(d[s].p || "")
-        .replace(/[0-9٠-٩.,]/g, "")
+        .replace(/[0-9٠-٩۰-۹.,٫٬]/g, "")
         .trim();
       if (u && !isNaN(ut(d[s].p))) return u;
     }
@@ -1365,7 +1446,7 @@ function siteRT(r) {
       ? '<div class="item row">' +
           (s.img
             ? '<img class="th" loading="lazy" src="' + y(s.img) + '" alt="' + y(s.n) + '">'
-            : '<span class="th ph">' + y(String(s.n).charAt(0)) + "</span>") +
+            : '<span class="th ph">' + y(fc(s.n)) + "</span>") +
           '<div class="bd"><div class="tp"><h3>' +
           y(s.n) +
           '</h3><i class="ld"></i>' +
@@ -1395,7 +1476,7 @@ function siteRT(r) {
           '">' +
           (s.img
             ? '<img class="im" loading="lazy" src="' + y(s.img) + '" alt="' + y(s.n) + '">'
-            : '<div class="im ph"><b>' + y(String(s.n).charAt(0)) + "</b></div>") +
+            : '<div class="im ph"><b>' + y(fc(s.n)) + "</b></div>") +
           '<div class="bd">' +
           z +
           '<div class="tp"><h3>' +
@@ -1430,7 +1511,7 @@ function siteRT(r) {
                     '"' +
                     (M === lt ? ' class="on"' : "") +
                     "><i>" +
-                    y(M.charAt(0)) +
+                    y(fc(M)) +
                     "</i>" +
                     y(M) +
                     "</button>"
@@ -1439,7 +1520,7 @@ function siteRT(r) {
                 .join("")
             : ""));
     var h = d.filter(function (M) {
-        return (!lt || M.c === lt) && (!ot || (M.n + " " + (M.d || "") + " " + (M.c || "")).toLowerCase().indexOf(ot) > -1);
+        return (!lt || M.c === lt) && (!ot || hit(M));
       }),
       S = "";
     if (
@@ -1506,6 +1587,16 @@ function siteRT(r) {
       u ? Math.round(s * 100) / 100 : null
     );
   }
+  function pp() {
+    var s = !1,
+      u = !1;
+    return (
+      x().forEach(function (h) {
+        isNaN(ut(h[0].p)) ? (u = !0) : (s = !0);
+      }),
+      s && u
+    );
+  }
   function P() {
     return JSON.stringify(
       x().map(function (s) {
@@ -1545,7 +1636,7 @@ function siteRT(r) {
       }),
       u != null &&
         (S +=
-          s.total +
+          (pp() ? s.totalp : s.total) +
           ": " +
           u +
           (h ? " " + h : "") +
@@ -1597,10 +1688,12 @@ function siteRT(r) {
         h += z[1];
       }),
         (dt.hidden = !1),
+        dt.setAttribute("aria-label", s.cart),
+        l.getElementById("cart-x").setAttribute("aria-label", s.closeb),
         (l.getElementById("cart-n").textContent = h),
         dt.classList.toggle("has", h > 0),
         (l.getElementById("cart-t").textContent = s.cart),
-        (l.getElementById("cart-tl").textContent = s.total),
+        (l.getElementById("cart-tl").textContent = pp() ? s.totalp : s.total),
         (l.getElementById("cart-sl").textContent = s.send),
         (l.getElementById("cart-clear").textContent = s.clear),
         (k.placeholder = s.yname),
@@ -1613,7 +1706,9 @@ function siteRT(r) {
         (ft.innerHTML = u.length
           ? u
               .map(function (z) {
-                var M = z[0];
+                var M = z[0],
+                  cp = $t[c(M.n)],
+                  full = typeof cp == "number" && z[1] >= cp;
                 return (
                   '<div class="ci"><div class="cn"><b>' +
                   y(M.n) +
@@ -1621,19 +1716,29 @@ function siteRT(r) {
                   y(M.p ? qt(M.p) : s.onreq) +
                   '</small></div><div class="qt"><button type="button" data-q="-1" data-n="' +
                   y(M.n) +
-                  '" aria-label="-">&minus;</button><span>' +
+                  '" aria-label="' +
+                  y(s.qdec + ": " + M.n) +
+                  '">&minus;</button><span>' +
                   z[1] +
                   '</span><button type="button" data-q="1" data-n="' +
                   y(M.n) +
-                  '" aria-label="+">+</button></div><button type="button" class="rm" data-rm="' +
+                  '" aria-label="' +
+                  y(s.qinc + ": " + M.n) +
+                  '"' +
+                  (full ? " disabled" : "") +
+                  '>+</button></div><button type="button" class="rm" data-rm="' +
                   y(M.n) +
-                  '" aria-label="remove">&times;</button></div>'
+                  '" aria-label="' +
+                  y(s.rmv + ": " + M.n) +
+                  '">&times;</button></div>'
                 );
               })
               .join("")
           : '<p class="ce">' + y(s.cempty) + "</p>"),
         (l.getElementById("cart-total").textContent = S != null ? (X() ? C.total : S) + (rt ? " " + rt : "") : "—"),
-        (O.href = u.length ? "https://wa.me/" + at + "?text=" + encodeURIComponent(nt()) : "#"),
+        u.length
+          ? (O.setAttribute("href", "https://wa.me/" + at + "?text=" + encodeURIComponent(nt())), O.removeAttribute("aria-disabled"))
+          : (O.removeAttribute("href"), O.setAttribute("aria-disabled", "true")),
         O.classList.toggle("off", !u.length));
     }
   }
@@ -1644,7 +1749,9 @@ function siteRT(r) {
         (u[h].classList.toggle("ok", S > 0), (u[h].innerHTML = S > 0 ? "&#10003; " + y(s.added) + " · " + S : g.plus + y(s.add)));
       }
   }
+  var rfo = null;
   function zt(s) {
+    var was = Z.classList.contains("on");
     (Z.classList.toggle("on", s),
       Z.setAttribute("aria-hidden", s ? "false" : "true"),
       (kt.hidden = !s),
@@ -1652,6 +1759,25 @@ function siteRT(r) {
         kt.classList.toggle("on", s);
       }, 10),
       (l.body.style.overflow = s ? "hidden" : ""));
+    if (s && !was) {
+      rfo = l.activeElement;
+      try {
+        l.getElementById("cart-x").focus({ preventScroll: !0 });
+      } catch {}
+    } else if (!s && was) {
+      var bk = rfo && rfo !== l.body && l.contains(rfo) ? rfo : dt;
+      rfo = null;
+      try {
+        bk.focus({ preventScroll: !0 });
+      } catch {}
+    }
+  }
+  function rf(s, u) {
+    for (var h = ft.querySelectorAll("button:not([disabled])"), S = null, rt = 0; rt < h.length; rt++) {
+      if (h[rt].getAttribute("data-n") === s && h[rt].getAttribute("data-q") === u) S = h[rt];
+      else if (!S && h[rt].getAttribute("data-n") === s) S = h[rt];
+    }
+    (S || h[0] || l.getElementById("cart-x")).focus({ preventScroll: !0 });
   }
   function j(s, u) {
     var h = A[s] || 0,
@@ -1669,12 +1795,11 @@ function siteRT(r) {
         var u = s.target.closest(".add");
         if (!(!u || u.disabled)) {
           var h = u.getAttribute("data-n"),
-            S = $(h);
-          (j(h, (A[h] || 0) + 1),
-            Y("add_to_cart", h, S ? ut(S.p) : null),
-            dt.classList.remove("bump"),
-            dt.offsetWidth,
-            dt.classList.add("bump"));
+            S = $(h),
+            n0 = A[h] || 0;
+          (j(h, n0 + 1),
+            (A[h] || 0) > n0 &&
+              (Y("add_to_cart", h, S ? ut(S.p) : null), dt.classList.remove("bump"), dt.offsetWidth, dt.classList.add("bump")));
         }
       }),
       (dt.onclick = function () {
@@ -1687,16 +1812,31 @@ function siteRT(r) {
         zt(!1);
       }),
       l.addEventListener("keydown", function (s) {
-        s.key === "Escape" && Z.classList.contains("on") && zt(!1);
+        if (Z.classList.contains("on")) {
+          if (s.key === "Escape") zt(!1);
+          else if (s.key === "Tab") {
+            var u = Array.prototype.filter.call(
+              Z.querySelectorAll("button:not([disabled]),input:not([disabled]),textarea:not([disabled]),a[href]"),
+              function (h) {
+                return h.getClientRects().length > 0;
+              },
+            );
+            if (u.length) {
+              var h = u[0],
+                S = u[u.length - 1],
+                rt = !Z.contains(l.activeElement);
+              s.shiftKey && (l.activeElement === h || rt) ? (s.preventDefault(), S.focus()) : !s.shiftKey && (l.activeElement === S || rt) && (s.preventDefault(), h.focus());
+            }
+          }
+        }
       }),
       ft.addEventListener("click", function (s) {
         var u = s.target.closest("button");
-        if (u)
-          if (u.hasAttribute("data-rm")) j(u.getAttribute("data-rm"), 0);
-          else {
-            var h = u.getAttribute("data-n");
-            j(h, (A[h] || 0) + Number(u.getAttribute("data-q")));
-          }
+        if (u) {
+          var h = u.hasAttribute("data-rm") ? u.getAttribute("data-rm") : u.getAttribute("data-n"),
+            S = u.getAttribute("data-q");
+          (u.hasAttribute("data-rm") ? j(h, 0) : j(h, (A[h] || 0) + Number(S)), rf(h, S));
+        }
       }),
       k.addEventListener("input", F),
       w.addEventListener("input", F),
@@ -1715,7 +1855,7 @@ function siteRT(r) {
                 op: "coupon",
                 scope: "orders",
                 code: u,
-                phone: mt.value.trim(),
+                phone: dg(mt.value).trim(),
                 items: h.map(function (S) {
                   return { n: S[0].n, q: S[1] };
                 }),
@@ -1767,7 +1907,7 @@ function siteRT(r) {
               note: w.value.trim(),
               ref: I,
               coupon: et && et.value.trim() ? et.value.trim().toUpperCase() : "",
-              phone: (mt && mt.value.trim()) || "",
+              phone: (mt && dg(mt.value).trim()) || "",
             });
         } catch {}
         window.__ibkOrder &&
@@ -1801,7 +1941,7 @@ function siteRT(r) {
     }),
     _ &&
       _.addEventListener("input", function () {
-        ((ot = _.value.trim().toLowerCase()), xt());
+        ((ot = nz(_.value)), xt());
       }),
     (window.__draw = function () {
       (xt(), F());
@@ -2122,17 +2262,30 @@ function siteBook(r) {
   function ut(e) {
     return G(Math.floor(e / 60)) + ":" + G(e % 60);
   }
+  function dg(e) {
+    return String(e ?? "")
+      .replace(/[٠-٩]/g, function (o) {
+        return String(o.charCodeAt(0) - 1632);
+      })
+      .replace(/[۰-۹]/g, function (o) {
+        return String(o.charCodeAt(0) - 1776);
+      });
+  }
   function qt(e) {
     var n = String(e ?? "")
         .replace(/[٠-٩]/g, function (o) {
           return String(o.charCodeAt(0) - 1632);
         })
-        .replace(/,/g, ""),
+        .replace(/[۰-۹]/g, function (o) {
+          return String(o.charCodeAt(0) - 1776);
+        })
+        .replace(/٫/g, ".")
+        .replace(/[,٬]/g, ""),
       a = n.match(/[0-9]+([.][0-9]+)?/);
     return a ? parseFloat(a[0]) : NaN;
   }
   function it(e) {
-    return e && W && /^[0-9.,٠-٩]+$/.test(String(e)) ? e + " " + W : e;
+    return e && W && /^[0-9.,٠-٩٫٬۰-۹]+$/.test(String(e)) ? e + " " + W : e;
   }
   function K(e, n) {
     return Math.round(Number(e) * 100) / 100 + (n || W ? " " + (n || W) : "");
@@ -2300,7 +2453,7 @@ function siteBook(r) {
       g.setAttribute("aria-hidden", "true"),
       g.setAttribute("aria-labelledby", "bk-t"),
       (g.innerHTML =
-        '<div class="bk-h"><h3 id="bk-t"></h3><button type="button" class="bk-x" data-a="close" aria-label="x">&times;</button></div><div class="bk-p"><i></i></div><div class="bk-b" id="bk-b"></div><div class="bk-f" id="bk-f"></div>'),
+        '<div class="bk-h"><h3 id="bk-t"></h3><button type="button" class="bk-x" data-a="close" aria-label="' + c(Y().close) + '">&times;</button></div><div class="bk-p"><i></i></div><div class="bk-b" id="bk-b"></div><div class="bk-f" id="bk-f"></div>'),
       l.body.appendChild(ct),
       l.body.appendChild(g),
       ct.addEventListener("click", nt),
@@ -2500,11 +2653,15 @@ function siteBook(r) {
       h(e) +
       "<h4>" +
       c(e.s_party) +
-      '</h4><div class="bk-step"><button type="button" class="bk-c" data-a="pm" aria-label="-"' +
+      '</h4><div class="bk-step"><button type="button" class="bk-c" data-a="pm" aria-label="' +
+      c(e.fewer) +
+      '"' +
       (t.party <= 1 ? " disabled" : "") +
       ">&minus;</button><b>" +
       t.party +
-      '</b><button type="button" class="bk-c" data-a="pp" aria-label="+"' +
+      '</b><button type="button" class="bk-c" data-a="pp" aria-label="' +
+      c(e.more) +
+      '"' +
       (t.party >= n ? " disabled" : "") +
       '>+</button></div><p class="bk-n">' +
       c(e.party_h.replace("{n}", n)) +
@@ -2660,7 +2817,9 @@ function siteBook(r) {
           Math.max(1, Math.round(a.size / 1024)) +
           ' KB</span><button type="button" class="bk-lnk" data-a="rmf" data-i="' +
           o +
-          '" aria-label="x">&times;</button></div>';
+          '" aria-label="' +
+          c(e.rmfile) +
+          '">&times;</button></div>';
       }),
       n
     );
@@ -3281,11 +3440,11 @@ function siteBook(r) {
       a = n.getAttribute && n.getAttribute("data-f");
     if (a && !(a === "file" && e.type !== "change") && !(a === "file" && e.type !== "change")) {
       if (a === "name") t.name = n.value;
-      else if (a === "phone") t.phone = n.value;
+      else if (a === "phone") t.phone = dg(n.value);
       else if (a === "addr") t.addr = n.value;
       else if (a === "note") t.note = n.value;
       else if (a === "details") t.details = n.value;
-      else if (a === "no") t.no = n.value;
+      else if (a === "no") t.no = dg(n.value);
       else if (a === "kind") ((t.kind = n.value), (t.res = null), (t.inv = null));
       else if (a === "qsvc") t.svc = Tt(n.value);
       else if (a === "pw") t.pw = n.value;

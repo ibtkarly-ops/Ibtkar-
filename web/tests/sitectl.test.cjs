@@ -141,6 +141,17 @@ const LIVE = [{ website_id: 's1', html: H1, hash: 'x' }];
   R.ok('the test screen of a draft has no "live" switch (there is no live copy) but can publish', await p.evaluate(() => !document.querySelector('#ctlt [data-ctl=tsrc]') && !!document.querySelector('#ctlt [data-ctl=tpub]')));
   await c.close();
 
+  // ================= a site whose last publish attempt failed (it may still be visible to visitors) =================
+  const FAILED = { id: 'd1', website_id: 's1', status: 'failed', log: 'address answered 522', created_at: iso(2), public_url: 'https://flowers.ibtkar.ly' };
+  c = await context(env, { touch: true, persist: true, rpc: { get_published_site: LIVE }, tables: { ...tables(DRAFT()), deployments: [FAILED] } }); p = await open(c);
+  const fl = await p.evaluate(() => ({ note: (document.querySelector('.ctl-fail') || {}).textContent || '', pipe: (document.querySelector('.ctl-pipe') || {}).textContent || '' }));
+  R.ok('a failed publish attempt is shown with its reason', /لم تكتمل/.test(fl.note) && /522/.test(fl.note), fl.note);
+  R.ok('...and the page no longer says nobody can see the site', /لم تكتمل/.test(fl.pipe) && !/لا يراها أحد/.test(fl.pipe), fl.pipe.slice(0, 140));
+  await c.close();
+  c = await context(env, { touch: true, persist: true, rpc: { get_published_site: LIVE }, tables: { ...tables(DRAFT()), deployments: [{ ...FAILED, id: 'd2', status: 'live', log: 'verified', created_at: iso(1) }, FAILED] } }); p = await open(c);
+  R.ok('a newer attempt that went through hides the notice', !(await p.$('.ctl-fail')) && /مسودة/.test(await p.evaluate(() => document.querySelector('.ctl-pipe').textContent)));
+  await c.close();
+
   // ================= search =================
   c = await mk(CLEAN); p = await open(c);
   await p.focus('#ctlq'); await p.waitForTimeout(150);
