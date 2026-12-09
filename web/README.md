@@ -58,3 +58,12 @@ npm run prerender    # يعيد توليد src/prerender/hero.html (أول شا�
 - One highlight per list (`.dr-pill` in the sidebar/drawer, `.pl-pill` in the public top bar, `.bn-pill` in the bottom bar) glides to the active item with the same spring curve.
 - Phone drawer: tapping a section moves the highlight first (300 ms, visible), then the drawer closes and the page changes. A second tap during the glide is ignored. Reduced motion skips the wait.
 - While the phone drawer is closed the highlight is moved without gliding, so it is already in place when the drawer opens; it then fades in together with the section it sits behind.
+
+### "Link my site" is coming soon
+
+- Controlled like the bot/apps/khatm cards by `platform_settings.public.svc_link` (`soon` by default, `open` to launch). Admins can flip it from Settings → Services & maintenance. Staff always see the real page.
+- While `soon`: the landing/dashboard card is a "coming soon" tile, the sidebar item and the quick action are hidden, and `#/app/link` shows the coming-soon card instead of the tool.
+
+### Phone polish
+
+- Page headers are more compact on phones, and the new-site chat and the site's edit chat fill exactly the visible height (messages scroll inside; the composer stays above the bottom bar). The new-site composer is one compact row that grows when focused.

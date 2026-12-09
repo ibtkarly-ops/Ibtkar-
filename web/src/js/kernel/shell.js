@@ -65,6 +65,7 @@ function navItems(kind) {
     ['#/app/link', tt('ربط موقعي', 'Link my site'), 'link', g.b], ['#/app/analytics', t('navAnalytics'), 'chart', g.b], ['#/app/requests', t('requests'), 'list', g.b],
     ['#/app/apps', t('apps'), 'phone', g.b], ['#/app/services', tt('دومين وإيميل', 'Domain & email'), 'mail', g.b]
   ];
+  if (!svcOpen('link')) list.splice(list.findIndex((x) => x[0] === '#/app/link'), 1);
   if (svcOpen('bot')) list.push(['#/app/bot', tt('بوت ابتكار', 'Ibtikar Bot'), 'chat', g.b]);
   list.push(
     ['#/app/support', tt('الدعم والشكاوى', 'Support'), 'chat', g.a], ['#/app/notes', t('notes'), 'bell', g.a],

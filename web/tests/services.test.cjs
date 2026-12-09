@@ -116,6 +116,30 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
   await v.goto(env.base + '/', { waitUntil: 'load' }); await v.waitForTimeout(2200);
   R.ok('visitors see it on the landing page once the switch is on', (await hasCard(v)) !== null);
 
+  // ---- "Link my site" is coming soon (admin switch svc_link) ----
+  const linkState = (page) => page.evaluate(() => ({
+    card: (() => { const c = [...document.querySelectorAll('.hub-c')].find((x) => /ربط موقعك/.test(x.textContent)); return c ? { soon: c.classList.contains('soon'), tag: c.tagName, href: c.getAttribute('href') } : null; })(),
+    side: !!document.querySelector('#drawer a[href="#/app/link"]'), qk: !!document.querySelector('.qk a[href="#/app/link"]'),
+  }));
+  await p.goto(env.base + '/#/app', { waitUntil: 'load' }); await p.waitForTimeout(1500);
+  const ls = await linkState(p);
+  R.ok('customer: the landing/hub card says coming soon and is not a link', !!ls.card && ls.card.soon && ls.card.tag === 'DIV' && !ls.card.href, JSON.stringify(ls.card));
+  R.ok('customer: no sidebar item and no quick action for it', !ls.side && !ls.qk, JSON.stringify(ls));
+  await p.goto(env.base + '/#/app/link', { waitUntil: 'load' }); await p.waitForTimeout(1200);
+  R.ok('customer: opening the page directly shows the coming-soon card, not the tool', await p.evaluate(() => !document.querySelector('iframe.emb') && /قريباً|قريبا/.test(document.getElementById('v').textContent)));
+  await a.goto(env.base + '/#/app', { waitUntil: 'load' }); await a.waitForTimeout(1500);
+  const las = await linkState(a);
+  R.ok('staff: still see it everywhere (to test before opening)', las.side && las.card && !las.card.soon, JSON.stringify(las));
+  const lon = await context(env, { tables: US([{ key: 'public.svc_link', value: 'open' }, { key: 'public.maintenance', value: 'off' }]) }); const lo = await lon.newPage();
+  await lo.goto(env.base + '/#/app', { waitUntil: 'load' }); await lo.waitForTimeout(1500);
+  const los = await linkState(lo);
+  R.ok('switch on: customers get the card, sidebar item and quick action', los.card && !los.card.soon && los.side && los.qk, JSON.stringify(los));
+  const lpub = await context(env, { signedIn: false }); const lv = await lpub.newPage();
+  await lv.goto(env.base + '/', { waitUntil: 'load' }); await lv.waitForTimeout(2200);
+  R.ok('visitor: card says coming soon too', (await linkState(lv)).card?.soon === true);
+  await a.goto(env.base + '/#/admin/settings', { waitUntil: 'load' }); await a.waitForTimeout(1500);
+  R.ok('admin settings has the switch', await a.evaluate(() => !!document.querySelector('select[data-svc="svc_link"]')));
+  for (const [n, c] of [['link switch-on', lon], ['link visitor', lpub]]) R.ok(`${n}: no console errors`, c.errors.length === 0, c.errors.slice(0, 2).join(' | '));
   for (const [n, c] of [['customer', cu], ['staff', ad], ['switch-on', on], ['visitor', pub]]) R.ok(`${n}: no console errors`, c.errors.length === 0, c.errors.slice(0, 2).join(' | '));
   await env.stop(); R.done();
 })();

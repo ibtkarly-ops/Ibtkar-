@@ -360,3 +360,25 @@ html.dark .sthumb{background:linear-gradient(135deg,#131a3a,#1c1540)}
 .ib-e{color:var(--tx2);margin:0}
 .ib-warn{margin-top:14px;border-color:#d92d2055}
 @media (max-width:640px){.ib-r{grid-template-columns:auto minmax(0,1fr) 16px;grid-template-areas:"k w c" "a t t"}.ib-r .chip{grid-area:k}.ib-w{grid-area:w}.ib-r .ics{grid-area:c}.ib-a{grid-area:a}.ib-t{grid-area:t;text-align:end}}
+
+/* ---------- phone polish: compact page headers, chat screens that fit between the top bar and the bottom bar --------------- */
+@media(max-width:1023px){
+  .m-app .ph{gap:8px 10px;margin-bottom:12px}
+  .m-app .ph h1{font-size:clamp(22px,6.2vw,28px)}
+  .m-app .ph .btn{min-height:38px;padding:8px 14px;font-size:13.5px}
+  .m-app .ph>div>p{font-size:13px;margin-top:2px}
+  .m-app .tabs{margin-bottom:14px}
+  /* the new-site chat and the site's edit chat take exactly the visible height: messages scroll inside, the box stays above the bottom bar */
+  .nsw{height:calc(100dvh - var(--tbh) - var(--bnh) - var(--safe-b) - 150px);min-height:400px}
+  .nsw .ac-msgs{flex:1 1 auto;min-height:0;max-height:none}
+  .sitechat .ac-chat{height:calc(100dvh - var(--tbh) - var(--bnh) - var(--safe-b) - 250px);min-height:380px}
+  .sitechat .ac-msgs{flex:1 1 auto;min-height:0;max-height:none}
+  .ac-in{flex-shrink:0;padding:10px;gap:8px}
+  .ac-in textarea{font-size:15px;min-height:44px}
+  .ac-in textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nsw .ac-in{flex-wrap:nowrap;padding:10px !important;gap:8px}
+  .nsw .ac-in textarea{flex:1 1 auto;height:48px;min-height:48px;padding-block:12px;line-height:1.4;overflow:hidden;font-size:15px;transition:height .2s var(--e1)}
+  .nsw .ac-in textarea:focus{height:104px;overflow:auto;transition:height .25s var(--e1)}
+  .nsw .ac-in .btn.p{width:46px;height:46px;flex:none}
+  .nsw .ac-in .btn.p:after{font-size:17px}
+}

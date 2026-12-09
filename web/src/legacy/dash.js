@@ -170,7 +170,7 @@ const CTN = {
     ["#/app", t("dashT")],
     ["#/app/sites", t("mysites")],
     ["#/app/new", t("newsite")],
-    ["#/app/link", L === "ar" ? "ربط موقعي" : "Link my site"],
+    ...(svcOpen("link") ? [["#/app/link", L === "ar" ? "ربط موقعي" : "Link my site"]] : []),
     ["#/app/analytics", t("navAnalytics")],
     ["#/app/requests", t("requests")],
     ["#/app/support", L === "ar" ? "الدعم والشكاوى" : "Support & complaints"],
@@ -387,7 +387,7 @@ async function vCDash() {
     })}
   <nav class="qk" aria-label="${AQ("إجراءات سريعة", "Quick actions")}">${[
     ["#/app/new", "plus", AQ("موقع جديد", "New site")],
-    ["#/app/link", "link", AQ("ربط موقعي", "Link site")],
+    ...(svcOpen("link") ? [["#/app/link", "link", AQ("ربط موقعي", "Link site")]] : []),
     ["#/app/analytics", "chart", AQ("التحليلات", "Analytics")],
     ["#/app/requests", "list", AQ("التعديلات", "Edits")],
     ["#/app/support", "chat", AQ("الدعم", "Support")],
@@ -1325,6 +1325,7 @@ async function vApp(e) {
   if (!me) return vApp0(e);
   subL();
   const i = SIDE_C();
+  if (e === "link" && !svcOpen("link")) return shell(i, "#/app/link", soonCard(t("link_soon_t"), t("link_soon_d")));
   if (e === "link")
     return shell(i, "#/app/link", `<iframe class="emb" src="/c/link/" title="${L === "ar" ? "ربط موقعي" : "Link my site"}"></iframe>`);
   if (e === "new" || e === "new/form") return vNewSite(e === "new/form");

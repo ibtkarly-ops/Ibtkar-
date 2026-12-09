@@ -107,6 +107,15 @@ const { start, context, reporter } = require('./support/run.cjs');
   await dp.waitForTimeout(1200);
   R.ok('a second tap during the glide is ignored (goes to the first choice only)', await dp.evaluate((h) => location.hash === h, two[0]));
   R.ok('drawer: no console errors', dc.errors.length === 0, dc.errors.slice(0, 2).join(' | '));
+  // ---- phone: chat screens fit between the top bar and the bottom bar, composer always reachable ----
+  const ph = await context(env, { viewport: { width: 390, height: 844 }, touch: true }); const pp = await ph.newPage();
+  const fit = async (route, formSel) => { await pp.goto(env.base + '/' + route, { waitUntil: 'load' }); await pp.waitForTimeout(1800); return pp.evaluate((sel) => { const f = document.querySelector(sel).getBoundingClientRect(); const bn = document.getElementById('tabs').getBoundingClientRect(); const ta = document.querySelector(sel + ' textarea').getBoundingClientRect(); const b = document.querySelector(sel + ' .btn').getBoundingClientRect(); return { formBottom: Math.round(f.bottom), barTop: Math.round(bn.top), ta: Math.round(ta.height), btn: Math.round(b.width) }; }, formSel); };
+  const nf = await fit('#/app/new', '.nsw .ac-in');
+  R.ok('new-site chat: composer is above the bottom bar without scrolling', nf.formBottom <= nf.barTop, JSON.stringify(nf));
+  R.ok('new-site chat: composer is one compact row (not a tall box with a huge button)', nf.ta <= 56 && nf.btn <= 50, JSON.stringify(nf));
+  const sf = await fit('#/app/site/s1/chat', '.sitechat .ac-in');
+  R.ok('site edit chat: composer is above the bottom bar without scrolling', sf.formBottom <= sf.barTop + 2, JSON.stringify(sf));
+  R.ok('phone chat: no console errors', ph.errors.length === 0, ph.errors.slice(0, 2).join(' | '));
   // ---- public top bar: one highlight that glides between the links ----
   const pb = await context(env, { signedIn: false, viewport: { width: 1280, height: 800 } }); const pq = await pb.newPage();
   await pq.goto(env.base + '/', { waitUntil: 'load' }); await pq.waitForTimeout(2200);
