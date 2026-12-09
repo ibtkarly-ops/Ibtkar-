@@ -2260,8 +2260,7 @@ async function runEdit(s, e, i, r) {
         ?.version || 0;
   (_ || (await saveHtml(s, n.data.config?.html || d, "before-edit", { brief: o.brief })),
     await saveHtml(s, d, "edit: " + (typeof chxStrip === "function" ? chxStrip(e) : e).slice(0, 150), { brief: l, ...(r ? { ai_chat: r(a.reply, _ || 1) } : {}) }));
-  const p = n.data.status === "published" ? await autoPublish(s) : null;
-  return { ok: !0, reply: a.reply, html: d, before: _ || 1, pub: p };
+  return { ok: !0, reply: a.reply, html: d, before: _ || 1, pub: null, staged: n.data.status === "published" };
 }
 async function applyEdit(s) {
   const e = await fnPost("ai-gateway", { action: "edit_apply", request_id: s }, { ms: 3e4 });
@@ -2279,8 +2278,7 @@ async function applyEdit(s) {
   const d = await saveHtml(r, o, "edit: " + String(i.data.description || "").slice(0, 150), { brief: n }),
     u = await sb.rpc("edit_mark_applied", { p_id: s, p_version: d });
   if (u.error) throw u.error;
-  const _ = c.data.status === "published" ? await autoPublish(r) : null;
-  return { ok: !0, html: o, pub: _, site: r, version: d };
+  return { ok: !0, html: o, pub: null, staged: c.data.status === "published", site: r, version: d };
 }
 const fmtLYD = (s) => {
   const e = Number(s || 0);
@@ -2756,11 +2754,46 @@ async function thread(s, e, i) {
   <div style="display:grid;gap:10px;margin:16px 0">${(c || []).map((a) => `<div class="card"><small style="color:var(--tx2)">${esc(a.profiles?.full_name)} · ${fmtD(a.created_at)}</small><p style="color:var(--tx);white-space:pre-wrap">${esc(a.body)}</p></div>`).join("")}</div>
   <form data-form="reply" data-id="${s}"><textarea name="body" required maxlength="4000"></textarea><br><br><button class="btn p">${t("send")}</button></form>`;
 }
+/* Test, then publish: an edit is saved as the DRAFT (websites.config.html + a new version); the public copy only changes when the owner
+   publishes. config.live_h is a fingerprint of the html that was last published, so "unpublished changes" = the draft's fingerprint differs.
+   A site that was published before this existed gets its baseline from the html as it is just before its first staged change. */
+function ctlHash(s) {
+  s = String(s || "");
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) ((h ^= s.charCodeAt(i)), (h = Math.imul(h, 16777619)));
+  return (h >>> 0).toString(36) + "." + s.length.toString(36);
+}
+const ctlBase = (row) => {
+  const c = (row && row.config) || {};
+  return row && row.status === "published" && !c.live_h && c.html ? { live_h: ctlHash(c.html) } : {};
+};
+const ctlDirty = (row) => {
+  const c = (row && row.config) || {};
+  return !!(row && row.status === "published" && c.live_h && c.html && ctlHash(c.html) !== c.live_h);
+};
+async function ctlMarkLive(s) {
+  try {
+    const r = await sb.from("websites").select("config").eq("id", s).single();
+    if (r.error || !r.data) return;
+    const c = r.data.config || {};
+    await sb.from("websites").update({ config: { ...c, live_h: ctlHash(c.html), live_at: new Date().toISOString() } }).eq("id", s);
+  } catch {}
+}
+/* restoring an old version only changes the draft; what the public sees stays until the owner publishes */
+async function ctlRestore(site, version) {
+  const b0 = await sb.from("websites").select("config,status").eq("id", site).single(),
+    bs = ctlBase(b0.data),
+    n = await sb.rpc("restore_version", { p_site: site, p_version: version });
+  if (n.error || !bs.live_h) return n;
+  const b1 = await sb.from("websites").select("config").eq("id", site).single();
+  b1.data && !(b1.data.config || {}).live_h && (await sb.from("websites").update({ config: { ...(b1.data.config || {}), ...bs } }).eq("id", site));
+  return n;
+}
 async function saveHtml(s, e, i, r) {
-  const c = await sb.from("websites").select("config").eq("id", s).single(),
+  const c = await sb.from("websites").select("config,status").eq("id", s).single(),
     a = await sb
       .from("websites")
-      .update({ config: { ...(c.data?.config || {}), ...(r || {}), html: e }, updated_at: new Date().toISOString() })
+      .update({ config: { ...(c.data?.config || {}), ...ctlBase(c.data), ...(r || {}), html: e }, updated_at: new Date().toISOString() })
       .eq("id", s);
   if (a.error) throw a.error;
   const n = await sb.from("website_versions").select("version").eq("website_id", s).order("version", { ascending: !1 }).limit(1),
@@ -2837,6 +2870,7 @@ async function autoPublish(s) {
     return { ok: !1, error: e.error.message };
   }
   const i = await fnPost("verify-publish", { deployment_id: e.data }, { ms: 4e4 });
+  if (i.ok) await ctlMarkLive(s);
   return i.ok ? { ok: !0, url: i.url } : { ok: !1, error: i.error || "verify_failed" };
 }
 const errText = (s) => T[L][s] || s,
@@ -4086,12 +4120,8 @@ async function audit(s, e, i) {
         for (let d = 0; d < 8 && dnaKey(l, n.brief.type) === o; d++) l = newDNA(n.brief.type);
         n.brief.dna = l;
       }
-      if ((await renderSave(c, n.brief, n.data, r === "tryother" ? "design-new" : "design-refresh"), a.data.status === "published")) {
-        toast(t("publishing"));
-        const o = await autoPublish(c);
-        if (!o.ok) throw new Error(t("pubfail") + ": " + errText(o.error));
-      }
-      (toast(t("saved")), render({ keep: !0 }));
+      await renderSave(c, n.brief, n.data, r === "tryother" ? "design-new" : "design-refresh");
+      (toast(a.data.status === "published" ? t("ctl_draft_saved") : t("saved")), render({ keep: !0 }));
       return;
     }
     if (r === "sdenable") {
@@ -4313,13 +4343,8 @@ async function audit(s, e, i) {
         e.disabled = !1;
         return;
       }
-      const n = await sb.rpc("restore_version", { p_site: a, p_version: +e.dataset.v });
+      const n = await ctlRestore(a, +e.dataset.v);
       if (n.error) throw n.error;
-      const o = await sb.from("websites").select("status").eq("id", a).single();
-      if (o.data && o.data.status === "published") {
-        const l = await autoPublish(a);
-        if (!l.ok) throw new Error(t("pubfail") + ": " + errText(l.error));
-      }
       if (e.closest("#scm")) {
         const l = $("#scprev"),
           d = await sb.from("websites").select("config").eq("id", a).single();
@@ -4415,7 +4440,7 @@ async function audit(s, e, i) {
         boDone(t("err"), errText(n.error || "err"), ['<button class="btn s lg" data-act="boclose">×</button>'], !0);
         return;
       }
-      (boClose(), toast(n.pub && n.pub.ok ? t("ed_applied_pub") : t("ed_applied")), render({ keep: !0 }));
+      (boClose(), toast(n.staged ? t("ctl_applied_draft") : t("ed_applied")), render({ keep: !0 }));
       return;
     }
     if (r === "edcancel") {
@@ -4528,7 +4553,7 @@ async function audit(s, e, i) {
     }
     if (r === "restore") {
       if (!(await ibkAsk(t("restore") + "?", e))) return;
-      const a = await sb.rpc("restore_version", { p_site: e.dataset.site, p_version: +e.dataset.v });
+      const a = await ctlRestore(e.dataset.site, +e.dataset.v);
       if (a.error) throw a.error;
     }
     if (r === "paid") {
@@ -5134,6 +5159,7 @@ async function audit(s, e, i) {
         (o.insertAdjacentHTML("beforeend", scBubble({ role: "assistant", content: p.reply, v: p.before }, a)),
           (o.scrollTop = o.scrollHeight),
           d && ((d.srcdoc = p.html), delete d.dataset.preview),
+          p.staged && typeof ctlBanner === "function" && ctlBanner(a),
           (c.disabled = !1),
           e.elements.m.focus());
         return;
@@ -5599,7 +5625,7 @@ async function audit(s, e, i) {
           const b = await autoPublish(e.dataset.id);
           if (!b.ok) throw new Error(t("pubfail") + ": " + errText(b.error));
           toast(t("it_saved_pub"));
-        } else toast(t("saved"));
+        } else toast(e.dataset.stg === "1" ? t("ctl_draft_saved") : t("saved"));
         render({ keep: !0 });
         return;
       }

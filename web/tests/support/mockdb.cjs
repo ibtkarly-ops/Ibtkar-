@@ -23,7 +23,7 @@ function demoData(role){
       {id:'r3',user_id:UID,kind:'domain',wanted:'rose.ly',notes:'للمتجر',price:40,currency:'LYD',status:'receipt_sent',receipt_path:UID+'/svc-r3.png',pay_ref:'TX-88',paid_at:null,admin_note:null,created_at:now()}], deployments:[], site_orders:[], site_bookings:[], analytics_events:[], contracts:[], invoices:[]
   };
 }
-async function install(context, {role='customer', signedIn=true, lang='ar', dark=false, tables={}, rpc={}}={}){
+async function install(context, {role='customer', signedIn=true, lang='ar', dark=false, tables={}, rpc={}, persist=false}={}){
   const T={...demoData(role),...tables}; const calls=[]; const sess=session();
   await context.addInitScript(([ref,s,isIn,lg,dk])=>{try{if(isIn)localStorage.setItem(`sb-${ref}-auth-token`,JSON.stringify(s));localStorage.setItem('lang',lg);if(dk)localStorage.setItem('theme','dark');localStorage.setItem('ibk-perf','hi')}catch(e){}},[REF,sess,signedIn,lang,dark]);
   await context.route('**/*supabase.co/**',async route=>{
@@ -39,12 +39,15 @@ async function install(context, {role='customer', signedIn=true, lang='ar', dark
     if(url.pathname.startsWith('/functions/v1/'))return json(200,{ok:true});
     if(url.pathname.startsWith('/storage/v1/object/sign/'))return json(200,{signedURL:url.pathname.replace('/storage/v1','')+'?token=t'});
     if(url.pathname.startsWith('/rest/v1/rpc/')){const fn=url.pathname.split('/')[4];
+      if(persist&&fn==='request_publish'){const w=(T.websites||[]).find(x=>x.id===(body&&body.p_site));if(w){w.status='published';w.url=w.url||`https://${w.slug}.ibtkar.ly`}return json(200,'dep-1')}
       const R={my_apps_quota:{allowed:1,used:0},get_published_site:null,site_publish_block:null,slug_available:true,service_request_receipt:{ok:true},service_request_cancel:{ok:true},service_request_review:{ok:true},push_subscribe:{ok:true},push_unsubscribe:{ok:true},...rpc};
       return json(200,fn in R?R[fn]:true)}
     if(url.pathname.startsWith('/rest/v1/')){
       const table=url.pathname.split('/')[3];const accept=req.headers()['accept']||'';let rows=T[table]||[];
+      const flt=(rs)=>{for(const [k,v] of url.searchParams){if(['select','order','limit','offset'].includes(k))continue;const m=/^eq\.(.*)$/.exec(v);if(m)rs=rs.filter(r=>String(r[k])===m[1]);if(v==='is.null')rs=rs.filter(r=>r[k]==null);if(v==='not.is.null')rs=rs.filter(r=>r[k]!=null);const i=/^in\.\((.*)\)$/.exec(v);if(i){const set=i[1].split(',');rs=rs.filter(r=>set.includes(String(r[k])))}}return rs};
+      if(persist&&method==='PATCH'){const hit=flt(T[table]||[]);hit.forEach(r=>Object.assign(r,body));if(accept.includes('vnd.pgrst.object'))return json(hit.length?200:406,hit[0]||{code:'PGRST116',message:'no rows'});return json(200,hit)}
       if(method==='GET'||method==='HEAD'){
-        for(const [k,v] of url.searchParams){if(['select','order','limit','offset'].includes(k))continue;const m=/^eq\.(.*)$/.exec(v);if(m)rows=rows.filter(r=>String(r[k])===m[1]);if(v==='is.null')rows=rows.filter(r=>r[k]==null);if(v==='not.is.null')rows=rows.filter(r=>r[k]!=null);const i=/^in\.\((.*)\)$/.exec(v);if(i){const set=i[1].split(',');rows=rows.filter(r=>set.includes(String(r[k])))}}
+        rows=flt(rows);
         const range={'content-range':`0-${Math.max(rows.length-1,0)}/${rows.length}`};
         if(method==='HEAD')return route.fulfill({status:200,headers:{...CORS,...range}});
         if(accept.includes('vnd.pgrst.object'))return json(rows.length?200:406,rows[0]||{code:'PGRST116',message:'no rows'},range);

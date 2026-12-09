@@ -16,7 +16,7 @@ async function context(env, o = {}) {
     viewport: o.viewport || { width: 390, height: 844 },
     serviceWorkers: 'block', hasTouch: !!o.touch, isMobile: !!o.touch,
   });
-  const mock = await install(ctx, { role: o.role || 'customer', signedIn: o.signedIn !== false, lang: o.lang || 'ar', dark: !!o.dark, rpc: o.rpc || {}, tables: o.tables || {} });
+  const mock = await install(ctx, { role: o.role || 'customer', signedIn: o.signedIn !== false, lang: o.lang || 'ar', dark: !!o.dark, rpc: o.rpc || {}, tables: o.tables || {}, persist: !!o.persist });
   ctx.errors = [];
   const hook = (p) => {
     p.on('pageerror', (e) => { if (!IGNORE.test(e.message)) ctx.errors.push(e.message); });

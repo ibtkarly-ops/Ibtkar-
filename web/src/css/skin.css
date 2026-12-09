@@ -371,7 +371,8 @@ html.dark .sthumb{background:linear-gradient(135deg,#131a3a,#1c1540)}
   /* the new-site chat and the site's edit chat take exactly the visible height: messages scroll inside, the box stays above the bottom bar */
   .nsw{height:calc(100dvh - var(--tbh) - var(--bnh) - var(--safe-b) - 150px);min-height:400px}
   .nsw .ac-msgs{flex:1 1 auto;min-height:0;max-height:none}
-  .sitechat .ac-chat{height:calc(100dvh - var(--tbh) - var(--bnh) - var(--safe-b) - 250px);min-height:380px}
+  /* --sc-top (set by ctlFit) is where the chat really starts: search box, banner and the add panel above it change that */
+  .sitechat .ac-chat{height:calc(100dvh - var(--bnh) - var(--safe-b) - var(--sc-top,calc(var(--tbh) + 250px)) - 10px);min-height:320px}
   .sitechat .ac-msgs{flex:1 1 auto;min-height:0;max-height:none}
   .ac-in{flex-shrink:0;padding:10px;gap:8px}
   .ac-in textarea{font-size:15px;min-height:44px}

@@ -309,7 +309,7 @@ function bizTab(e, i, s, n, c, d, l) {
         `<tr><td dir="ltr"><b>${esc(a.code)}</b></td><td>${a.kind === "pct" ? esc(a.value) + "%" : esc(a.value) + " " + esc(b)}${Number(a.min_total) > 0 ? `<br><small style="color:var(--tx2)">${t("biz_min")} ${esc(a.min_total)}</small>` : ""}</td><td>${t("biz_sc_" + a.scope)}</td><td>${esc(a.used)}${a.max_uses ? " / " + esc(a.max_uses) : ""}${a.per_phone ? `<br><small style="color:var(--tx2)">${t("biz_once")}</small>` : ""}</td><td dir="ltr">${a.valid_from || a.valid_to ? esc(a.valid_from || "…") + " → " + esc(a.valid_to || "…") : "—"}</td><td><span class="chip ${a.active ? "ok" : "wa"}">${t(a.active ? "biz_on" : "biz_off")}</span></td><td style="white-space:nowrap"><button type="button" class="btn s sm" data-act="cptog" data-id="${esc(a.id)}" data-to="${a.active ? 0 : 1}">${t(a.active ? "biz_pause" : "biz_resume")}</button> <button type="button" class="btn d sm" data-act="cpdel" data-id="${esc(a.id)}">${t("del")}</button></td></tr>`,
     ),
     w = `<div class="card" style="margin-top:16px"><h3>${t("biz_cp_t")}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t("biz_cp_d")}</p>${tbl([t("biz_code"), t("biz_value"), t("biz_scope"), t("biz_uses"), t("biz_valid"), t("status"), ""], o)}
-    <form data-form="biz_cp" data-id="${esc(e)}" style="margin-top:14px"><h4 style="margin-bottom:6px">${t("biz_cp_add")}</h4>
+    <form data-form="biz_cp" data-id="${esc(e)}" style="margin-top:14px"><h4 style="margin-bottom:6px">${t("biz_cp_add")}</h4>${ctlCouponPresets()}
     <div class="fg"><div><label>${t("biz_code")}</label><input name="code" required maxlength="20" dir="ltr" pattern="[A-Za-z0-9_-]{3,20}" style="text-transform:uppercase" placeholder="RAMADAN10"></div>
     <div><label>${t("biz_kind")}</label><select name="kind"><option value="pct">${t("biz_pct")}</option><option value="fixed">${t("biz_fixed")}</option></select></div>
     <div><label>${t("biz_value")}</label><input type="number" name="value" min="0.01" step="0.01" required></div><div><label>${t("biz_min")}</label><input type="number" name="min_total" min="0" step="0.01" value="0"></div>
@@ -538,14 +538,14 @@ async function vSite(e, i) {
     h = s.site_type !== "services",
     j = [
       "overview",
-      "qr",
+      "requests",
       "items",
       ...(h ? ["orders"] : []),
       ...(v ? ["bookings"] : []),
       "biz",
-      "requests",
-      "details",
+      "qr",
       "analytics",
+      "details",
       "versions",
       "domains",
     ],
@@ -566,7 +566,7 @@ async function vSite(e, i) {
   SHEET_EXTRA = {
     title: s.name,
     cur: "#/app/site/" + e + "/" + i,
-    items: j.map((a) => ["#/app/site/" + e + "/" + a, t("tab_" + a), p[a]]),
+    items: j.map((a) => ["#/app/site/" + e + "/" + a, ctlLabel(a), p[a]]),
   };
   const { data: _ } = await sb
       .from("platform_settings")
@@ -586,13 +586,13 @@ async function vSite(e, i) {
     o = P === "plan_limit" ? "plan_limit" : "payment_pending",
     w = u && !!l && !P,
     r = u ? (N ? (D ? "" : t(o)) : t("ctr_pending_tip")) : t("hostna"),
-    k = `<div class="ph"><div><h1>${esc(s.name)}</h1><p>${esc(s.site_type || "")}</p></div>${stChip(s.status)}<span class="sp"></span>${s.status === "published" && s.url ? `<a class="btn s" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${t("openlive")}</a><button class="btn d" data-act="unpublish" data-id="${e}">${t("unpublish")}</button>` : ""}<button class="btn p" data-act="publish" data-id="${e}" ${w ? "" : "disabled"} title="${esc(r)}">${t("publish")}</button></div>
-  <div class="tabs">${j.map((a) => `<a href="#/app/site/${e}/${a}" class="${a === i ? "on" : ""}">${t("tab_" + a)}</a>`).join("")}</div>`;
+    k = ctlTop(e, s, j, i, { canPub: w, why: r, dirty: ctlDirty(s), items: (b && b.items) || [] });
   let x = "";
   if (i === "overview") {
     const { data: a } = await sb.from("deployments").select("*").eq("website_id", e).order("created_at", { ascending: !1 }).limit(5),
       g = +((/name="ibtikar-tpl" content="(\d+)"/.exec(l) || [])[1] || 0);
     x =
+      ctlHub(e, s, j, { canPub: w, why: r, dirty: ctlDirty(s) }) +
       (!!l && s.site_type !== "app" && (g ? g < 8 : !/data-animated-bg="/.test(l))
         ? `<div class="card" style="margin-bottom:16px;border-color:var(--ac)"><h3>${t("upg_t")}</h3><p style="color:var(--tx2);margin:6px 0 12px">${t("upg_d")}</p><div class="row2"><button class="btn p" data-act="tplrefresh" data-id="${e}" data-pub="${s.status === "published" ? 1 : 0}">${t("upg_btn")}</button><a class="btn s" href="#/app/site/${e}/details">${t("upg_ai")}</a></div></div>`
         : "") +
@@ -618,7 +618,7 @@ async function vSite(e, i) {
       f = t("ctr_storage_of").replace("{g}", gbS(g ? +g.storage_mb : 20));
     x = l
       ? a
-        ? `<form data-form="items" data-id="${e}" data-pub="${s.status === "published" ? 1 : 0}"><p style="color:var(--tx2);margin-bottom:4px">${t("it_hint")}</p><p style="color:var(--tx2);font-size:13px;margin-bottom:12px">${t("ctr_storage")}: <b id="storageUse">${q}</b> ${t("u_mb")} ${f}</p><div class="card irh" style="margin-bottom:14px"><label class="ipw" title="${esc(t("it_logo"))}"><img class="ip" id="logoPrev" alt="" ${a.logo ? `src="${esc(a.logo)}"` : "hidden"}><span class="ipp"${a.logo ? " hidden" : ""}>${ic("plus")}</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="logo" hidden></label><input type="hidden" id="logoUrl" value="${esc(a.logo || "")}"><div style="flex:1"><b>${t("it_logo")}</b><div style="margin-top:6px"><label style="margin:0 0 4px">${t("it_cur")}</label><input name="cur" value="${esc(a.cur || "")}" maxlength="8" style="max-width:140px" placeholder="د.ل"></div></div></div><div class="card" style="margin-bottom:14px"><h3>${t("it_bn")}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 10px">${t("it_bn_d")}</p><div id="bnrows" style="display:grid;gap:10px">${(a.banners || []).map((C) => bnRow(C)).join("")}</div><button type="button" class="btn s" data-act="bnadd" style="margin-top:10px">+ ${t("it_bn_add")}</button></div>${secOrdCard(s.config && s.config.brief && s.config.brief.sec_order, !!(a.book || a.quote))}<p style="color:var(--tx2);font-size:13.5px;margin-bottom:10px">${t("it_img_tip")}</p>${a.sample ? `<div class="card" style="margin-bottom:14px;border-color:var(--wa)"><b>${t("it_sample")}</b></div>` : ""}<div id="irows" style="display:grid;gap:12px">${a.items.map(itemRow).join("")}</div><div class="row2" style="margin-top:16px"><button type="button" class="btn s" data-act="itemadd">+ ${t("it_add")}</button><span class="sp"></span><button class="btn p">${t("it_save")}</button></div></form>`
+        ? `<form data-form="items" data-id="${e}" data-pub="${s.status === "published" && !ctlDirty(s) ? 1 : 0}" data-stg="${s.status === "published" && ctlDirty(s) ? 1 : 0}"><p style="color:var(--tx2);margin-bottom:4px">${t("it_hint")}</p><p style="color:var(--tx2);font-size:13px;margin-bottom:12px">${t("ctr_storage")}: <b id="storageUse">${q}</b> ${t("u_mb")} ${f}</p><div class="card irh" style="margin-bottom:14px"><label class="ipw" title="${esc(t("it_logo"))}"><img class="ip" id="logoPrev" alt="" ${a.logo ? `src="${esc(a.logo)}"` : "hidden"}><span class="ipp"${a.logo ? " hidden" : ""}>${ic("plus")}</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="logo" hidden></label><input type="hidden" id="logoUrl" value="${esc(a.logo || "")}"><div style="flex:1"><b>${t("it_logo")}</b><div style="margin-top:6px"><label style="margin:0 0 4px">${t("it_cur")}</label><input name="cur" value="${esc(a.cur || "")}" maxlength="8" style="max-width:140px" placeholder="د.ل"></div></div></div><div class="card" style="margin-bottom:14px"><h3>${t("it_bn")}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 10px">${t("it_bn_d")}</p><div id="bnrows" style="display:grid;gap:10px">${(a.banners || []).map((C) => bnRow(C)).join("")}</div><button type="button" class="btn s" data-act="bnadd" style="margin-top:10px">+ ${t("it_bn_add")}</button></div>${secOrdCard(s.config && s.config.brief && s.config.brief.sec_order, !!(a.book || a.quote))}<p style="color:var(--tx2);font-size:13.5px;margin-bottom:10px">${t("it_img_tip")}</p>${a.sample ? `<div class="card" style="margin-bottom:14px;border-color:var(--wa)"><b>${t("it_sample")}</b></div>` : ""}<div id="irows" style="display:grid;gap:12px">${a.items.map(itemRow).join("")}</div><div class="row2" style="margin-top:16px"><button type="button" class="btn s" data-act="itemadd">+ ${t("it_add")}</button><span class="sp"></span><button class="btn p">${t("it_save")}</button></div></form>`
         : `<div class="card"><h3>${t("it_none")}</h3><p style="color:var(--tx2);margin:8px 0 14px">${t("it_none_d")}</p><div class="row2"><button class="btn p" data-act="sdenable" data-id="${e}">${t("it_enable")}</button><a class="btn s" href="#/app/site/${e}/details">${t("rebuild")}</a></div></div>`
       : '<div class="empty">—</div>';
   }
@@ -703,6 +703,7 @@ async function vSite(e, i) {
       (z && z.sites != null
         ? `<div class="card edq row2">${q ? `<span>${t("plan_no_ai")}</span><span class="sp"></span><a class="btn p sm" href="#/app/billing">${t("plan_up")}</a>` : `<span>${t("edq").replace("{u}", Math.min(+z.used_edits, +z.edits)).replace("{n}", z.edits)}</span><span class="sp"></span><small class="mut">${t("edq_x").replace("{p}", fmtLYD(z.edit_price))}</small>`}</div>`
         : "") +
+      (q ? "" : ctlAddHtml(e)) +
       `<div class="appchat sitechat"><div class="card ac-chat"><div class="ac-msgs" id="scm">${g.length ? g.map((f) => scBubble(f, e)).join("") : `<div class="ac-hello"><h3>${t("sc_hello")}</h3><p>${t("sc_hello_d")}</p><div class="row2">${["sc_ex1", "sc_ex2", "sc_ex3", "sc_ex4"].map((f) => `<button type="button" class="chip pk" data-act="scex">${t(f)}</button>`).join("")}</div></div>`}</div>
       ${q ? "" : `<form data-form="sitechat" data-id="${e}" class="ac-in">${typeof chxBar === "function" ? chxBar(e) : ""}<textarea name="m" required maxlength="1500" placeholder="${esc(t("sc_ph"))}" rows="2"></textarea>${typeof chxTools === "function" ? chxTools() : ""}<button class="btn p">${t("c_send")}</button></form>`}</div>
       <div class="card sc-pv"><iframe id="scprev" title="preview" sandbox="allow-scripts" srcdoc="${esc(l)}"></iframe></div></div>` +

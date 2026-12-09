@@ -145,6 +145,7 @@ function afterRender(V, ctx) {
   const sg = document.getElementById('esigncv');
   if (sg && !sg._wired) { sg._wired = true; wireSignPad(sg); }
   try { ctWire(); } catch (e) {}
+  if (ctx.l === 'app' && typeof ctlAfter === 'function') { try { ctlAfter(V, ctx); } catch (e) {} }
   if (ctx.l === 'admin' && /^security/.test(ctx.u)) { try { secWire(); } catch (e) {} }
   tabPills(V);
   centerActiveTab(V);

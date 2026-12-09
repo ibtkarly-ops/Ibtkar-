@@ -94,3 +94,14 @@ thing: the first-open rule (`.k-enter #v>*`) after a fade over a skeleton.
   page, tab swaps inside a site, and a slow network. It fails 24 of 70 checks on the old CSS and passes all on the new.
 - Also fixed in the same pass: the Pricing page stayed on grey placeholders after coming from the landing page (and the other way round),
   because the plans were written into the slot of the page being left. Each render now owns its slot (`tests/nav.test.cjs`, `tests/routes.test.cjs`).
+
+### Site control center (`#/app/site/:id/*`)
+
+Code: `src/js/views/sitectl.js` + `src/css/sitectl.css` (dash chunk), tests: `tests/sitectl.test.cjs`.
+
+- **Start page** (`overview`): a three-step strip (edit → test → publish) that says where the site is, the next action, and shortcuts (edit with chat, add anything, QR, orders...). Tab names are shorter and ordered by how often they are used.
+- **Search box** over every site page (also `/`): sections, items, orders and customers of this site, Arabic-normalised, keyboard and touch. Tables with five or more rows also get a filter box.
+- **Test before publish**: edits (AI edit, design refresh, restore, details) are saved as a *draft*; the published page does not change until the owner publishes. `config.live_h` is a fingerprint of the html that was last published; the site is "dirty" when the draft's fingerprint differs. A published site with no fingerprint yet (made before this) shows no banner until its first staged change. The **Test** screen is owner-only, in the app (no shareable link): the draft or the live version, framed as a phone or a desktop, sandboxed without same-origin; **Publish** there goes through the normal `request_publish` + `verify-publish` gates (payment, contract), nothing new is bypassed. Saving the items form while changes are waiting saves into the draft; with nothing waiting it still publishes at once as before.
+- **Add anything**: 12 idea tiles above the edit chat. A tile only writes the request into the chat box (with `____` selected) for the owner to complete and send; the AI gateway still returns a structured spec, no arbitrary code is inserted.
+- **Discount codes**: four one-tap starts (first order free = 100 % once per phone, welcome 10 %, first 50 customers 15 %, flat amount) that only prefill the existing coupon form; the code is validated by the same database rules as before (they live in the live database, not in this repo, so test a 100 % code on staging).
+- **Edit chat height on phones**: `ctlFit()` measures where the chat really starts (search box, waiting-changes banner, quota card, add panel) and sets `--sc-top`; the CSS sizes the chat from it, so the message box stays above the bottom bar in every state. The phone banner is one slim row for the same reason.
