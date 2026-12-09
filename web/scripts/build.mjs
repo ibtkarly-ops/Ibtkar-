@@ -33,7 +33,7 @@ const mkdir = (p) => fs.mkdirSync(p, { recursive: true });
 const CHUNKS = {
   core: { files: ['js/kernel/ui.js', 'legacy/core.js', 'js/kernel/shell.js', 'js/kernel/nav.js', 'js/kernel/fx.js', 'js/views/public.js','js/views/band.js', 'js/kernel/boot.js'], deps: [] },
   ux: { files: ['legacy/ux.js'], deps: [] },
-  dash: { files: ['legacy/dash.js', 'js/views/services.js'], deps: ['ux'] },
+  dash: { files: ['legacy/dash.js', 'js/views/services.js', 'js/views/push.js'], deps: ['ux'] },
   admin: { files: ['legacy/admin.js'], deps: ['ux', 'dash'] },
   gen: { files: ['legacy/gen.js'], deps: [] },
   en: { files: ['legacy/en.js'], deps: [] },

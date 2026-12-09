@@ -481,6 +481,7 @@ function vSettings() {
   <form data-form="profile" class="card"><label style="margin-top:0">${t("name")}</label><input name="name" value="${esc(prof.full_name || "")}" required maxlength="80"><br><br><button class="btn p">${t("save")}</button></form>
   <form data-form="password" class="card"><label style="margin-top:0">${t("changepw")}</label><input type="password" name="pass" required minlength="8" autocomplete="new-password"><br><br><button class="btn p">${t("save")}</button></form>
   <div class="card" id="acctSec" style="min-height:150px;grid-column:1/-1"></div>
+  ${typeof pushCard === "function" ? pushCard() : ""}
   <div class="card"><button class="btn s" data-act="logoutall">${t("logoutall")}</button><br><br><p style="font-size:13px;color:var(--tx2);margin-bottom:10px">${t("delreqd")}</p><button class="btn d" data-act="delreq">${t("delreq")}</button></div></div>`,
   );
 }

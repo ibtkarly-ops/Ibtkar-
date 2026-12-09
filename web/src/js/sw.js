@@ -54,3 +54,30 @@ self.addEventListener('fetch', (e) => {
     );
   }
 });
+
+/* ---- background notifications (Web Push). The server (edge function push-send) sends {title, body, url, tag, lang}. ---- */
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: e.data ? e.data.text() : '' }; }
+  const title = String(d.title || 'ابتكار').slice(0, 120);
+  e.waitUntil(self.registration.showNotification(title, {
+    body: String(d.body || '').slice(0, 160),
+    icon: '/favicon.svg',
+    badge: '/favicon.svg',
+    tag: d.tag || undefined,
+    lang: d.lang === 'en' ? 'en' : 'ar',
+    dir: d.lang === 'en' ? 'ltr' : 'rtl',
+    data: { url: typeof d.url === 'string' && d.url.charAt(0) === '/' ? d.url : '/' }
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => 'focus' in c);
+      if (open) { open.postMessage({ type: 'ibk-nav', url }); return open.focus(); }
+      return self.clients.openWindow(url);
+    })
+  );
+});

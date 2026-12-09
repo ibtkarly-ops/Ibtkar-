@@ -39,7 +39,7 @@ async function install(context, {role='customer', signedIn=true, lang='ar', dark
     if(url.pathname.startsWith('/functions/v1/'))return json(200,{ok:true});
     if(url.pathname.startsWith('/storage/v1/object/sign/'))return json(200,{signedURL:url.pathname.replace('/storage/v1','')+'?token=t'});
     if(url.pathname.startsWith('/rest/v1/rpc/')){const fn=url.pathname.split('/')[4];
-      const R={my_apps_quota:{allowed:1,used:0},get_published_site:null,site_publish_block:null,slug_available:true,service_request_receipt:{ok:true},service_request_cancel:{ok:true},service_request_review:{ok:true},...rpc};
+      const R={my_apps_quota:{allowed:1,used:0},get_published_site:null,site_publish_block:null,slug_available:true,service_request_receipt:{ok:true},service_request_cancel:{ok:true},service_request_review:{ok:true},push_subscribe:{ok:true},push_unsubscribe:{ok:true},...rpc};
       return json(200,fn in R?R[fn]:true)}
     if(url.pathname.startsWith('/rest/v1/')){
       const table=url.pathname.split('/')[3];const accept=req.headers()['accept']||'';let rows=T[table]||[];

@@ -125,6 +125,11 @@ async function boot() {
 function registerSW() {
   try {
     if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+    // a tapped background notification asks the open page to go to its route
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      const d = e.data;
+      if (d && d.type === 'ibk-nav' && typeof d.url === 'string') { const h = d.url.indexOf('#'); if (h >= 0) location.hash = d.url.slice(h); }
+    });
     const reg = () => { try { navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {} };
     if (document.readyState === 'complete') reg(); else addEventListener('load', reg, { once: true });
   } catch (e) {}
