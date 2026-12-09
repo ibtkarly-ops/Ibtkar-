@@ -44,7 +44,7 @@ function navItems(kind) {
       op: tt('التشغيل', 'Operations'), ai: tt('الذكاء والنظام', 'AI & system'), se: tt('الأمان', 'Security')
     };
     const all = [
-      ['#/admin', t('dashT'), 'grid', g.ov], ['#/admin/analytics', t('navAnalytics'), 'chart', g.ov],
+      ['#/admin', t('dashT'), 'grid', g.ov], ['#/admin/inbox', tt('صندوق الإدارة', 'Admin inbox'), 'bell', g.ov], ['#/admin/analytics', t('navAnalytics'), 'chart', g.ov],
       ['#/admin/users', t('users'), 'users', g.pe], ['#/admin/sites', t('allsites'), 'globe', g.pe], ['#/admin/apps', t('apps'), 'phone', g.pe],
       ['#/admin/requests', t('requests'), 'list', g.pe], ['#/admin/services', tt('دومين وإيميل', 'Domain & email'), 'mail', g.pe], ['#/admin/tickets', t('tickets'), 'chat', g.pe],
       ['#/admin/invoices', t('invs'), 'receipt', g.mo], ['#/admin/contracts', t('contracts'), 'doc', g.mo], ['#/admin/payments', t('ct_pay_title'), 'wallet', g.mo],

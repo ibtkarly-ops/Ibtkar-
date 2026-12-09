@@ -344,3 +344,19 @@ html.dark .sthumb{background:linear-gradient(135deg,#131a3a,#1c1540)}
 .ac-b .chx-g img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
 @media (max-width:560px){.sitechat .ac-in .btn.p{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){.chx-ic.rec{animation:none}}
+
+/* ---- admin inbox (js/views/inbox.js) ---- */
+.ib-s{margin-top:16px}
+.ib-s h3{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.ib-l{display:grid;gap:8px}
+.ib-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 18px;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;color:inherit;text-decoration:none;background:var(--bg)}
+.ib-r:hover{border-color:var(--c, #2563eb)}
+.ib-r.hot{border-color:#d9770633;background:linear-gradient(0deg,rgba(217,119,6,.05),rgba(217,119,6,.05)),var(--bg)}
+.ib-r .ics{width:16px;height:16px;color:var(--tx2)}
+.ib-w{display:grid;gap:2px;min-width:0}
+.ib-w b,.ib-w small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib-a{font-weight:700;white-space:nowrap}
+.ib-t{color:var(--tx2);white-space:nowrap}
+.ib-e{color:var(--tx2);margin:0}
+.ib-warn{margin-top:14px;border-color:#d92d2055}
+@media (max-width:640px){.ib-r{grid-template-columns:auto minmax(0,1fr) 16px;grid-template-areas:"k w c" "a t t"}.ib-r .chip{grid-area:k}.ib-w{grid-area:w}.ib-r .ics{grid-area:c}.ib-a{grid-area:a}.ib-t{grid-area:t;text-align:end}}

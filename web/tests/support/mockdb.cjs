@@ -44,7 +44,7 @@ async function install(context, {role='customer', signedIn=true, lang='ar', dark
     if(url.pathname.startsWith('/rest/v1/')){
       const table=url.pathname.split('/')[3];const accept=req.headers()['accept']||'';let rows=T[table]||[];
       if(method==='GET'||method==='HEAD'){
-        for(const [k,v] of url.searchParams){if(['select','order','limit','offset'].includes(k))continue;const m=/^eq\.(.*)$/.exec(v);if(m)rows=rows.filter(r=>String(r[k])===m[1]);const i=/^in\.\((.*)\)$/.exec(v);if(i){const set=i[1].split(',');rows=rows.filter(r=>set.includes(String(r[k])))}}
+        for(const [k,v] of url.searchParams){if(['select','order','limit','offset'].includes(k))continue;const m=/^eq\.(.*)$/.exec(v);if(m)rows=rows.filter(r=>String(r[k])===m[1]);if(v==='is.null')rows=rows.filter(r=>r[k]==null);if(v==='not.is.null')rows=rows.filter(r=>r[k]!=null);const i=/^in\.\((.*)\)$/.exec(v);if(i){const set=i[1].split(',');rows=rows.filter(r=>set.includes(String(r[k])))}}
         const range={'content-range':`0-${Math.max(rows.length-1,0)}/${rows.length}`};
         if(method==='HEAD')return route.fulfill({status:200,headers:{...CORS,...range}});
         if(accept.includes('vnd.pgrst.object'))return json(rows.length?200:406,rows[0]||{code:'PGRST116',message:'no rows'},range);

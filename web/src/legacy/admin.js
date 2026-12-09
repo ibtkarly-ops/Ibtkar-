@@ -32,7 +32,7 @@ const reqRow = (e) =>
 async function vADash() {
   const e = async (y) => (await sb.from(y).select("*", { count: "exact", head: !0 })).count || 0;
   subAL();
-  const [c, i, s, a, r, o, l, n, u, d, _, lc, mq] = await Promise.all([
+  const [c, i, s, a, r, o, l, n, u, d, _, lc, mq, ibn] = await Promise.all([
       sb.from("profiles").select("created_at").gte("created_at", since(90)).limit(5e3),
       sb.from("websites").select("status,created_at").limit(5e3),
       sb.from("invoices").select("amount,created_at").eq("status", "paid").limit(5e3),
@@ -53,6 +53,7 @@ async function vADash() {
         .from("modification_requests")
         .select("id", { count: "exact", head: !0 })
         .in("status", ["submitted", "analyzing", "approved", "paid", "in_progress"]),
+      typeof inboxCount === "function" ? inboxCount() : null,
     ]),
     h = i.data || [],
     f = c.data || [],
@@ -68,7 +69,9 @@ async function vADash() {
     "#/admin",
     `<div class="banner"><div><h1>${t("hello")} ${esc(prof.full_name || "")}</h1><p>${t("adminsub")}</p><span class="chip">● ${p ? t("dbok") : t("dberr")}</span></div>${LOGO.replace("<svg", '<svg class="bl"')}</div>
   <div class="att">${[
-    [(d.data || []).length, L === "ar" ? "اشتراكات تنتظر موافقتك" : "Orders awaiting approval", "#/admin/subs", "card"],
+    typeof ibn === "number"
+      ? [ibn, L === "ar" ? "تنتظر قرارك (حوالات وطلبات)" : "Waiting for your action", "#/admin/inbox", "bell"]
+      : [(d.data || []).length, L === "ar" ? "اشتراكات تنتظر موافقتك" : "Orders awaiting approval", "#/admin/subs", "card"],
     [(a.data || []).length, L === "ar" ? "تذاكر دعم مفتوحة" : "Open tickets", "#/admin/tickets", "chat"],
     [(mq && mq.count) || 0, L === "ar" ? "تعديلات قيد المتابعة" : "Active change requests", "#/admin/requests", "list"],
     [h.filter((y) => y.status === "stopped").length, L === "ar" ? "مواقع متوقفة" : "Stopped sites", "#/admin/sites", "globe"],
@@ -875,6 +878,7 @@ async function vAdmin(e) {
     return canApps() ? shell(c, "#/admin/apps", await appChat(e.slice(5), "#/admin/apps")) : shell(c, "#/admin/apps", await appsBody());
   if (e === "subs") return shell(c, "#/admin/subs", await vSubsAdm());
   if (e === "services") return shell(c, "#/admin/services", await vAdServices());
+  if (e === "inbox") return vAdInbox();
   if (e === "analytics") return vAAnalytics();
   if (e === "prompts") return vAPrompts();
   if (e === "settings") {
