@@ -23,6 +23,7 @@ body{min-height:100vh;display:grid;place-items:center;background:linear-gradient
 <body>
 <div class="app" id="app"><p class="sub">لحظة…</p></div>
 <script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script src="khatm.js"></script>
 <script>
 const slug=new URLSearchParams(location.search).get('s')||'',KEY='khatm:'+slug,app=$('#app');
@@ -30,8 +31,9 @@ let shop=null,phone=localStorage.getItem(KEY)||'',last=-1;
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
 
 (async()=>{
- const{data}=await sb.from('khatm_shops').select('name,emoji,color,logo_url,stamps_needed,reward,message').eq('slug',slug).maybeSingle();
+ const{data}=await sb.rpc('khatm_shop_public',{p_slug:slug});
  if(!data){app.textContent='';app.append(el('div','err','😕 المحل هذا ما لقيناهوش. اسأل صاحب المحل على الكود.'));return}
+ if(data.active===false){app.textContent='';app.append(el('div','err','⏸️ هذا المحل موقوف حاليًا.'));return}
  shop=data;document.title=shop.name;document.querySelector('meta[name=theme-color]')||document.head.append(Object.assign(document.createElement('meta'),{name:'theme-color',content:shop.color}));
  if(phone){const{data:c}=await sb.rpc('khatm_card',{p_slug:slug,p_phone:phone});if(c)return showCard(c)}
  showForm()})();
@@ -51,7 +53,8 @@ function showForm(){app.textContent='';
   if(error){m.textContent=errText(error);m.classList.add('show');return}
   phone=p.value;localStorage.setItem(KEY,phone);confetti(90,shop.color);win();buzz([60,40,60]);showCard(data);if(data.welcome)setTimeout(()=>toast('🎁 هدية ترحيب: ختم أول عليّنا!'),500)};
  [n,p].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')b.click()});
- f.append(m,w1,w2,b);app.append(card,f)}
+ const cn=el('p','small','بالتسجيل توافق على حفظ اسمك ورقمك عند المحل لأجل بطاقة الولاء فقط. ');const pl=el('a','','سياسة الخصوصية');pl.href='privacy.html';pl.style.textDecoration='underline';cn.append(pl);
+ f.append(m,w1,w2,b,cn);app.append(card,f)}
 
 function cardArgs(stamps){return{name:shop.name,emoji:shop.emoji,color:shop.color,logo:shop.logo_url,needed:shop.stamps_needed,stamps,reward:shop.reward}}
 
@@ -60,7 +63,8 @@ function showCard(c){app.textContent='';
  const hi=el('div','hi','أهلا '+c.name+' 👋'),sub=el('div','sub'),wait=el('div','small'),gift=el('div','gift','🎁 كمّلت! وريه للكاشير وخذ: '+shop.reward);
  const refresh=el('button','btn line sm','🔄 حدّث بطاقتي'),out=el('button','small','مش أنا؟ غيّر الرقم');out.style.textDecoration='underline';
  const tip=el('div','small','💡 أضف الصفحة لشاشة جوالك الرئيسية (من قائمة المتصفح) وتفتح بنقرة.');
- app.append(hi,card,sub,wait,gift,refresh,tip,out);
+ const qb=el('details','box');qb.style.padding='14px';const qs=el('summary','',"📷 وري هذا الكود للكاشير بدل ما تكتب رقمك");qs.style.cursor='pointer';qs.style.fontWeight='800';const qd=el('div');qd.style.cssText='width:200px;margin:12px auto 0';qb.append(qs,qd);qb.addEventListener('toggle',()=>{if(qb.open&&!qd.firstChild&&window.qrcode){const q=qrcode(0,'M');q.addData('khatm:'+phone.replace(/[^0-9]/g,''));q.make();qd.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}});
+ app.append(hi,card,sub,wait,gift,qb,refresh,tip,out);
  let nextAt=null;const tickW=()=>{const ms=nextAt?nextAt-Date.now():0;if(ms>0){wait.textContent='⏳ الختم الجاي بعد '+fmtWait(Math.ceil(ms/60000))}else{wait.textContent=nextAt?'✅ تقدر تنختم توّا':'';nextAt=null}};setInterval(tickW,30000);
  let first=true;
  const paint=cc=>{

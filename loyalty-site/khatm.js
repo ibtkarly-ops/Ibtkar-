@@ -11,7 +11,7 @@ const sb = window.supabase ? supabase.createClient(KHATM.URL, KHATM.KEY) : null;
 
 function toast(m) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.append(t) } t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600) }
 
-const ERR = { shop_not_found: 'المحل هذا ما لقيناهوش', bad_phone: 'رقم الهاتف مش صحيح', not_authenticated: 'لازم تدخل بحسابك', no_shop: 'سوّي محلك أول', customer_not_found: 'الزبون هذا ما مسجّلش عندك', not_enough_stamps: 'ما كمّلش الأختام لسا', card_full: 'البطاقة كاملة — اصرف الهدية', 'Invalid login credentials': 'الإيميل أو كلمة السر غلط', 'User already registered': 'الإيميل هذا مسجّل من قبل', 'Email not confirmed': 'أكّد إيميلك من الرسالة اللي وصلتك وبعدين ادخل' };
+const ERR = { shop_not_found: 'المحل هذا ما لقيناهوش', bad_phone: 'رقم الهاتف مش صحيح', not_authenticated: 'لازم تدخل بحسابك', no_shop: 'سوّي محلك أول', customer_not_found: 'الزبون هذا ما مسجّلش عندك', not_enough_stamps: 'ما كمّلش الأختام لسا', plan_limit: 'وصلت حد الباقة المجانية — رقّي لباقة «محلك» عشان زبائن بلا حدود', shop_suspended: 'المحل موقوف حاليًا، كلّم الإدارة', busy: 'الضغط عالي شوية، جرّب بعد دقيقة', forbidden: 'ما عندكش صلاحية الأدمن', card_full: 'البطاقة كاملة — اصرف الهدية', 'Invalid login credentials': 'الإيميل أو كلمة السر غلط', 'User already registered': 'الإيميل هذا مسجّل من قبل', 'Email not confirmed': 'أكّد إيميلك من الرسالة اللي وصلتك وبعدين ادخل' };
 function fmtWait(min) { const u = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many; const h = Math.floor(min / 60), m = min % 60; const a = h ? u(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') : '', b = m ? u(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : ''; return a && b ? a + ' و' + b : a || b || 'لحظات' }
 function errText(e) { const m = (e && (e.message || e)) + ''; const t = m.match(/too_soon:(\d+)/); if (t) return 'لسا بدري! الزبون هذا ينختم بعد ' + fmtWait(+t[1]); for (const k in ERR) if (m.includes(k)) return ERR[k]; if (/duplicate key.*slug|khatm_shops_slug_key/.test(m)) return 'الرابط هذا مأخوذ، جرّب غيره'; if (/password/i.test(m) && /6/.test(m)) return 'كلمة السر لازم 6 حروف على الأقل'; return 'صار خطأ، جرّب مرة ثانية'; }
 
@@ -44,4 +44,11 @@ function drawCard(el, { name, emoji, color, logo, needed, stamps, reward }) {
 }
 function tilt(el) { el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; el.style.transform = `perspective(700px) rotateY(${(x - .5) * 24}deg) rotateX(${(.5 - y) * 24}deg)`; el.style.setProperty('--mx', x * 100) }); el.addEventListener('pointerleave', () => el.style.transform = '') }
 function reveal() { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 }); $$('.rv').forEach(e => io.observe(e)) }
+/* إعدادات عامة قابلة للتعديل من الأدمن (السعر، حد المجاني، واتساب التواصل) */
+async function loadSettings() {
+  const d = { price_pro: '25', free_limit: '50', contact_whatsapp: '', contact_text: '' };
+  try { const r = await fetch(KHATM.URL + '/rest/v1/khatm_settings?select=key,value', { headers: { apikey: KHATM.KEY } }); if (r.ok) (await r.json()).forEach(x => d[x.key] = x.value) } catch (e) { }
+  return d;
+}
+const COOLDOWNS = [[0, 'بلا انتظار'], [15, '15 دقيقة'], [30, '30 دقيقة'], [60, 'ساعة'], [180, '3 ساعات'], [300, '5 ساعات'], [720, '12 ساعة'], [1440, 'يوم كامل']];
 const COLORS = ['#0f9d6b', '#0ea5e9', '#7c3aed', '#e11d48', '#ea580c', '#0f172a'];

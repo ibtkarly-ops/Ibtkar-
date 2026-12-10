@@ -1,8 +1,26 @@
--- ختم v4: جاهز للبيع — خطط بحدود يفرضها النظام، أدمن، إيقاف محل، حماية الأعمدة، إعدادات قابلة للتعديل
+-- ختم v5: جاهز للبيع (25 د.ل/شهر) — خطط يفرضها النظام، أدمن، فترة بين الأختام بالدقائق (افتراضي: بلا انتظار)،
+-- حماية الأعمدة، إعدادات قابلة للتعديل، فهارس للتوسع. آمن لإعادة التشغيل (idempotent).
+
+-- ---------- أعمدة ----------
 alter table public.khatm_shops add column if not exists status text not null default 'active' check (status in ('active','suspended'));
 alter table public.khatm_shops add column if not exists plan text not null default 'free' check (plan in ('free','pro'));
 alter table public.khatm_shops add column if not exists plan_until timestamptz;
+alter table public.khatm_shops add column if not exists cooldown_minutes int not null default 0 check (cooldown_minutes between 0 and 1440);
+do $$ begin
+  if exists (select 1 from information_schema.columns where table_schema='public' and table_name='khatm_shops' and column_name='cooldown_hours') then
+    update public.khatm_shops set cooldown_minutes = case when cooldown_hours = 5 then 0 else least(cooldown_hours * 60, 1440) end;
+  end if;
+end $$;
 
+alter table public.khatm_visits drop constraint if exists khatm_visits_kind_check;
+alter table public.khatm_visits add constraint khatm_visits_kind_check check (kind in ('stamp','reward','welcome'));
+
+-- ---------- فهارس للتوسع ----------
+create index if not exists khatm_visits_cust_kind_idx on public.khatm_visits(customer_id, kind, at desc);
+create index if not exists khatm_customers_last_idx on public.khatm_customers(shop_id, last_visit desc nulls last);
+create index if not exists khatm_customers_created_idx on public.khatm_customers(shop_id, created_at desc);
+
+-- ---------- الإعدادات (يعدّلها الأدمن، لا شي مكتوب في الكود) ----------
 create table if not exists public.khatm_settings(
   key text primary key,
   value text not null default '' check (char_length(value) <= 200),
@@ -12,17 +30,18 @@ alter table public.khatm_settings enable row level security;
 drop policy if exists khatm_settings_read on public.khatm_settings;
 create policy khatm_settings_read on public.khatm_settings for select to anon, authenticated
   using (key in ('price_pro','free_limit','contact_whatsapp','contact_text'));
-insert into public.khatm_settings(key, value) values ('price_pro','39'),('free_limit','50'),('contact_whatsapp',''),('contact_text','') on conflict do nothing;
+insert into public.khatm_settings(key, value) values ('price_pro','25'),('free_limit','50'),('contact_whatsapp',''),('contact_text','') on conflict do nothing;
+update public.khatm_settings set value = '25' where key = 'price_pro' and value = '39';
 
--- المحل: يقرأه صاحبه أو الأدمن فقط (الزبون يستعمل khatm_shop_public)
+-- ---------- الصلاحيات: صاحب المحل ما يغيّر خطته ولا حالته ----------
 drop policy if exists khatm_shops_read on public.khatm_shops;
 create policy khatm_shops_read on public.khatm_shops for select to authenticated using (owner = (select auth.uid()) or public.is_admin());
 revoke select on public.khatm_shops from anon;
--- صاحب المحل ما يقدر يغيّر الخطة أو الحالة بنفسه
 revoke insert, update on public.khatm_shops from authenticated, anon;
-grant insert (slug,name,emoji,color,stamps_needed,reward,message,logo_url,welcome_stamps,cooldown_hours) on public.khatm_shops to authenticated;
-grant update (name,emoji,color,stamps_needed,reward,message,logo_url,welcome_stamps,cooldown_hours) on public.khatm_shops to authenticated;
+grant insert (slug,name,emoji,color,stamps_needed,reward,message,logo_url,welcome_stamps,cooldown_minutes) on public.khatm_shops to authenticated;
+grant update (name,emoji,color,stamps_needed,reward,message,logo_url,welcome_stamps,cooldown_minutes) on public.khatm_shops to authenticated;
 
+-- ---------- دوال ----------
 create or replace function public.khatm_limit(s public.khatm_shops) returns int
 language sql stable security definer set search_path = public as $$
   select case when s.plan = 'pro' and (s.plan_until is null or s.plan_until > now()) then 2147483647
@@ -37,7 +56,7 @@ $$;
 
 create or replace function public.khatm_join(p_slug text, p_name text, p_phone text)
 returns json language plpgsql security definer set search_path = public as $$
-declare s public.khatm_shops; c public.khatm_customers; ph text := khatm_norm_phone(p_phone); cid uuid; w int; nm text := left(trim(coalesce(p_name,'')), 40);
+declare s public.khatm_shops; c public.khatm_customers; ph text := khatm_norm_phone(p_phone); cid uuid; w int := 0; nm text := left(trim(coalesce(p_name,'')), 40);
 begin
   select * into s from khatm_shops where slug = p_slug;
   if not found then raise exception 'shop_not_found'; end if;
@@ -53,9 +72,17 @@ begin
     if w > 0 then insert into khatm_visits(shop_id, customer_id, kind) values (s.id, cid, 'welcome'); end if;
     select * into c from khatm_customers where id = cid;
   end if;
-  return json_build_object('name', c.name, 'stamps', c.stamps, 'rewards', c.rewards, 'needed', s.stamps_needed, 'welcome', cid is not null and coalesce(w,0) > 0,
-    'next_at', (select max(at) + make_interval(hours => s.cooldown_hours) from khatm_visits where customer_id = c.id and kind = 'stamp' having max(at) + make_interval(hours => s.cooldown_hours) > now()));
+  return json_build_object('name', c.name, 'stamps', c.stamps, 'rewards', c.rewards, 'needed', s.stamps_needed, 'welcome', cid is not null and w > 0,
+    'next_at', (select max(at) + make_interval(mins => s.cooldown_minutes) from khatm_visits where customer_id = c.id and kind = 'stamp' having s.cooldown_minutes > 0 and max(at) + make_interval(mins => s.cooldown_minutes) > now()));
 end $$;
+
+create or replace function public.khatm_card(p_slug text, p_phone text)
+returns json language sql security definer set search_path = public stable as $$
+  select json_build_object('name', c.name, 'stamps', c.stamps, 'rewards', c.rewards, 'needed', s.stamps_needed,
+    'next_at', (select max(at) + make_interval(mins => s.cooldown_minutes) from khatm_visits where customer_id = c.id and kind = 'stamp' having s.cooldown_minutes > 0 and max(at) + make_interval(mins => s.cooldown_minutes) > now()))
+  from khatm_shops s join khatm_customers c on c.shop_id = s.id
+  where s.slug = p_slug and c.phone = khatm_norm_phone(p_phone)
+$$;
 
 create or replace function public.khatm_stamp(p_phone text, p_claim boolean default false, p_name text default null)
 returns json language plpgsql security definer set search_path = public as $$
@@ -79,16 +106,19 @@ begin
     insert into khatm_visits(shop_id, customer_id, kind) values (s.id, c.id, 'reward');
   else
     if c.stamps >= s.stamps_needed then raise exception 'card_full'; end if;
-    select max(at) + make_interval(hours => s.cooldown_hours) into nxt from khatm_visits where customer_id = c.id and kind = 'stamp';
-    if nxt is not null and nxt > now() then raise exception 'too_soon:%', ceil(extract(epoch from (nxt - now())) / 60)::int; end if;
+    -- فترة الانتظار اللي حددها صاحب المحل (0 = بلا انتظار) + حماية من الضغط المزدوج (20 ثانية)
+    select max(at) + greatest(make_interval(mins => s.cooldown_minutes), interval '20 seconds') into nxt from khatm_visits where customer_id = c.id and kind = 'stamp';
+    if nxt is not null and nxt > now() then raise exception 'too_soon:%', greatest(1, ceil(extract(epoch from (nxt - now())) / 60)::int); end if;
     update khatm_customers set stamps = stamps + 1, last_visit = now() where id = c.id returning * into c;
     insert into khatm_visits(shop_id, customer_id, kind) values (s.id, c.id, 'stamp');
   end if;
   return json_build_object('name', c.name, 'stamps', c.stamps, 'rewards', c.rewards, 'needed', s.stamps_needed, 'created', created,
-    'next_at', case when p_claim or s.cooldown_hours = 0 then null else now() + make_interval(hours => s.cooldown_hours) end);
+    'next_at', case when p_claim or s.cooldown_minutes = 0 then null else now() + make_interval(mins => s.cooldown_minutes) end);
 end $$;
 
--- ===== الأدمن (إحصائيات فقط — لا يقرأ أسماء ولا أرقام زبائن المحلات) =====
+alter table public.khatm_shops drop column if exists cooldown_hours;
+
+-- ---------- الأدمن (أرقام وإحصائيات فقط — ما يقرأ أسماء ولا أرقام زبائن المحلات) ----------
 create or replace function public.khatm_admin_overview() returns json
 language plpgsql security definer set search_path = public as $$
 begin
