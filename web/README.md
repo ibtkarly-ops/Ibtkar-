@@ -153,3 +153,15 @@ Code: `src/js/views/sitectl.js` + `src/css/sitectl.css` (dash chunk), tests: `te
 - **Add anything**: 12 idea tiles above the edit chat. A tile only writes the request into the chat box (with `____` selected) for the owner to complete and send; the AI gateway still returns a structured spec, no arbitrary code is inserted.
 - **Discount codes**: four one-tap starts (first order free = 100 % once per phone, welcome 10 %, first 50 customers 15 %, flat amount) that only prefill the existing coupon form; the code is validated by the same database rules as before (they live in the live database, not in this repo, so test a 100 % code on staging).
 - **Edit chat height on phones**: `ctlFit()` measures where the chat really starts (search box, waiting-changes banner, quota card, add panel) and sets `--sc-top`; the CSS sizes the chat from it, so the message box stays above the bottom bar in every state. The phone banner is one slim row for the same reason.
+
+### Smart assistants (`#/app/assistants`, `#/admin/assistants`)
+
+Claude / ChatGPT (or any MCP client) linked to one customer account, to ask about their sales, orders, bookings, customers, invoices and stock in plain words.
+
+- **Code**: page + admin page + settings card in `src/js/views/assistants.js` (dash chunk), styles `src/css/assistants.css`, tests `tests/assistants.test.cjs`. Server side: `supabase/migrations/20261211000000_assistant_links.sql` (tables, `mcp_exec`, dashboard RPCs, 30-day purge job) and `supabase/functions/mcp/` (protocol in `logic.ts`, thin `index.ts`; Deno tests `tests/mcp.test.ts`). SQL proofs: `tests/sql/local/run-assistants.sh` (throwaway local Postgres, 159 checks).
+- **One link per assistant** (`claude`, `chatgpt`, `other`). The link is the MCP address with a 64-hex key; only its hash is stored, it is shown **once** (kept in memory of that tab, dropped when the page is left, never in storage or the address bar) and the page is excluded from the page cache so an old copy of it can never show it again.
+- **Permissions**: read only (default) or read + draft edits (create/edit pages as drafts; publishing always stays in the dashboard behind the usual payment and contract gates). Customers' phone numbers are masked unless the owner allows them.
+- **Log**: tool name, assistant and time only (no question, no answer); purged after 30 days. Admin page: who linked what, calls, failures, most-used tools, revoke.
+- **Gate**: needs a paid plan and the service switch `public.svc_assistants` (Settings → Services, ships as "soon"; staff always see it). A closed service still lets people unlink.
+- **To switch it on**: (1) apply the migration, (2) deploy the `mcp` function, (3) open the switch. Order matters: the migration keeps the old function working, the new function needs the migration. The rate limit changes from 60 to 120 calls per 10 minutes.
+- **Not covered**: OAuth sign-in (the link is the credential), and nothing here was tried against the real Claude or ChatGPT apps; the page's chat sample is labelled as an illustration.

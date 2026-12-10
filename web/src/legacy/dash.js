@@ -171,6 +171,7 @@ const CTN = {
     ["#/app/sites", t("mysites")],
     ["#/app/new", t("newsite")],
     ...(svcOpen("link") ? [["#/app/link", L === "ar" ? "ربط موقعي" : "Link my site"]] : []),
+    ...(svcOpen("assistants") ? [["#/app/assistants", L === "ar" ? "المساعدات الذكية" : "Smart assistants"]] : []),
     ["#/app/analytics", t("navAnalytics")],
     ["#/app/requests", t("requests")],
     ["#/app/support", L === "ar" ? "الدعم والشكاوى" : "Support & complaints"],
@@ -318,6 +319,7 @@ async function vCDash() {
   <nav class="qk" aria-label="${AQ("إجراءات سريعة", "Quick actions")}">${[
     ["#/app/new", "plus", AQ("موقع جديد", "New site")],
     ...(svcOpen("link") ? [["#/app/link", "link", AQ("ربط موقعي", "Link site")]] : []),
+    ...(svcOpen("assistants") ? [["#/app/assistants", "sparkle", AQ("المساعدات الذكية", "AI assistants")]] : []),
     ["#/app/analytics", "chart", AQ("التحليلات", "Analytics")],
     ["#/app/requests", "list", AQ("التعديلات", "Edits")],
     ["#/app/support", "chat", AQ("الدعم", "Support")],
@@ -412,6 +414,7 @@ function vSettings() {
   <form data-form="password" class="card"><label style="margin-top:0">${t("changepw")}</label><input type="password" name="pass" required minlength="8" autocomplete="new-password"><br><br><button class="btn p">${t("save")}</button></form>
   <div class="card" id="acctSec" style="min-height:150px;grid-column:1/-1"></div>
   ${typeof pushCard === "function" ? pushCard() : ""}
+  ${typeof asSettingsCard === "function" ? asSettingsCard() : ""}
   <div class="card"><button class="btn s" data-act="logoutall">${t("logoutall")}</button><br><br><p style="font-size:13px;color:var(--tx2);margin-bottom:10px">${t("delreqd")}</p><button class="btn d" data-act="delreq">${t("delreq")}</button></div></div>`,
   );
 }
@@ -1268,6 +1271,7 @@ async function vApp(e) {
   if (e === "analytics" || e.startsWith("analytics/")) return vCAnalytics(e.slice(10));
   if (e === "requests") return vCRequests();
   if (e === "services") return vServices();
+  if (e === "assistants") return vAssistants();
   if (e === "settings") return vSettings();
   if (e === "support") {
     const { data: s } = await sb.from("support_tickets").select("*").order("created_at", { ascending: !1 });

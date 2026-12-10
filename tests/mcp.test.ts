@@ -176,3 +176,25 @@ Deno.test("the tool list and the SQL function agree, tool for tool", () => {
   eq([...handled].sort(), TOOLS.map((t) => t.name).sort(), "every exposed tool is handled in SQL and every SQL tool is exposed");
   for (const status of ["new", "confirmed", "preparing", "delivered", "cancelled", "pending", "in_progress", "completed", "rejected", "issued", "partial", "paid", "void"]) ok(body.includes(`'${status}'`), `SQL knows the status ${status}`);
 });
+
+Deno.test("the questions and tool names shown on the dashboard page match the server's, word for word", () => {
+  const src = Deno.readTextFileSync(new URL("../web/src/js/views/assistants.js", import.meta.url));
+  const grab = (name: string) => {
+    const a = src.indexOf(`const ${name} = `);
+    ok(a >= 0, `${name} is defined in the page`);
+    const open = src.indexOf(name === "AS_Q" ? "[" : "{", a), close = src.indexOf(name === "AS_Q" ? "\n];" : "\n};", open);
+    ok(open > 0 && close > open, `${name} literal found`);
+    return (0, eval)("(" + src.slice(open, close + 2).replace(/;$/, "") + ")");
+  };
+  const page = grab("AS_Q") as { id: string; ar: string; en: string; edit?: number }[];
+  eq(page.map((q) => q.id), PROMPTS.map((p) => p.name), "same questions in the same order");
+  for (const q of page) {
+    const p = PROMPTS.find((x) => x.name === q.id)!;
+    eq(q.ar, p.ask.ar, `${q.id}: Arabic text`);
+    eq(q.en, p.ask.en, `${q.id}: English text`);
+    eq(!!q.edit, !!p.edit, `${q.id}: needs-edit flag`);
+  }
+  const labels = grab("AS_TOOLS") as Record<string, [string, string]>;
+  for (const t of TOOLS) ok(Array.isArray(labels[t.name]) && labels[t.name][0] && labels[t.name][1], `tool ${t.name} has an Arabic and an English label on the page`);
+  for (const k of Object.keys(labels)) ok(TOOLS.some((t) => t.name === k), `label ${k} is for a real tool`);
+});

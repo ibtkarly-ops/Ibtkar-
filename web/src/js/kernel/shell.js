@@ -51,7 +51,7 @@ function navItems(kind) {
       ['#/admin/subs', tt('الاشتراكات', 'Subscriptions'), 'card', g.mo], ['#/admin/plans', t('plans'), 'price', g.mo],
       ['#/admin/ops', t('ops_title'), 'server', g.op, 1], ['#/admin/monitor', t('monitor'), 'pulse', g.op], ['#/admin/wa', tt('رسائل واتساب', 'WhatsApp'), 'wa', g.op],
       ['#/admin/banners', t('banners'), 'flag', g.op],
-      ['#/admin/engine', t('engine'), 'cpu', g.ai, 1], ['#/admin/prompts', t('prompts'), 'sparkle', g.ai, 1],
+      ['#/admin/assistants', tt('المساعدات الذكية', 'Smart assistants'), 'bolt', g.ai], ['#/admin/engine', t('engine'), 'cpu', g.ai, 1], ['#/admin/prompts', t('prompts'), 'sparkle', g.ai, 1],
       ['#/admin/chat', tt('محادثة الموديلات', 'Model chat'), 'chat', g.ai, 1], ['#/admin/settings', t('settingsT'), 'gear', g.ai, 1],
       ['#/admin/security', t('sec_center'), 'shield', g.se, 1], ['#/admin/audit', t('audit'), 'list', g.se]
     ];
@@ -63,9 +63,11 @@ function navItems(kind) {
   const list = [
     ['#/app', t('dashT'), 'home', g.m], ['#/app/sites', t('mysites'), 'globe', g.m], ['#/app/new', t('newsite'), 'plus', g.m],
     ['#/app/link', tt('ربط موقعي', 'Link my site'), 'link', g.b], ['#/app/analytics', t('navAnalytics'), 'chart', g.b], ['#/app/requests', t('requests'), 'list', g.b],
-    ['#/app/apps', t('apps'), 'phone', g.b], ['#/app/services', tt('دومين وإيميل', 'Domain & email'), 'mail', g.b]
+    ['#/app/apps', t('apps'), 'phone', g.b], ['#/app/services', tt('دومين وإيميل', 'Domain & email'), 'mail', g.b],
+    ['#/app/assistants', tt('المساعدات الذكية', 'Smart assistants'), 'sparkle', g.b]
   ];
   if (!svcOpen('link')) list.splice(list.findIndex((x) => x[0] === '#/app/link'), 1);
+  if (!svcOpen('assistants')) list.splice(list.findIndex((x) => x[0] === '#/app/assistants'), 1);
   if (svcOpen('bot')) list.push(['#/app/bot', tt('بوت ابتكار', 'Ibtikar Bot'), 'chat', g.b]);
   list.push(
     ['#/app/support', tt('الدعم والشكاوى', 'Support'), 'chat', g.a], ['#/app/notes', t('notes'), 'bell', g.a],

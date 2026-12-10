@@ -225,7 +225,7 @@ function animate(V, type) {
 }
 
 /* ---------- the renderer -------------------------------------------------------------------------------------------------- */
-const CACHEABLE = (o) => /^(app|admin)(\/|$)/.test(o) && !/(^|\/)(new|settings|support|contracts|billing|link)(\/|$)/.test(o) && !/\/details$/.test(o);
+const CACHEABLE = (o) => /^(app|admin)(\/|$)/.test(o) && !/(^|\/)(new|settings|support|contracts|billing|link|assistants)(\/|$)/.test(o) && !/\/details$/.test(o);
 function typing(V) {
   const a = document.activeElement;
   return !!(a && V.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!V.querySelector('form[data-dirty]');
