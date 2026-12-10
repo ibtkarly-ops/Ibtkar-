@@ -94,7 +94,7 @@ async function boot() {
   }
   // public pages wait for the session only when one is stored on this device (so signed-in people do not see the page
   // redraw itself with "Dashboard" instead of "Log in" a moment later)
-  if (!appRoute) await Promise.race([meP, sleep(D.classList.contains('k-sess') ? 4000 : 350)]); else await meP;
+  if (!appRoute && r0.l !== 'oauth') await Promise.race([meP, sleep(D.classList.contains('k-sess') ? 4000 : 350)]); else await meP;
   const hadMe = !!me;
 
   await render({ first: true, dir: 'r' });

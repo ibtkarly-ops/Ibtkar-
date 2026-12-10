@@ -64,3 +64,12 @@ create function public.sec_aal_ok() returns boolean language sql stable security
 create function public.is_admin() returns boolean language sql stable security definer set search_path to '' as $$
   select exists(select 1 from public.profiles where id = (select auth.uid()) and role in ('super_admin','admin') and status = 'active') and public.sec_aal_ok() $$;
 revoke execute on function public.sec_rate_hit(text, integer, integer) from public, anon, authenticated;
+
+-- the platform's reserved names, as 20261210000000_reserved_subdomains.sql leaves them in production (the OAuth migration extends this list)
+create function public.reserved_slugs() returns text[] language sql immutable set search_path to 'public' as $$
+  select array['www','app','api','admin','mail','smtp','ftp','dashboard','status','support','help','blog','cdn','static','assets','login','register','ibtikar','ibtkar','sites','dev',
+    'test','staging','billing','pay','docs','ns1','ns2','root','email','webmail','auth','khatm','khatmat'];
+$$;
+create function public.slug_ok(p text) returns boolean language sql immutable set search_path to 'public' as $$
+  select p ~ '^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$' and p !~ '--' and p <> all (public.reserved_slugs());
+$$;

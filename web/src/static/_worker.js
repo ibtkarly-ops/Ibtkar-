@@ -26,7 +26,7 @@ const DEF = {
   PLATFORM_URL: 'https://ibtkar.ly',
 };
 // نفس شرط PATH_SLUG في public/index.html
-const RESERVED = ['app', 'admin', 'vendor', 'assets', 's', 'c'];
+const RESERVED = ['app', 'admin', 'vendor', 'assets', 's', 'c', 'mcp', 'oauth'];
 const SLUG_RE = /^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])(\/?)$/;
 // نفس صلاحيات iframe الموقع في المنصة (showSite) — بلا allow-same-origin
 const SANDBOX = 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-to-custom-protocols';
@@ -410,11 +410,98 @@ function plain404() {
   return new Response('Not found', { status: 404, headers: { ...BASE_SEC, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-ibk-edge': 'none' } });
 }
 
+/* ---------- المساعدات الذكية (Claude / ChatGPT): ربط بزر واحد ----------
+ * العنوان الذي يراه المساعد هو https://<نطاق-المنصة>/mcp ولا يحمل أي مفتاح. المساعد يسجّل الدخول بنفسه (OAuth) ثم يحصل على مفتاحه.
+ * هنا فقط (لا منطق أعمال: كل القرارات في دالة mcp وقاعدة البيانات):
+ *   - وثائق الاكتشاف /.well-known/oauth-protected-resource و/.well-known/oauth-authorization-server (تُبنى من عنوان الطلب)،
+ *   - تمرير POST /mcp و/oauth/register و/oauth/token إلى دالة mcp في Supabase كما هي،
+ *   - GET /oauth/authorize ← صفحة «السماح بالربط» داخل التطبيق (#/oauth/authorize?...).
+ * تعمل على نطاق المنصة فقط، وقبل الـWAF عمداً: مرشحاته تمنع redirect_uri=http://localhost (Claude Code) وأكثر من مصدر يشترك في عنوان IP واحد
+ * (مراكز بيانات المساعدين). يبقى حظر الـIP من لوحة الأمان، وكل مدخل يتحقق منه الخادم بحدوده الخاصة. ASSISTANTS=off يوقفها. */
+const AS_CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization, content-type, accept, mcp-protocol-version, mcp-session-id',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-expose-headers': 'www-authenticate, mcp-session-id',
+  'access-control-max-age': '86400',
+};
+const AS_FWD = ['authorization', 'content-type', 'accept', 'mcp-protocol-version', 'mcp-session-id'];
+const AS_MAX = { mcp: 1500000, oauth: 16000 };
+const AS_TIMEOUT = 25000;
+const asDocs = (o) => ({
+  prm: { resource: o + '/mcp', authorization_servers: [o], bearer_methods_supported: ['header'], resource_name: 'IBTIKAR' },
+  as: {
+    issuer: o, authorization_endpoint: o + '/oauth/authorize', token_endpoint: o + '/oauth/token', registration_endpoint: o + '/oauth/register',
+    response_types_supported: ['code'], response_modes_supported: ['query'], grant_types_supported: ['authorization_code'],
+    token_endpoint_auth_methods_supported: ['none'], code_challenge_methods_supported: ['S256'],
+  },
+});
+function asReply(status, body, more) {
+  const json = body != null && typeof body !== 'string';
+  return new Response(body == null ? null : json ? JSON.stringify(body) : body, {
+    status, headers: { ...BASE_SEC, ...AS_CORS, ...(json ? { 'content-type': 'application/json' } : {}), 'cache-control': 'no-store', ...(more || {}) },
+  });
+}
+async function assistantsProxy(request, env, url, route) {
+  const lim = route === 'mcp' ? AS_MAX.mcp : AS_MAX.oauth;
+  if (Number(request.headers.get('content-length') || 0) > lim) return asReply(413, { error: 'too_large' });
+  let body;
+  try { body = await request.arrayBuffer(); } catch (e) { return asReply(400, { error: 'invalid_request' }); }
+  if (body.byteLength > lim) return asReply(413, { error: 'too_large' });
+  const sb = String(env.SB_URL || DEF.SB_URL).replace(/\/+$/, '');
+  const target = sb + '/functions/v1/mcp' + (route === 'mcp' ? url.search : url.pathname.replace(/\/+$/, ''));
+  const headers = {};
+  for (const h of AS_FWD) { const v = request.headers.get(h); if (v) headers[h] = v; }
+  let res;
+  try { res = await fetch(target, { method: 'POST', headers, body: body.byteLength ? body : undefined, signal: AbortSignal.timeout(AS_TIMEOUT) }); }
+  catch (e) { return asReply(502, { error: 'upstream_unavailable' }, { 'retry-after': '5' }); }
+  const keep = {};
+  for (const h of ['content-type', 'retry-after', 'www-authenticate', 'mcp-session-id']) { const v = res.headers.get(h); if (v) keep[h] = v; }
+  // the function names its own address in the 401 challenge: point the assistant at the address it actually used
+  if (keep['www-authenticate']) keep['www-authenticate'] = keep['www-authenticate'].replace(/resource_metadata="[^"]*"/, `resource_metadata="${url.origin}/.well-known/oauth-protected-resource"`);
+  const empty = [101, 204, 205, 304].includes(res.status);
+  return new Response(empty ? null : res.body, { status: res.status, headers: { ...BASE_SEC, ...AS_CORS, 'cache-control': 'no-store', ...keep } });
+}
+async function assistantsEdge(request, env, ctx, url) {
+  if (String(env.ASSISTANTS || '').toLowerCase() === 'off') return null;
+  if (request.headers.get('x-ibk-host') || !isPlatformHost(url.hostname, env)) return null;
+  const p = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
+  let route = '';
+  if (/^\/\.well-known\/oauth-protected-resource(\/mcp)?$/.test(p)) route = 'prm';
+  else if (/^\/\.well-known\/oauth-authorization-server(\/mcp)?$/.test(p)) route = 'as';
+  else if (p === '/mcp') route = 'mcp';
+  else if (p === '/oauth/register' || p === '/oauth/token') route = 'oauth';
+  else if (p === '/oauth/authorize') route = 'authorize';
+  if (!route) return null;
+  const mode = String(env.WAF || 'on').toLowerCase();
+  if (mode !== 'off' && mode !== 'log') {
+    try {
+      const ip = (request.headers.get('cf-connecting-ip') || '').trim();
+      if (ip && (await blocklist(env, ctx)).has(ip)) return wafPage(403, Math.random().toString(16).slice(2, 10));
+    } catch (e) { /* فشل مفتوح كما في الـWAF */ }
+  }
+  const m = request.method;
+  if (m === 'OPTIONS') return new Response(null, { status: 204, headers: { ...BASE_SEC, ...AS_CORS } });
+  const read = m === 'GET' || m === 'HEAD';
+  if (route === 'prm' || route === 'as') {
+    if (!read) return asReply(405, null, { allow: 'GET, HEAD, OPTIONS' });
+    return new Response(m === 'HEAD' ? null : JSON.stringify(asDocs(url.origin)[route]), { status: 200, headers: { ...BASE_SEC, ...AS_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
+  }
+  if (route === 'authorize') {
+    if (!read) return asReply(405, null, { allow: 'GET, HEAD, OPTIONS' });
+    if (url.search.length > 4000) return asReply(414, { error: 'invalid_request', error_description: 'request too long' });
+    return new Response(null, { status: 302, headers: { ...BASE_SEC, location: url.origin + '/#/oauth/authorize' + url.search, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+  }
+  if (m !== 'POST') return asReply(405, null, { allow: 'POST, OPTIONS' });
+  return assistantsProxy(request, env, url, route);
+}
+
 /* ---------- نقطة الدخول ---------- */
 const INTERNAL = ['/_worker.js', '/_routes.json', '/_headers', '/_redirects', '/.assetsignore'];
 async function handle(request, env, ctx) {
   const url = new URL(request.url);
   if (INTERNAL.includes(url.pathname)) return new Response('Not found', { status: 404, headers: { ...BASE_SEC, 'content-type': 'text/plain; charset=utf-8' } });
+  try { const as = await assistantsEdge(request, env, ctx, url); if (as) return as; } catch (e) { /* يكمل الطلب كالمعتاد */ }
   try { const blocked = await waf(request, env, ctx, url); if (blocked) return blocked; } catch (e) { /* فشل مفتوح مقصود (الـWAF يفحص المسار فقط)، لكنه لم يعد صامتاً: يُبلَّغ عنه */ try { wafReport(env, ctx, 'waf.error', 'internal', (request.headers.get('cf-connecting-ip') || '').trim(), request, url) } catch (e2) { /* ignore */ } }
   const read = request.method === 'GET' || request.method === 'HEAD';
   if (!read || String(env.EDGE_SITES || '').toLowerCase() === 'off') return app(request, env);

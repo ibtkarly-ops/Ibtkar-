@@ -1,4 +1,4 @@
-// Smart assistants: customer page #/app/assistants (one link per assistant, scopes, copy-once secret, questions, log) and the
+// Smart assistants: customer page #/app/assistants (one-tap connect for Claude / ChatGPT, no secret link, scopes, questions, log) and the
 // admin page #/admin/assistants, plus every place the feature is wired in (menu, hub, settings, quick action, service switch).
 // The rules themselves (plan gate, switch, limits, masking) are proven in SQL: tests/sql/local/assistants.test.sql.
 const { start, context, reporter } = require('./support/run.cjs');
@@ -43,8 +43,8 @@ const info = (p, k) => p.evaluate((sel) => {
   const m = seg ? /matrix\(([^)]*)\)/.exec(getComputedStyle(seg, '::before').transform) : null;
   return {
     linked: c.dataset.asLinked, scope: on ? on.dataset.asScope : null, i: seg ? seg.style.getPropertyValue('--i') : null, tx: m ? +m[1].split(',')[4] : 0,
-    phones: !!(c.querySelector('[data-as-phones]') || {}).checked, text: c.innerText.replace(/\s+/g, ' '), hasNew: !!c.querySelector('[data-as-new]'),
-    create: !!c.querySelector('[data-as="create"]'), renew: !!c.querySelector('[data-as="renew"]'), revoke: !!c.querySelector('[data-as="revoke"]')
+    phones: !!(c.querySelector('[data-as-phones]') || {}).checked, text: c.innerText.replace(/\s+/g, ' '),
+    go: !!c.querySelector(':scope > .as-cn > [data-as-go]'), re: !!c.querySelector(':scope > .as-re'), seg: !!seg, revoke: !!c.querySelector('[data-as="revoke"]'), secret: !!c.querySelector('[data-as-new]') || /\?k=|functions\/v1\/mcp/.test(c.innerHTML)
   };
 }, card(k));
 const over = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -71,7 +71,7 @@ const sawText = (p, re) => p.evaluate((s) => new RegExp(s).test(document.body.in
   R.ok('Claude: read only, numbers hidden', cl.scope === 'read' && cl.i === '0' && cl.phones === false && /قراءة فقط/.test(cl.text) && /الأرقام مخفية/.test(cl.text), cl.text.slice(0, 110));
   R.ok('ChatGPT: read + drafts, numbers visible', gp.scope === 'edit' && gp.i === '1' && gp.phones === true && /قراءة \+ مسودات/.test(gp.text) && /الأرقام ظاهرة/.test(gp.text), gp.text.slice(0, 110));
   R.ok('the sliding pill sits on the chosen side (Arabic: second choice slides to the left)', cl.tx === 0 && gp.tx < -20, cl.tx + ' / ' + gp.tx);
-  R.ok('a linked card offers "new link" and "unlink", not "create"', cl.renew && cl.revoke && !cl.create && !cl.hasNew);
+  R.ok('a linked card offers "connect again" (folded) and "unlink"; no connect button open, no secret anywhere', cl.re && cl.revoke && !cl.go && !cl.secret);
 
   // change scope in place
   await p1.click(card('chatgpt') + ' [data-as-scope="read"]'); await p1.waitForTimeout(700);
@@ -103,61 +103,69 @@ const sawText = (p, re) => p.evaluate((s) => new RegExp(s).test(document.body.in
   const f2 = await info(p2, 'chatgpt');
   R.ok('a failed save puts the switch back and tells why', f2.scope === 'edit' && f2.i === '1' && (await sawText(p2, /الخدمة غير متاحة الآن/)), JSON.stringify({ s: f2.scope, i: f2.i }));
 
-  /* ================= creating a link: shown once, never kept ================= */
-  const F3 = flow([]);
+  /* ================= connecting: one tap, no secret link ================= */
+  const F3 = flow([]);   // assistant_link_create is still answered by the mock, but the page must never call it
   const c3 = await mk({ tables: { platform_settings: SW('open') }, rpc: F3.rpc }); const p3 = await open(c3, '#/app/assistants');
   const u0 = await info(p3, 'claude');
-  R.ok('an unlinked card has a create button and no new-link/unlink', u0.linked === '0' && u0.create && !u0.renew && !u0.revoke && /غير مربوط/.test(u0.text));
-  await p3.click(card('claude') + ' [data-as-scope="edit"]'); await p3.click(card('claude') + ' .as-sw'); await p3.waitForTimeout(500);
-  const u1 = await info(p3, 'claude');
-  R.ok('before linking the choices only change the screen (nothing is sent)', u1.scope === 'edit' && u1.i === '1' && u1.phones && F3.st.calls.length === 0 && /مسودات صفحات موقعك فقط/.test(u1.text), JSON.stringify(F3.st.calls));
-  await p3.click(card('claude') + ' [data-as="create"]'); await p3.waitForSelector(card('claude') + ' [data-as-new]', { timeout: 6000 }); await p3.waitForTimeout(500);
-  const made = await p3.evaluate(() => { const n = document.querySelector('[data-as-kind="claude"] [data-as-new]'); const code = n.querySelector('code'); return { url: code.textContent, dir: code.getAttribute('dir'), steps: [...n.querySelectorAll('.as-steps li')].map((l) => l.innerText), warn: /لا ترسله لأحد/.test(n.innerText), others: document.querySelectorAll('[data-as-new]').length }; });
-  R.ok('creating sends kind, scope and phones as chosen', JSON.stringify(F3.st.calls[0]) === JSON.stringify(['create', { p_kind: 'claude', p_scope: 'edit', p_show_phones: true }]), JSON.stringify(F3.st.calls[0]));
-  R.ok('the link is shown once, left-to-right, with the right address', made.url === `${SB}/functions/v1/mcp?k=${TOKEN}` && made.dir === 'ltr' && made.others === 1 && made.warn, made.url);
-  R.ok('Claude steps: add a custom connector, paste, connect, enable the tools', made.steps.length === 4 && /Connectors/.test(made.steps[1]) && /الصق الرابط/.test(made.steps[2]) && /فعّل أدوات/.test(made.steps[3]), made.steps.join(' | '));
-  await p3.click('[data-as-copy]'); await p3.waitForTimeout(400);
-  const cc = await p3.evaluate(async () => { let txt = null; try { txt = await navigator.clipboard.readText(); } catch (e) {} return { txt, cp: document.querySelector('[data-as-copy]').classList.contains('cp') }; });
-  R.ok('the copy button copies the full link', cc.cp && (cc.txt === null || cc.txt === `${SB}/functions/v1/mcp?k=${TOKEN}`), JSON.stringify(cc).slice(0, 120));
-  const keep = await p3.evaluate((t) => ({ ls: JSON.stringify(localStorage).includes(t), ss: JSON.stringify(sessionStorage).includes(t), href: location.href.includes(t) }), TOKEN);
-  R.ok('the link is not stored in the browser (storage or address)', !keep.ls && !keep.ss && !keep.href, JSON.stringify(keep));
-  await p3.click('[data-as-done]'); await p3.waitForTimeout(800);
-  const done = await p3.evaluate((t) => ({ box: !!document.querySelector('[data-as-new]'), inDom: document.body.innerHTML.includes(t) }), TOKEN);
-  const l3 = await info(p3, 'claude');
-  R.ok('"done" removes the link from the page; the card is now linked with what was chosen', !done.box && !done.inDom && l3.linked === '1' && l3.scope === 'edit' && l3.phones && /قراءة \+ مسودات/.test(l3.text), JSON.stringify(done));
-  // leave and come back: the secret is gone for good
-  await p3.click(card('claude') + ' [data-as="renew"]').catch(() => {}); // (dialog not handled yet → auto-dismissed by Playwright)
-  await p3.waitForTimeout(300);
-  R.ok('"new link" asks first; if you cancel nothing is created', F3.st.calls.filter((x) => x[0] === 'create').length === 1);
-  p3.once('dialog', (d) => d.accept()); await p3.click(card('claude') + ' [data-as="renew"]'); await p3.waitForSelector('[data-as-new]', { timeout: 6000 });
-  R.ok('accepting makes a second link and shows it', F3.st.calls.filter((x) => x[0] === 'create').length === 2 && (await info(p3, 'claude')).hasNew);
-  await p3.evaluate(() => { location.hash = '#/app/sites'; }); await p3.waitForTimeout(900);
-  // watch every change of the page while it comes back: the secret must not appear even for a moment (an old saved copy of the page would show it)
-  await p3.evaluate((tok) => {
-    window.__saw = { box: false, tok: false, linkedAtFirst: null };
-    new MutationObserver(() => {
-      if (document.querySelector('[data-as-new]')) window.__saw.box = true;
-      if (document.body.innerHTML.includes(tok)) window.__saw.tok = true;
-      const c = document.querySelector('[data-as-kind="claude"]'); if (c && window.__saw.linkedAtFirst === null) window.__saw.linkedAtFirst = c.dataset.asLinked;
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
-    location.hash = '#/app/assistants';
-  }, TOKEN);
-  await p3.waitForSelector('.as-hero', { timeout: 6000 }); await p3.waitForTimeout(900);
-  const back = await p3.evaluate(() => ({ ...window.__saw, now: ((document.querySelector('[data-as-kind="claude"]') || { dataset: {} }).dataset || {}).asLinked }));
-  R.ok('after leaving the page and coming back the link never shows again, not even for a moment, and the first thing drawn is current (not an old saved copy)', !back.box && !back.tok && back.linkedAtFirst === '1' && back.now === '1', JSON.stringify(back));
-  // unlink
-  p3.once('dialog', (d) => d.dismiss()); await p3.click(card('claude') + ' [data-as="revoke"]'); await p3.waitForTimeout(300);
-  R.ok('"unlink" asks first; cancelling changes nothing', !F3.st.calls.some((x) => x[0] === 'revoke'));
-  p3.once('dialog', (d) => d.accept()); await p3.click(card('claude') + ' [data-as="revoke"]'); await p3.waitForTimeout(900);
-  const rv = await info(p3, 'claude');
-  R.ok('confirming unlinks: the card goes back to "not linked"', JSON.stringify(F3.st.calls.at(-1)) === JSON.stringify(['revoke', { p_kind: 'claude' }]) && rv.linked === '0' && rv.create, JSON.stringify(F3.st.calls.at(-1)));
+  R.ok('an unlinked card has a Connect button, no scope switch, no unlink', u0.linked === '0' && u0.go && !u0.seg && !u0.revoke && /غير مربوط/.test(u0.text));
+  const ch = await p3.evaluate(() => { const a = document.querySelector('[data-as-kind="claude"] [data-as-go]'); return { href: a.getAttribute('href'), target: a.target, rel: a.rel, label: a.innerText.trim(), steps: [...document.querySelectorAll('[data-as-kind="claude"] .as-steps li')].map((l) => l.innerText) }; });
+  const CU = new URL(ch.href);
+  R.ok('Claude: the button opens claude.ai\'s add-connector box with the name and the key-less server address filled in', CU.origin + CU.pathname === 'https://claude.ai/customize/connectors' && CU.searchParams.get('modal') === 'add-custom-connector' && CU.searchParams.get('connectorName') === 'Ibtikar' && CU.searchParams.get('connectorUrl') === env.base + '/mcp', ch.href);
+  R.ok('…in a new tab that cannot reach back (noopener), labelled "Connect Claude"', ch.target === '_blank' && /noopener/.test(ch.rel) && /ربط Claude/.test(ch.label), JSON.stringify({ t: ch.target, r: ch.rel, l: ch.label }));
+  R.ok('Claude steps: press Connect → add and connect → sign in and press Allow (3 steps)', ch.steps.length === 3 && /ربط Claude/.test(ch.steps[0]) && /اتصال/.test(ch.steps[1]) && /السماح بالربط/.test(ch.steps[2]), ch.steps.join(' | '));
+  const gh = await p3.evaluate(() => { const c = document.querySelector('[data-as-kind="chatgpt"]'); const a = c.querySelector('[data-as-go]'); return { href: a.getAttribute('href'), target: a.target, addr: c.querySelector('.as-url code').textContent, dir: c.querySelector('.as-url code').getAttribute('dir'), steps: [...c.querySelectorAll('.as-steps li')].map((l) => l.innerText) }; });
+  R.ok('ChatGPT: opens chatgpt.com and shows the plain server address (no key in it), left-to-right', gh.href === 'https://chatgpt.com/' && gh.target === '_blank' && gh.addr === env.base + '/mcp' && gh.dir === 'ltr', JSON.stringify(gh).slice(0, 160));
+  R.ok('ChatGPT steps: copy/open → Developer mode → paste + OAuth → Connect + Allow (4 steps)', gh.steps.length === 4 && /Developer mode/.test(gh.steps[1]) && /OAuth/.test(gh.steps[2]) && /السماح بالربط/.test(gh.steps[3]), gh.steps.join(' | '));
+  const ot = await p3.evaluate(() => { const c = document.querySelector('[data-as-kind="other"]'); return { codes: [...c.querySelectorAll('.as-url code')].map((x) => x.textContent), go: !!c.querySelector('[data-as-go]') }; });
+  R.ok('"another assistant": the Claude Code command and the plain address, no button', !ot.go && ot.codes[0] === 'claude mcp add --transport http ibtikar ' + env.base + '/mcp' && ot.codes[1] === env.base + '/mcp', JSON.stringify(ot));
+  const all = await p3.evaluate(() => ({ html: document.getElementById('v').innerHTML, mk: !!document.querySelector('[data-as="create"], [data-as-new], [data-as-done]') }));
+  R.ok('no secret link is shown or offered anywhere on the page (no ?k=, no create/copy-once box)', !/\?k=/.test(all.html) && !/functions\/v1\/mcp/.test(all.html) && !all.mk && !/(0123456789abcdef){4}/.test(all.html));
+  // copy buttons copy the address only
+  await p3.click('[data-as-kind="chatgpt"] [data-as-copy]'); await p3.waitForTimeout(400);
+  const cc = await p3.evaluate(async () => { let txt = null; try { txt = await navigator.clipboard.readText(); } catch (e) {} return { txt, cp: document.querySelector('[data-as-kind="chatgpt"] [data-as-copy]').classList.contains('cp') }; });
+  R.ok('the copy button copies the server address', cc.cp && (cc.txt === null || cc.txt === env.base + '/mcp'), JSON.stringify(cc));
+  // pressing Connect: the tab opens, the page starts waiting, and notices when the assistant has finished signing in
+  const [pop] = await Promise.all([c3.waitForEvent('page', { timeout: 6000 }), p3.click('[data-as-kind="claude"] [data-as-go]')]);
+  await pop.close().catch(() => {});
+  await p3.waitForSelector('[data-as-kind="claude"] .as-wt', { timeout: 3000 });
+  R.ok('after pressing Connect the card says it is waiting for the connection', /بانتظار/.test(await p3.innerText('[data-as-kind="claude"] .as-wt')));
+  R.ok('…and nothing was created from this page', F3.st.calls.filter((x) => x[0] === 'create').length === 0);
+  F3.st.links = [LINK('claude', 'read', false)];   // the assistant finished: oauth_token_exchange made the link
+  await p3.waitForSelector('[data-as-kind="claude"][data-as-linked="1"]', { timeout: 9000 });
+  await p3.waitForTimeout(500);
+  const done = await info(p3, 'claude');
+  R.ok('the page notices by itself: the card turns "linked" and the waiting note is gone', done.linked === '1' && !(await p3.$('.as-wt')) && /مربوط بحسابك/.test(done.text) && (await sawText(p3, /تم ربط Claude/)), done.text.slice(0, 80));
+  R.ok('the secret never lands in the browser (storage or address)', await p3.evaluate(() => !/[0-9a-f]{64}/.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + location.href)));
 
-  /* ================= a bad answer is never shown as a link ================= */
-  const F4 = flow([], { createBad: true });
-  const c4 = await mk({ tables: { platform_settings: SW('open') }, rpc: F4.rpc }); const p4 = await open(c4, '#/app/assistants');
-  await p4.click(card('chatgpt') + ' [data-as="create"]'); await p4.waitForTimeout(800);
-  const b4 = await p4.evaluate(() => ({ box: document.querySelectorAll('[data-as-new]').length, dis: document.querySelector('[data-as-kind="chatgpt"] [data-as="create"]').disabled }));
-  R.ok('if the server does not return a real link, nothing is shown and the button works again', b4.box === 0 && b4.dis === false, JSON.stringify(b4));
+  // ChatGPT: pressing the button copies the address first
+  const [pop2] = await Promise.all([c3.waitForEvent('page', { timeout: 6000 }), p3.click('[data-as-kind="chatgpt"] [data-as-go]')]);
+  await pop2.close().catch(() => {});
+  await p3.waitForTimeout(500);
+  const cg = await p3.evaluate(async () => { let txt = null; try { txt = await navigator.clipboard.readText(); } catch (e) {} return txt; });
+  R.ok('ChatGPT: the Connect button copies the server address for pasting', cg === null || cg === env.base + '/mcp', String(cg));
+  await p3.evaluate(() => { location.hash = '#/app/sites'; }); await p3.waitForTimeout(900);
+  R.ok('leaving the page stops the waiting (no background polling)', await p3.evaluate(() => !document.querySelector('.as-wt')));
+
+  /* ================= connecting again (a linked card) and unlinking ================= */
+  const F5 = flow([LINK('claude', 'edit', true)]);
+  const c5b = await mk({ tables: { platform_settings: SW('open') }, rpc: F5.rpc }); const p5 = await open(c5b, '#/app/assistants');
+  const r0 = await p5.evaluate(() => { const d = document.querySelector('[data-as-kind="claude"] .as-re'); return { open: d.open, has: !!d.querySelector('[data-as-go]') }; });
+  R.ok('a linked card keeps "connect again" folded away until asked', r0.open === false && r0.has, JSON.stringify(r0));
+  await p5.click('[data-as-kind="claude"] .as-re > summary'); await p5.waitForTimeout(400);
+  const r1 = await p5.evaluate(() => { const d = document.querySelector('[data-as-kind="claude"] .as-re'); return { open: d.open, h: d.querySelector('[data-as-go]').getBoundingClientRect().height }; });
+  R.ok('opening it shows the same one-tap button', r1.open === true && r1.h > 30, JSON.stringify(r1));
+  const [pop3] = await Promise.all([c5b.waitForEvent('page', { timeout: 6000 }), p5.click('[data-as-kind="claude"] .as-re [data-as-go]')]);
+  await pop3.close().catch(() => {});
+  await p5.waitForTimeout(400);
+  F5.st.links = [LINK('claude', 'edit', true, { created_at: new Date().toISOString() })];   // replaced by the new connection (new creation time)
+  await p5.waitForSelector('[data-as-kind="claude"] .as-wt', { state: 'detached', timeout: 9000 });
+  R.ok('reconnecting is noticed by the new creation time, not only by "was absent"', await sawText(p5, /تم ربط Claude/));
+  // unlink
+  p5.once('dialog', (d) => d.dismiss()); await p5.click(card('claude') + ' [data-as="revoke"]'); await p5.waitForTimeout(300);
+  R.ok('"unlink" asks first; cancelling changes nothing', !F5.st.calls.some((x) => x[0] === 'revoke'));
+  p5.once('dialog', (d) => d.accept()); await p5.click(card('claude') + ' [data-as="revoke"]'); await p5.waitForTimeout(900);
+  const rv = await info(p5, 'claude');
+  R.ok('confirming unlinks: the card goes back to "not linked" with the Connect button', JSON.stringify(F5.st.calls.at(-1)) === JSON.stringify(['revoke', { p_kind: 'claude' }]) && rv.linked === '0' && rv.go, JSON.stringify(F5.st.calls.at(-1)));
 
   /* ================= gates ================= */
   const gate = async (access, links, rpcExtra) => {
@@ -165,15 +173,15 @@ const sawText = (p, re) => p.evaluate((s) => new RegExp(s).test(document.body.in
     const p = await open(c, '#/app/assistants', '.as-hero, .empty, .soon'); return p;
   };
   const g1 = await gate('soon', []);
-  const gs = await g1.evaluate(() => ({ gate: (document.querySelector('.as-gate') || {}).innerText || '', cards: document.querySelectorAll('[data-as-kind]').length, create: document.querySelectorAll('[data-as="create"]').length, stats: document.querySelectorAll('.as-st').length, q: document.querySelectorAll('.as-q').length, chip: document.querySelector('.as-hero h1 .chip').innerText }));
+  const gs = await g1.evaluate(() => ({ gate: (document.querySelector('.as-gate') || {}).innerText || '', cards: document.querySelectorAll('[data-as-kind]').length, create: document.querySelectorAll('[data-as-go]').length, stats: document.querySelectorAll('.as-st').length, q: document.querySelectorAll('.as-q').length, chip: document.querySelector('.as-hero h1 .chip').innerText }));
   R.ok('closed ("soon"): coming-soon notice, no cards, no create, but the sample questions are shown', /قريباً/.test(gs.gate) && gs.cards === 0 && gs.create === 0 && gs.stats === 0 && gs.q === 12 && /قريباً/.test(gs.chip), JSON.stringify(gs).slice(0, 160));
   const g2 = await gate('upgrade', []);
-  const gu = await g2.evaluate(() => ({ href: (document.querySelector('.as-gate a') || {}).getAttribute && document.querySelector('.as-gate a').getAttribute('href'), create: document.querySelectorAll('[data-as="create"]').length, t: document.querySelector('.as-gate').innerText }));
+  const gu = await g2.evaluate(() => ({ href: (document.querySelector('.as-gate a') || {}).getAttribute && document.querySelector('.as-gate a').getAttribute('href'), create: document.querySelectorAll('[data-as-go]').length, t: document.querySelector('.as-gate').innerText }));
   R.ok('free plan: points to the plans page, nothing can be created', gu.href === '#/app/billing' && gu.create === 0 && /باقات المدفوعة/.test(gu.t), JSON.stringify(gu));
   const g3 = await gate('inactive', []);
   R.ok('inactive account: points to support', (await g3.evaluate(() => (document.querySelector('.as-gate a') || {}).getAttribute('href'))) === '#/app/support');
   const g4 = await gate('soon', [LINK('claude', 'read', false)]);
-  const gl = await g4.evaluate(() => ({ cards: [...document.querySelectorAll('[data-as-kind]')].map((c) => c.dataset.asKind), revoke: document.querySelectorAll('[data-as="revoke"]').length, create: document.querySelectorAll('[data-as="create"]').length, seg: document.querySelectorAll('.as-seg').length }));
+  const gl = await g4.evaluate(() => ({ cards: [...document.querySelectorAll('[data-as-kind]')].map((c) => c.dataset.asKind), revoke: document.querySelectorAll('[data-as="revoke"]').length, create: document.querySelectorAll('[data-as-go]').length, seg: document.querySelectorAll('.as-seg').length }));
   R.ok('closed but a link exists: only that card is shown and it can only be unlinked (no scope, no create)', gl.cards.join() === 'claude' && gl.revoke === 1 && gl.create === 0 && gl.seg === 0, JSON.stringify(gl));
   const c5 = await mk({ tables: { platform_settings: SW('open') }, rpc: { assistant_status: { __err: 'Could not find the function public.assistant_status', code: 'PGRST202' }, assistant_activity: NOACT } }); const g5 = await open(c5, '#/app/assistants', '#v .soon, #v .empty, #v .card');
   R.ok('the database file not applied yet: a friendly "being prepared" card, no error', (await sawText(g5, /قيد التجهيز/)) && c5.errors.length === 0, c5.errors.slice(0, 1).join());

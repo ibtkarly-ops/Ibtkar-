@@ -22,6 +22,13 @@ const routeOf = (h) => {
   return { l, u: d.join('/'), o, depth: o ? o.split('/').filter(Boolean).length : 0 };
 };
 const RM = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* a page that needed a sign-in first (only the assistants' Allow page) is offered again right after signing in; anything else goes to the dashboard */
+const NEXT_OK = /^#\/oauth\/authorize\?[\x21-\x7e]{1,3900}$/;
+function nextHash() {
+  let h = '';
+  try { h = sessionStorage.getItem('ibk_next') || ''; sessionStorage.removeItem('ibk_next'); } catch (e) {}
+  return NEXT_OK.test(h) ? h : '#/app';
+}
 
 /* ---------- views ------------------------------------------------------------------------------------------ */
 function routeView(l, u) {
@@ -37,6 +44,7 @@ function routeView(l, u) {
     case 'app': return vApp(u);
     case 'admin': return vAdmin(u);
     case 'c': return vContract(u.split('/')[0]);
+    case 'oauth': return window.__ibkNeed('dash').then(() => vOauth(u));
     default: return vNotFound();
   }
 }
@@ -241,10 +249,12 @@ async function render(opts) {
   const { l, u, o, depth } = routeOf(hash);
 
   // signed-in people never need the login/signup pages
-  if (me && /^(login|signup)$/.test(l) && !OAUTH_RET) { go('#/app', { replace: true }); return; }
+  if (me && /^(login|signup)$/.test(l) && !OAUTH_RET) { go(nextHash(), { replace: true }); return; }
   if (hash === '#/admin/servers') { go('#/admin/ops', { replace: true }); return; }
   // the app areas need a session
   if (!me && /^(app|admin)$/.test(l)) { go('#/login', { replace: true }); return; }
+  // the assistants' Allow page needs a session too: remember it for this tab and come back to it right after signing in
+  if (!me && l === 'oauth') { try { sessionStorage.setItem('ibk_next', hash); } catch (e) {} go('#/login', { replace: true }); return; }
 
   if (l === 's') { await showSite(u.split('/')[0], true); return; }
 

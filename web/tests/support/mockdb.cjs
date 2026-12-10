@@ -41,7 +41,7 @@ async function install(context, {role='customer', signedIn=true, lang='ar', dark
     if(url.pathname.startsWith('/rest/v1/rpc/')){const fn=url.pathname.split('/')[4];
       if(persist&&fn==='request_publish'){const w=(T.websites||[]).find(x=>x.id===(body&&body.p_site));if(w){w.status='published';w.url=w.url||`https://${w.slug}.ibtkar.ly`}return json(200,'dep-1')}
       const R={my_apps_quota:{allowed:1,used:0},get_published_site:null,site_publish_block:null,slug_available:true,service_request_receipt:{ok:true},service_request_cancel:{ok:true},service_request_review:{ok:true},push_subscribe:{ok:true},push_unsubscribe:{ok:true},
-        assistant_status:{access:'soon',plan:'free',links:[],calls_30d:0,limit:{calls:120,window_min:10}},assistant_activity:{retention_days:30,items:[]},assistant_link_create:'0123456789abcdef'.repeat(4),assistant_link_update:null,assistant_link_revoke:null,
+        assistant_status:{access:'soon',plan:'free',links:[],calls_30d:0,limit:{calls:120,window_min:10}},assistant_activity:{retention_days:30,items:[]},assistant_link_create:'0123456789abcdef'.repeat(4),oauth_authorize_info:{name:'Claude',kind:'claude',host:'claude.ai',access:'ok'},oauth_approve:'ab'.repeat(32),assistant_link_update:null,assistant_link_revoke:null,
         admin_assistants_overview:{switch:'soon',links:[],calls_30d:0,failed_30d:0,active_7d:0,by_tool:{}},admin_assistant_revoke:null,...rpc};
       /* an rpc mock may be a function (body,tables)=>value for stateful flows; {__err:'code'} answers like a failing function */
       const v=fn in R?R[fn]:true,out=typeof v==='function'?v(body,T):v;

@@ -89,12 +89,7 @@
 .as-bt .btn{flex:1 1 auto;justify-content:center}
 .as-bt .btn .ics{margin-inline-end:6px}
 
-/* the secret link: shown once */
-.as-new{display:grid;gap:10px;padding:14px;border-radius:16px;border:1.5px dashed var(--ac);background:var(--tint);animation:asPop .5s var(--e2) both}
-@keyframes asPop{from{opacity:0;transform:translateY(8px) scale(.97)}}
-.as-new>b{display:flex;gap:8px;align-items:center;color:var(--ac)}
-.as-new>b .ics{width:18px;height:18px}
-.as-new>p{margin:0;font-size:13px;line-height:1.65}
+/* the server address (no key in it) and the connect steps */
 .as-url{display:flex;gap:8px;align-items:stretch}
 .as-url code{flex:1;min-width:0;display:block;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);font:600 12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;user-select:all;text-align:left;direction:ltr}
 .as-url .btn{flex:none}
@@ -193,7 +188,52 @@
 }
 
 @media (prefers-reduced-motion:reduce){
-  .as-on i,.as-new,#v.pg-in .as-demo>*,#v.pg-in .as-tb i::after{animation:none}
+  .as-on i,.as-wt i,.oa,#v.pg-in .as-demo>*,#v.pg-in .as-tb i::after{animation:none}
   .as-seg::before,.as-sw i::after,.as-q,.as-sc{transition:none}
 }
 html[data-perf=lite] .as-on i{animation:none}
+
+/* one-tap connect */
+.as-cn{display:grid;gap:12px}
+.as-go{width:100%;justify-content:center;gap:8px}
+.as-go .ics{width:20px;height:20px}
+.as-al{font-size:13px;margin-bottom:-6px}
+.as-re{border-radius:14px;border:1px solid var(--bd);background:var(--bg2);padding:2px 14px}
+.as-re>summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:700;font-size:14px;color:var(--ac);display:flex;justify-content:space-between;align-items:center}
+.as-re>summary::-webkit-details-marker{display:none}
+.as-re>summary::after{content:"+";font-size:20px;line-height:1;transition:transform .3s var(--e2)}
+.as-re[open]>summary::after{transform:rotate(45deg)}
+.as-re[open]{padding-bottom:14px}
+.as-wt{display:flex;gap:9px;align-items:center;margin:0;padding:10px 12px;border-radius:12px;background:var(--tint);color:var(--ac);font-size:13px;font-weight:700}
+.as-wt i{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;animation:asDot 1.6s ease-out infinite}
+
+/* the Allow page */
+.oa{display:grid;gap:14px;text-align:center;animation:asPop .5s var(--e2) both}
+@keyframes asPop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.oa h2{margin:0;font-size:24px}
+.oa h3{margin:0 0 10px;font-size:15px;text-align:start}
+.oa-sub{margin:-6px 0 0;font-size:14px;line-height:1.7}
+.oa-lg{display:flex;align-items:center;justify-content:center;gap:12px}
+.oa-lg .as-lg{width:54px;height:54px;border-radius:17px;box-shadow:var(--sh2)}
+.oa-lg .as-lg .ics{width:26px;height:26px}
+.oa-lg .as-lg.cl{--k:#d9692f;--k2:#f3a864}.oa-lg .as-lg.gp{--k:#0e9a78;--k2:#4fd1b0}.oa-lg .as-lg.ot{--k:#5b4be0;--k2:#9a8cff}
+.oa-ar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--ac)}
+.oa-ar .ics{width:16px;height:16px}
+.oa-ib{background:linear-gradient(135deg,var(--ac),var(--ac2,var(--ac)))}
+.oa-ic{display:grid;place-items:center;width:56px;height:56px;margin:0 auto;border-radius:50%;background:var(--tint);color:var(--ac)}
+.oa-ic.er{background:rgba(220,38,38,.1);color:var(--er,#dc2626)}
+.oa-ic.ok{background:rgba(15,157,88,.12);color:var(--ok,#0f9d58)}
+.oa-ic .ics{width:26px;height:26px}
+.oa-who{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--bd);font-size:14px;text-align:start}
+.oa-who span{display:flex;gap:8px;align-items:center;min-width:0}
+.oa-who .ics{flex:none;width:17px;height:17px;color:var(--tx2)}
+.oa-who b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oa-sw{flex:none;border:0;background:none;color:var(--ac);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 2px}
+.oa-b{display:grid;gap:12px;text-align:start}
+.oa-l{list-style:none;margin:0;padding:0;display:grid;gap:9px;text-align:start}
+.oa-l li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.65}
+.oa-l .ics{flex:none;width:17px;height:17px;margin-top:3px;color:var(--ok,#0f9d58)}
+.oa-bt{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.oa-bt .btn{justify-content:center}
+.oa-ft{font-size:12.5px;line-height:1.6}
+@media (max-width:520px){.oa h2{font-size:21px}.oa-bt{grid-template-columns:1fr}}

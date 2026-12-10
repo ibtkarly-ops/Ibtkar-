@@ -33,7 +33,7 @@
   // Not on customers' published sites (path /<slug> or a sub-domain): they must never show the IBTIKAR brand.
   var hn = location.hostname, hosted = hn.split('.').length > 2 && !/^(app|www|admin)\./.test(hn) && !/\.(pages|workers)\.dev$/.test(hn) && !/^\d+(\.\d+){3}$/.test(hn);
   var slugPath = /^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/.exec(location.pathname);
-  if (!hosted && !(slugPath && ['app', 'admin', 'vendor', 'assets', 's', 'c'].indexOf(slugPath[1]) < 0)) {
+  if (!hosted && !(slugPath && ['app', 'admin', 'vendor', 'assets', 's', 'c', 'mcp', 'oauth'].indexOf(slugPath[1]) < 0)) {
     d.classList.add('k-wait');
     // safety net: if the app script never arrives, show the prerendered page anyway
     setTimeout(function () { d.classList.remove('k-wait'); }, 6000);
@@ -49,7 +49,7 @@
   // all while the site is fetched (html.ibk-site hides it), and the site's data starts downloading before any script is loaded.
   // Normally the edge answers these requests with the site itself and none of this runs.
   var e = location.pathname, m = e.match(/^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/), key = 'sb_publishable_5Ch9XW29qSLTxPuqvVVBnA_jjHsHtu0';
-  var pathSite = m && ['app', 'admin', 'vendor', 'assets', 's', 'c'].indexOf(m[1]) < 0 ? m[1] : null;
+  var pathSite = m && ['app', 'admin', 'vendor', 'assets', 's', 'c', 'mcp', 'oauth'].indexOf(m[1]) < 0 ? m[1] : null;
   var sub = !pathSite && hosted ? hn.split('.')[0] : null;
   if (sub && !/^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/.test(sub)) sub = null;
   var slug = pathSite || sub;

@@ -3702,7 +3702,7 @@ async function resolveHosted() {
 }
 const PATH_SLUG = (() => {
   const s = location.pathname.match(/^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/);
-  return s && !["app", "admin", "vendor", "assets", "s", "c"].includes(s[1]) ? s[1] : null;
+  return s && !["app", "admin", "vendor", "assets", "s", "c", "mcp", "oauth"].includes(s[1]) ? s[1] : null;
 })();
 async function vContract() {
   return `<div class="wrap sec"><div class="empty">${t("ct_legacy_link")}<br><br><a class="btn p" href="#/app/contracts">${t("contractsT")}</a></div></div>`;
@@ -4980,13 +4980,13 @@ async function audit(s, e, i) {
           options: { data: { full_name: r.name, phone: ph || "", wa_ok: !!ph && r.wa === "on" } },
         });
         if (n.error) throw n.error;
-        n.data.session ? (await loadMe(), go("#/app", { replace: !0 })) : toast(t("checkmail"));
+        n.data.session ? (await loadMe(), go(nextHash(), { replace: !0 })) : toast(t("checkmail"));
       }
       if (i === "login") {
         if (await uxLogin("pre", e).catch(() => 0)) throw new Error("login_cooldown");
         const a = await sb.auth.signInWithPassword({ email: r.email, password: r.pass });
         if (a.error) throw (secFailedLogin(r.email), uxLogin("fail", e).catch(() => {}), a.error);
-        (await uxLogin("mfa"), await uxLogin("ok", e).catch(() => {}), await loadMe(), go("#/app", { replace: !0 }));
+        (await uxLogin("mfa"), await uxLogin("ok", e).catch(() => {}), await loadMe(), go(nextHash(), { replace: !0 }));
       }
       if (i === "newsite") {
         const a = await sb.from("websites").insert({ owner_id: me.id, name: r.name, site_type: r.type }).select().single();

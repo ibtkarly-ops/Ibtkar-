@@ -4,11 +4,13 @@
                                         ready-made questions (tap to copy), the last calls (tool name + time only), how to connect.
      Admin page     #/admin/assistants  who linked what, usage, revoke.
    Every rule (paid plan, the switch public.svc_assistants, limits) lives in SQL: supabase/migrations/20261211000000_assistant_links.sql,
-   and the server is supabase/functions/mcp. This file only shows and asks. The link is a secret: it is shown once, kept in this tab's
-   memory only, and dropped when the page is left.
+   and the server is supabase/functions/mcp. This file only shows and asks.
+   Connecting is one tap: the button opens Claude (its "add connector" box already filled in) or ChatGPT; the assistant then signs in
+   through OAuth and lands on the Allow page below (#/oauth/authorize, vOauth). No secret link is ever shown or copied: the assistant
+   receives its own key at the end of the flow (the server address, https://<platform>/mcp, contains no key).
    ========================================================================================================== */
-const AS = { fresh: {} };
-addEventListener('hashchange', () => { if (!/^#\/app\/assistants/.test(location.hash)) AS.fresh = {}; });
+const AS = { wait: null, poll: 0 };
+addEventListener('hashchange', () => { if (!/^#\/app\/assistants/.test(location.hash)) asStop(); });
 
 const AS_TOOLS = {
   list_sites: ['عرض المواقع', 'List sites'], list_all_sites: ['كل المواقع', 'All sites'], account_overview: ['الباقة والحساب', 'Plan and account'],
@@ -35,7 +37,10 @@ const AS_Q = [
 ];
 
 const asKind = (k) => (k === 'claude' ? { n: 'Claude', i: 'sparkle', c: 'cl' } : k === 'chatgpt' ? { n: 'ChatGPT', i: 'chat', c: 'gp' } : { n: tt('مساعد آخر', 'Another assistant'), i: 'link', c: 'ot' });
-const asUrl = (tok) => `${SB_URL}/functions/v1/mcp?k=${tok}`;
+/* the public MCP address: no key in it. Claude opens its own "add custom connector" box with name and address filled in. */
+const asMcp = () => location.origin + '/mcp';
+const asClaudeLink = () => 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' + encodeURIComponent('Ibtikar') + '&connectorUrl=' + encodeURIComponent(asMcp());
+const asCmd = () => 'claude mcp add --transport http ibtikar ' + asMcp();
 const asTool = (n) => { const x = AS_TOOLS[n]; return x ? tt(x[0], x[1]) : String(n || ''); };
 const asNum = (n) => Number(n || 0).toLocaleString(L === 'ar' ? 'ar-LY' : 'en-US');
 const asAgo = (d) => {
@@ -76,41 +81,78 @@ function asSeg(edit, off) {
     <p class="mut as-hint" data-as-hint>${asScopeHint(edit)}</p>`;
 }
 const asPhones = (on, off) => `<label class="as-sw"><input type="checkbox" data-as-phones ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><i></i><span>${tt('إظهار أرقام هواتف العملاء كاملة', 'Show customers’ phone numbers in full')}</span></label>`;
-function asSteps(k) {
-  const L1 = tt('أنشئ الرابط من الأعلى وانسخه.', 'Create the link above and copy it.');
+const asAddr = (txt) => `<div class="as-url"><code dir="ltr">${esc(txt)}</code><button type="button" class="btn s sm" data-as-copy>${ic('copy')}${tt('نسخ', 'Copy')}</button></div>`;
+function asGuide(k) {
   const S = {
-    claude: [L1, tt('في Claude: الإعدادات ← الموصلات (Connectors) ← إضافة موصل مخصص.', 'In Claude: Settings → Connectors → Add custom connector.'),
-      tt('الصق الرابط وسمّه «ابتكار»، ثم اضغط إضافة وبعدها اتصال.', 'Paste the link, name it “Ibtikar”, then press Add and Connect.'),
-      tt('افتح محادثة جديدة، فعّل أدوات ابتكار من قائمة الأدوات، واسأله.', 'Open a new chat, switch the Ibtikar tools on from the tools menu, and ask.')],
-    chatgpt: [L1, tt('من موقع ChatGPT على الويب: الإعدادات ← فعّل وضع المطوّر (Developer mode) ← أضف خادم MCP مخصصاً.', 'On the ChatGPT website: Settings → turn on Developer mode → add a custom MCP server.'),
-      tt('الصق الرابط واختر «بدون مصادقة» (No authentication).', 'Paste the link and choose “No authentication”.'),
-      tt('فعّل الموصل داخل المحادثة واسأله.', 'Turn the connector on inside the chat and ask.')],
-    other: [L1, tt('في أي مساعد يدعم خوادم MCP البعيدة (Streamable HTTP): أضف موصلاً مخصصاً بهذا الرابط وبدون مصادقة.', 'In any assistant that supports remote MCP servers (Streamable HTTP): add a custom connector with this link and no authentication.'),
-      tt('اسأله عن مبيعاتك وطلباتك.', 'Ask it about your sales and orders.')]
+    claude: [tt('اضغط «ربط Claude»: يفتح لك Claude نافذة إضافة موصل، والاسم والعنوان معبّيين.', 'Press “Connect Claude”: Claude opens its add-connector box with the name and address already filled in.'),
+      tt('اضغط «إضافة»، ثم «اتصال» (Connect). لو سألك Claude عن الثقة بالعنوان، تأكد أنه ibtkar.ly.', 'Press Add, then Connect. If Claude asks whether you trust the address, check that it says ibtkar.ly.'),
+      tt('سجّل الدخول بحسابك في ابتكار واضغط «السماح بالربط». خلاص، افتح محادثة واسأله.', 'Sign in to Ibtikar and press “Allow”. Done: open a chat and ask.')],
+    chatgpt: [tt('اضغط «ربط ChatGPT»: ننسخ لك العنوان ونفتح ChatGPT.', 'Press “Connect ChatGPT”: we copy the address and open ChatGPT.'),
+      tt('في ChatGPT على الويب: الإعدادات ← فعّل وضع المطوّر (Developer mode) ← أضف موصل MCP مخصصاً.', 'On the ChatGPT website: Settings → turn on Developer mode → add a custom MCP connector.'),
+      tt('الصق العنوان وسمّه «ابتكار»، واختر المصادقة OAuth، ثم اضغط إنشاء.', 'Paste the address, name it “Ibtikar”, choose OAuth authentication, then press Create.'),
+      tt('اضغط «اتصال»، سجّل الدخول بحسابك في ابتكار، واضغط «السماح بالربط».', 'Press Connect, sign in to Ibtikar, and press “Allow”.')],
+    other: [tt('في Claude Code: شغّل الأمر أعلاه، ثم افتح /mcp داخل الجلسة واختر ابتكار.', 'In Claude Code: run the command above, then open /mcp inside the session and pick Ibtikar.'),
+      tt('في أي مساعد آخر يدعم خوادم MCP البعيدة: أضف خادماً بهذا العنوان واختر تسجيل الدخول (OAuth).', 'In any other assistant that supports remote MCP servers: add a server with this address and choose sign-in (OAuth).'),
+      tt('سجّل الدخول بحسابك في ابتكار واضغط «السماح بالربط».', 'Sign in to Ibtikar and press “Allow”.')]
   }[k] || [];
   const note = k === 'chatgpt'
     ? tt('ChatGPT يحتاج اشتراكاً مدفوعاً عندهم، وبعض باقاتهم لا تسمح بالتعديل.', 'ChatGPT needs a paid plan on their side, and some of their plans do not allow editing.')
     : tt('أسماء القوائم قد تختلف قليلاً بين نسخة وأخرى.', 'Menu names can differ slightly between versions.');
   return `<ol class="as-steps">${S.map((x) => `<li>${x}</li>`).join('')}</ol><p class="mut as-note">${note}</p>`;
 }
+/* the one-tap part: Claude gets a button that opens its own pre-filled box; ChatGPT has no such link, so its button copies the address and opens ChatGPT */
+function asConnect(k) {
+  const K = asKind(k), lab = (s) => `<span class="mut as-al">${s}</span>`;
+  const go = k === 'claude'
+    ? `<a class="btn p lg as-go" data-as-go="claude" href="${esc(asClaudeLink())}" target="_blank" rel="noopener">${ic('link')}${tt('ربط Claude', 'Connect Claude')}</a>`
+    : k === 'chatgpt'
+      ? `<a class="btn p lg as-go" data-as-go="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">${ic('link')}${tt('ربط ChatGPT', 'Connect ChatGPT')}</a>${lab(tt('عنوان الخادم (بدون أي مفتاح):', 'Server address (no key in it):'))}${asAddr(asMcp())}`
+      : `${lab(tt('الأمر لـ Claude Code:', 'Command for Claude Code:'))}${asAddr(asCmd())}${lab(tt('أو عنوان الخادم لأي مساعد آخر (بدون أي مفتاح):', 'Or the server address for any other assistant (no key in it):'))}${asAddr(asMcp())}`;
+  return `<div class="as-cn" data-as-cn="${k}">${go}${asGuide(k)}</div>`;
+}
 function asCard(k, link, s) {
-  const K = asKind(k), open = s.access === 'ok', fresh = AS.fresh[k], edit = link ? link.scope === 'edit' : false;
+  const K = asKind(k), open = s.access === 'ok', edit = link ? link.scope === 'edit' : false;
   const chips = link ? `<div class="as-ch"><span class="chip ${edit ? 'wa' : 'ok'}">${edit ? tt('قراءة + مسودات', 'Read + drafts') : tt('قراءة فقط', 'Read only')}</span>
       <span class="chip">${link.show_phones ? tt('الأرقام ظاهرة', 'Numbers visible') : tt('الأرقام مخفية', 'Numbers hidden')}</span>
       <span class="chip">${asNum(link.calls)} ${tt('استعلام', 'calls')}</span><span class="chip">${link.last_used ? tt('آخر استخدام ', 'Last used ') + asAgo(link.last_used) : tt('لم يُستخدم بعد', 'Not used yet')}</span></div>` : '';
-  const controls = open
-    ? `${asSeg(edit, false)}${asPhones(link ? link.show_phones : false, false)}
-       <div class="row2 as-bt">${link
-         ? `<button class="btn s sm" data-as="renew">${ic('refresh')}${tt('رابط جديد', 'New link')}</button><button class="btn d sm" data-as="revoke">${ic('trash')}${tt('إلغاء الربط', 'Unlink')}</button>`
-         : `<button class="btn p" data-as="create">${ic('link')}${tt('إنشاء رابط الربط', 'Create the link')}</button>`}</div>`
-    : link ? `<div class="row2 as-bt"><button class="btn d sm" data-as="revoke">${ic('trash')}${tt('إلغاء الربط', 'Unlink')}</button></div><p class="mut as-hint">${tt('الخدمة متوقفة حالياً، لكن يمكنك إلغاء الربط دائماً.', 'The service is paused now, but you can always unlink.')}</p>` : '';
-  const box = fresh ? `<div class="as-new" data-as-new><b>${ic('lock')}${tt('رابطك الخاص: يظهر الآن فقط', 'Your private link: shown only now')}</b>
-      <div class="as-url"><code dir="ltr">${esc(fresh)}</code><button type="button" class="btn p sm" data-as-copy>${ic('copy')}${tt('نسخ', 'Copy')}</button></div>
-      <p class="mut">${tt('الرابط مثل كلمة السر: لا ترسله لأحد. لو ضاع أنشئ رابطاً جديداً (يوقف القديم).', 'The link is like a password: do not share it. If you lose it, make a new one (it stops the old one).')}</p>
-      ${asSteps(k)}<div class="row2"><button type="button" class="btn s sm" data-as-done>${ic('check')}${tt('تم، نسخت الرابط', 'Done, I copied it')}</button></div></div>` : '';
-  return `<section class="card as-c ${K.c}" data-as-kind="${k}" data-as-linked="${link ? 1 : 0}">
+  const unlink = `<button class="btn d sm" data-as="revoke">${ic('trash')}${tt('إلغاء الربط', 'Unlink')}</button>`;
+  const body = link
+    ? (open
+      ? `${asSeg(edit, false)}${asPhones(link.show_phones, false)}
+         <details class="as-re"><summary>${tt('ربط من جديد (يستبدل الربط الحالي)', 'Connect again (replaces the current link)')}</summary>${asConnect(k)}</details>
+         <div class="row2 as-bt">${unlink}</div>`
+      : `<div class="row2 as-bt">${unlink}</div><p class="mut as-hint">${tt('الخدمة متوقفة حالياً، لكن يمكنك إلغاء الربط دائماً.', 'The service is paused now, but you can always unlink.')}</p>`)
+    : (open ? asConnect(k) : '');
+  const wait = AS.wait && AS.wait.kind === k ? asWaitNote(k) : '';
+  return `<section class="card as-c ${K.c}" data-as-kind="${k}" data-as-linked="${link ? 1 : 0}" data-as-since="${link ? esc(String(link.created_at || '')) : ''}">
     <div class="as-h"><span class="as-lg">${ic(K.i)}</span><div class="as-t"><h3>${esc(K.n)}</h3><small>${link ? tt('مربوط بحسابك', 'Linked to your account') : tt('غير مربوط', 'Not linked')}</small></div>${link ? `<span class="chip ok as-on"><i></i>${tt('مفعّل', 'On')}</span>` : ''}</div>
-    ${chips}${box}${controls}</section>`;
+    ${chips}${wait}${body}</section>`;
+}
+/* after pressing Connect we look every few seconds whether the assistant finished signing in, and say so (no need to refresh) */
+const asWaitNote = (k) => `<p class="as-wt" role="status"><i></i>${tt('بانتظار أن تكمل الربط في ' + asKind(k).n + '…', 'Waiting for you to finish connecting in ' + asKind(k).n + '…')}</p>`;
+function asPaintWait() {
+  document.querySelectorAll('.as-wt').forEach((x) => x.remove());
+  const h = AS.wait && document.querySelector(`[data-as-kind="${AS.wait.kind}"] .as-h`);
+  if (h) h.insertAdjacentHTML('afterend', asWaitNote(AS.wait.kind));
+}
+function asStop() { clearInterval(AS.poll); AS.poll = 0; AS.wait = null; asPaintWait(); }
+function asWatch(kind) {
+  const before = (() => { const c = document.querySelector(`[data-as-kind="${kind}"]`); return c ? c.dataset.asSince || '' : ''; })();
+  AS.wait = { kind, at: Date.now(), before };
+  asPaintWait();
+  clearInterval(AS.poll);
+  AS.poll = setInterval(async () => {
+    if (!AS.wait || !/^#\/app\/assistants/.test(location.hash) || Date.now() - AS.wait.at > 300000) return asStop();
+    if (document.visibilityState !== 'visible') return;
+    let r = null;
+    try { r = await sb.rpc('assistant_status'); } catch (e) { return; }
+    const w = AS.wait, l = r && r.data && Array.isArray(r.data.links) ? r.data.links.find((x) => x.kind === (w && w.kind)) : null;
+    if (!w || !l || String(l.created_at) === w.before) return;
+    const n = asKind(w.kind).n;
+    asStop();
+    toast(tt('تم ربط ' + n + ' بحسابك', n + ' is now linked to your account'));
+    if (/^#\/app\/assistants/.test(location.hash)) render({ keep: true });
+  }, 3000);
 }
 const AS_ACC = { ok: ['ok', 'مفعّلة', 'Active'], soon: ['wa', 'قريباً', 'Coming soon'], upgrade: ['wa', 'تحتاج باقة مدفوعة', 'Needs a paid plan'], inactive: ['er', 'الحساب غير نشط', 'Account not active'] };
 
@@ -146,7 +188,7 @@ async function vAssistants() {
   const activity = `<section class="card as-ac asb"><h3>${tt('آخر الاستعلامات', 'Recent calls')}</h3>${rows ? `<div class="as-al">${rows}</div>` : `<p class="mut">${tt('لا توجد استعلامات بعد.', 'No calls yet.')}</p>`}
       <p class="mut as-note">${ic('lock')}${tt('نحفظ اسم الأداة والوقت فقط. لا نخزّن سؤالك ولا الإجابة، وتُحذف السجلات بعد 30 يوماً.', 'We keep only the tool name and the time. We do not store your question or the answer, and records are deleted after 30 days.')}</p></section>`;
   const safety = `<section class="card as-sf asb"><h3>${tt('كيف نحمي بياناتك', 'How your data is protected')}</h3><ul>
-      <li>${tt('الرابط سري: يظهر مرة واحدة، ونحفظ منه بصمة فقط.', 'The link is secret: shown once, and we keep only a fingerprint of it.')}</li>
+      <li>${tt('الربط بتسجيل دخول: لا يوجد رابط سري ولا كلمة سر تُنسخ. أنت توافق من حسابك، ونحفظ مفتاح المساعد كبصمة فقط.', 'Linking uses sign-in: there is no secret link or password to copy. You approve from your account, and we keep the assistant’s key only as a fingerprint.')}</li>
       <li>${tt('الافتراضي قراءة فقط. التعديل (لو فعّلته) يطال المسودات فقط، والنشر من لوحتك.', 'Read only by default. Editing (if you allow it) touches drafts only, and publishing stays in your dashboard.')}</li>
       <li>${tt('أرقام هواتف العملاء تظهر مخفية (مثل 09•••••567) إلا لو سمحت بها.', 'Customers’ phone numbers are masked (like 09•••••567) unless you allow them.')}</li>
       <li>${tt('إلغاء الربط يوقف الوصول فوراً.', 'Unlinking stops access immediately.')}</li></ul></section>`;
@@ -160,7 +202,7 @@ const asRead = (card) => ({
   phones: !!(card.querySelector('[data-as-phones]') || {}).checked
 });
 document.addEventListener('click', async (e) => {
-  const x = e.target.closest && e.target.closest('[data-as],[data-as-scope],[data-as-copy],[data-as-q],[data-as-done]');
+  const x = e.target.closest && e.target.closest('[data-as],[data-as-scope],[data-as-copy],[data-as-q],[data-as-go]');
   if (!x) return;
   const card = asCardOf(x);
   if (x.matches('[data-as-q]')) {
@@ -173,6 +215,13 @@ document.addEventListener('click', async (e) => {
     } else toast(tt('تعذر النسخ', 'Could not copy'), 1);
     return;
   }
+  if (x.matches('[data-as-go]')) {
+    // the link itself opens Claude / ChatGPT in a new tab; for ChatGPT the server address is copied first (there is no prefilled link there)
+    const k = x.dataset.asGo;
+    if (k !== 'claude') asCopy(asMcp()).then((ok) => toast(ok ? tt('تم نسخ العنوان. الصقه في ' + asKind(k).n, 'Address copied. Paste it into ' + asKind(k).n) : tt('انسخ العنوان من البطاقة', 'Copy the address from the card'), ok ? 0 : 1));
+    asWatch(k);
+    return;
+  }
   if (x.matches('[data-as-copy]')) {
     const code = x.closest('.as-url').querySelector('code');
     if (await asCopy(code.textContent)) { toast(tt('تم نسخ الرابط', 'Link copied')); x.classList.add('cp'); setTimeout(() => x.classList.remove('cp'), 1400); }
@@ -181,7 +230,6 @@ document.addEventListener('click', async (e) => {
   }
   if (!card) return;
   const kind = card.dataset.asKind;
-  if (x.matches('[data-as-done]')) { delete AS.fresh[kind]; return render({ keep: true }); }
   if (x.matches('[data-as-scope]')) {
     if (x.disabled || x.getAttribute('aria-checked') === 'true') return;
     const seg = x.closest('.as-seg'), edit = x.dataset.asScope === 'edit', before = seg.querySelector('[aria-checked="true"]');
@@ -195,24 +243,11 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const act = x.dataset.as;
-  if (act === 'create' || act === 'renew') {
-    if (act === 'renew' && !window.confirm(tt('إنشاء رابط جديد يوقف الرابط القديم فوراً. متابعة؟', 'A new link stops the old one at once. Continue?'))) return;
-    const o = asRead(card);
-    x.disabled = true; x.classList.add('ld');
-    const r = await sb.rpc('assistant_link_create', { p_kind: kind, p_scope: o.scope, p_show_phones: o.phones });
-    if (r.error || typeof r.data !== 'string' || !/^[0-9a-f]{64}$/.test(r.data)) { x.disabled = false; x.classList.remove('ld'); return toast(asErr(r.error), 1); }
-    AS.fresh[kind] = asUrl(r.data);
-    await render({ keep: true });
-    const n = document.querySelector(`[data-as-kind="${kind}"] [data-as-new]`);
-    if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
   if (act === 'revoke') {
     if (!window.confirm(tt('إلغاء الربط؟ سيتوقف الوصول فوراً.', 'Unlink? Access stops immediately.'))) return;
     x.disabled = true; x.classList.add('ld');
     const r = await sb.rpc('assistant_link_revoke', { p_kind: kind });
     if (r.error) { x.disabled = false; x.classList.remove('ld'); return toast(asErr(r.error), 1); }
-    delete AS.fresh[kind];
     toast(tt('تم إلغاء الربط', 'Unlinked'));
     render({ keep: true });
   }
@@ -226,6 +261,84 @@ document.addEventListener('change', async (e) => {
   const r = await sb.rpc('assistant_link_update', { p_kind: card.dataset.asKind, p_scope: o.scope, p_show_phones: o.phones });
   if (r.error) { c.checked = !c.checked; return toast(asErr(r.error), 1); }
   toast(t('saved')); render({ keep: true });
+});
+
+/* ---------- the Allow page ---------------------------------------------------------------------------------------------------- */
+/* The assistant sends its person to https://<platform>/oauth/authorize?..., the edge redirects here (#/oauth/authorize?...). The owner signs in
+   (if needed), picks what the assistant may do and presses Allow: oauth_approve returns a one-time code and the browser goes back to the
+   assistant with it. Every rule (return addresses, PKCE, who may connect) is enforced by the database; this page only validates the shape
+   so a broken link never navigates anywhere, and it goes ONLY to the exact address the database confirmed belongs to the assistant. */
+function oaParams(u) {
+  const m = /^authorize\?(.*)$/.exec(String(u || ''));
+  if (!m) return null;
+  const kv = {};
+  m[1].split('&').forEach((x) => { const i = x.indexOf('='); if (i > 0 && !(x.slice(0, i) in kv)) kv[x.slice(0, i)] = x.slice(i + 1); });
+  const dec = (v) => { try { return decodeURIComponent(String(v == null ? '' : v).replace(/\+/g, ' ')); } catch (e) { return null; } };
+  const p = { client: dec(kv.client_id), uri: dec(kv.redirect_uri), ch: dec(kv.code_challenge), method: dec(kv.code_challenge_method), type: dec(kv.response_type), state: String(kv.state || '') };
+  // "state" goes back exactly as it arrived (still encoded), or the assistant's own check of it would fail
+  if (p.type !== 'code' || p.method !== 'S256' || !/^ibk_[0-9a-f]{32}$/.test(p.client || '') || !/^[A-Za-z0-9_-]{43}$/.test(p.ch || '')) return null;
+  if (!p.uri || p.uri.length > 400 || p.state.length > 1024 || !/^[A-Za-z0-9._~%+\/=:@!$'()*,;-]*$/.test(p.state)) return null;
+  return p;
+}
+const oaErr = (x) => {
+  const m = String((x && (x.message || x.code)) || x || '');
+  if (/rate_limited/.test(m)) return tt('محاولات كثيرة، انتظر قليلاً ثم حاول', 'Too many attempts, wait a little and try again');
+  if (/invalid_request/.test(m)) return tt('الطلب غير صالح أو انتهت صلاحيته. ابدأ الربط من جديد من المساعد.', 'The request is not valid or has expired. Start again from the assistant.');
+  return asErr(x);
+};
+const oaBack = (p, qs) => p.uri + (p.uri.indexOf('?') < 0 ? '?' : '&') + qs + (p.state ? '&state=' + p.state : '');
+async function vOauth(u) {
+  const wrap = (body) => `<div class="authw">${authBrand()}<div class="auth card oa">${body}</div></div>`;
+  const bad = (msg) => wrap(`<div class="oa-ic er">${ic('x')}</div><h2>${tt('رابط الربط غير صالح', 'This connection link is not valid')}</h2>
+    <p class="mut">${msg || tt('ارجع إلى المساعد وابدأ الربط من جديد، أو افتح «المساعدات الذكية» في حسابك.', 'Go back to the assistant and start again, or open “Smart assistants” in your account.')}</p>
+    <div class="row2 c"><a class="btn p" href="#/app/assistants">${tt('المساعدات الذكية', 'Smart assistants')}</a></div>`);
+  const p = oaParams(u);
+  if (!p) return bad();
+  const r = await sb.rpc('oauth_authorize_info', { p_client_id: p.client, p_redirect_uri: p.uri });
+  if (asMissing(r.error)) return bad(tt('الخدمة قيد التجهيز، حاول بعد قليل.', 'The service is being prepared, try again shortly.'));
+  if (r.error || !r.data) return bad(/not_authenticated/.test(String(r.error && r.error.message)) ? tt('سجّل الدخول من جديد ثم ابدأ الربط.', 'Sign in again, then start the connection.') : '');
+  const info = r.data, kind = info.kind === 'claude' || info.kind === 'chatgpt' ? info.kind : 'other', K = asKind(kind);
+  const name = kind === 'other' ? esc(String(info.name || 'Assistant')) : K.n, host = String(info.host || '');   // (name is inserted into HTML below: escaped here, once)
+  const lg = `<div class="oa-lg"><span class="as-lg ${K.c}">${ic(K.i)}</span><i class="oa-ar">${ic('link')}</i><span class="as-lg oa-ib">${ic('bolt')}</span></div>`;
+  if (info.access !== 'ok') {
+    const g = { soon: ['خدمة المساعدات الذكية مقفلة حالياً. نُعلمك فور فتحها لحسابك.', 'The smart assistants service is closed for now. We will tell you when it opens for your account.'],
+      upgrade: ['تحتاج باقة مدفوعة لربط المساعدات الذكية.', 'You need a paid plan to link smart assistants.'], inactive: ['الحساب غير نشط. تواصل مع الدعم لإعادة تفعيله.', 'The account is not active. Contact support to reactivate it.'] }[info.access] || ['الخدمة غير متاحة الآن.', 'The service is not available now.'];
+    return wrap(`${lg}<h2>${tt('لا يمكن الربط الآن', 'Cannot connect right now')}</h2><p class="mut">${tt(g[0], g[1])}</p>
+      <div class="row2 c">${info.access === 'upgrade' ? `<a class="btn p" href="#/app/billing">${tt('اختر باقة', 'Choose a plan')}</a>` : ''}<button type="button" class="btn s" data-oa="deny">${tt('رجوع إلى ' + name, 'Back to ' + name)}</button></div>`);
+  }
+  const who = (prof && (prof.full_name || prof.email)) || (me && me.email) || '';
+  return wrap(`${lg}<h2>${tt('ربط ' + name + ' بحسابك', 'Connect ' + name + ' to your account')}</h2>
+    <p class="mut oa-sub">${tt(name + ' يطلب إذنك ليجيب عن أسئلتك من بيانات نشاطك في ابتكار.', name + ' is asking for your permission to answer your questions from your Ibtikar data.')}</p>
+    <div class="oa-who"><span>${ic('users')}<b dir="auto">${esc(who)}</b></span><button type="button" class="oa-sw" data-oa="switch">${tt('تبديل الحساب', 'Switch account')}</button></div>
+    <div class="oa-b" data-as-kind="${kind}" data-as-linked="0"><h3>${tt('اختر ما يقدر يسويه', 'Choose what it can do')}</h3>${asSeg(false, false)}${asPhones(false, false)}</div>
+    <ul class="oa-l"><li>${ic('check')}${tt('يقرأ مواقعك وطلباتك وحجوزاتك وعملاءك وفواتيرك ومخزونك.', 'Reads your sites, orders, bookings, customers, invoices and stock.')}</li>
+      <li>${ic('shield')}${tt('لا ينشر ولا يحذف ولا يغيّر الأسعار، والتعديل (لو سمحت به) يكون مسودات فقط.', 'It cannot publish, delete or change prices; editing (if you allow it) is drafts only.')}</li>
+      <li>${ic('lock')}${tt('لا يرى كلمة مرورك. تلغي الربط في أي وقت من «المساعدات الذكية».', 'It never sees your password. You can unlink any time from “Smart assistants”.')}</li></ul>
+    <div class="row2 as-bt oa-bt"><button type="button" class="btn p lg" data-oa="allow">${ic('check')}${tt('السماح بالربط', 'Allow')}</button><button type="button" class="btn s lg" data-oa="deny">${tt('إلغاء', 'Cancel')}</button></div>
+    <small class="mut oa-ft">${tt('بعد السماح نعيدك إلى ', 'After you allow, you go back to ')}<b dir="ltr">${esc(host)}</b></small>`);
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-oa]');
+  if (!b) return;
+  const act = b.dataset.oa, box = b.closest('.oa');
+  if (act === 'switch') {
+    try { sessionStorage.setItem('ibk_next', location.hash); } catch (x) {}
+    await sb.auth.signOut(); me = prof = null; invalidateCache(); go('#/login', { replace: true });
+    return;
+  }
+  const m = /^#\/oauth\/(authorize\?.*)$/.exec(location.hash), p = m && oaParams(m[1]);
+  if (!p || !box) return render({ keep: true });
+  const leave = (url, title, text) => {
+    box.innerHTML = `<div class="oa-ic ok">${ic('check')}</div><h2>${title}</h2><p class="mut">${text}</p><div class="row2 c"><a class="btn p" href="${esc(url)}">${tt('اضغط هنا لو ما انتقلت', 'Tap here if you were not taken back')}</a></div>`;
+    setTimeout(() => location.assign(url), 60);
+  };
+  if (act === 'deny') return leave(oaBack(p, 'error=access_denied'), tt('تم الإلغاء', 'Cancelled'), tt('جارٍ إعادتك إلى المساعد…', 'Taking you back to the assistant…'));
+  if (act !== 'allow') return;
+  const o = asRead(box.querySelector('.oa-b'));
+  b.disabled = true; b.classList.add('ld');
+  const r = await sb.rpc('oauth_approve', { p_client_id: p.client, p_redirect_uri: p.uri, p_code_challenge: p.ch, p_scope: o.scope, p_show_phones: o.phones });
+  if (r.error || typeof r.data !== 'string' || !/^[0-9a-f]{64}$/.test(r.data)) { b.disabled = false; b.classList.remove('ld'); return toast(oaErr(r.error), 1); }
+  leave(oaBack(p, 'code=' + r.data), tt('تم السماح', 'Allowed'), tt('جارٍ إعادتك إلى المساعد لإكمال الربط…', 'Taking you back to the assistant to finish connecting…'));
 });
 
 /* ---------- compact card in Settings -------------------------------------------------------------------------------------------- */
