@@ -31,7 +31,7 @@ export function buildPayload(n: Notif, lang: string, texts: Texts, links: Links)
   const lg: "ar" | "en" = lang === "en" ? "en" : "ar";
   const known = texts[n.type] ?? texts[n.title];
   // a title that is not one of our keys (free text written by a function) is shown as it is
-  const free = /[\s؀-ۿ]/.test(n.title) ? n.title : "";
+  const free = /[\s\u0600-\u06FF]/.test(n.title) ? n.title : "";
   const title = (known && known[lg]) || free || GENERIC[lg];
   const body = n.body && !UUID.test(String(n.body).trim()) ? String(n.body).slice(0, 140) : "";
   return { title: title.slice(0, 120), body, url: urlFor(n, links), tag: `${n.type}:${n.id ?? ""}`.slice(0, 80), lang: lg };

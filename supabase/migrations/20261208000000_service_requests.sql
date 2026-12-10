@@ -155,6 +155,8 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+-- the BEFORE INSERT trigger function is never called directly: close it (the table's trigger does not need EXECUTE to fire)
+revoke all on function public.service_request_before_insert() from public, anon, authenticated;
 revoke all on function public.service_request_receipt(uuid, text, text) from public, anon;
 revoke all on function public.service_request_cancel(uuid) from public, anon;
 revoke all on function public.service_request_review(uuid, text, text) from public, anon;
