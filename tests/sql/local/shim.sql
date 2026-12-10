@@ -63,6 +63,8 @@ create function public.sec_aal_ok() returns boolean language sql stable security
   select coalesce((select ps.value from public.platform_settings ps where ps.key = 'security.require_mfa'), 'off') <> 'on' or coalesce(auth.jwt() ->> 'aal', '') = 'aal2' $$;
 create function public.is_admin() returns boolean language sql stable security definer set search_path to '' as $$
   select exists(select 1 from public.profiles where id = (select auth.uid()) and role in ('super_admin','admin') and status = 'active') and public.sec_aal_ok() $$;
+create function public.is_super() returns boolean language sql stable security definer set search_path to '' as $$
+  select exists(select 1 from public.profiles where id = (select auth.uid()) and role = 'super_admin' and status = 'active') and public.sec_aal_ok() $$;
 revoke execute on function public.sec_rate_hit(text, integer, integer) from public, anon, authenticated;
 
 -- the platform's reserved names, as 20261210000000_reserved_subdomains.sql leaves them in production (the OAuth migration extends this list)

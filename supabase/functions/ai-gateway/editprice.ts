@@ -13,7 +13,8 @@ export type Line = { kind: keyof Scope; units: number; unit: number; amount: num
 const TEXT_BRIEF = ["name", "tag", "desc", "usp", "banner", "cur"];
 const CONTACT = ["phone", "wa", "email", "addr", "hours", "ig", "fb", "tt", "tg"];
 const DESIGN_BRIEF = ["color", "lang", "bg", "motion", "float"];
-const TEXT_COPY = ["hero", "about", "items_title", "highlights", "why", "steps", "faq", "band"];
+const BOOKING_BRIEF = ["bk_from", "bk_to", "bk_step", "bk_cap", "bk_lead", "bk_ahead", "bk_quote", "bk_tz", "bk_off", "bk_d0", "bk_d1", "bk_d2", "bk_d3", "bk_d4", "bk_d5", "bk_d6"];
+const TEXT_COPY = ["hero", "about", "items_title", "highlights", "why", "steps", "faq"];
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const arr = (v: unknown): any[] => (Array.isArray(v) ? v : []);
@@ -32,6 +33,7 @@ export function diffScope(before: Spec2, after: Spec2 & { redesign?: boolean }):
   const s: Scope = { text: 0, contact: 0, design: 0, css: 0, redesign: 0, item_add: 0, item_change: 0, item_remove: 0, banner: 0, section: 0 };
   for (const k of TEXT_BRIEF) if (!same(b0[k], b1[k])) s.text++;
   for (const k of TEXT_COPY) if (!same(c0[k], c1[k])) s.text++;
+  if (BOOKING_BRIEF.some((k) => !same(b0[k] ?? "", b1[k] ?? ""))) s.text++;              // booking rules: one text-sized change
   for (const k of CONTACT) if (!same(b0[k], b1[k])) s.contact++;
   if (DESIGN_BRIEF.some((k) => !same(b0[k], b1[k])) || !same(b0.dna, b1.dna)) s.design = 1;
   if (!same(b0.custom_css, b1.custom_css)) s.css = 1;
@@ -43,7 +45,7 @@ export function diffScope(before: Spec2, after: Spec2 & { redesign?: boolean }):
     const neu = new Map(arr(after.items).map((x) => [norm(x?.n), x]));
     for (const [k, x] of neu) {
       if (!old.has(k)) s.item_add++;
-      else { const o = old.get(k); if (!same([o?.c, o?.p, o?.d, o?.img], [x?.c, x?.p, x?.d, x?.img])) s.item_change++; }
+      else { const o = old.get(k); if (!same([o?.c, o?.p, o?.d, o?.m, o?.o, o?.img], [x?.c, x?.p, x?.d, x?.m, x?.o, x?.img])) s.item_change++; }
     }
     for (const k of old.keys()) if (!neu.has(k)) s.item_remove++;
   }

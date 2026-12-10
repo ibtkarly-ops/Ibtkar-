@@ -5,7 +5,8 @@ const { start, context, reporter } = require('./support/run.cjs');
 const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
 const TOKEN = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
 const SB = 'https://ppegbmqkcdwopakewetl.supabase.co';
-const SW = (v) => [{ key: 'public.svc_assistants', value: v }, { key: 'public.maintenance', value: 'off' }];
+const SW = (v, gpt = 'open') => [{ key: 'public.svc_assistants', value: v }, { key: 'public.svc_chatgpt', value: gpt }, { key: 'public.maintenance', value: 'off' }];
+const UID = '11111111-2222-3333-4444-555555555555';
 const LINK = (kind, scope, ph, extra) => ({ kind, scope, show_phones: ph, created_at: ago(600), last_used: null, calls: 0, ...extra });
 const STATUS = (access, links) => ({ access, plan: 'pro', links: links || [], calls_30d: 42, limit: { calls: 120, window_min: 10 } });
 const ACT = { retention_days: 30, items: [
@@ -113,17 +114,27 @@ const sawText = (p, re) => p.evaluate((s) => new RegExp(s).test(document.body.in
   R.ok('Claude: the button opens claude.ai\'s add-connector box with the name and the key-less server address filled in', CU.origin + CU.pathname === 'https://claude.ai/customize/connectors' && CU.searchParams.get('modal') === 'add-custom-connector' && CU.searchParams.get('connectorName') === 'Ibtikar' && CU.searchParams.get('connectorUrl') === env.base + '/mcp', ch.href);
   R.ok('…in a new tab that cannot reach back (noopener), labelled "Connect Claude"', ch.target === '_blank' && /noopener/.test(ch.rel) && /ربط Claude/.test(ch.label), JSON.stringify({ t: ch.target, r: ch.rel, l: ch.label }));
   R.ok('Claude steps: press Connect → add and connect → sign in and press Allow (3 steps)', ch.steps.length === 3 && /ربط Claude/.test(ch.steps[0]) && /اتصال/.test(ch.steps[1]) && /السماح بالربط/.test(ch.steps[2]), ch.steps.join(' | '));
-  const gh = await p3.evaluate(() => { const c = document.querySelector('[data-as-kind="chatgpt"]'); const a = c.querySelector('[data-as-go]'); return { href: a.getAttribute('href'), target: a.target, addr: c.querySelector('.as-url code').textContent, dir: c.querySelector('.as-url code').getAttribute('dir'), steps: [...c.querySelectorAll('.as-steps li')].map((l) => l.innerText) }; });
-  R.ok('ChatGPT: opens chatgpt.com and shows the plain server address (no key in it), left-to-right', gh.href === 'https://chatgpt.com/' && gh.target === '_blank' && gh.addr === env.base + '/mcp' && gh.dir === 'ltr', JSON.stringify(gh).slice(0, 160));
-  R.ok('ChatGPT steps: copy/open → Developer mode → paste + OAuth → Connect + Allow (4 steps)', gh.steps.length === 4 && /Developer mode/.test(gh.steps[1]) && /OAuth/.test(gh.steps[2]) && /السماح بالربط/.test(gh.steps[3]), gh.steps.join(' | '));
+  const gh = await p3.evaluate(() => {
+    const c = document.querySelector('[data-as-kind="chatgpt"]'), a = c.querySelector('[data-as-go]');
+    const fields = [...c.querySelectorAll('.as-f')].map((f) => ({ l: f.querySelector('.as-al').textContent, v: f.querySelector('code').textContent, dir: f.querySelector('code').getAttribute('dir'), copy: !!f.querySelector('[data-as-copy]') }));
+    return { href: a.getAttribute('href'), target: a.target, fields, steps: [...c.querySelectorAll('.as-steps li')].map((l) => l.innerText), note: c.querySelector('.as-note').innerText };
+  });
+  R.ok('ChatGPT: the button opens chatgpt.com in a new tab', gh.href === 'https://chatgpt.com/' && gh.target === '_blank', JSON.stringify({ h: gh.href, t: gh.target }));
+  R.ok('ChatGPT: the four values the form asks for are all there — name, description, MCP server URL, authentication', gh.fields.length === 4 && gh.fields[0].v === 'Ibtikar' && gh.fields[1].v.length > 20 && gh.fields[2].v === env.base + '/mcp' && gh.fields[3].v === 'OAuth', JSON.stringify(gh.fields).slice(0, 300));
+  R.ok('…each typed value has its own copy button, the choice (OAuth) does not, and the address reads left-to-right', gh.fields[0].copy && gh.fields[1].copy && gh.fields[2].copy && !gh.fields[3].copy && gh.fields[2].dir === 'ltr', JSON.stringify(gh.fields.map((f) => f.copy)));
+  R.ok('…and no secret rides in any of them (no ?k=, no key-looking string)', gh.fields.every((f) => !/\?k=|[0-9a-f]{32}/.test(f.v)));
+  R.ok('ChatGPT steps: open → Developer mode → Create → fill the four fields → trust + Create → Allow → use it (7 steps)', gh.steps.length === 7 && /chatgpt\.com/.test(gh.steps[0]) && /Developer mode/.test(gh.steps[1]) && /Create/.test(gh.steps[2]) && /الحقول الأربعة/.test(gh.steps[3]) && /trust|أثق/.test(gh.steps[4]) && /السماح بالربط/.test(gh.steps[5]) && /Ibtikar/.test(gh.steps[6]), gh.steps.map((x) => x.slice(0, 40)).join(' | '));
+  R.ok('…with an honest note that ChatGPT\'s menu names change, and the exact address to check', /تتغيّر/.test(gh.note) && gh.note.includes(env.base + '/mcp'), gh.note.slice(0, 120));
   const ot = await p3.evaluate(() => { const c = document.querySelector('[data-as-kind="other"]'); return { codes: [...c.querySelectorAll('.as-url code')].map((x) => x.textContent), go: !!c.querySelector('[data-as-go]') }; });
   R.ok('"another assistant": the Claude Code command and the plain address, no button', !ot.go && ot.codes[0] === 'claude mcp add --transport http ibtikar ' + env.base + '/mcp' && ot.codes[1] === env.base + '/mcp', JSON.stringify(ot));
   const all = await p3.evaluate(() => ({ html: document.getElementById('v').innerHTML, mk: !!document.querySelector('[data-as="create"], [data-as-new], [data-as-done]') }));
   R.ok('no secret link is shown or offered anywhere on the page (no ?k=, no create/copy-once box)', !/\?k=/.test(all.html) && !/functions\/v1\/mcp/.test(all.html) && !all.mk && !/(0123456789abcdef){4}/.test(all.html));
   // copy buttons copy the address only
-  await p3.click('[data-as-kind="chatgpt"] [data-as-copy]'); await p3.waitForTimeout(400);
-  const cc = await p3.evaluate(async () => { let txt = null; try { txt = await navigator.clipboard.readText(); } catch (e) {} return { txt, cp: document.querySelector('[data-as-kind="chatgpt"] [data-as-copy]').classList.contains('cp') }; });
-  R.ok('the copy button copies the server address', cc.cp && (cc.txt === null || cc.txt === env.base + '/mcp'), JSON.stringify(cc));
+  for (const [i, want] of [[0, 'Ibtikar'], [2, env.base + '/mcp']]) {
+    await p3.click(`[data-as-kind="chatgpt"] .as-f:nth-child(${i + 1}) [data-as-copy]`); await p3.waitForTimeout(400);
+    const cc = await p3.evaluate(async (i) => { let txt = null; try { txt = await navigator.clipboard.readText(); } catch (e) {} return { txt, cp: document.querySelectorAll('[data-as-kind="chatgpt"] .as-f')[i].querySelector('[data-as-copy]').classList.contains('cp') }; }, i);
+    R.ok('the copy button of ChatGPT field ' + (i + 1) + ' copies exactly its value', cc.cp && (cc.txt === null || cc.txt === want), JSON.stringify(cc));
+  }
   // pressing Connect: the tab opens, the page starts waiting, and notices when the assistant has finished signing in
   const [pop] = await Promise.all([c3.waitForEvent('page', { timeout: 6000 }), p3.click('[data-as-kind="claude"] [data-as-go]')]);
   await pop.close().catch(() => {});
@@ -221,6 +232,30 @@ const sawText = (p, re) => p.evaluate((s) => new RegExp(s).test(document.body.in
   R.ok('admin, locked and empty: says it is locked for customers, points to settings, "no links yet"', /مقفلة للعملاء/.test(bs.gate) && /الإعدادات/.test(bs.gate) && bs.empty === 0 && /لا توجد روابط/.test(bs.text) && bs.over <= 1, bs.gate.slice(0, 80));
   const cf = await mk({ role: 'super_admin', rpc: { admin_assistants_overview: { __err: 'forbidden' } } }); const pf = await open(cf, '#/admin/assistants', '#v .empty, #v .wrap');
   R.ok('admin: "forbidden" shows no data, only the no-access message', (await pf.evaluate(() => document.querySelectorAll('.as-tl').length)) === 0 && (await sawText(pf, /صلاحية|غير مصرح|ليس لديك/)));
+  // an administrator who has an authenticator but whose session never entered the code: the database answers "forbidden" (is_admin() needs the
+  // second step). The page must not stop at "no access": it offers the code box, refuses a wrong code, and opens once the right one is entered.
+  {
+    let verified = false; const verifyBodies = [];
+    const cs = await mk({ role: 'super_admin', rpc: { admin_assistants_overview: () => (verified ? OV({ switch: 'soon', links: [], by_tool: {} }) : { __err: 'forbidden' }) } });
+    const JS = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };
+    await cs.route('**/auth/v1/user', (r) => r.fulfill({ status: 200, headers: JS, body: JSON.stringify({ id: '11111111-2222-3333-4444-555555555555', aud: 'authenticated', role: 'authenticated', email: 'admin@test.ly', factors: [{ id: 'f1', factor_type: 'totp', status: 'verified', friendly_name: 'x', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z' }] }) }));
+    await cs.route('**/auth/v1/factors/f1/challenge', (r) => r.fulfill({ status: 200, headers: JS, body: JSON.stringify({ id: 'ch1', type: 'totp', expires_at: 4102444800 }) }));
+    await cs.route('**/auth/v1/factors/f1/verify', (r) => {
+      const b = JSON.parse(r.request().postData() || '{}'); verifyBodies.push(b);
+      if (b.code !== '123456') return r.fulfill({ status: 400, headers: JS, body: JSON.stringify({ code: 'mfa_verification_failed', error_code: 'mfa_verification_failed', message: 'Invalid TOTP code entered' }) });
+      verified = true; const e64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'), t = Math.floor(Date.now() / 1000);
+      return r.fulfill({ status: 200, headers: JS, body: JSON.stringify({ access_token: `${e64({ alg: 'HS256', typ: 'JWT' })}.${e64({ sub: '11111111-2222-3333-4444-555555555555', role: 'authenticated', aal: 'aal2', exp: t + 3600 })}.sig`, token_type: 'bearer', expires_in: 3600, refresh_token: 'rt-2', user: { id: '11111111-2222-3333-4444-555555555555', aud: 'authenticated', role: 'authenticated', email: 'admin@test.ly' } }) });
+    });
+    const ps = await open(cs, '#/admin/assistants', '.as-step, .as-tls, #v .empty');
+    const st = await ps.evaluate(() => ({ card: !!document.querySelector('.as-step'), input: !!document.getElementById('asCode6'), tiles: document.querySelectorAll('.as-tl').length, text: document.getElementById('v').innerText }));
+    R.ok('admin with an authenticator but no second step: the page offers the code box, not a dead end', st.card && st.input && st.tiles === 0 && /التحقق بخطوتين/.test(st.text) && !/لا تملك صلاحية/.test(st.text), st.text.slice(0, 100));
+    await ps.fill('#asCode6', '12'); await ps.click('[data-as-mfa]'); await ps.waitForTimeout(300);
+    R.ok('a short code is refused before anything is sent', verifyBodies.length === 0);
+    await ps.fill('#asCode6', '111111'); await ps.click('[data-as-mfa]'); await ps.waitForTimeout(900);
+    R.ok('a wrong code is sent once, refused, and the box stays (button usable again)', verifyBodies.length === 1 && (await ps.evaluate(() => !!document.querySelector('.as-step') && !document.querySelector('[data-as-mfa]').disabled)));
+    await ps.fill('#asCode6', '123456'); await ps.click('[data-as-mfa]'); await ps.waitForSelector('.as-tl', { timeout: 6000 });
+    R.ok('the right code opens the page with its numbers, without a manual reload', verifyBodies.length === 2 && (await ps.evaluate(() => document.querySelectorAll('.as-tl').length)) === 4 && !(await ps.evaluate(() => !!document.querySelector('.as-step'))));
+  }
   const cm = await mk({ role: 'super_admin', rpc: { admin_assistants_overview: { __err: 'Could not find the function public.admin_assistants_overview', code: 'PGRST202' } } }); const pm = await open(cm, '#/admin/assistants', '#v .soon, #v .card');
   R.ok('admin: database file not applied yet → says so instead of failing', await sawText(pm, /assistant_links/));
   const cu = await mk({ rpc: { admin_assistants_overview: OV() } }); const pu = await open(cu, '#/admin/assistants', '#v'); await pu.waitForTimeout(900);
@@ -256,6 +291,76 @@ const sawText = (p, re) => p.evaluate((s) => new RegExp(s).test(document.body.in
   await ps.selectOption('select[data-svc="svc_assistants"]', 'open'); await ps.waitForTimeout(700);
   const body = [].concat(...sent.map((x) => (Array.isArray(x) ? x : [x]))).find((x) => x && x.key === 'public.svc_assistants');
   R.ok('admin settings has the switch (default "soon") and changing it saves public.svc_assistants', sel.v === 'soon' && /المساعدات الذكية/.test(sel.label) && !!body && body.value === 'open', JSON.stringify({ sel, body }));
+
+  // ---- ChatGPT is «soon» for everyone (staff too) until the owner opens it for all, or for one user; the soon card offers WhatsApp ----
+  {
+    const probe = async (o, linked) => {
+      const F = flow(linked ? [LINK('chatgpt', 'read', false)] : []);
+      const c = await mk({ rpc: F.rpc, ...o }); const p = await open(c, '#/app/assistants');
+      return p.evaluate(() => {
+        const g = document.querySelector('[data-as-kind="chatgpt"]'), cl = document.querySelector('[data-as-kind="claude"]');
+        const wa = g && g.querySelector('a[data-as-wa]');
+        return { has: !!g, soon: !!(g && g.dataset.asSoon), go: !!(g && g.querySelector('[data-as-go]')), steps: g ? g.querySelectorAll('.as-steps li').length : 0, fields: g ? g.querySelectorAll('.as-f').length : 0,
+          text: g ? g.innerText.replace(/\s+/g, ' ') : '', wa: wa ? { href: wa.href, target: wa.target, rel: wa.rel, num: (wa.querySelector('bdi') || {}).textContent } : null,
+          revoke: !!(g && g.querySelector('[data-as="revoke"]')), claudeGo: !!(cl && cl.querySelector('[data-as-go]')), over: document.documentElement.scrollWidth - innerWidth };
+      });
+    };
+    const soon = await probe({ tables: { platform_settings: SW('open', 'soon') } });
+    R.ok('ChatGPT is «soon» by default: the card says so, with no connect button, no steps and no fields', soon.has && soon.soon && !soon.go && soon.steps === 0 && soon.fields === 0 && /قريباً/.test(soon.text), JSON.stringify(soon));
+    R.ok('...and Claude is still connectable next to it', soon.claudeGo);
+    R.ok('...with a WhatsApp contact button to the owner\'s number, opening safely in a new tab', !!soon.wa && soon.wa.href === 'https://wa.me/218930219883' && soon.wa.num === '0930219883' && soon.wa.target === '_blank' && /noopener/.test(soon.wa.rel) && /تواصل واتساب/.test(soon.text), JSON.stringify(soon.wa));
+    R.ok('...and the card fits the phone', soon.over <= 0, String(soon.over));
+    const admin = await probe({ role: 'super_admin', tables: { platform_settings: SW('open', 'soon') } });
+    R.ok('staff do not skip it: «soon for everyone» includes the admin', admin.soon && !admin.go && admin.steps === 0, JSON.stringify(admin));
+    const unset = await probe({ tables: { platform_settings: [{ key: 'public.svc_assistants', value: 'open' }, { key: 'public.maintenance', value: 'off' }] } });
+    R.ok('no svc_chatgpt row at all means soon (a missing setting never opens it)', unset.soon && !unset.go, JSON.stringify(unset));
+    const all = await probe({ tables: { platform_settings: SW('open', 'open') } });
+    R.ok('opened for everyone: the real guide is back (button, 4 fields, 7 steps)', !all.soon && all.go && all.fields === 4 && all.steps === 7, JSON.stringify(all));
+    const one = await probe({ tables: { platform_settings: SW('open', 'soon'), user_service_access: [{ user_id: UID, service: 'chatgpt' }] } });
+    R.ok('opened for this user only: he gets the guide while the switch stays «soon»', !one.soon && one.go && one.steps === 7, JSON.stringify(one));
+    const other = await probe({ tables: { platform_settings: SW('open', 'soon'), user_service_access: [{ user_id: 'someone-else', service: 'chatgpt' }, { user_id: UID, service: 'assistants' }] } });
+    R.ok('another user\'s opening, or another service\'s, does not open it', other.soon && !other.go, JSON.stringify(other));
+    const had = await probe({ tables: { platform_settings: SW('open', 'soon') } }, true);
+    R.ok('a link made earlier can still be removed while it is «soon»', had.soon && had.revoke && !had.go, JSON.stringify(had));
+  }
+
+  // ---- the owner opens a service for ONE user from the users table (rpc admin_set_service_access, audited by the server) ----
+  {
+    const calls = [];
+    const PROFILES = (role) => [{ id: UID, full_name: 'المالك', role, lang: 'ar', status: 'active', created_at: ago(9000) },
+      { id: 'u-1', full_name: 'منى', role: 'customer', status: 'active', created_at: ago(800), apps_access: false },
+      { id: 'u-2', full_name: 'سالم', role: 'customer', status: 'active', created_at: ago(700), apps_access: false }];
+    const users = async (role) => {
+      const c = await mk({ role, viewport: { width: 1280, height: 900 }, tables: { platform_settings: SW('soon', 'soon'), profiles: PROFILES(role), user_service_access: [{ user_id: 'u-1', service: 'chatgpt' }] },
+        rpc: { admin_set_service_access: (b) => { calls.push(b); return b.p_service === 'link' ? { __err: 'forbidden' } : null; } } });
+      const p = await c.newPage(); await p.goto(env.base + '/#/admin/users', { waitUntil: 'load' }); await p.waitForSelector('.usv', { timeout: 9000 }); await p.waitForTimeout(500);
+      return p;
+    };
+    const rowOf = (id) => `.usv:has([data-id="${id}"])`;
+    const p = await users('super_admin');
+    const shape = await p.evaluate(() => [...document.querySelectorAll('.usv')].map((d) => ({ n: d.querySelector('summary b').textContent, boxes: [...d.querySelectorAll('input[data-chg="usvc"]')].map((i) => i.dataset.svc + ':' + (i.checked ? 1 : 0) + ':' + (i.disabled ? 1 : 0)).join(',') })));
+    R.ok('the users table has a «services» control on every row, showing how many are open for him', shape.length >= 2 && shape.some((x) => x.n === '1') && shape.some((x) => x.n === ''), JSON.stringify(shape));
+    R.ok('six services, in this order, with the one opened for Mona already ticked', shape.some((x) => x.boxes === 'chatgpt:1:0,assistants:0:0,link:0:0,bot:0:0,apps:0:0,khatm:0:0'), JSON.stringify(shape));
+    await p.click(rowOf('u-1') + ' summary'); await p.click(rowOf('u-1') + ' input[data-svc="assistants"]'); await p.waitForTimeout(500);
+    R.ok('ticking a service calls the server for that user and service', JSON.stringify(calls.at(-1)) === JSON.stringify({ p_user: 'u-1', p_service: 'assistants', p_on: true }), JSON.stringify(calls));
+    R.ok('...and the count on the button follows (2)', (await p.textContent(rowOf('u-1') + ' summary b')).trim() === '2');
+    await p.click(rowOf('u-1') + ' input[data-svc="chatgpt"]'); await p.waitForTimeout(500);
+    R.ok('unticking closes it for him (p_on false) and the count drops', JSON.stringify(calls.at(-1)) === JSON.stringify({ p_user: 'u-1', p_service: 'chatgpt', p_on: false }) && (await p.textContent(rowOf('u-1') + ' summary b')).trim() === '1', JSON.stringify(calls.at(-1)));
+    await p.click(rowOf('u-1') + ' input[data-svc="link"]'); await p.waitForTimeout(600);
+    R.ok('a refusal from the server un-ticks the box again (nothing is shown as open when it is not)', (await p.evaluate(() => document.querySelector('input[data-svc="link"][data-id="u-1"]').checked)) === false && (await p.textContent(rowOf('u-1') + ' summary b')).trim() === '1');
+    R.ok('the panel says the paid-plan rule stays, and fits the screen', /شرط الباقة المدفوعة/.test(await p.textContent(rowOf('u-1'))) && (await over(p)) <= 0);
+    // opened for this one customer: the menu entry and the quick action appear for him, and not for another customer
+    const menu = async (rows) => { const c = await mk({ viewport: { width: 1280, height: 900 }, tables: { platform_settings: SW('soon', 'soon'), user_service_access: rows }, rpc: { assistant_status: STATUS('ok', []), assistant_activity: NOACT } });
+      const q = await c.newPage(); await q.goto(env.base + '/#/app', { waitUntil: 'load' }); await q.waitForSelector('.qk, .hub, #v .card', { timeout: 9000 }); await q.waitForTimeout(900);
+      return q.evaluate(() => ({ nav: !!document.querySelector('a.dr-i[data-h="#/app/assistants"]') })); };
+    const mine = await menu([{ user_id: UID, service: 'assistants' }]), none = await menu([{ user_id: 'u-1', service: 'assistants' }]);
+    R.ok('opened for this customer: the assistants entry shows in his menu; opened for someone else: it does not', mine.nav === true && none.nav === false, JSON.stringify({ mine, none }));
+    const pa = await users('admin');
+    const dis = await pa.evaluate(() => [...document.querySelectorAll('input[data-chg="usvc"]')].every((i) => i.disabled));
+    R.ok('an admin who is not the super admin sees the choices but cannot change them', dis);
+    const mp = await (async () => { const c = await mk({ role: 'super_admin', lang: 'en', viewport: { width: 390, height: 844 }, tables: { platform_settings: SW('soon', 'soon'), profiles: PROFILES('super_admin') } }); const q = await c.newPage(); await q.goto(env.base + '/#/admin/users', { waitUntil: 'load' }); await q.waitForSelector('.usv', { timeout: 9000 }); await q.waitForTimeout(400); await q.click('.usv summary'); return { over: await over(q), txt: await q.textContent('.usv-b') }; })();
+    R.ok('English on a phone: the open panel fits and is in English', mp.over <= 0 && /Smart assistants/.test(mp.txt) && /paid-plan/.test(mp.txt), JSON.stringify(mp));
+  }
 
   for (const c of ctxs) if (c.errors.length) R.ok('console clean', false, c.errors.slice(0, 2).join(' | '));
   R.ok(`no console errors in any of the ${ctxs.length} sessions`, ctxs.every((c) => c.errors.length === 0));

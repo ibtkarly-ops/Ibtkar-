@@ -263,13 +263,33 @@ async function vAdmin0(e) {
   }
   if (e === "users") {
     const { data: s } = await sb.from("profiles").select("*").order("created_at", { ascending: !1 }).limit(200);
+    // what the owner opened for each user alone (the whole table is small; staff may read every row)
+    const { data: sa } = await sb.from("user_service_access").select("user_id,service").limit(5e3),
+      OPEN = {};
+    (sa || []).forEach((x) => (OPEN[x.user_id] = OPEN[x.user_id] || new Set()).add(x.service));
+    const USV = [
+      ["chatgpt", "ChatGPT", "ChatGPT"],
+      ["assistants", "المساعدات الذكية", "Smart assistants"],
+      ["link", "ربط موقعي", "Link my site"],
+      ["bot", "بوت ابتكار", "Ibtikar Bot"],
+      ["apps", "بناء التطبيقات", "App building"],
+      ["khatm", "ختمات", "Khatmat"],
+    ];
+    const usvCell = (a) => {
+      const on = OPEN[a.id] || new Set();
+      return `<details class="usv"><summary class="btn s sm">${ic("plus")} ${L === "ar" ? "خدمات" : "Services"} <b>${on.size || ""}</b></summary><div class="usv-b">${USV.map(
+        ([k, ar, en]) =>
+          `<label class="apsw"><input type="checkbox" data-chg="usvc" data-id="${a.id}" data-svc="${k}" ${on.has(k) ? "checked" : ""} ${isSuper() ? "" : 'disabled title="' + t("superonly") + '"'}> ${L === "ar" ? ar : en}${SVC[k] === "open" ? ` <small class="mut">(${L === "ar" ? "مفتوحة للجميع" : "open to all"})</small>` : ""}</label>`,
+      ).join("")}<p class="mut">${L === "ar" ? "يفتح الخدمة لهذا المستخدم وحده. شرط الباقة المدفوعة في المساعدات الذكية يبقى كما هو." : "Opens the service for this user only. The paid-plan rule of the smart assistants stays."}</p></div></details>`;
+    };
     i = tbl(
-      [t("name"), t("role"), t("status"), t("apps_access"), ""],
+      [t("name"), t("role"), t("status"), t("apps_access"), L === "ar" ? "فتح خدمة له" : "Open a service", ""],
       (s || []).map(
         (a) => `<tr><td>${esc(a.full_name)}</td>
     <td><select data-chg="role" ${isSuper() ? "" : 'disabled title="' + t("superonly") + '"'} data-id="${a.id}">${ROLES.map((r) => `<option value="${r}" ${r === a.role ? "selected" : ""}>${esc(ROLE(r))}</option>`).join("")}</select></td>
     <td><span class="chip ${a.status === "active" ? "ok" : "er"}">${a.status === "active" ? (L === "ar" ? "نشط" : "Active") : L === "ar" ? "موقوف" : "Suspended"}</span></td>
     <td>${a.role === "super_admin" ? `<span class="chip ok">${t("apps_enabled")}</span>` : `<label class="apsw"><input type="checkbox" data-chg="appsacc" data-id="${a.id}" ${a.apps_access ? "checked" : ""} ${isSuper() ? "" : 'disabled title="' + t("superonly") + '"'}> ${t("apps_enabled")}</label>`}</td>
+    <td>${usvCell(a)}</td>
     <td><a class="btn s sm" href="#/admin/security/user/${a.id}" title="${t("sec_panel_d")}">${ic("shield")} ${t("sec_panel")}</a> <button class="btn s sm" data-act="ustatus" data-id="${a.id}" data-to="${a.status === "active" ? "suspended" : "active"}">${a.status === "active" ? t("suspend") : t("activate")}</button></td></tr>`,
       ),
     );
@@ -2800,7 +2820,7 @@ function svcCard() {
       ["soon", L === "ar" ? "قريبًا (مقفلة للعملاء)" : "Coming soon (locked)"],
       ["open", L === "ar" ? "مفتوحة للجميع" : "Open to everyone"],
     ];
-  return `<div class="card" style="max-width:640px;margin-bottom:16px"><h3>${L === "ar" ? "الخدمات ووضع الصيانة" : "Services & maintenance"}</h3><p class="mut">${L === "ar" ? "الإدارة ترى كل الخدمات دائمًا، حتى وهي مقفلة للعملاء." : "Admins always see every service, even when locked for customers."}</p><label>${L === "ar" ? "بوت ابتكار" : "Ibtikar Bot"}<select data-svc="svc_bot">${o.map((x) => S("bot", x)).join("")}</select></label><label>${L === "ar" ? "بناء التطبيقات" : "App building"}<select data-svc="svc_apps">${o.map((x) => S("apps", x)).join("")}</select></label><label>${L === "ar" ? "ربط موقعي" : "Link my site"}<select data-svc="svc_link">${o.map((x) => S("link", x)).join("")}</select></label><label>${L === "ar" ? "المساعدات الذكية (Claude وChatGPT)" : "Smart assistants (Claude and ChatGPT)"}<select data-svc="svc_assistants">${o.map((x) => S("assistants", x)).join("")}</select></label><label>${L === "ar" ? "ختمات (khatm.ibtkar.ly)" : "Khatmat (khatm.ibtkar.ly)"}<select data-svc="svc_khatm">${[["soon", L === "ar" ? "مخفية عن العملاء" : "Hidden from customers"], ["open", L === "ar" ? "ظاهرة للجميع" : "Visible to everyone"]].map((x) => S("khatm", x)).join("")}</select></label><label>${L === "ar" ? "وضع الصيانة (يُغلق المنصة أمام غير الإدارة)" : "Maintenance mode (locks the platform for non-admins)"}<select data-svc="maintenance"><option value="off" ${SVC.maint !== "on" ? "selected" : ""}>${L === "ar" ? "متوقف" : "Off"}</option><option value="on" ${SVC.maint === "on" ? "selected" : ""}>${L === "ar" ? "مفعّل" : "On"}</option></select></label><label>${L === "ar" ? "رسالة الصيانة" : "Maintenance message"}<textarea data-svc="maintenance_msg" rows="3" maxlength="300" style="width:100%">${esc(SVC.msg || "")}</textarea></label></div>`;
+  return `<div class="card" style="max-width:640px;margin-bottom:16px"><h3>${L === "ar" ? "الخدمات ووضع الصيانة" : "Services & maintenance"}</h3><p class="mut">${L === "ar" ? "الإدارة ترى كل الخدمات دائمًا، حتى وهي مقفلة للعملاء (عدا ChatGPT). ولفتح خدمة لمستخدم واحد فقط: صفحة المستخدمين ← زر «خدمات» عنده." : "Admins always see every service, even when locked for customers (except ChatGPT). To open a service for one user only: Users page → the Services button on his row."}</p><label>${L === "ar" ? "بوت ابتكار" : "Ibtikar Bot"}<select data-svc="svc_bot">${o.map((x) => S("bot", x)).join("")}</select></label><label>${L === "ar" ? "بناء التطبيقات" : "App building"}<select data-svc="svc_apps">${o.map((x) => S("apps", x)).join("")}</select></label><label>${L === "ar" ? "ربط موقعي" : "Link my site"}<select data-svc="svc_link">${o.map((x) => S("link", x)).join("")}</select></label><label>${L === "ar" ? "المساعدات الذكية (Claude وChatGPT)" : "Smart assistants (Claude and ChatGPT)"}<select data-svc="svc_assistants">${o.map((x) => S("assistants", x)).join("")}</select></label><label>${L === "ar" ? "ChatGPT (طريقة الربط): قريباً للكل حتى تفتحه، ولا تتجاوزه الإدارة" : "ChatGPT (how to link): soon for everyone until opened, staff included"}<select data-svc="svc_chatgpt">${o.map((x) => S("chatgpt", x)).join("")}</select></label><label>${L === "ar" ? "ختمات (khatm.ibtkar.ly)" : "Khatmat (khatm.ibtkar.ly)"}<select data-svc="svc_khatm">${[["soon", L === "ar" ? "مخفية عن العملاء" : "Hidden from customers"], ["open", L === "ar" ? "ظاهرة للجميع" : "Visible to everyone"]].map((x) => S("khatm", x)).join("")}</select></label><label>${L === "ar" ? "وضع الصيانة (يُغلق المنصة أمام غير الإدارة)" : "Maintenance mode (locks the platform for non-admins)"}<select data-svc="maintenance"><option value="off" ${SVC.maint !== "on" ? "selected" : ""}>${L === "ar" ? "متوقف" : "Off"}</option><option value="on" ${SVC.maint === "on" ? "selected" : ""}>${L === "ar" ? "مفعّل" : "On"}</option></select></label><label>${L === "ar" ? "رسالة الصيانة" : "Maintenance message"}<textarea data-svc="maintenance_msg" rows="3" maxlength="300" style="width:100%">${esc(SVC.msg || "")}</textarea></label></div>`;
 }
 document.addEventListener("change", async (e) => {
   const s = e.target.closest("[data-svc]");

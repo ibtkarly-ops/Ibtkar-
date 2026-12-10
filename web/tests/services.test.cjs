@@ -95,6 +95,17 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
   R.ok('super admin can change the price', !!pu && JSON.stringify(pu.body).includes('"55"'), JSON.stringify(pu && pu.body));
   await a.fill('input[name=email]', '0'); const n0 = ad.mock.calls.length; await a.click('form[data-sv-price] button'); await a.waitForTimeout(500);
   R.ok('a zero price is refused', !ad.mock.calls.slice(n0).some((c) => /platform_settings/.test(c.url) && ['POST', 'PATCH'].includes(c.method)));
+  // the audit log insert is refused by the database: the staff member must be told (it used to be swallowed), and the change itself still stands
+  await ad.route(/\/rest\/v1\/audit_logs/, (r) => r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ message: 'denied' }) }));
+  await a.fill('input[name=domain]', '61'); await a.fill('input[name=email]', '12'); const n1 = ad.mock.calls.length;
+  await a.click('form[data-sv-price] button'); await a.waitForTimeout(900);
+  const saved61 = ad.mock.calls.slice(n1).some((c) => /platform_settings/.test(c.url) && ['POST', 'PATCH'].includes(c.method) && JSON.stringify(c.body).includes('"61"'));
+  const warn = await a.evaluate(() => [...document.querySelectorAll('#toast .tst.e')].map((e) => e.innerText.trim()));
+  R.ok('a refused audit-log write is shown to the staff member, not swallowed', saved61 && warn.some((m) => /سجل المراجعة/.test(m)), JSON.stringify(warn));
+  const ae = ad.errors.findIndex((e) => /^audit failed: settings\.service_prices/.test(e));
+  R.ok('...and it is logged as an error with the reason (this one is expected, so it is taken out of the list)', ae >= 0 && /denied/.test(ad.errors[ae]), ad.errors.join(' | ').slice(0, 160));
+  if (ae >= 0) ad.errors.splice(ae, 1);
+  await ad.unroute(/\/rest\/v1\/audit_logs/);
   R.ok('staff navigation has the entry', await a.evaluate(() => !!document.querySelector('#drawer a[href="#/admin/services"]')));
   R.ok('a customer is not shown the staff buttons', await p.goto(env.base + '/#/app/services', { waitUntil: 'load' }).then(() => p.waitForTimeout(900)).then(() => p.evaluate(() => !document.querySelector('[data-sv-act]'))));
 

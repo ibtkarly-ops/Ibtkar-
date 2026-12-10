@@ -25,12 +25,124 @@ function heroArtHTML() {
     <span class="m-badge">${ic('check')}${t('mk_pub')}</span></div></div>`;
 }
 const SITE_TYPES = [['company', 'build'], ['store', 'shop'], ['restaurant', 'food'], ['landing', 'bolt']];
-const demoMock = (k) => {
-  const c = { store: ['#2f54ff', '#7c5cff'], restaurant: ['#f59e0b', '#ef4444'], company: ['#0ea5a4', '#2f54ff'] }[k];
-  return `<a class="demo" href="${me ? '#/app/new' : '#/login'}" data-rv><div class="demo-fr" style="--a:${c[0]};--b:${c[1]}">
-    <div class="d-top"><i></i><i></i><i></i></div><div class="d-hero"><b></b><b></b><span></span></div>
-    <div class="d-cards"><i></i><i></i><i></i></div></div><div class="dm"><b>${t('ty_' + k)}</b><span>${t('demo_cta')}${ic('arrow')}</span></div></a>`;
+/* "جرّب الآن": the real site generator running in the page. Nothing is saved or sent. It needs the gen chunk (≈130 KB), so it is
+   fetched only when the section is about to be seen. Two stacked frames swap once the new page has loaded: no white flash, no redraw. */
+const STU_COLORS = ['#2f54ff', '#0ea5a4', '#f59e0b', '#ef4444', '#8b5cf6', '#16a34a'];
+const STU_NAMES = {
+  company: ['شركة النور للخدمات', 'Al Noor Services'], store: ['متجر الورد', 'Rose Shop'],
+  restaurant: ['مطعم السراج', 'Al Siraj Grill'], landing: ['استوديو الخطوة', 'Step Studio']
 };
+Object.assign(T.ar, {
+  stuT: 'جرّب الآن، وشوف موقعك قبل ما تسجّل', stuD: 'اكتب اسم نشاطك واختر نوعه ولونه، وشاهد موقعاً حقيقياً يُبنى أمامك بنفس محرّك ابتكار.',
+  stuName: 'اسم نشاطك', stuDesc: 'وصف قصير (اختياري)', stuDescPh: 'مثلاً: نخدمك بجودة وسرعة', stuType: 'نوع الموقع', stuCol: 'اللون',
+  stuShuf: 'تصميم آخر', stuGo: 'ابنِ موقعي بهذا الشكل', stuNote: 'معاينة تجريبية بأصناف نموذجية. لا يُحفظ ولا يُرسل أي شيء.',
+  stuFr: 'معاينة حيّة لموقعك', stuErr: 'تعذّر تحميل المعاينة. حدّث الصفحة وجرّب مرة ثانية.'
+});
+Object.assign(T.en, {
+  stuT: 'Try it now, and see your site before you sign up', stuD: 'Type your business name, pick a type and a colour, and watch a real site build itself in front of you with the same engine.',
+  stuName: 'Your business name', stuDesc: 'Short description (optional)', stuDescPh: 'e.g. Quality service, delivered fast', stuType: 'Site type', stuCol: 'Colour',
+  stuShuf: 'Another design', stuGo: 'Build my site like this', stuNote: 'A demo preview with sample items. Nothing is saved or sent.',
+  stuFr: 'Live preview of your site', stuErr: 'The preview could not load. Refresh the page and try again.'
+});
+function studioHTML() {
+  const ty = 'store';
+  return `<section class="lp-sec studio" id="studio"><div class="wrap">
+    <div class="sec-h" data-rv><h2>${t('stuT')}</h2><p class="sub">${t('stuD')}</p></div>
+    <div class="stu" data-rv>
+      <div class="card stu-ctl">
+        <label for="stuName">${t('stuName')}</label>
+        <input id="stuName" maxlength="40" autocomplete="off" placeholder="${esc(tt(STU_NAMES[ty][0], STU_NAMES[ty][1]))}">
+        <label for="stuDesc">${t('stuDesc')}</label>
+        <input id="stuDesc" maxlength="90" autocomplete="off" placeholder="${esc(t('stuDescPh'))}">
+        <span class="stu-l">${t('stuType')}</span>
+        <div class="stu-ty" role="radiogroup" aria-label="${esc(t('stuType'))}">${SITE_TYPES.map(([k, i]) => `<button type="button" role="radio" aria-checked="${k === ty}" data-ty="${k}">${ic(i)}${t('ty_' + k)}</button>`).join('')}</div>
+        <span class="stu-l">${t('stuCol')}</span>
+        <div class="stu-co" role="radiogroup" aria-label="${esc(t('stuCol'))}">${STU_COLORS.map((c, i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div>
+        <div class="stu-act"><button type="button" class="btn s" id="stuShuf">${ic('refresh')}${t('stuShuf')}</button><a class="btn p" id="stuGo" href="${me ? '#/app/new' : '#/signup'}">${ic('sparkle')}${t('stuGo')}</a></div>
+        <p class="stu-note">${t('stuNote')}</p>
+      </div>
+      <div class="stu-ph"><div class="stu-dev"><i class="stu-sk" aria-hidden="true"></i>
+        <iframe class="stu-f" title="${esc(t('stuFr'))}" sandbox="allow-scripts"></iframe>
+        <iframe class="stu-f" title="${esc(t('stuFr'))}" sandbox="allow-scripts" inert></iframe>
+        <p class="stu-err" role="alert" hidden>${t('stuErr')}</p></div></div>
+    </div></div></section>`;
+}
+function studioWire(V) {
+  const box = V.querySelector('#studio');
+  if (!box || box._on) return;
+  box._on = 1;
+  const st = { ty: 'store', col: STU_COLORS[0], seed: 0, tok: 0, front: 0, ready: false, tm: 0 };
+  const fr = [...box.querySelectorAll('.stu-f')], dev = box.querySelector('.stu-dev'), err = box.querySelector('.stu-err');
+  const nm = box.querySelector('#stuName'), ds = box.querySelector('#stuDesc');
+  const fail = (on) => { err.hidden = !on; dev.classList.toggle('err', on); };
+  const run = async () => {
+    if (!st.ready) return;
+    const tok = ++st.tok;
+    try { await window.__ibkNeed('gen'); } catch (e) { if (tok === st.tok) fail(true); return; }
+    if (tok !== st.tok || !box.isConnected) return;
+    const en = L === 'en', nmv = nm.value.trim() || STU_NAMES[st.ty][en ? 1 : 0];
+    const brief = {
+      type: st.ty, lang: en ? 'en' : 'ar', name: nmv, color: st.col, desc: ds.value.trim(), phone: '0900000000', cur: en ? 'LYD' : 'د.ل',
+      addr: tt('طرابلس، ليبيا', 'Tripoli, Libya'), hours: tt('يومياً 9 ص - 9 م', 'Daily 9am - 9pm'), dna: window.newDNA(st.ty, 'studio' + st.seed)
+    };
+    let html;
+    try { html = window.genSite({ ...brief, _data: window.siteItems(brief) }); } catch (e) { fail(true); return; }
+    fail(false);
+    const back = fr[1 - st.front], cur = fr[st.front];
+    back.onload = () => {
+      back.onload = null;
+      if (tok !== st.tok) return;
+      back.inert = false; back.classList.add('on'); cur.classList.remove('on'); cur.inert = true;
+      st.front = 1 - st.front; dev.classList.add('ok');
+    };
+    back.srcdoc = html;
+  };
+  const pick = (grp, attr, val) => grp.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset[attr] === val)));
+  box.querySelector('.stu-ty').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-ty]');
+    if (!b || b.dataset.ty === st.ty) return;
+    st.ty = b.dataset.ty; pick(b.parentNode, 'ty', st.ty);
+    nm.placeholder = STU_NAMES[st.ty][L === 'en' ? 1 : 0];
+    run();
+  });
+  box.querySelector('.stu-co').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-c]');
+    if (!b || b.dataset.c === st.col) return;
+    st.col = b.dataset.c; pick(b.parentNode, 'c', st.col); run();
+  });
+  box.querySelector('#stuShuf').addEventListener('click', () => { st.seed++; run(); });
+  const typed = () => { clearTimeout(st.tm); st.tm = setTimeout(run, 280); };
+  nm.addEventListener('input', typed); ds.addEventListener('input', typed);
+  box.querySelector('#stuGo').addEventListener('click', () => {
+    try { sessionStorage.setItem('ibk.studio', JSON.stringify({ ty: st.ty, name: nm.value.trim(), desc: ds.value.trim(), t: Date.now() })); } catch (e) {}
+  });
+  const go = () => { st.ready = true; run(); };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '500px 0px' });
+    io.observe(box);
+  } else go();
+}
+/* what the visitor tried on the landing page seeds the new-site page once: the AI chat gets a first message, the form gets type, name and idea */
+function studioPrefill(V) {
+  const wz = V.querySelector('form[data-form="wizard"]'), ch = V.querySelector('form[data-form="nsmsg"] textarea[name="m"]');
+  if (!wz && !ch) return;
+  let p = null;
+  try { p = JSON.parse(sessionStorage.getItem('ibk.studio') || 'null'); sessionStorage.removeItem('ibk.studio'); } catch (e) { p = null; }
+  if (!p || !(Date.now() - p.t < 6 * 36e5) || !STU_NAMES[p.ty]) return;
+  if (wz) {
+    const r = wz.querySelector(`input[name="type"][value="${p.ty}"]`);
+    if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+    const n = wz.querySelector('input[name="name"]');
+    if (n && p.name) { n.value = p.name; n.dispatchEvent(new Event('input', { bubbles: true })); }
+    const d = wz.querySelector('textarea[name="desc"]');
+    if (d && p.desc) d.value = p.desc;
+  }
+  if (ch && !ch.value) {
+    const ty = t('ty_' + p.ty);
+    ch.value = tt(`أريد موقع ${ty}${p.name ? ` باسم «${p.name}»` : ''}${p.desc ? `. ${p.desc}` : ''}`, `I want a ${ty} site${p.name ? ` called "${p.name}"` : ''}${p.desc ? `. ${p.desc}` : ''}`);
+    ch.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
 
 /* the three service cards (also used at the top of the customer dashboard) */
 Object.assign(T.ar, {
@@ -66,7 +178,7 @@ async function vHome() {
   <section class="lp-sec alt"><div class="wrap"><div class="sec-h" data-rv><h2>${t('featT')}</h2><p class="sub">${t('svcD')}</p></div>
     <div class="lp-grid">${[['bolt', 1], ['pulse', 2], ['chat', 3]].map(([i, n]) => `<div class="card lp-card" data-rv><div class="ico">${ic(i)}</div><h3>${t('sv' + n)}</h3><p>${t('sv' + n + 'd')}</p></div>`).join('')}</div>
     <div class="lp-why" data-rv>${[1, 2, 3, 4].map((n) => `<div>${ic('check')}<span>${t('cp' + n)}</span></div>`).join('')}</div></div></section>
-  <section class="lp-sec"><div class="wrap"><div class="sec-h" data-rv><h2>${t('demoT')}</h2><p class="sub">${t('demoD')}</p></div><div class="demos">${['store', 'restaurant', 'company'].map(demoMock).join('')}</div></div></section>
+  ${studioHTML()}
   <section class="lp-sec alt"><div class="wrap"><div class="sec-h" data-rv><h2>${t('howT')}</h2></div><div class="steps">${[1, 2, 3].map((n) => `<div class="card step" data-rv><b class="step-n">${n}</b><h3>${t('s' + n)}</h3><p>${t('s' + n + 'd')}</p></div>`).join('')}</div></div></section>
   <section class="lp-sec lp-app"><div class="wrap lp-apin"><div data-rv><span class="kicker">${t('hap_tag')}</span><h2>${t('hap_t')}</h2><p class="lead">${t('hap_d')}</p>
     <ol class="lp-apst">${[1, 2, 3].map((n) => `<li><b>${n}</b><div><h3>${t('ap_how' + n)}</h3><p>${t('hap_s' + n)}</p></div></li>`).join('')}</ol><span class="chip wa">${ic('lock')}${t('hub_soon')}</span></div>

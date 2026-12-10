@@ -1799,3 +1799,12 @@ body.dark .scard{background-image: radial-gradient(
 @keyframes mntin{from {       opacity: 0;       transform: translateY(14px);     }}
 @keyframes ibkSheet{from {     transform: translateY(100%);   }   to {     transform: none;   }}
 @keyframes ibkGlow{50% {     background-position: 100% 50%;   }}
+
+/* the owner opens a «soon» service for one user from the users table */
+.usv{position:relative}
+.usv>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.usv>summary::-webkit-details-marker{display:none}
+.usv>summary b{font-weight:800;min-width:1ch}
+.usv-b{display:grid;gap:8px;margin-top:8px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg2,var(--card));min-width:230px}
+.usv-b .apsw{display:flex;align-items:center;gap:8px}
+.usv-b p{margin:2px 0 0;font-size:12px;line-height:1.5}

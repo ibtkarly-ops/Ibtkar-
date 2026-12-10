@@ -132,6 +132,18 @@ const LIVE = [{ website_id: 's1', html: H1, hash: 'x' }];
   R.ok('the banner publish button publishes and clears the banner', calls(c, /rpc\/request_publish/, 'POST').length === 1 && c.mock.T.websites[0].config.live_h === hash(H2) && await p.evaluate(() => !document.getElementById('ctlb')));
   await c.close();
 
+  // ---- the publish went through but the database refuses to record "this is what is live": say so (it used to be swallowed) ----
+  c = await mk(DIRTY); p = await open(c, 'items');
+  await c.route(/\/rest\/v1\/websites/, (r) => (r.request().method() === 'PATCH' ? r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ message: 'denied' }) }) : r.fallback()));
+  await p.click('#ctlb [data-act=publish]'); await p.waitForTimeout(1400);
+  const lw = await p.evaluate(() => [...document.querySelectorAll('#toast .tst.e')].map((e) => e.innerText.trim()));
+  R.ok('a publish whose "now live" marker cannot be saved tells the owner to refresh', calls(c, /rpc\/request_publish/, 'POST').length === 1 && lw.some((m) => /حدّث الصفحة/.test(m)), JSON.stringify(lw));
+  const le = c.errors.findIndex((e) => /^ctlMarkLive failed:/.test(e));
+  R.ok('...and the reason is logged (expected here, so it is taken out of the list)', le >= 0, c.errors.join(' | ').slice(0, 160));
+  if (le >= 0) c.errors.splice(le, 1);
+  R.ok('...with no other error', c.errors.length === 0, c.errors.join(' | '));
+  await c.close();
+
   // ================= a site that was never published =================
   c = await mk(DRAFT); p = await open(c);
   const dr = await p.evaluate(() => ({ steps: [...document.querySelectorAll('.ctl-steps li')].map((l) => l.className).join(), pub: !!document.querySelector('.ph [data-act=publish]'), banner: !!document.getElementById('ctlb'), un: !!document.querySelector('[data-act=unpublish]'), txt: document.querySelector('.ctl-pt')?.textContent }));

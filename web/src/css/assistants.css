@@ -237,3 +237,5 @@ html[data-perf=lite] .as-on i{animation:none}
 .oa-bt .btn{justify-content:center}
 .oa-ft{font-size:12.5px;line-height:1.6}
 @media (max-width:520px){.oa h2{font-size:21px}.oa-bt{grid-template-columns:1fr}}
+.as-step{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.as-step>div{flex:1 1 220px;min-width:0}.as-step h3{margin:0 0 3px}
+.as-fl{display:grid;gap:10px;margin:12px 0 4px}.as-f{display:grid;gap:6px}.as-f .as-al{margin:0}.as-f .as-url code{white-space:normal;overflow-wrap:anywhere}

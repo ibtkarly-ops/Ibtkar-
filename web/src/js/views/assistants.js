@@ -82,21 +82,32 @@ function asSeg(edit, off) {
 }
 const asPhones = (on, off) => `<label class="as-sw"><input type="checkbox" data-as-phones ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><i></i><span>${tt('إظهار أرقام هواتف العملاء كاملة', 'Show customers’ phone numbers in full')}</span></label>`;
 const asAddr = (txt) => `<div class="as-url"><code dir="ltr">${esc(txt)}</code><button type="button" class="btn s sm" data-as-copy>${ic('copy')}${tt('نسخ', 'Copy')}</button></div>`;
+/* every value ChatGPT's "create connector" form asks for, each with its own copy button; no key is ever part of these values */
+const asField = (label, value, copy) => `<div class="as-f"><span class="mut as-al">${label}</span>${copy === false ? `<div class="as-url"><code dir="auto">${esc(value)}</code></div>` : asAddr(value)}</div>`;
+const asGptFields = () => [
+  asField(tt('الاسم (Name)', 'Name'), 'Ibtikar'),
+  asField(tt('الوصف (Description)', 'Description'), tt('بيانات موقعي في ابتكار: الطلبات والمبيعات والحجوزات والعملاء والفواتير والمخزون.', 'My IBTIKAR website data: orders, sales, bookings, customers, invoices and stock.')),
+  asField(tt('عنوان الخادم (MCP Server URL)', 'MCP Server URL'), asMcp()),
+  asField(tt('المصادقة (Authentication): اختر', 'Authentication: choose'), 'OAuth', false)
+].join('');
 function asGuide(k) {
   const S = {
     claude: [tt('اضغط «ربط Claude»: يفتح لك Claude نافذة إضافة موصل، والاسم والعنوان معبّيين.', 'Press “Connect Claude”: Claude opens its add-connector box with the name and address already filled in.'),
       tt('اضغط «إضافة»، ثم «اتصال» (Connect). لو سألك Claude عن الثقة بالعنوان، تأكد أنه ibtkar.ly.', 'Press Add, then Connect. If Claude asks whether you trust the address, check that it says ibtkar.ly.'),
       tt('سجّل الدخول بحسابك في ابتكار واضغط «السماح بالربط». خلاص، افتح محادثة واسأله.', 'Sign in to Ibtikar and press “Allow”. Done: open a chat and ask.')],
-    chatgpt: [tt('اضغط «ربط ChatGPT»: ننسخ لك العنوان ونفتح ChatGPT.', 'Press “Connect ChatGPT”: we copy the address and open ChatGPT.'),
-      tt('في ChatGPT على الويب: الإعدادات ← فعّل وضع المطوّر (Developer mode) ← أضف موصل MCP مخصصاً.', 'On the ChatGPT website: Settings → turn on Developer mode → add a custom MCP connector.'),
-      tt('الصق العنوان وسمّه «ابتكار»، واختر المصادقة OAuth، ثم اضغط إنشاء.', 'Paste the address, name it “Ibtikar”, choose OAuth authentication, then press Create.'),
-      tt('اضغط «اتصال»، سجّل الدخول بحسابك في ابتكار، واضغط «السماح بالربط».', 'Press Connect, sign in to Ibtikar, and press “Allow”.')],
+    chatgpt: [tt('افتح ChatGPT من المتصفح (chatgpt.com) بحسابك. تحتاج باقة عندهم تدعم «وضع المطوّر» (Plus أو Pro أو Business).', 'Open ChatGPT in a browser (chatgpt.com) and sign in. You need a plan on their side that supports Developer mode (Plus, Pro or Business).'),
+      tt('اضغط صورتك ← الإعدادات (Settings) ← الموصلات (Connectors، وقد تسمّى Apps & Connectors) ← الإعدادات المتقدمة (Advanced) ← فعّل «وضع المطوّر» (Developer mode).', 'Tap your picture → Settings → Connectors (it may be called Apps & Connectors) → Advanced → turn on Developer mode.'),
+      tt('اضغط «إنشاء» (Create) لإضافة موصل جديد.', 'Press Create to add a new connector.'),
+      tt('عبّي الحقول الأربعة بالقيم أعلاه بالضبط (كل حقل له زر نسخ). اترك Client ID والسر والصلاحيات فارغة، فالتسجيل يتم تلقائياً.', 'Fill the four fields with the values above, exactly (each has a copy button). Leave Client ID, secret and scopes empty: registration is automatic.'),
+      tt('علّم «أثق بهذا التطبيق» (I trust this application) ثم اضغط «إنشاء».', 'Tick “I trust this application” and press Create.'),
+      tt('يفتح ChatGPT صفحة ابتكار: سجّل الدخول بحسابك واضغط «السماح بالربط». ترجع تلقائياً لـ ChatGPT والموصل صار «متصل».', 'ChatGPT opens the Ibtikar page: sign in and press “Allow”. You are sent back to ChatGPT and the connector shows as connected.'),
+      tt('في محادثة جديدة: اضغط «+» ← «وضع المطوّر» (أو More) ← اختر «Ibtikar»، ثم اسأل مثلاً: «كم طلب وصلني هذا الأسبوع؟»', 'In a new chat: press “+” → Developer mode (or More) → choose “Ibtikar”, then ask, for example: “How many orders did I get this week?”')],
     other: [tt('في Claude Code: شغّل الأمر أعلاه، ثم افتح /mcp داخل الجلسة واختر ابتكار.', 'In Claude Code: run the command above, then open /mcp inside the session and pick Ibtikar.'),
       tt('في أي مساعد آخر يدعم خوادم MCP البعيدة: أضف خادماً بهذا العنوان واختر تسجيل الدخول (OAuth).', 'In any other assistant that supports remote MCP servers: add a server with this address and choose sign-in (OAuth).'),
       tt('سجّل الدخول بحسابك في ابتكار واضغط «السماح بالربط».', 'Sign in to Ibtikar and press “Allow”.')]
   }[k] || [];
   const note = k === 'chatgpt'
-    ? tt('ChatGPT يحتاج اشتراكاً مدفوعاً عندهم، وبعض باقاتهم لا تسمح بالتعديل.', 'ChatGPT needs a paid plan on their side, and some of their plans do not allow editing.')
+    ? tt('أسماء القوائم عند ChatGPT تتغيّر من وقت لآخر، فلو ما لقيت الاسم نفسه دوّر على أقرب واحد. لو ظهر خطأ عند الإنشاء، تأكد أن العنوان مكتوب كما هو: ' + asMcp() + ' وأن المصادقة OAuth.', 'ChatGPT renames its menus from time to time; if you do not see the same name, look for the closest one. If creating fails, check that the address is exactly ' + asMcp() + ' and that authentication is OAuth.')
     : tt('أسماء القوائم قد تختلف قليلاً بين نسخة وأخرى.', 'Menu names can differ slightly between versions.');
   return `<ol class="as-steps">${S.map((x) => `<li>${x}</li>`).join('')}</ol><p class="mut as-note">${note}</p>`;
 }
@@ -106,11 +117,22 @@ function asConnect(k) {
   const go = k === 'claude'
     ? `<a class="btn p lg as-go" data-as-go="claude" href="${esc(asClaudeLink())}" target="_blank" rel="noopener">${ic('link')}${tt('ربط Claude', 'Connect Claude')}</a>`
     : k === 'chatgpt'
-      ? `<a class="btn p lg as-go" data-as-go="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">${ic('link')}${tt('ربط ChatGPT', 'Connect ChatGPT')}</a>${lab(tt('عنوان الخادم (بدون أي مفتاح):', 'Server address (no key in it):'))}${asAddr(asMcp())}`
+      ? `<a class="btn p lg as-go" data-as-go="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">${ic('link')}${tt('فتح ChatGPT (وننسخ العنوان)', 'Open ChatGPT (we copy the address)')}</a><div class="as-fl">${asGptFields()}</div>`
       : `${lab(tt('الأمر لـ Claude Code:', 'Command for Claude Code:'))}${asAddr(asCmd())}${lab(tt('أو عنوان الخادم لأي مساعد آخر (بدون أي مفتاح):', 'Or the server address for any other assistant (no key in it):'))}${asAddr(asMcp())}`;
   return `<div class="as-cn" data-as-cn="${k}">${go}${asGuide(k)}</div>`;
 }
+/* ChatGPT is «soon» for everyone (staff included) until the owner opens it, for all (svc_chatgpt) or for one user (user_service_access) */
+const AS_WA = { href: 'https://wa.me/218930219883', num: '0930219883' };
+const asGptSoon = () => typeof svcOpen === 'function' && !svcOpen('chatgpt');
+function asSoonGpt(link) {
+  const K = asKind('chatgpt');
+  return `<section class="card as-c ${K.c} as-soon" data-as-kind="chatgpt" data-as-soon="1" data-as-linked="${link ? 1 : 0}">
+    <div class="as-h"><span class="as-lg">${ic(K.i)}</span><div class="as-t"><h3>${esc(K.n)}</h3><small>${tt('قريباً', 'Coming soon')}</small></div><span class="chip wa">${tt('قريباً', 'Soon')}</span></div>
+    <p class="mut">${tt('ربط ChatGPT قيد التجهيز. تريده الآن؟ راسلنا على واتساب ونفتحه لحسابك.', 'Linking ChatGPT is being prepared. Want it now? Message us on WhatsApp and we will open it for your account.')}</p>
+    <div class="row2 as-bt"><a class="btn p as-wa" data-as-wa="1" href="${AS_WA.href}" target="_blank" rel="noopener noreferrer">${ic('wa')}${tt('تواصل واتساب', 'Contact on WhatsApp')} <bdi dir="ltr">${AS_WA.num}</bdi></a>${link ? `<button class="btn d sm" data-as="revoke">${ic('trash')}${tt('إلغاء الربط', 'Unlink')}</button>` : ''}</div></section>`;
+}
 function asCard(k, link, s) {
+  if (k === 'chatgpt' && asGptSoon()) return asSoonGpt(link);
   const K = asKind(k), open = s.access === 'ok', edit = link ? link.scope === 'edit' : false;
   const chips = link ? `<div class="as-ch"><span class="chip ${edit ? 'wa' : 'ok'}">${edit ? tt('قراءة + مسودات', 'Read + drafts') : tt('قراءة فقط', 'Read only')}</span>
       <span class="chip">${link.show_phones ? tt('الأرقام ظاهرة', 'Numbers visible') : tt('الأرقام مخفية', 'Numbers hidden')}</span>
@@ -183,7 +205,7 @@ async function vAssistants() {
   const qs = AS_Q.map((q) => `<button type="button" class="as-q" data-as-q="${q.id}"><span>${esc(L === 'ar' ? q.ar : q.en)}</span><em>${ic('copy')}${tt('نسخ', 'Copy')}</em>${q.edit ? `<small class="chip wa">${tt('يحتاج صلاحية تعديل', 'Needs edit permission')}</small>` : ''}</button>`).join('');
   const rows = items.map((a) => `<div class="as-a"><span class="chip ${a.ok ? '' : 'er'}">${esc(asKind(a.kind).n)}</span><b>${esc(asTool(a.tool))}</b><small>${asAgo(a.created_at)}</small><i class="${a.ok ? 'ok' : 'er'}" title="${a.ok ? '' : esc(tt('فشل', 'Failed'))}">${ic(a.ok ? 'check' : 'x')}</i></div>`).join('');
   const ok = s.access === 'ok', live = ok || links.length > 0;
-  const cards = `<div class="as-g asb">${['claude', 'chatgpt', 'other'].filter((k) => ok || by(k)).map((k) => asCard(k, by(k), s)).join('')}</div>`;
+  const cards = `<div class="as-g asb">${['claude', 'chatgpt', 'other'].filter((k) => ok || by(k) || (k === 'chatgpt' && asGptSoon())).map((k) => asCard(k, by(k), s)).join('')}</div>`;
   const questions = `<section class="card as-qs asb"><h3>${tt('أسئلة جاهزة', 'Ready-made questions')}</h3><p class="mut">${live ? tt('اضغط على السؤال لنسخه، ثم الصقه في Claude أو ChatGPT بعد الربط.', 'Tap a question to copy it, then paste it into Claude or ChatGPT once linked.') : tt('أمثلة على ما تقدر تسأله بعد الربط. اضغط على أي سؤال لنسخه.', 'Examples of what you can ask once linked. Tap any question to copy it.')}</p><div class="as-ql">${qs}</div></section>`;
   const activity = `<section class="card as-ac asb"><h3>${tt('آخر الاستعلامات', 'Recent calls')}</h3>${rows ? `<div class="as-al">${rows}</div>` : `<p class="mut">${tt('لا توجد استعلامات بعد.', 'No calls yet.')}</p>`}
       <p class="mut as-note">${ic('lock')}${tt('نحفظ اسم الأداة والوقت فقط. لا نخزّن سؤالك ولا الإجابة، وتُحذف السجلات بعد 30 يوماً.', 'We keep only the tool name and the time. We do not store your question or the answer, and records are deleted after 30 days.')}</p></section>`;
@@ -349,13 +371,27 @@ function asSettingsCard() {
 }
 
 /* ---------- admin page ---------------------------------------------------------------------------------------------------------- */
+/* An administrator whose session has not passed the two-step check yet is refused by the database ("forbidden") although the role is right:
+   say so and let them finish the check here, instead of the dead end "no access". Anyone else still gets "no access". */
+async function asStepUp() {
+  let aal = null, f = null;
+  try {
+    aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data;
+    f = (((await sb.auth.mfa.listFactors()).data || {}).totp || []).find((x) => x.status === 'verified');
+  } catch (e) { /* no MFA API: fall through to the plain message */ }
+  if (!f || (aal && aal.currentLevel === 'aal2')) return `<div class="empty"><div class="empty-i er">${ic('lock')}</div><h3>${t('noaccess')}</h3></div>`;
+  return `<div class="card as-step" style="max-width:480px;margin:24px auto"><span class="as-gi">${ic('lock')}</span><div><h3>${tt('أكمل التحقق بخطوتين', 'Finish the two-step check')}</h3>
+    <p class="mut">${tt('حسابك إداري، لكن هذه الجلسة لم تُكمل رمز التحقق بعد. أدخل الرمز من تطبيق المصادقة لتفتح هذه الصفحة.', 'Your account is an administrator, but this session has not entered the verification code yet. Enter the code from your authenticator app to open this page.')}</p>
+    <input id="asCode6" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" dir="ltr" aria-label="${esc(tt('رمز التحقق', 'Verification code'))}" style="font-size:22px;letter-spacing:6px;text-align:center;margin:8px 0">
+    <button class="btn" type="button" data-as-mfa data-f="${esc(f.id)}">${tt('تحقق', 'Verify')}</button></div></div>`;
+}
 async function vAdAssistants() {
   const r = await sb.rpc('admin_assistants_overview');
   const side = SIDE_A();
   if (r.error || !r.data) {
     return shell(side, '#/admin/assistants', asMissing(r.error)
       ? soonCard(tt('المساعدات الذكية', 'Smart assistants'), tt('ملف قاعدة البيانات (assistant_links) لم يُطبَّق بعد.', 'The database file (assistant_links) has not been applied yet.'))
-      : `<div class="empty"><div class="empty-i er">${ic('bolt')}</div><h3>${/forbidden/.test(String(r.error && r.error.message)) ? t('noaccess') : t('err')}</h3></div>`);
+      : /forbidden/.test(String(r.error && r.error.message)) ? await asStepUp() : `<div class="empty"><div class="empty-i er">${ic('bolt')}</div><h3>${t('err')}</h3></div>`);
   }
   const o = r.data, links = Array.isArray(o.links) ? o.links : [], tools = Object.entries(o.by_tool || {}).sort((a, b) => b[1] - a[1]), top = tools.length ? tools[0][1] : 1;
   const open = o.switch === 'open';
@@ -374,12 +410,26 @@ async function vAdAssistants() {
   return shell(side, '#/admin/assistants', html);
 }
 document.addEventListener('click', async (e) => {
+  const m = e.target.closest && e.target.closest('[data-as-mfa]');
+  if (m) {
+    const code = String((document.getElementById('asCode6') || {}).value || '').replace(/\D/g, '');
+    if (code.length !== 6) return toast(tt('أدخل الرمز المكوّن من 6 أرقام', 'Enter the 6-digit code'), 1);
+    m.disabled = true; m.classList.add('ld');
+    try {
+      const c = await sb.auth.mfa.challenge({ factorId: m.dataset.f });
+      if (c.error) throw c.error;
+      const v = await sb.auth.mfa.verify({ factorId: m.dataset.f, challengeId: c.data.id, code });
+      if (v.error) throw v.error;
+      await loadMe(); invalidateCache(); render({ keep: true });
+    } catch (err) { m.disabled = false; m.classList.remove('ld'); toast(tt('الرمز غير صحيح أو انتهت صلاحيته', 'The code is wrong or expired'), 1); }
+    return;
+  }
   const b = e.target.closest && e.target.closest('[data-as-arev]');
   if (!b || !isAdm()) return;
   if (!window.confirm(tt('إلغاء هذا الربط؟ سيتوقف وصول المساعد فوراً.', 'Unlink this? The assistant loses access immediately.'))) return;
   b.disabled = true; b.classList.add('ld');
   const r = await sb.rpc('admin_assistant_revoke', { p_user: b.dataset.u, p_kind: b.dataset.k });
-  if (r.error) { b.disabled = false; b.classList.remove('ld'); return toast(/forbidden/.test(String(r.error.message)) ? t('noaccess') : t('err'), 1); }
+  if (r.error) { b.disabled = false; b.classList.remove('ld'); if (/forbidden/.test(String(r.error.message))) return render({ keep: true }); return toast(t('err'), 1); }
   toast(tt('تم إلغاء الربط', 'Unlinked'));
   render({ keep: true });
 });

@@ -119,7 +119,7 @@ html.dark .m-cards i,html.dark .m-bar i{background:#1c2444}
 .lp-sec.alt{background:var(--card);border-color:var(--bd)}
 .sec-h h2{font-size:clamp(28px,6.6vw,46px);letter-spacing:-.04em}
 .sub{font-size:16.5px}
-.lp-card,.step,.hub-c,.demo{border-radius:26px}
+.lp-card,.step,.hub-c{border-radius:26px}
 .lp-card .ico,.lp-types .ico{background:var(--gb);color:#fff;box-shadow:0 12px 24px -12px var(--glow)}
 .lp-grid>:nth-child(2) .ico,.lp-types>:nth-child(2) .ico{background:linear-gradient(135deg,#8b5cf6,#c084fc);box-shadow:0 12px 24px -12px rgba(139,92,246,.6)}
 .lp-grid>:nth-child(3) .ico,.lp-types>:nth-child(3) .ico{background:linear-gradient(135deg,#0d9488,#2dd4bf);box-shadow:0 12px 24px -12px rgba(13,148,136,.6)}

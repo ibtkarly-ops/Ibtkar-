@@ -294,6 +294,6 @@ document.addEventListener('submit', async (e) => {
   const r = await sb.from('platform_settings').upsert([{ key: 'public.price_domain', value: String(d), updated_by: me.id }, { key: 'public.price_email', value: String(m), updated_by: me.id }]);
   btn.disabled = false; btn.classList.remove('ld');
   if (r.error) return toast(t('err'), 1);
-  try { await audit('settings.service_prices', 'platform_settings', { domain: d, email: m }); } catch (x) {}
+  await audit('settings.service_prices', 'platform_settings', { domain: d, email: m });
   toast(t('saved'));
 });

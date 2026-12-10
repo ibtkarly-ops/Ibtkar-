@@ -9,9 +9,10 @@ ROOT="$(cd "$HERE/../../.." && pwd)"
 DB="${DB:-ibk_assistants_test}"
 MIG="${MIG:-$ROOT/supabase/migrations/20261211000000_assistant_links.sql}"
 MIG2="${MIG2:-$ROOT/supabase/migrations/20261212000000_assistant_oauth.sql}"
+MIG3="${MIG3:-$ROOT/supabase/migrations/20261213000000_user_service_access.sql}"
 P="psql -X -q"
 $P -d postgres -v ON_ERROR_STOP=1 -c "drop database if exists $DB" -c "create database $DB" >/dev/null || { echo "cannot create the scratch database"; exit 1; }
-for f in "$HERE/shim.sql" "$HERE/assistants.seed.sql" "$MIG" "$MIG2"; do
+for f in "$HERE/shim.sql" "$HERE/assistants.seed.sql" "$MIG" "$MIG2" "$MIG3"; do
   out=$($P -d "$DB" -v ON_ERROR_STOP=1 -f "$f" 2>&1) || { echo "LOAD FAILED: $f"; echo "$out" | grep -v '^NOTICE' | head -15; exit 1; }
 done
 out=$($P -d "$DB" -v ON_ERROR_STOP=1 -f "$HERE/assistants.test.sql" 2>&1); rc=$?
@@ -20,6 +21,12 @@ echo "$out" | grep -v '^NOTICE\|^CONTEXT: *PL/pgSQL function chk\|^$' | head -30
 out2=$($P -d "$DB" -v ON_ERROR_STOP=1 -f "$HERE/oauth.test.sql" 2>&1); rc2=$?
 echo "$out2" | grep -v '^NOTICE\|^CONTEXT: *PL/pgSQL function chk\|^$' | head -30
 [ "$rc2" = 0 ] || rc=$rc2
+# opening a service for one user (20261213000000): same database, after the two files above
+out3=$($P -d "$DB" -v ON_ERROR_STOP=1 -f "$HERE/access.test.sql" 2>&1); rc3=$?
+echo "$out3" | grep -v '^NOTICE\|^CONTEXT: *PL/pgSQL function chk\|^$' | head -30
+[ "$rc3" = 0 ] || rc=$rc3
+$P -d "$DB" -v ON_ERROR_STOP=1 -f "$MIG3" >/dev/null 2>&1 && ok4=true || ok4=false
+$P -d "$DB" -q -c "insert into res(name, ok) values ('the service-access migration can run a second time', $ok4)"
 # the OAuth file must be safe to run twice, and must stop (changing nothing) when a site already holds a name it reserves
 $P -d "$DB" -v ON_ERROR_STOP=1 -f "$MIG2" >/dev/null 2>&1 && ok2=true || ok2=false
 $P -d "$DB" -q -c "insert into res(name, ok) values ('the OAuth migration can run a second time', $ok2)"

@@ -171,3 +171,20 @@ Claude / ChatGPT (or any MCP client) linked to one customer account, to ask abou
 - **To switch it on**: (1) apply the two migrations in order (`20261211…` then `20261212…`), (2) deploy the `mcp` function (all four files), (3) upload the Pages build (the `/mcp` and `/oauth/*` routes and the Allow page live in it), (4) open the switch. Order matters: each migration keeps the previous function working, the new function needs both. The rate limit changes from 60 to 120 calls per 10 minutes.
 - **Not covered**: nothing here was tried against the real Claude or ChatGPT apps. The exact callback addresses and the Claude deep-link format come from public documentation and could differ (the allow-list is by host, so a different path on those hosts still works); ChatGPT needs the manual steps above; tokens do not expire (they are revoked by unlinking), and there are no refresh tokens. The page's chat sample is labelled as an illustration.
 - **Proof**: `tests/edge.test.cjs` (worker, 58), `tests/oauth.test.cjs` (Allow page, 59), `tests/mcp-oauth.test.ts` (function, 13), SQL `oauth.test.sql` (123, run by `run-assistants.sh`), plus a script-driven walk of the whole flow (worker → function → local Postgres: discovery, registration, authorize, approve, token, MCP calls, reconnect, revoke, replay) that is not kept in the repo.
+
+### Live studio on the landing page («جرّب الآن», `#studio`)
+
+A visitor types a business name and a short description, picks a type and a colour, and watches a real generated site appear in a phone frame. The next press on «ابدأ موقعك» carries their choices into the new-site page.
+
+- **Code**: `studioHTML` / `studioWire` / `studioPrefill` in `src/js/views/public.js`, wired from `afterRender` in `src/js/kernel/nav.js`, styles at the end of `src/css/public.css`, tests `tests/studio.test.cjs`.
+- **How it works**: it loads the same generator chunk the dashboard uses (`__ibkNeed('gen')`, only when the section is within 500 px of the screen) and writes the result into two stacked sandboxed frames (`sandbox="allow-scripts"`, no same-origin), so a half-typed name never flashes: the new frame loads behind the old one, then they swap. Text is escaped by the generator. The frame makes no network calls and nothing is saved or sent.
+- **Hand-off**: pressing the button stores `{type,name,desc}` in `sessionStorage` (`ibk.studio`, ignored after 6 hours, used once) and the new-site page fills the AI chat box (not sent) or the wizard fields.
+- **If the chunk fails** the section shows a calm notice, not an error.
+
+### Running the front end on your own server (`infra/web-node/`, `docs/SCALING.md`)
+
+`infra/web-node/server.mjs` runs the same edge worker (`dist/_worker.js`) on plain Node 20+ so the whole front end (pages, `/mcp`, `/oauth/*`, customer sub-domains) can move to a VPS. The step-by-step 30-minute runbook, what is and isn't covered (the database stays on Supabase), and how to scale are in `docs/SCALING.md`. Proof: `tests/vps.test.cjs` starts the adapter against a mock Supabase and checks pages, headers, caching, customer hosts, forged routing headers, bursts and a clean shutdown.
+
+### Security notes for the assistant link
+
+`docs/ASSISTANTS_SECURITY.md` lists the controls, the attacks each one answers, and the risks that remain (including that nothing has been tried against the real Claude or ChatGPT apps).

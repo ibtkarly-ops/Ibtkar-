@@ -975,6 +975,10 @@ footer .fw{font:700 clamp(46px,11vw,150px)/1 var(--fh),sans-serif;color:transpar
 .xb{border-radius:var(--r);padding:clamp(28px,5vw,56px);background:linear-gradient(120deg,var(--c),var(--a2));color:#fff;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}.xb h2{font-size:clamp(24px,3.6vw,38px);font-family:var(--fh)}.xb p{opacity:.9;margin-top:6px}.xb .btn{background:#fff;background-image:none;color:#0b0b0f;border-color:#fff}.xb .btn.o{background:transparent;color:#fff}
 .item.noimg .im.ph{aspect-ratio:auto;height:84px}.item.noimg .ph b{font-size:34px}
 .lead{font-size:clamp(17px,2.2vw,21px);line-height:1.95;color:var(--ink);max-width:62ch;margin-bottom:22px}
+.hero.hb{min-height:clamp(220px,44vh,440px);align-items:center;justify-content:center;text-align:center}.hero.hb.hb0{min-height:clamp(140px,24vh,220px)}
+.hero.hb .slides{padding:clamp(18px,4vw,40px);width:100%;display:flex;justify-content:center}.hero.hb .slide{max-width:none;width:100%}.hero.hb .slide.on{display:flex;align-items:center;justify-content:center}
+.hlogo.hb{width:auto;height:auto;max-width:min(72%,420px);max-height:240px;border-radius:24px;object-fit:contain;margin:0;background:transparent;box-shadow:none}
+.hero.hb .bnl{position:absolute;inset:0;z-index:2}.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero.imgon .slide h1,.hero.imgon .slide h2,.hero.imgon .slide p{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45)}.hero.imgon .slide p{opacity:.95}.hero.imgon .btn.o{color:#fff;border-color:#fff}
 .cc{max-width:820px}.cc .ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 28px}
 ${h}${t ? S : ""}`,
@@ -992,13 +996,7 @@ ${h}${t ? S : ""}`,
       search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/></svg>',
       moon: '<svg viewBox="0 0 24 24"><path d="M21 12.800A9 9 0 1 1 11.200 3a7 7 0 0 0 9.800 9.800z"/></svg>',
     },
-    ht = !!(
-      z(O.about, 900) ||
-      String(r.desc || "").trim() ||
-      (Array.isArray(O.why) && O.why.length) ||
-      String(r.usp || "").trim() ||
-      (Array.isArray(O.highlights) && O.highlights.length)
-    ),
+    ht = !!(z(O.about, 900) || (Array.isArray(O.why) && O.why.length) || String(r.usp || "").trim()),
     jt = !!(r.phone || V || r.email || r.addr || r.hours),
     ne = `<a href="#top" class="on">${_("home")}</a><a href="#items">${M}</a>${ht ? `<a href="#about">${_("about")}</a>` : ""}${C || Y ? `<a href="#book">${_(C ? c : "quoteBtn")}</a>` : ""}${jt ? `<a href="#contact">${_("contact")}</a>` : ""}`,
     Mt = `${C ? `<button type="button" class="btn" data-bk="book">${_(c)}</button>` : ""}${r.phone ? `<a class="btn" href="${d(ot(r.phone))}">${_("call")}</a>` : ""}${V ? `<a class="btn o" href="https://wa.me/${V}" target="_blank" rel="noopener">${_("wa")}</a>` : ""}`,
@@ -1076,28 +1074,28 @@ ${h}${t ? S : ""}`,
       .map((i) => i.trim())
       .filter(Boolean)
       .slice(0, 6),
-    se = (Array.isArray(O.highlights) ? O.highlights : [])
-      .map((i) => z(typeof i == "string" ? i : i && i.t, 70))
-      .filter(Boolean)
-      .slice(0, 4),
-    v = [...new Set([...It, ...se])].slice(0, 4),
+    v = It.slice(0, 4),
     Lt = O.hero && typeof O.hero == "object" ? O.hero : {},
-    _t = [
-      { h: z(Lt.t, 120) || r.name, p: z(Lt.s, 220) || r.tag || r.desc, k: 1 },
-      ...(it.length
-        ? it.map((i) => ({ h: i.t || r.name, p: "", k: 0, img: i.img, u: i.u }))
-        : It.slice(0, 2).map((i) => ({ h: i, p: r.name, k: 0 }))),
-    ].slice(0, 7),
+    bm = !z(Lt.t, 120),
+    _t = bm
+      ? it.length
+        ? it.map((i) => ({ h: i.t, p: "", k: 0, img: i.img, u: i.u })).slice(0, 7)
+        : g.logo
+          ? [{ h: "", p: "", k: 0, logo: 1 }]
+          : [{ h: r.name, p: "", k: 1 }]
+      : [{ h: z(Lt.t, 120), p: z(Lt.s, 220) || r.tag || "", k: 1 }, ...it.map((i) => ({ h: i.t || r.name, p: "", k: 0, img: i.img, u: i.u }))].slice(0, 7),
     Wt = _t
       .map(
         (i, m) =>
-          `<div class="slide${m ? "" : " on"}${i.img ? " bn" : ""}">${!m && g.logo && A !== "company" ? `<img class="hlogo" src="${d(g.logo)}" alt="">` : ""}${i.k ? `<h1>${d(i.h)}</h1>` : `<h2>${d(i.h)}</h2>`}${i.p ? `<p>${d(String(i.p).slice(0, 160))}</p>` : ""}<div class="cta">${i.u ? `<a class="btn" href="${d(i.u)}"${/^https?:/.test(i.u) ? ' target="_blank" rel="noopener"' : ""}>${_("bnmore")}</a>` : ""}${Mt}</div></div>`,
+          bm
+            ? `<div class="slide bn${m ? "" : " on"}">${i.logo ? `<img class="hlogo hb" src="${d(g.logo)}" alt="${d(r.name)}">` : ""}${i.h ? (i.k ? `<h1>${d(i.h)}</h1>` : `<h2>${d(i.h)}</h2>`) : ""}${i.u ? `<a class="bnl" href="${d(i.u)}"${/^https?:/.test(i.u) ? ' target="_blank" rel="noopener"' : ""} aria-label="${d(i.h || r.name)}"></a>` : ""}</div>`
+            : `<div class="slide${m ? "" : " on"}${i.img ? " bn" : ""}">${!m && g.logo && A !== "company" ? `<img class="hlogo" src="${d(g.logo)}" alt="">` : ""}${i.k ? `<h1>${d(i.h)}</h1>` : `<h2>${d(i.h)}</h2>`}${i.p ? `<p>${d(String(i.p).slice(0, 160))}</p>` : ""}<div class="cta">${i.u ? `<a class="btn" href="${d(i.u)}"${/^https?:/.test(i.u) ? ' target="_blank" rel="noopener"' : ""}>${_("bnmore")}</a>` : ""}${Mt}</div></div>`,
       )
       .join(""),
-    Nt = F ? "" : (it.find((i) => i.img) || {}).img || "",
+    Nt = F && !bm ? "" : (it.find((i) => i.img) || {}).img || "",
     Ht = _t
       .map((i, m) => {
-        const D = i.img || (m === 0 ? Nt : "");
+        const D = i.img || (!bm && m === 0 ? Nt : "");
         return D ? `<div class="himg${m === 0 ? " on" : ""}" data-k="${m}" style="background-image:url('${d(D)}')"></div>` : "";
       })
       .join(""),
@@ -1123,7 +1121,7 @@ ${h}${t ? S : ""}`,
           (i, m) => `<li class="rv" style="--d:${m * 140}ms"><span>${m + 1}</span><h3>${d(i.t)}</h3>${i.d ? `<p>${d(i.d)}</p>` : ""}</li>`,
         )
         .join("")}</ol>`,
-    Rt = z(O.about, 900) || String(r.desc || "").trim(),
+    Rt = z(O.about, 900),
     Xt =
       Zt(!1) ||
       (v.length
@@ -1193,7 +1191,7 @@ ${h}${t ? S : ""}`,
             .join("")
         : "",
     p =
-      A === "company" && (!w || nt === "split")
+      !bm && A === "company" && (!w || nt === "split")
         ? `<div class="glass">${g.logo ? `<img src="${d(g.logo)}" alt="">` : `<i class="mono">${d(firstCh(r.name))}</i>`}<h3>${d(r.name)}</h3>${
             It.length
               ? `<ul>${It.slice(0, 4)
@@ -1202,8 +1200,8 @@ ${h}${t ? S : ""}`,
               : ""
           }</div>`
         : "",
-    B = `<div class="slides">${Wt}${f ? `<div class="hchips">${f}</div>` : ""}</div>`,
-    R = ["splitL", "splitR", "stack"].includes(nt)
+    B = `<div class="slides">${Wt}${f && !bm ? `<div class="hchips">${f}</div>` : ""}</div>`,
+    R = !bm && ["splitL", "splitR", "stack"].includes(nt)
       ? `<div class="hart" aria-hidden="true"><div class="ha-main">${g.logo ? `<img src="${d(g.logo)}" alt="">` : `<b>${d(firstCh(r.name))}</b>`}</div>${(g.sample
           ? It.map((i) => ({ n: i }))
           : g.items || []
@@ -1212,12 +1210,13 @@ ${h}${t ? S : ""}`,
           .map((i, m) => `<div class="ha-c ha-c${m + 1}"><i></i><span>${d(i.n)}</span></div>`)
           .join("")}</div>`
       : "",
-    bt =
-      (w
+    bt = bm
+      ? " hb" + (_t.some((i) => i.img) ? " imgon" : "") + (_t.length === 1 && !_t[0].logo && !_t[0].img && _t[0].k ? " hb0" : "")
+      : (w
         ? ` h-${nt} ht-${F ? (w.page === "dark" ? "dark" : "light") : X}${nt === "mega" ? " big" : ""}${nt === "split" ? " split" : ""}`
         : `${A === "landing" ? " big" : ""}${A === "company" ? " split" : ""}`) + (Nt ? " imgon" : ""),
     Et = p ? `<div class="hgrid">${B}${p}</div>` : R && nt !== "stack" ? `<div class="hgrid">${B}${R}</div>` : B + R,
-    de = `<section class="hero${bt}" id="top">${Z !== "none" && kt ? `<div class="bg-anim" data-animated-bg="${Z}">${Pt}</div>` : ""}${Ht}<div class="bigword" aria-hidden="true">${d(String(r.name).slice(0, 14))}</div>${Et}${_t.length > 1 ? `<div class="dots">${_t.map((i, m) => `<i class="${m ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>`,
+    de = `<section class="hero${bt}" id="top">${Z !== "none" && kt ? `<div class="bg-anim" data-animated-bg="${Z}">${Pt}</div>` : ""}${Ht}${bm ? "" : `<div class="bigword" aria-hidden="true">${d(String(r.name).slice(0, 14))}</div>`}${bm && !_t.some((i) => i.k) ? `<h1 class="sr">${d(r.name)}</h1>` : ""}${Et}${_t.length > 1 ? `<div class="dots">${_t.map((i, m) => `<i class="${m ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>`,
     Vt = Dt.length
       ? `<section class="s rv"><div class="sh"><div><h2>${_("how")}</h2></div></div>${A === "company" || A === "landing" ? ce() : Zt(!0)}</section>`
       : "",
@@ -1228,35 +1227,8 @@ ${h}${t ? S : ""}`,
       C || Y
         ? `<section class="s rv" id="book"><div class="sh"><div><h2>${_(C ? y : "quoteBtn")}</h2></div></div><div class="card bkbox">${C ? `<button type="button" class="btn" data-bk="book">${_(c)}</button>` : ""}${Y ? `<button type="button" class="btn${C ? " o" : ""}" data-bk="quote">${_("quoteBtn")}</button>` : ""}<button type="button" class="btn o" data-bk="track">${_("track")}</button></div></section>`
         : "",
-    Qt = {
-      landing: [
-        ["items", "about", "secs", "how", "faq", "band"],
-        ["about", "items", "band", "secs", "how", "faq"],
-        ["items", "how", "secs", "about", "faq", "band"],
-        ["about", "secs", "how", "items", "faq", "band"],
-      ],
-      company: [
-        ["about", "items", "secs", "how", "faq", "band"],
-        ["items", "about", "secs", "how", "faq", "band"],
-        ["about", "how", "items", "secs", "faq", "band"],
-        ["about", "items", "how", "secs", "faq", "band"],
-      ],
-      restaurant: [
-        ["items", "about", "secs", "how", "faq", "band"],
-        ["items", "secs", "how", "about", "faq", "band"],
-        ["items", "about", "how", "secs", "faq", "band"],
-        ["items", "how", "about", "secs", "faq", "band"],
-      ],
-    },
     te = { items: o, about: Jt, secs: a, how: Vt, faq: le, book: Gt },
-    Ft =
-      A === "store"
-        ? ["items", "about", "secs", "how", "faq"]
-        : w
-          ? Qt[A][w.order].filter((i) => i !== "band")
-          : A === "restaurant" || A === "landing"
-            ? ["items", "about", "secs", "how", "faq"]
-            : ["about", "items", "secs", "how", "faq"],
+    Ft = ["items", "about", "secs", "how", "faq"],
     ue = normSec(r.sec_order, Gt ? Ft.reduce((i, m) => (i.push(m), m === "items" && i.push("book"), i), []) : Ft).map((i) => te[i]).join(`
 `),
     fe =

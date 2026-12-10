@@ -68,6 +68,8 @@ const sb = supabase.createClient(SB_URL, SB_KEY, {
       published: "منشور",
       stopped: "متوقف",
       saved: "تم الحفظ",
+      audit_fail: "تم تنفيذ العملية، لكن تعذّر تسجيلها في سجل المراجعة. أبلغ المسؤول.",
+      live_mark_fail: "نُشر الموقع، لكن تعذّر تحديث حالة «تعديلات لم تُنشر». حدّث الصفحة.",
       err: "حدث خطأ",
       nosvc: "خدمة الإنشاء غير مهيّأة بعد",
       quota: "استنفدت حدّ الشهر",
@@ -760,10 +762,6 @@ const sb = supabase.createClient(SB_URL, SB_KEY, {
     rot2: "مطعمك",
     rot3: "شركتك",
     rot4: "مشروعك",
-    demoT: "مواقع حقيقية تُبنى في دقائق",
-    demoD: "أمثلة حيّة من قوالب ابتكار — مرّر عليها لتشاهد الصفحة كاملة.",
-    demo_cta: "ابنِ موقعاً مثله",
-    demo_live: "مباشر",
     mk_pub: "تم النشر ✓",
   }),
   Object.assign(T.ar, {
@@ -1481,14 +1479,16 @@ const fail = (s) => {
   },
   stChip = (s) =>
     `<span class="chip ${s === "published" ? "ok" : s === "stopped" ? "er" : "wa"}">${t(s === "building" ? "building_" : s)}</span>`;
-const SVC = { bot: "soon", apps: "soon", khatm: "soon", link: "soon", assistants: "soon", maint: "off", msg: "" };
+const SVC = { bot: "soon", apps: "soon", khatm: "soon", link: "soon", assistants: "soon", chatgpt: "soon", maint: "off", msg: "" };
+// Services the owner opened for THIS user only (table user_service_access); empty until the profile is loaded.
+let MYSVC = new Set();
 async function loadSvc() {
   try {
     const r = await withTimeout(
       sb
         .from("platform_settings")
         .select("key,value")
-        .in("key", ["public.svc_bot", "public.svc_apps", "public.svc_khatm", "public.svc_link", "public.svc_assistants", "public.maintenance", "public.maintenance_msg"]),
+        .in("key", ["public.svc_bot", "public.svc_apps", "public.svc_khatm", "public.svc_link", "public.svc_assistants", "public.svc_chatgpt", "public.maintenance", "public.maintenance_msg"]),
       4e3,
     );
     (r.data || []).forEach((x) => {
@@ -1502,13 +1502,16 @@ async function loadSvc() {
             ? (SVC.link = x.value)
           : x.key === "public.svc_assistants"
             ? (SVC.assistants = x.value)
+          : x.key === "public.svc_chatgpt"
+            ? (SVC.chatgpt = x.value)
           : x.key === "public.maintenance"
             ? (SVC.maint = x.value)
             : (SVC.msg = x.value);
     });
   } catch {}
 }
-const svcOpen = (k) => SVC[k] === "open" || (typeof isAdm == "function" && isAdm());
+// Open for everyone, or opened for this user by the owner. Staff see every service, except ChatGPT, which is «soon» for all until it is opened.
+const svcOpen = (k) => SVC[k] === "open" || MYSVC.has(k) || (k !== "chatgpt" && typeof isAdm == "function" && isAdm());
 async function loadMe() {
   const sv = loadSvc();
   try {
@@ -1517,11 +1520,13 @@ async function loadMe() {
       (prof = null),
       me &&
         (await (async () => {
-          const [pr, q] = await Promise.all([sb.from("profiles").select("*").eq("id", me.id).maybeSingle(), sb.rpc("my_apps_quota")]);
+          const [pr, q, ms] = await Promise.all([sb.from("profiles").select("*").eq("id", me.id).maybeSingle(), sb.rpc("my_apps_quota"), sb.from("user_service_access").select("service").eq("user_id", me.id)]);
           prof = pr.data;
           prof && (prof.apps_n = (q.data || {}).allowed | 0);
+          MYSVC = new Set(ms.error ? [] : (ms.data || []).map((x) => x.service));
         })()));
   } catch {}
+  me || (MYSVC = new Set());
   await sv;
   me && (ibkNeed("dash", (isAdm() || isSec()) && "admin"), idleGuard());
 }
@@ -2779,10 +2784,14 @@ const ctlDirty = (row) => {
 async function ctlMarkLive(s) {
   try {
     const r = await sb.from("websites").select("config").eq("id", s).single();
-    if (r.error || !r.data) return;
+    if (r.error || !r.data) throw r.error || new Error("site_not_found");
     const c = r.data.config || {};
-    await sb.from("websites").update({ config: { ...c, live_h: ctlHash(c.html), live_at: new Date().toISOString() } }).eq("id", s);
-  } catch {}
+    const u = await sb.from("websites").update({ config: { ...c, live_h: ctlHash(c.html), live_at: new Date().toISOString() } }).eq("id", s);
+    if (u.error) throw u.error;
+  } catch (x) {
+    console.error("ctlMarkLive failed:", (x && x.message) || x);
+    toast(t("live_mark_fail"), 1);
+  }
 }
 /* restoring an old version only changes the draft; what the public sees stays until the owner publishes */
 async function ctlRestore(site, version) {
@@ -3734,7 +3743,12 @@ function wireSignPad(s) {
     (s.onpointerleave = () => (i = !1)));
 }
 async function audit(s, e, i) {
-  await sb.from("audit_logs").insert({ actor_id: me.id, action: s, entity: e, meta: i });
+  const r = await sb.from("audit_logs").insert({ actor_id: me.id, action: s, entity: e, meta: i });
+  if (r.error) {
+    console.error("audit failed:", s, r.error.message);
+    toast(t("audit_fail"), 1);
+  }
+  return !r.error;
 }
 (document.addEventListener("click", async (s) => {
   const e = s.target.closest("[data-act]"),
@@ -4879,6 +4893,15 @@ async function audit(s, e, i) {
     (await audit("user.apps_access", "profiles", { id: e.dataset.id, on: e.checked }), toast(t("saved")));
   }),
   document.addEventListener("change", async (s) => {
+    const e = s.target.closest('[data-chg="usvc"]');
+    if (!e) return;
+    const i = await sb.rpc("admin_set_service_access", { p_user: e.dataset.id, p_service: e.dataset.svc, p_on: e.checked });
+    if (i.error) return ((e.checked = !e.checked), fail(i.error));
+    const n = e.closest(".usv-b").querySelectorAll("input:checked").length,
+      b = e.closest("details").querySelector("summary b");
+    (b && (b.textContent = n || ""), toast(t("saved")));
+  }),
+  document.addEventListener("change", async (s) => {
     const e = s.target.closest('[data-chg="tstatus"]');
     if (!e) return;
     const i = await sb.from("support_tickets").update({ status: e.value }).eq("id", e.dataset.id);
@@ -5629,10 +5652,14 @@ async function audit(s, e, i) {
         {
           const b = await sb.from("websites").select("config").eq("id", e.dataset.id).single(),
             g = (b.data && b.data.config) || {};
-          await sb
+          const bu = await sb
             .from("websites")
             .update({ config: { ...g, brief: m } })
             .eq("id", e.dataset.id);
+          if (bu.error) {
+            console.error("brief update failed:", bu.error.message);
+            toast(t("err"), 1);
+          }
         }
         if (e.dataset.pub === "1") {
           toast(t("publishing"));
