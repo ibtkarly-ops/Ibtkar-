@@ -132,6 +132,10 @@ function ctlStatic(id) {
     has('orders') ? [G, ctlLabel('orders'), 'card', go('orders'), 'طلبات طلب مخزون كميه شحن orders stock inventory'] : null,
     has('bookings') ? [G, ctlLabel('bookings'), 'card', go('bookings'), 'حجوزات حجز موعد مواعيد bookings appointments quotes'] : null,
     [G, ctlLabel('biz'), 'users', go('biz'), 'عملاء عميل كود خصم كوبون فاتوره فواتير طاولات فريق coupon discount invoice customers'],
+    [G, tt('أكواد الخصم', 'Discount codes'), 'tag', go('biz'), 'كود خصم كوبون عرض ترحيب اول طلب مجاني coupon discount promo free first order', 'cp'],
+    [G, tt('الفواتير', 'Invoices'), 'receipt', go('biz'), 'فاتوره فواتير دفعه دفع ضريبه سداد invoice invoices payment tax paid', 'inv'],
+    [G, tt('الفريق والطاولات', 'Team & tables'), 'users', go('biz'), 'فريق موظف موظفين طاولات مقاعد دوام team staff tables seats', 'team'],
+    [G, tt('إعدادات الفواتير والحسابات', 'Invoice & account settings'), 'gear', go('biz'), 'ضريبه بادئه رقم الفاتوره رابط دفع حسابات العملاء تعليمات الدفع tax prefix payment link accounts', 'set'],
     [G, ctlLabel('qr'), 'qr', go('qr'), 'باركود qr رمز طباعه بطاقه print'],
     [G, ctlLabel('analytics'), 'chart', go('analytics'), 'زيارات احصائيات تحليلات زوار visits analytics visitors'],
     [G, ctlLabel('details'), 'list', go('details'), 'بيانات اسم هاتف رقم واتساب عنوان ساعات انستغرام فيسبوك تيك توك الوان نمط phone whatsapp address hours social colors'],
@@ -139,7 +143,7 @@ function ctlStatic(id) {
     [G, ctlLabel('domains'), 'server', go('domains'), 'نطاق دومين نطاقات ربط domain dns'],
     [G, tt('دومين وإيميل احترافي (طلب)', 'Domain & business email (order)'), 'server', '#/app/services', 'دومين ايميل بريد احترافي شراء domain email mailbox']
   ];
-  return E.filter(Boolean).map(([g, n, i, h, kw]) => ({ g, n, i, h, hay: n + ' ' + kw }));
+  return E.filter(Boolean).map(([g, n, i, h, kw, s]) => ({ g, n, i, h, s, hay: n + ' ' + kw }));
 }
 async function ctlLoadData(id) {
   if (CTL.data && CTL.data.id === id && Date.now() - CTL.dataAt < 120000) return CTL.data;
@@ -166,7 +170,7 @@ function ctlResults(id, raw) {
     D.orders.filter((x) => ctlHit('#' + x.order_no + ' ' + x.order_no + ' ' + (x.customer_name || '') + ' ' + (x.customer_phone || '') + ' ' + (x.status || ''), q)).slice(0, 5)
       .forEach((x) => out.push({ g: O, n: '#' + x.order_no + ' · ' + (x.customer_name || '—'), x: [x.total != null ? x.total + ' ' + (x.currency || '') : '', x.customer_phone || ''].filter(Boolean).join(' · '), i: 'card', h: go('orders'), q: raw }));
     D.customers.filter((x) => ctlHit((x.name || '') + ' ' + (x.phone || ''), q)).slice(0, 4)
-      .forEach((x) => out.push({ g: C, n: x.name || '—', x: x.phone || '', i: 'users', h: go('biz'), q: raw }));
+      .forEach((x) => out.push({ g: C, n: x.name || '—', x: x.phone || '', i: 'users', h: go('biz'), q: raw, s: 'cu' }));
     D.bookings.filter((x) => ctlHit('#' + x.booking_no + ' ' + (x.customer_name || '') + ' ' + (x.customer_phone || '') + ' ' + (x.service || '') + ' ' + (x.slot_date || ''), q)).slice(0, 4)
       .forEach((x) => out.push({ g: B, n: '#' + x.booking_no + ' · ' + (x.customer_name || '—'), x: [x.service === '__table' ? '' : x.service, x.slot_date].filter(Boolean).join(' · '), i: 'card', h: go('bookings'), q: raw }));
   }
@@ -201,7 +205,8 @@ function ctlPick(id, r) {
   if (r.h === 'do:test') return ctlTest(id);
   if (r.h === 'do:add') return ctlGoAdd(id);
   if (r.h === 'do:publish') { const b = document.querySelector('[data-act="publish"][data-id="' + id + '"]'); return b ? b.click() : ctlTest(id); }
-  if (r.q) CTL.pf = { to: r.h, q: r.q };
+  if (r.q && !r.s) CTL.pf = { to: r.h, q: r.q };
+  if (r.s && typeof bizGoto === 'function') bizGoto(id, r.s, r.q);   // a result inside the Business tab opens on its own section, with the word typed in its search box
   if (location.hash === r.h) render({ keep: true }); else location.hash = r.h;
 }
 let ctlTm;
@@ -432,6 +437,7 @@ function ctlAfter(V, ctx) {
   if (!ctx || ctx.l !== 'app' || !/^site\//.test(ctx.u || '')) return;
   try { ctlFit(); } catch (e) {}
   try { ctlFilters(V, ctx); } catch (e) {}
+  try { bizAfter(V); } catch (e) {}
   try { ctlOpenAdd(V); } catch (e) {}
   const m = /^site\/([^/]+)/.exec(ctx.u), q = document.getElementById('ctlq');
   if (m && q && q.value) ctlPaint(m[1]);

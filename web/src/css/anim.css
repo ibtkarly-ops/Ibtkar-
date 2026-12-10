@@ -168,6 +168,10 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--tint2);border
 @keyframes spGlow{50%{filter:drop-shadow(0 0 22px rgba(96,140,255,.75))}}
 #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#060915;color:#fff;opacity:0;pointer-events:none;
   background-image:radial-gradient(60% 45% at 50% 42%,rgba(58,96,255,.28),transparent 70%)}
+/* a customer's site is being fetched (sub-domain or /<slug>; boot-inline.js adds html.ibk-site, the site's own document replaces this one):
+   nothing of the platform is painted in the meantime */
+html.ibk-site{background:Canvas;color-scheme:light dark}
+html.ibk-site body>*{display:none!important}
 html.k-wait{overflow:hidden}
 html.k-wait #splash{animation:splIn .3s ease .1s both}
 html.k-wait #app{visibility:hidden}

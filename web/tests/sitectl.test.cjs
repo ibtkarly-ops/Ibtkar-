@@ -249,7 +249,8 @@ const LIVE = [{ website_id: 's1', html: H1, hash: 'x' }];
   await c.close();
 
   // ================= discount codes: one-tap starts =================
-  c = await mk(CLEAN); p = await open(c, 'biz'); await p.waitForSelector('form[data-form=biz_cp]', { timeout: 8000 });
+  c = await mk(CLEAN); p = await open(c, 'biz'); await p.waitForSelector('label[for=bzs-cp]', { timeout: 8000 });
+  await p.click('label[for=bzs-cp]'); await p.waitForSelector('form[data-form=biz_cp]', { timeout: 8000 }); await p.waitForTimeout(400);   // the Business tab shows one section at a time: open the discount codes
   const cp = () => p.evaluate(() => { const f = document.querySelector('form[data-form=biz_cp]'); const v = (n) => f.querySelector('[name=' + n + ']'); return { chips: f.querySelectorAll('.ctl-chip').length, code: v('code').value, kind: v('kind').value, value: v('value').value, max: v('max_uses').value, pp: v('per_phone').checked, on: [...f.querySelectorAll('.ctl-chip[aria-pressed=true]')].map((b) => b.dataset.k).join() }; });
   let q = await cp();
   R.ok('the code form offers four ready-made starts', q.chips === 4 && q.code === '', JSON.stringify(q));

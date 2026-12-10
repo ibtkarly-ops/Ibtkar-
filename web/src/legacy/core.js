@@ -1751,7 +1751,10 @@ function mountFrame(s, e, i) {
             /<\/head>/i,
             "<style>*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important;backdrop-filter:none!important}.amb,.mqc{display:none!important}</style></head>",
           )));
-  const c = () => s.style.setProperty("--s", ((s.clientWidth || 320) / 1280).toFixed(4));
+  const c = () => {
+    const k = (s.clientWidth || 320) / 1280;
+    (s.style.setProperty("--s", k.toFixed(4)), s.style.setProperty("--h", Math.ceil((s.clientHeight || 128) / k) + "px"));
+  };
   (c(), s.appendChild(r), window.ResizeObserver && new ResizeObserver(c).observe(s));
 }
 let TIO;

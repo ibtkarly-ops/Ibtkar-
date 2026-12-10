@@ -383,3 +383,11 @@ html.dark .sthumb{background:linear-gradient(135deg,#131a3a,#1c1540)}
   .nsw .ac-in .btn.p{width:46px;height:46px;flex:none}
   .nsw .ac-in .btn.p:after{font-size:17px}
 }
+
+/* ---------- site thumbnails (sites list) ----------
+   The preview is a real render of the site at 1280px wide, scaled so that it covers its box exactly. core.js mountFrame()
+   sets --s (box width / 1280) and --h (box height / --s) on .fr whenever the box is laid out or resized. */
+.sthumb .fr{position:absolute;inset:0;overflow:hidden;aspect-ratio:auto;background:var(--bg2)}
+.sthumb .fr iframe{position:absolute;top:0;left:0;width:1280px;height:var(--h,800px);max-width:none;max-height:none;border:0;transform-origin:0 0;transform:scale(var(--s,.25));pointer-events:none;transition:none}
+.sthumb .fr:not(:has(>iframe))::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 28%,rgba(255,255,255,.5) 50%,transparent 72%);transform:translate(-100%);animation:shx 1.4s ease-in-out infinite;pointer-events:none}
+body.dark .sthumb .fr:not(:has(>iframe))::after{background:linear-gradient(100deg,transparent 28%,rgba(255,255,255,.07) 50%,transparent 72%)}

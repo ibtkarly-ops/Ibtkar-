@@ -909,38 +909,6 @@ body.dark .bo-c{background: #151a3d;}
   opacity: 0.8;}
 .bo-c{border-radius: 26px;}
 .tc > div{border-radius: 20px;}
-.fr{position: relative;
-  aspect-ratio: 1280/860;
-  overflow: hidden;
-  background: var(--bg2);}
-.fr:not(:has(> iframe)):after{content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 28%,
-    rgba(255, 255, 255, 0.5) 50%,
-    transparent 72%
-  );
-  transform: translate(-100%);
-  animation: shx 1.4s ease-in-out infinite;
-  pointer-events: none;}
-body.dark .fr:after{background: linear-gradient(
-    100deg,
-    transparent 28%,
-    rgba(255, 255, 255, 0.07) 50%,
-    transparent 72%
-  );}
-.fr iframe{position: absolute;
-  top: 0;
-  left: 0;
-  width: 1280px;
-  height: 2600px;
-  border: 0;
-  transform-origin: 0 0;
-  transform: scale(var(--s, 0.3));
-  pointer-events: none;
-  transition: transform 7s cubic-bezier(0.4, 0, 0.2, 1);}
 .dl{position: absolute;
   z-index: 2;
   top: 12px;
@@ -959,9 +927,6 @@ body.dark .fr:after{background: linear-gradient(
   overflow: hidden;
   margin-bottom: 14px;
   border: 1px solid var(--bd);}
-.sthumb .fr iframe{height: 860px;
-  transition: none;}
-.scard:hover .sthumb .fr iframe{transform: scale(var(--s, 0.3));}
 @media (prefers-reduced-motion: reduce){
   .fr, .fr iframe{animation: none !important;
     transition: none !important;}
@@ -1291,7 +1256,6 @@ html[data-perf="lite"] [style*="--i:"]{animation-duration: 0.18s;
 .scard{content-visibility: auto;
   contain-intrinsic-size: auto 380px;}
 .sthumb{contain: paint;}
-.fr iframe{will-change: auto;}
 .payb{margin: 14px 0;
   padding: 16px;
   border-radius: 18px;
@@ -1578,9 +1542,6 @@ body.dark .scard{background-image: radial-gradient(
 .statc .ico{width: 38px !important;
   height: 38px !important;}
 .statc .big{font-size: 22px !important;}
-.sthumb{height: 132px !important;
-  max-height: 132px;
-  overflow: hidden;}
 .scard{padding: 12px !important;}
 .sgrid{gap: 12px !important;}
 @media (min-width: 620px){
@@ -1600,7 +1561,7 @@ body.dark .scard{background-image: radial-gradient(
 }
 .sthumb{border-radius: 16px;
   overflow: hidden;}
-.sthumb .noth, .sthumb img, .sthumb iframe{width: 100% !important;
+.sthumb .noth, .sthumb img{width: 100% !important;
   height: 100% !important;
   aspect-ratio: auto !important;
   max-width: none !important;}

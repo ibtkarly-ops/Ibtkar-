@@ -270,81 +270,9 @@ const INV_ST = { issued: "wa", partial: "wa", paid: "ok", void: "er" },
   invBtn = (e, i, s, n) => {
     const c = (n || []).find((d) => d.source === i && d.source_id === s && d.status !== "void");
     return c
-      ? `<a class="chip ok" href="#/app/site/${esc(e)}/biz">${invCode(c)}</a>`
+      ? `<a class="chip ok" href="#/app/site/${esc(e)}/biz" data-bzs="inv">${invCode(c)}</a>`
       : `<button type="button" class="btn s sm" data-act="mkinv" data-id="${esc(e)}" data-src="${i}" data-rid="${esc(s)}">${t("biz_mkinv")}</button>`;
   };
-function bizTab(e, i, s, n, c, d, l) {
-  i = i || {};
-  const b = (l && l.cur) || "",
-    v = !!(l && l.book),
-    h = !!(l && l.book && l.book.tbl),
-    j = c.filter((a) => a.status !== "void"),
-    p = j.reduce((a, g) => a + Number(g.total), 0),
-    _ = j.reduce((a, g) => a + Number(g.paid), 0),
-    m = (a, g) => `<div class="card stat"><b>${a}</b><span>${t(g)}</span></div>`,
-    y = `<div class="stats">${m(d.length, "biz_cust")}${m(s.filter((a) => a.active).length, h ? "biz_tables" : "biz_team")}${m(n.filter((a) => a.active).length, "biz_coupons")}${m(money2(p) + " " + esc(b), "biz_billed")}${m(money2(_) + " " + esc(b), "biz_paid")}${m(money2(p - _) + " " + esc(b), "biz_due")}</div>`,
-    u = (a, g, z, q) =>
-      `<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="${a}" value="1" ${g ? "checked" : ""}>${t(z)}</label><small style="color:var(--tx2);display:block;margin:2px 0 0">${t(q)}</small>`,
-    S = `<form data-form="biz_feat" data-id="${esc(e)}" class="card" style="max-width:780px;margin-top:16px"><h3>${t("biz_set")}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 6px">${t("biz_set_d")}</p>
-    ${u("accounts", i.accounts, "biz_acc", "biz_acc_h")}${l && l.quote ? u("quote_files", i.quote_files, "biz_qf", "biz_qf_h") : ""}
-    <div class="fg" style="margin-top:12px"><div><label>${t("biz_tax")}</label><input type="number" name="tax_pct" min="0" max="100" step="0.01" value="${esc(i.tax_pct == null ? 0 : i.tax_pct)}"></div><div><label>${t("biz_prefix")}</label><input name="inv_prefix" maxlength="6" dir="ltr" pattern="[A-Za-z0-9]{1,6}" value="${esc(i.inv_prefix || "INV")}"></div></div>
-    <label style="margin-top:12px">${t("biz_paylink")}</label><input name="pay_link" maxlength="300" dir="ltr" placeholder="https://pay.example.com/?amount={amount}&ref={ref}" value="${esc(i.pay_link || "")}"><small style="color:var(--tx2);display:block;margin-top:2px">${t("biz_paylink_h")}</small>
-    <label style="margin-top:12px">${t("biz_paynote")}</label><textarea name="pay_note" maxlength="500" style="min-height:64px">${esc(i.pay_note || "")}</textarea>
-    <div class="row2" style="margin-top:12px"><span class="sp"></span><button class="btn p">${t("save")}</button></div></form>`,
-    P = s.map(
-      (a) =>
-        `<tr><td><b>${esc(a.name)}</b>${a.kind === "table" ? ` · ${esc(a.seats)} ${t("biz_seats")}` : ""}${a.services && a.services.length ? `<br><small style="color:var(--tx2)">${esc(a.services.join("، "))}</small>` : ""}</td><td>${(a.days || []).map((g) => t("wd" + g)).join("، ")}</td><td dir="ltr">${a.from_min == null ? "—" : hmStr(a.from_min) + "–" + hmStr(a.to_min)}</td><td>${a.max_per_day || "—"}</td><td><span class="chip ${a.active ? "ok" : "wa"}">${t(a.active ? "biz_on" : "biz_off")}</span></td><td style="white-space:nowrap"><button type="button" class="btn s sm" data-act="restog" data-id="${esc(a.id)}" data-to="${a.active ? 0 : 1}">${t(a.active ? "biz_pause" : "biz_resume")}</button> <button type="button" class="btn d sm" data-act="resdel" data-id="${esc(a.id)}">${t("del")}</button></td></tr>`,
-    ),
-    N = h ? "table" : "staff",
-    D = v
-      ? `<div class="card" style="margin-top:16px"><h3>${t(h ? "biz_tables_t" : "biz_team_t")}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t(h ? "biz_tables_d" : "biz_team_d")}</p>${tbl([t(h ? "biz_table" : "biz_member"), t("bkc_days"), t("biz_hours"), t("biz_maxday"), t("status"), ""], P)}
-      <form data-form="biz_res" data-id="${esc(e)}" data-kind="${N}" style="margin-top:14px"><h4 style="margin-bottom:6px">${t(h ? "biz_add_table" : "biz_add_member")}</h4>
-      <div class="fg"><div><label>${t("name")}</label><input name="name" required maxlength="60"></div>${h ? `<div><label>${t("biz_seats_l")}</label><input type="number" name="seats" min="1" max="50" value="4" required></div>` : `<div><label>${t("biz_services")}</label><input name="services" maxlength="400" placeholder="${esc(t("biz_services_h"))}"></div>`}
-      <div><label>${t("biz_from")}</label><input type="time" name="from"></div><div><label>${t("biz_to")}</label><input type="time" name="to"></div>${h ? "" : `<div><label>${t("biz_maxday")}</label><input type="number" name="maxd" min="1" max="200" placeholder="∞"></div>`}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0">${[0, 1, 2, 3, 4, 5, 6].map((a) => `<label style="display:flex;gap:5px;align-items:center;margin:0"><input type="checkbox" name="d${a}" value="1" checked>${t("wd" + a)}</label>`).join("")}</div>
-      <button class="btn p sm">${t("add")}</button></form></div>`
-      : `<div class="card" style="margin-top:16px"><h3>${t("biz_team_t")}</h3><p style="color:var(--tx2);margin-top:6px">${t("biz_need_book")}</p></div>`,
-    o = n.map(
-      (a) =>
-        `<tr><td dir="ltr"><b>${esc(a.code)}</b></td><td>${a.kind === "pct" ? esc(a.value) + "%" : esc(a.value) + " " + esc(b)}${Number(a.min_total) > 0 ? `<br><small style="color:var(--tx2)">${t("biz_min")} ${esc(a.min_total)}</small>` : ""}</td><td>${t("biz_sc_" + a.scope)}</td><td>${esc(a.used)}${a.max_uses ? " / " + esc(a.max_uses) : ""}${a.per_phone ? `<br><small style="color:var(--tx2)">${t("biz_once")}</small>` : ""}</td><td dir="ltr">${a.valid_from || a.valid_to ? esc(a.valid_from || "…") + " → " + esc(a.valid_to || "…") : "—"}</td><td><span class="chip ${a.active ? "ok" : "wa"}">${t(a.active ? "biz_on" : "biz_off")}</span></td><td style="white-space:nowrap"><button type="button" class="btn s sm" data-act="cptog" data-id="${esc(a.id)}" data-to="${a.active ? 0 : 1}">${t(a.active ? "biz_pause" : "biz_resume")}</button> <button type="button" class="btn d sm" data-act="cpdel" data-id="${esc(a.id)}">${t("del")}</button></td></tr>`,
-    ),
-    w = `<div class="card" style="margin-top:16px"><h3>${t("biz_cp_t")}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t("biz_cp_d")}</p>${tbl([t("biz_code"), t("biz_value"), t("biz_scope"), t("biz_uses"), t("biz_valid"), t("status"), ""], o)}
-    <form data-form="biz_cp" data-id="${esc(e)}" style="margin-top:14px"><h4 style="margin-bottom:6px">${t("biz_cp_add")}</h4>${ctlCouponPresets()}
-    <div class="fg"><div><label>${t("biz_code")}</label><input name="code" required maxlength="20" dir="ltr" pattern="[A-Za-z0-9_-]{3,20}" style="text-transform:uppercase" placeholder="RAMADAN10"></div>
-    <div><label>${t("biz_kind")}</label><select name="kind"><option value="pct">${t("biz_pct")}</option><option value="fixed">${t("biz_fixed")}</option></select></div>
-    <div><label>${t("biz_value")}</label><input type="number" name="value" min="0.01" step="0.01" required></div><div><label>${t("biz_min")}</label><input type="number" name="min_total" min="0" step="0.01" value="0"></div>
-    <div><label>${t("biz_maxuses")}</label><input type="number" name="max_uses" min="1" max="1000000" placeholder="∞"></div>
-    <div><label>${t("biz_scope")}</label><select name="scope"><option value="all">${t("biz_sc_all")}</option><option value="orders">${t("biz_sc_orders")}</option><option value="bookings">${t("biz_sc_bookings")}</option></select></div>
-    <div><label>${t("biz_vfrom")}</label><input type="date" name="valid_from"></div><div><label>${t("biz_vto")}</label><input type="date" name="valid_to"></div></div>
-    <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" name="per_phone" value="1" checked>${t("biz_per_phone")}</label><button class="btn p sm">${t("add")}</button></form></div>`,
-    r = c.map((a) => {
-      const g = money2(Number(a.total) - Number(a.paid)),
-        z =
-          a.status === "issued" || a.status === "partial"
-            ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--ac)">${t("biz_pay")}</summary><form data-form="biz_pay" data-inv="${esc(a.id)}" class="row2" style="margin-top:6px;flex-wrap:wrap"><input type="number" name="amount" min="0.01" max="${g}" step="0.01" value="${g}" required style="width:110px"><select name="method">${["cash", "bank", "card", "link", "other"].map((q) => `<option value="${q}">${t("biz_m_" + q)}</option>`).join("")}</select><input name="ref" maxlength="80" placeholder="${esc(t("biz_ref"))}" style="width:130px"><button class="btn p sm">${t("biz_record")}</button></form></details>`
-            : "";
-      return `<tr><td dir="ltr"><b>${invCode(a)}</b><br><small style="color:var(--tx2)">${fmtD(a.created_at)}</small></td><td>${esc(a.customer_name)}${a.customer_phone ? `<br><small dir="ltr" style="color:var(--tx2)">${esc(a.customer_phone)}</small>` : ""}</td><td>${t("biz_src_" + a.source)}</td><td>${money2(a.total)} ${esc(a.currency || b)}${Number(a.tax) > 0 ? `<br><small style="color:var(--tx2)">${t("biz_tax_in")} ${money2(a.tax)}</small>` : ""}</td><td>${money2(a.paid)}${a.status === "issued" || a.status === "partial" ? `<br><small style="color:var(--tx2)">${t("biz_due")}: ${g}</small>` : ""}</td><td><span class="chip ${INV_ST[a.status] || "wa"}">${t("biz_is_" + a.status)}</span>${a.due_date ? `<br><small dir="ltr" style="color:var(--tx2)">${esc(a.due_date)}</small>` : ""}</td><td>${z}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn s sm" data-act="invprint" data-id="${esc(a.id)}">${t("biz_print")}</button>${a.status === "issued" ? `<button type="button" class="btn d sm" data-act="invvoid" data-id="${esc(a.id)}">${t("biz_void")}</button>` : ""}</div></td></tr>`;
-    }),
-    k = `<div class="card" style="margin-top:16px"><h3>${t("biz_inv_t")}</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t("biz_inv_d")}</p>${tbl(["#", t("biz_inv_cust"), t("biz_src"), t("amount"), t("biz_paid_l"), t("status"), ""], r)}
-    <form data-form="biz_inv" data-id="${esc(e)}" data-cur="${esc(b)}" style="margin-top:14px"><h4 style="margin-bottom:6px">${t("biz_inv_add")}</h4>
-    <div class="fg"><div><label>${t("ord_cust")}</label><input name="name" required maxlength="80"></div><div><label>${t("phone")}</label><input name="phone" maxlength="30" dir="ltr" type="tel"></div><div><label>${t("biz_discount")}</label><input type="number" name="discount" min="0" step="0.01" value="0"></div><div><label>${t("biz_due_date")}</label><input type="date" name="due"></div></div>
-    <label style="margin-top:8px">${t("biz_lines")}</label><textarea name="lines" required style="min-height:84px" placeholder="${esc(t("biz_lines_h"))}"></textarea>
-    <label style="margin-top:8px">${t("note")}</label><input name="note" maxlength="500"><div class="row2" style="margin-top:10px"><span class="sp"></span><button class="btn p sm">${t("biz_inv_make")}</button></div></form></div>`,
-    x = `<div class="card" style="margin-top:16px"><h3>${t("biz_cust_t")} (${d.length})</h3><p style="color:var(--tx2);font-size:13.5px;margin:4px 0 12px">${t("biz_cust_d")}</p>${
-      d.length
-        ? tbl(
-            [t("name"), t("phone"), t("biz_joined"), t("biz_last")],
-            d
-              .slice(0, 100)
-              .map(
-                (a) =>
-                  `<tr><td>${esc(a.name)}</td><td dir="ltr">${esc(a.phone)}</td><td>${fmtD(a.created_at)}</td><td>${a.last_login ? fmtD(a.last_login) : "—"}</td></tr>`,
-              ),
-          )
-        : `<div class="empty">${t("biz_cust_none")}</div>`
-    }</div>`;
-  return y + S + D + w + k + x;
-}
 const secRow = (e) =>
     `<div class="row2 card secr" data-sk="${e}" style="padding:8px 12px;margin:0"><b style="flex:1">${t("sec_" + e)}</b><button type="button" class="btn s sm" data-act="secup" aria-label="up">↑</button><button type="button" class="btn s sm" data-act="secdn" aria-label="down">↓</button></div>`,
   secOrdCard = (e, i) => {

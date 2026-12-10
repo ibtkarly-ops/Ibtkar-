@@ -59,6 +59,21 @@ npm run prerender    # يعيد توليد src/prerender/hero.html (أول شا�
 - Phone drawer: tapping a section moves the highlight first (300 ms, visible), then the drawer closes and the page changes. A second tap during the glide is ignored. Reduced motion skips the wait.
 - While the phone drawer is closed the highlight is moved without gliding, so it is already in place when the drawer opens; it then fades in together with the section it sits behind.
 
+### The site "Business" tab (`#/app/site/:id/biz`)
+
+Code: `src/js/views/bizui.js` + `src/css/biz.css` (dash chunk), tests: `tests/sitepages.test.cjs`.
+
+- One dark summary band (billed, paid, balance due, customers) and a five-way sliding switch (Settings, Team or Tables, Discounts, Invoices, Customers) instead of one long form. The switch is CSS only (hidden radio inputs + sibling selectors, the highlight glides like the bottom bar). Sections animate in only after the owner switched (`.bz-go`), never on the first draw.
+- The section the owner is on and the text typed in the search boxes live in memory (`BIZ_SEC`, `BIZ_F`) and are re-applied after every paint (`bizAfter`), so a save, or a page painted from the cache, never throws them back to the first section.
+- Same handlers, same database calls: every form keeps its name and field names (`biz_feat`, `biz_res`, `biz_cp`, `biz_pay`, `biz_inv`) and every action keeps its `data-act` (`restog`, `resdel`, `cptog`, `cpdel`, `invprint`, `invvoid`); only the markup changed. The manual invoice has an item editor (name, quantity, price, live subtotal) that fills the old `name | qty | price` lines field.
+- Deep links: search results ("Invoices", "Discount codes", "Team", a customer's name) and an invoice's number open the tab on their own section (`bizGoto`).
+- Found on the way: the coupon code's `pattern` was an invalid regex in Chromium (an error in the console, and the field never validated), and the invoice form's phone and note labels printed their raw keys.
+
+### Site previews and sub-domain visits
+
+- **Previews in the sites list** fill their box exactly: the old stylesheet scaled a box-sized frame down a second time (a 328 px card showed an 84 px page in its top corner). One rule set now sizes the frame to 1280 px wide and as tall as the box needs (`--s` and `--h` set by `mountFrame`).
+- **A customer's sub-domain** (`name.ibtkar.ly`) used to paint the platform's own page while the site was fetched. The inline boot script now reads the sub-domain, starts the site request at once and hides the platform (`html.ibk-site`) until the site replaces it. Pages served by the edge (`_worker.js` + `worker/sites-proxy.js`, `PROXY_KEY` bound) never reach this fallback at all.
+
 ### "Link my site" is coming soon
 
 - Controlled like the bot/apps/khatm cards by `platform_settings.public.svc_link` (`soon` by default, `open` to launch). Admins can flip it from Settings → Services & maintenance. Staff always see the real page.

@@ -9,7 +9,7 @@ if (!fs.existsSync(path.join(web, 'dist', 'index.html')) || process.argv.include
   if (b.status) process.exit(b.status);
 }
 let bad = 0;
-for (const f of ['nav', 'routes', 'once', 'site', 'motion', 'reveal', 'services', 'push', 'chatx', 'inbox', 'sitectl', 'sitegen', 'inside', 'boot', 'perf']) {
+for (const f of ['nav', 'routes', 'once', 'site', 'motion', 'reveal', 'services', 'push', 'chatx', 'inbox', 'sitectl', 'sitegen', 'sitepages', 'inside', 'boot', 'perf']) {
   console.log(`\n=== ${f} ===`);
   const r = spawnSync('node', [`tests/${f}.test.cjs`], { cwd: web, stdio: 'inherit' });
   if (r.status) bad++;

@@ -45,18 +45,25 @@
     if (c && c.saveData) d.dataset.perf = 'lite';
   } catch (e) {}
 
-  // published customer site served by the SPA at /<slug>: start fetching it before any script is loaded
+  // A published customer site served by the SPA, at /<slug> or on its own sub-domain (<slug>.ibtkar.ly): the platform must not paint at
+  // all while the site is fetched (html.ibk-site hides it), and the site's data starts downloading before any script is loaded.
+  // Normally the edge answers these requests with the site itself and none of this runs.
   var e = location.pathname, m = e.match(/^\/([a-z0-9][a-z0-9-]{1,38}[a-z0-9])\/?$/), key = 'sb_publishable_5Ch9XW29qSLTxPuqvVVBnA_jjHsHtu0';
-  if (m && ['app', 'admin', 'vendor', 'assets', 's', 'c'].indexOf(m[1]) < 0) {
-    if (e.slice(-1) === '/') try { history.replaceState(history.state, '', '/' + m[1] + location.search + location.hash); } catch (x) {}
+  var pathSite = m && ['app', 'admin', 'vendor', 'assets', 's', 'c'].indexOf(m[1]) < 0 ? m[1] : null;
+  var sub = !pathSite && hosted ? hn.split('.')[0] : null;
+  if (sub && !/^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/.test(sub)) sub = null;
+  var slug = pathSite || sub;
+  if (slug) {
+    if (pathSite && e.slice(-1) === '/') try { history.replaceState(history.state, '', '/' + slug + location.search + location.hash); } catch (x) {}
     d.classList.add('ibk-site');
+    if (sub) try { document.title = sub; } catch (x) {}
     try {
       window.__ibkPre = {
-        slug: m[1],
+        slug: slug,
         p: fetch('https://ppegbmqkcdwopakewetl.supabase.co/rest/v1/rpc/get_published_site', {
           method: 'POST',
           headers: { apikey: key, authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-          body: JSON.stringify({ p_slug: m[1] })
+          body: JSON.stringify({ p_slug: slug })
         }).then(function (a) { return a.ok ? a.json() : null; }).catch(function () { return null; })
       };
     } catch (x) {}
