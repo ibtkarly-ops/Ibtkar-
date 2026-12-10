@@ -129,6 +129,10 @@ const batches = (ts) => { const o = []; for (const t of ts) if (!o.length || t -
   await coverage('in-app, slow line', { ctx: { role: 'customer', touch: true }, before: async (p) => { process.env.MOCK_DELAY = '0'; await p.goto(env.base + '/#/app', { waitUntil: 'load' }); await p.waitForTimeout(1800); },
     go: (p) => p.evaluate(() => { location.hash = '#/app/requests'; }), wait: 5000 }, 900);
 
+  // the build stamp: opening /version.txt on a deployment says which build it holds
+  { const v = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'dist', 'version.txt'), 'utf8');
+    R.ok('the build writes /version.txt (version, commit, time)', /^IBTIKAR web v\d+/.test(v) && /^commit [0-9a-f]{7,}/m.test(v) && /^built \d{4}-\d\d-\d\d \d\d:\d\d UTC/m.test(v), v.replace(/\n/g, ' | ')); }
+
   for (const [n, x] of [['fast', f.c], ['very slow', b.c], ['preload customer', ca], ['preload admin', cb], ['preload visitor', cg]]) R.ok(`${n}: no console errors`, x.errors.length === 0, x.errors.slice(0, 2).join(' | '));
   await env.stop(); R.done();
 })();

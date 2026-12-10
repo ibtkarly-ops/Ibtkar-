@@ -13,4 +13,4 @@
   X-Permitted-Cross-Domain-Policies: none
   X-DNS-Prefetch-Control: off
   Cross-Origin-Opener-Policy: same-origin-allow-popups
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=(), interest-cohort=(), browsing-topics=()
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(), payment=(), interest-cohort=(), browsing-topics=()

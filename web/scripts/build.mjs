@@ -138,6 +138,16 @@ let sw = read('js/sw.js');
 sw = sw.replace('__VERSION__', 'v' + VERSION + '-' + hash(coreCode + cssCode)).replace('__PRECACHE__', JSON.stringify([coreUrl, cssUrl, logical['/assets/supabase.js'], logical['/assets/readex-pro-arabic.woff2'], logical['/assets/readex-pro-latin-core.woff2']]));
 fs.writeFileSync(path.join(DIST, 'sw.js'), sw);
 
+// ---- 7b. build stamp -----------------------------------------------------------------------------------------------------
+// /version.txt says which build a deployment holds: open it in a browser after uploading. The commit is the one the sources came
+// from; "+local" means the working tree had uncommitted changes in the files that make up the site.
+let commit = 'unknown', dirty = '';
+try {
+  commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  if (execFileSync('git', ['status', '--porcelain', '--', 'src', 'scripts', 'package.json'], { cwd: ROOT, encoding: 'utf8' }).trim()) dirty = '+local';
+} catch { /* not a git checkout: the stamp just says unknown */ }
+fs.writeFileSync(path.join(DIST, 'version.txt'), `IBTIKAR web v${VERSION}\ncommit ${commit}${dirty}\nbuilt ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC\n`);
+
 // ---- 8. report ---------------------------------------------------------------------------------------------------------
 const size = (p) => fs.statSync(path.join(DIST, p.replace(/^\//, ''))).size;
 const kb = (n) => (n / 1024).toFixed(1) + ' KB';

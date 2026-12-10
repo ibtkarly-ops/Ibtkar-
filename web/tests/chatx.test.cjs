@@ -134,6 +134,12 @@ const NO_SR = 'delete window.SpeechRecognition; delete window.webkitSpeechRecogn
   await e.click('[data-chx=mic]'); await e.waitForTimeout(100);
   R.ok('English dictation uses en-US', await e.evaluate(() => window.__SR.last.lang === 'en-US'));
 
+  // ---- the security headers must not forbid the microphone the dictation button needs ----
+  for (const f of ['src/static/_headers', 'src/static/_worker.js']) {
+    const rule = /microphone=\(([^)]*)\)/.exec(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8'));
+    R.ok(`${f}: the microphone is allowed for the site itself (dictation) and closed to every other origin`, !!rule && rule[1].trim() === 'self', rule ? rule[0] : 'no microphone rule');
+  }
+
   for (const [n, c] of [['customer', cu], ['no-recogniser', nm], ['english', en]]) R.ok(`${n}: no console errors`, c.errors.length === 0, c.errors.slice(0, 2).join(' | '));
   await env.stop(); R.done();
 })();
