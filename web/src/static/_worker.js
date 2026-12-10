@@ -472,6 +472,13 @@ async function assistantsEdge(request, env, ctx, url) {
   else if (p === '/mcp') route = 'mcp';
   else if (p === '/oauth/register' || p === '/oauth/token') route = 'oauth';
   else if (p === '/oauth/authorize') route = 'authorize';
+  else if (p === '/') {
+    // an assistant added with the bare address (https://ibtkar.ly, no /mcp) still finds the server: a JSON POST to the root is the MCP
+    // endpoint, and a stream-only GET gets the 405 the protocol asks for. Browsers (Accept has text/html) and plain posts are untouched.
+    const ct = request.headers.get('content-type') || '', ac = request.headers.get('accept') || '';
+    if (request.method === 'POST' && /application\/json/i.test(ct)) route = 'mcp';
+    else if (request.method === 'GET' && /text\/event-stream/i.test(ac) && !/text\/html/i.test(ac)) route = 'mcp';
+  }
   if (!route) return null;
   const mode = String(env.WAF || 'on').toLowerCase();
   if (mode !== 'off' && mode !== 'log') {

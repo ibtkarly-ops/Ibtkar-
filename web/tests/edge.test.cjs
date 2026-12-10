@@ -148,6 +148,35 @@ const ctx = { waitUntil() {} };
   r = await call('https://ibtkar.ly/mcp', { method: 'POST', body: '{}', headers: { 'cf-connecting-ip': '198.51.100.7' } }, envB);
   R.ok('…and an ordinary one passes', r.status === 200);
 
+  // ---- the bare address (an assistant added as https://ibtkar.ly with no /mcp: what the user's Claude app did on 2026-12-10)
+  reset();
+  upstream = async () => new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: {} }), { status: 200, headers: { 'content-type': 'application/json' } });
+  r = await call('https://ibtkar.ly/', { method: 'POST', body: '{"jsonrpc":"2.0","id":1,"method":"initialize"}', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json', accept: 'application/json, text/event-stream', cookie: 'sb=secret' } });
+  c = calls[0] || {};
+  R.ok('a JSON POST to the root reaches the function like /mcp', r.status === 200 && calls.length === 1 && c.url === SB + '/functions/v1/mcp' && c.method === 'POST', c.url);
+  R.ok('…with the bearer key and nothing else of the visitor', c.headers.authorization === 'Bearer ' + key && !c.headers.cookie && !/secret/.test(JSON.stringify(c.headers)));
+  reset();
+  upstream = async () => new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json', 'www-authenticate': 'Bearer resource_metadata="https://x.supabase.co/.well-known/oauth-protected-resource"' } });
+  r = await call('https://ibtkar.ly/', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json; charset=utf-8' } });
+  R.ok('…and without a key it is challenged, pointing at our discovery document', r.status === 401 && r.headers.get('www-authenticate') === 'Bearer resource_metadata="https://ibtkar.ly/.well-known/oauth-protected-resource"', r.headers.get('www-authenticate'));
+  reset();
+  r = await call('https://ibtkar.ly/', { headers: { accept: 'text/event-stream' } });
+  R.ok('a stream-only GET on the root is the protocol 405, not the app page', r.status === 405 && /POST/.test(r.headers.get('allow')) && !/app shell/.test(await r.text()) && calls.length === 0);
+  r = await call('https://ibtkar.ly/', { headers: { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' } });
+  R.ok('a browser opening the root still gets the app', r.status === 200 && /app shell/.test(await r.text()) && calls.length === 0);
+  r = await call('https://ibtkar.ly/', { headers: { accept: '*/*' } });
+  R.ok('…and so does an unspecific GET', r.status === 200 && /app shell/.test(await r.text()));
+  r = await call('https://ibtkar.ly/', { method: 'POST', body: 'a=1', headers: { 'content-type': 'application/x-www-form-urlencoded' } });
+  R.ok('a form post to the root is not taken for MCP', calls.length === 0 && /app shell/.test(await r.text()));
+  r = await call('https://ibtkar.ly/', { method: 'POST', body: '{}' });
+  R.ok('…nor a post with no content type', calls.length === 0 && /app shell/.test(await r.text()));
+  r = await call('https://abeir.ibtkar.ly/', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
+  R.ok('a customer site root is never an assistants endpoint', calls.length === 0 && /app shell/.test(await r.text()));
+  r = await call('https://ibtkar.ly/', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json', 'x-ibk-host': 'abeir.ibtkar.ly' } });
+  R.ok('…and a forged X-IBK-Host cannot turn the root into one', calls.length === 0 && /app shell/.test(await r.text()));
+  r = await call('https://ibtkar.ly/', { method: 'POST', body: 'x'.repeat(1500001), headers: { 'content-type': 'application/json', 'content-length': '1500001' } });
+  R.ok('the root keeps the same size limit as /mcp', r.status === 413 && calls.length === 0);
+
   globalThis.fetch = realFetch;
   R.done();
 })().catch((e) => { console.error(e); process.exit(1); });
