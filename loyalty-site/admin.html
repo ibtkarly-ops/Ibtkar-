@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدمن ختم</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="khatm.css">
+<style>
+body{background:#f8fafc}
+.top{background:#fff;border-bottom:1px solid var(--line)}.top .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.view{display:none;padding:32px 0 80px}.view.on{display:block;animation:up .5s}@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.stat b{display:block;font-size:34px;font-weight:900;color:var(--g)}.stat span{color:var(--mut);font-size:14px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--mut);font-size:13px}
+.pill{padding:2px 10px;border-radius:99px;font-weight:800;font-size:12px;background:var(--gs);color:var(--g2)}.pill.bad{background:#fef2f2;color:#b91c1c}.pill.pro{background:#fffbeb;color:#92400e}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts .btn{padding:6px 12px;font-size:13px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><a href="index.html" class="logo"><i>✓</i> ختم · أدمن</a><button class="btn line sm" id="out" style="display:none">خروج</button></div></div>
+<div class="wrap">
+<div class="view on" id="vAuth"><div class="box" style="max-width:420px;margin:40px auto">
+  <div class="msg" id="aMsg"></div>
+  <div class="field"><label>الإيميل</label><input class="inp" id="em" type="email" dir="ltr"></div>
+  <div class="field"><label>كلمة السر</label><input class="inp" id="pw" type="password" dir="ltr"></div>
+  <button class="btn main" id="go" style="width:100%">ادخل</button>
+  <p style="color:var(--mut);font-size:13px;margin-top:12px">نفس حساب أدمن ابتكار.</p>
+</div></div>
+<div class="view" id="vNo"><div class="box" style="max-width:480px;margin:40px auto;text-align:center"><h3>🚫 هذا الحساب مش أدمن</h3><p style="color:var(--mut)">ادخل بحساب الأدمن.</p></div></div>
+<div class="view" id="vAdm">
+  <div class="stats"><div class="stat"><b id="t1">0</b><span>محل</span></div><div class="stat"><b id="t2">0</b><span>زبون</span></div><div class="stat"><b id="t3">0</b><span>ختم هالأسبوع</span></div><div class="stat"><b id="t4">0</b><span>مشترك «محلك»</span></div></div>
+  <div class="box" style="margin-bottom:22px"><h3 style="margin-bottom:12px">⚙️ الإعدادات</h3><div class="msg" id="sMsg"></div>
+    <div class="set">
+      <div class="field"><label>سعر باقة «محلك» (د.ل / شهر)</label><input class="inp" id="s_price_pro" inputmode="numeric"></div>
+      <div class="field"><label>حد زبائن الباقة المجانية</label><input class="inp" id="s_free_limit" inputmode="numeric"></div>
+      <div class="field"><label>واتساب التواصل (بالصيغة الدولية)</label><input class="inp" id="s_contact_whatsapp" dir="ltr" placeholder="2189XXXXXXXX"></div>
+      <div class="field"><label>نص التواصل</label><input class="inp" id="s_contact_text" maxlength="120"></div>
+    </div><button class="btn main sm" id="saveSet">احفظ الإعدادات</button></div>
+  <div class="box"><div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><h3 style="flex:1">المحلات</h3><input class="inp" id="q" placeholder="🔎 ابحث بالاسم أو الإيميل" style="max-width:240px;padding:8px 14px"></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>المحل</th><th>الإيميل</th><th>زبائن</th><th>الباقة</th><th>الحالة</th><th></th></tr></thead><tbody id="tb"></tbody></table></div><p id="empty" style="color:var(--mut);padding:16px 0">ما فيش محلات لسا.</p>
+    <p style="color:var(--mut);font-size:13px;margin-top:10px">للخصوصية: الأدمن يشوف أعداد الزبائن فقط، مش أسماءهم ولا أرقامهم.</p></div>
+</div></div>
+<script src="vendor/supabase.js"></script>
+<script src="khatm.js"></script>
+<script>
+let D=null;const show=id=>$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+const msg=(id,t,ok)=>{const m=$(id);m.textContent=t||'';m.classList.toggle('show',!!t);m.classList.toggle('ok',!!ok)};
+$('#go').onclick=async()=>{msg('#aMsg','');const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return msg('#aMsg',errText(error));boot()};
+$('#out').onclick=async()=>{await sb.auth.signOut();$('#out').style.display='none';show('vAuth')};
+async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session)return show('vAuth');$('#out').style.display='';
+ const{data:ok}=await sb.rpc('is_admin');if(!ok)return show('vNo');await load();show('vAdm')}
+async function load(){const{data,error}=await sb.rpc('khatm_admin_overview');if(error)return toast(errText(error));D=data;
+ $('#t1').textContent=D.totals.shops;$('#t2').textContent=D.totals.customers;$('#t3').textContent=D.totals.stamps7;$('#t4').textContent=D.totals.pro;
+ ['price_pro','free_limit','contact_whatsapp','contact_text'].forEach(k=>$('#s_'+k).value=D.settings[k]||'');render()}
+const proNow=s=>s.plan==='pro'&&(!s.plan_until||new Date(s.plan_until)>new Date());
+function render(){const q=$('#q').value.trim().toLowerCase(),tb=$('#tb');tb.textContent='';const L=D.shops.filter(s=>!q||s.name.toLowerCase().includes(q)||(s.email||'').toLowerCase().includes(q)||s.slug.includes(q));$('#empty').style.display=L.length?'none':'block';
+ L.forEach(s=>{const tr=document.createElement('tr');const td=t=>{const x=document.createElement('td');if(t!=null)x.textContent=t;tr.append(x);return x};
+  const a=document.createElement('a');a.textContent=s.name;a.href='join.html?s='+encodeURIComponent(s.slug);a.target='_blank';a.rel='noopener';a.style.fontWeight='800';td().append(a);
+  td(s.email||'—').style.direction='ltr';td(s.customers);
+  const p=document.createElement('span');p.className='pill'+(proNow(s)?' pro':'');p.textContent=proNow(s)?('محلك'+(s.plan_until?' → '+new Date(s.plan_until).toLocaleDateString('ar'):'')):'مجاني';td().append(p);
+  const st=document.createElement('span');st.className='pill'+(s.status==='active'?'':' bad');st.textContent=s.status==='active'?'شغّال':'موقوف';td().append(st);
+  const ac=document.createElement('div');ac.className='acts';
+  const b=(t,fn,cls)=>{const x=document.createElement('button');x.className='btn '+(cls||'line');x.textContent=t;x.onclick=async()=>{x.disabled=true;await fn();x.disabled=false};ac.append(x)};
+  b('+ شهر',()=>setPlan(s,'pro',1),'main');b('+ 12 شهر',()=>setPlan(s,'pro',12));
+  if(proNow(s))b('رجّعه مجاني',()=>setPlan(s,'free',0));
+  b(s.status==='active'?'أوقف':'شغّل',()=>toggle(s));
+  b('🗑️',async()=>{if(!confirm('نحذف «'+s.name+'» وكل زبائنه نهائيًا؟'))return;const{error}=await sb.rpc('khatm_admin_delete',{p_shop:s.id});if(error)return toast(errText(error));toast('تم الحذف');load()});
+  td().append(ac);tb.append(tr)})}
+async function setPlan(s,plan,months){const{error}=await sb.rpc('khatm_admin_set',{p_shop:s.id,p_status:s.status,p_plan:plan,p_months:months});if(error)return toast(errText(error));toast('✅ تم');load()}
+async function toggle(s){// إيقاف/تشغيل فقط: نحافظ على الباقة؛ لو لها تاريخ انتهاء نحسب الأشهر المتبقية (تقريب لأقرب شهر)
+ const keepPro=proNow(s);const months=keepPro&&s.plan_until?Math.max(1,Math.round((new Date(s.plan_until)-Date.now())/(30*864e5))):0;
+ const{error}=await sb.rpc('khatm_admin_set',{p_shop:s.id,p_status:s.status==='active'?'suspended':'active',p_plan:keepPro?'pro':'free',p_months:months});if(error)return toast(errText(error));toast('✅ تم');load()}
+$('#q').oninput=()=>D&&render();
+$('#saveSet').onclick=async()=>{msg('#sMsg','');for(const k of ['price_pro','free_limit','contact_whatsapp','contact_text']){const{error}=await sb.rpc('khatm_admin_setting',{p_key:k,p_value:$('#s_'+k).value});if(error)return msg('#sMsg','تحقق من «'+k+'»: السعر والحد أرقام فقط')}msg('#sMsg','✅ انحفظت',true)};
+boot();
+</script>
+</body>
+</html>
