@@ -1,0 +1,36 @@
+@font-face{font-family:R;src:url(/assets/readex-pro-arabic.woff2) format("woff2");font-weight:200 700;font-display:swap;unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:R;src:url(/assets/readex-pro-latin-core.woff2) format("woff2");font-weight:200 700;font-display:swap;unicode-range:U+0000-00FF}
+:root{--bg:#fff;--soft:#eef6ff;--ink:#0b2150;--mut:#4f6591;--line:#d8e8ff;--blue:#0a5cff}
+:root.dark{--bg:#050b1c;--soft:#0d1936;--ink:#ecf2ff;--mut:#9fb2d8;--line:#24345f;--blue:#4d8dff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 R,system-ui,sans-serif}
+.w{max-width:960px;margin:auto;padding:0 20px}header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}a{color:var(--blue);text-decoration:none}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.35;margin:48px 0 16px}h2{font-size:22px;margin:40px 0 14px}p{color:var(--mut)}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:11px 22px;font:inherit;cursor:pointer}.btn.o{background:none;color:var(--ink);border:1px solid var(--line)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.card{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:12px;overflow:auto}.card h3{margin:0 0 4px;font-size:18px}.card p{margin:0}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:10px}
+code{display:block;direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;word-break:break-all;margin:8px 0}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+table{width:100%;border-collapse:collapse}td,th{text-align:start;padding:8px;border-bottom:1px solid var(--line)}footer{margin:56px 0 24px;color:var(--mut);font-size:14px}
+
+@view-transition{navigation:auto}
+
+.steps{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;counter-reset:s}
+.steps li{counter-increment:s;text-align:center;font-size:13px;line-height:1.5}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;margin:0 auto 6px;border-radius:50%;background:linear-gradient(125deg,#0a5cff,#2f9bff);color:#fff;font-weight:700}
+#f input{width:100%;box-sizing:border-box;font-size:17px;padding:15px;border-radius:16px}
+#f .btn{display:block;width:100%;margin-top:10px;padding:15px;font-size:17px;border-radius:99px;background:linear-gradient(115deg,#0a5cff,#2f9bff)}
+.card{animation:in .3s ease both}@keyframes in{from{transform:translateY(10px)}}
+
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0 14px}
+.types button{font:inherit;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:14px 8px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.types button span{display:block;font-size:26px}
+.types button:active{transform:scale(.96)}
+.types button[aria-pressed=true]{border-color:#0a5cff;box-shadow:0 8px 24px #0a5cff33;transform:translateY(-2px)}
+textarea{width:100%;font:inherit;padding:15px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+input:focus,textarea:focus{outline:2px solid #0a5cff;border-color:transparent}
+.card.tk{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink);padding:14px 16px}
+.tk i{font-style:normal;font-size:12px;white-space:nowrap;border-radius:99px;padding:2px 10px;background:#0a5cff22;color:var(--blue)}
+.tk i.st-resolved,.tk i.st-closed{background:#16a34a22;color:#16a34a}
+.sk{height:84px;border-radius:18px;margin-bottom:12px;background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

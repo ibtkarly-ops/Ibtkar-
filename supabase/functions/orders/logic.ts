@@ -13,9 +13,13 @@ export function siteItems(html: string): { items: PageItem[]; cur: string } | nu
   } catch { return null; }
 }
 
-/** First number in a price ("50 د.ل", "٥٠", "1,250") or NaN. */
+/** First number in a price ("50 د.ل", "٥٠", "1,250", "١٬٢٥٠", "١٢٫٥") or NaN. Must read prices exactly like the published page does. */
 export function num(p: unknown): number {
-  const s = String(p ?? "").replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632)).replace(/,/g, "");
+  const s = String(p ?? "")
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776))
+    .replace(/٫/g, ".")
+    .replace(/[,٬]/g, "");
   const m = s.match(/[0-9]+(?:\.[0-9]+)?/);
   return m ? parseFloat(m[0]) : NaN;
 }

@@ -1,0 +1,57 @@
+/* ==========================================================================================================
+   tokens.css — fonts, colours, radii, shadows, motion. Every other file only uses these variables.
+   Variable names are the same ones the old code used (--ac, --tx, --bd ...), so inline styles in old views still work.
+   ========================================================================================================== */
+@font-face{font-family:"Readex Pro";font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/readex-pro-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Readex Pro";font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/readex-pro-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Readex Pro";font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/readex-pro-latin-core.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0,U+00AB,U+00B7,U+00BB,U+00D7,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026}
+@font-face{font-family:"Readex Pro";font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/readex-pro-latin-rest.woff2) format("woff2");unicode-range:U+00A1-00AA,U+00AC-00B6,U+00B8-00BA,U+00BC-00D6,U+00D8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-2012,U+2015-2017,U+201B,U+201F-2021,U+2023-2025,U+2027-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  color-scheme:light;
+  /* surfaces */
+  --bg:#f4f6fb; --bg2:#eaedf6; --surf:#fff; --card:#fff; --ink:#0d1226;
+  /* text */
+  --tx:#0d1226; --tx2:#566079; --mut:#8890a8;
+  /* lines */
+  --bd:#e1e5f0; --bd2:#cfd5e6;
+  /* brand */
+  --ac:#1d5bff; --ac2:#00b59c; --ac3:#8b5cf6; --navy:#0f1b4c;
+  --tint:rgba(29,91,255,.09); --tint2:rgba(29,91,255,.16); --soft:#f0f3ff; --glow:rgba(29,91,255,.35);
+  --g:linear-gradient(120deg,#1d5bff 0%,#3d7bff 48%,#00b59c 130%);
+  /* status */
+  --ok:#0f9d58; --wa:#e8860a; --er:#d93a4a;
+  --ok-t:rgba(15,157,88,.12); --wa-t:rgba(232,134,10,.13); --er-t:rgba(217,58,74,.11);
+  /* shape */
+  --r1:10px; --r2:14px; --r3:20px; --r4:28px;
+  /* depth (no blur filters: they are expensive on phones) */
+  --sh1:0 1px 2px rgba(13,18,38,.05);
+  --sh2:0 1px 2px rgba(13,18,38,.04),0 10px 28px -14px rgba(13,18,38,.20);
+  --sh3:0 2px 6px rgba(13,18,38,.06),0 28px 56px -22px rgba(13,18,38,.32);
+  --sh:var(--sh2);
+  /* motion */
+  --e1:cubic-bezier(.22,1,.36,1); --e2:cubic-bezier(.34,1.45,.64,1); --e3:cubic-bezier(.4,0,.2,1);
+  --t1:120ms; --t2:200ms; --t3:320ms;
+  /* layout */
+  --tbh:58px; --bnh:84px; --drw:276px; --safe-b:env(safe-area-inset-bottom,0px); --pad:18px;
+  --dx:1; /* +1 in LTR, -1 in RTL: direction of "forward" for transforms */
+  --font:"Readex Pro","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;
+}
+html[dir=rtl]{--dx:-1}
+@media(min-width:720px){:root{--pad:24px}}
+@media(min-width:1024px){:root{--pad:32px}}
+
+html.dark,body.dark{
+  color-scheme:dark;
+  --bg:#0a0e1d; --bg2:#121830; --surf:#121832; --card:#131a35; --ink:#eef1fb;
+  --tx:#eef1fb; --tx2:#a1abc6; --mut:#7f8aa8;
+  --bd:#222c4d; --bd2:#2e3a63;
+  --ac:#5b8dff; --ac2:#2dd4bf; --ac3:#a78bfa; --navy:#9db4ff;
+  --tint:rgba(91,141,255,.13); --tint2:rgba(91,141,255,.22); --soft:#18203f; --glow:rgba(91,141,255,.4);
+  --g:linear-gradient(120deg,#3f6fff 0%,#5b8dff 48%,#2dd4bf 130%);
+  --ok:#34d399; --wa:#fbbf24; --er:#fb7185;
+  --ok-t:rgba(52,211,153,.14); --wa-t:rgba(251,191,36,.14); --er-t:rgba(251,113,133,.14);
+  --sh1:0 1px 0 rgba(255,255,255,.03) inset;
+  --sh2:0 1px 0 rgba(255,255,255,.04) inset,0 14px 32px -16px rgba(0,0,0,.7);
+  --sh3:0 1px 0 rgba(255,255,255,.05) inset,0 30px 60px -24px rgba(0,0,0,.85);
+}

@@ -1,0 +1,110 @@
+/* ==========================================================================================================
+   app.css — signed-in pages: dashboard widgets, site cards, and the touch-ups that old pages need to look right in the
+   new frame. Page-specific legacy rules live in ported.css.
+   ========================================================================================================== */
+.m-app .ph{margin-bottom:18px}
+.m-app h3{font-size:16.5px}
+.more{font-size:13.5px;font-weight:600;color:var(--ac)}
+.statc{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.statc .ico{margin:0;width:44px;height:44px;border-radius:14px}
+.big{font-size:clamp(24px,5vw,30px);font-weight:800;letter-spacing:-.03em;display:block;line-height:1.2;font-variant-numeric:tabular-nums}
+.dlt{display:inline-block;margin-top:6px;font-style:normal;font-weight:700;font-size:12px;color:var(--ok);background:var(--ok-t);padding:1px 8px;border-radius:99px}
+.dlt.dn{color:var(--er);background:var(--er-t)}
+.s4>.card{padding:16px 18px}
+@media(max-width:700px){.s4{grid-template-columns:1fr 1fr}.s4>.card{padding:14px 14px 10px}.s4 .statc{gap:10px}.s4 .statc .ico{width:40px;height:40px;border-radius:13px}.s4 .big{font-size:26px}.s4 .statc span:not([data-count]){font-size:12.5px;line-height:1.3}}
+.s4 .spark{height:30px;margin-top:8px}
+.s4>.card{transition:transform var(--t2) var(--e1),box-shadow var(--t2)}
+.s4>.card:active{transform:scale(.975)}
+
+/* site cards: the thumbnail is a lazily mounted preview, the card itself is cheap */
+.sgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.scard{padding:12px;border-radius:var(--r4);content-visibility:auto;contain-intrinsic-size:auto 330px;position:relative;overflow:hidden}
+.scard h3,.scard p{padding-inline:4px}
+.scard p{color:var(--tx2);font-size:13.5px}
+.sthumb{aspect-ratio:16/10;border-radius:var(--r3);overflow:hidden;margin-bottom:12px;border:1px solid var(--bd);background:linear-gradient(135deg,var(--tint2),var(--tint));position:relative;contain:paint}
+.scard[data-st=published] .sthumb::after{content:"";position:absolute;inset-block-start:10px;inset-inline-start:10px;width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-t)}
+.noth{position:absolute;inset:0;display:grid;place-items:center}
+.noth b{font-size:48px}
+.sthumb .fr{position:absolute;inset:0}
+.m-app .scard{transition:transform var(--t2) var(--e1),box-shadow var(--t2)}
+
+/* 12-column grid used by dashboards and analytics pages */
+.dgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:16px}
+.dgrid>*{min-width:0}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c9{grid-column:span 9}.c12{grid-column:span 12}
+@media(max-width:1200px){.c3{grid-column:span 6}.c4,.c5,.c7,.c8,.c9{grid-column:span 12}}
+@media(max-width:760px){.dgrid{gap:14px}.c3,.c6{grid-column:span 12}}
+
+/* ---- account security, OAuth buttons, idle-timeout notice (formerly injected as a <style> from the ux chunk) ---- */
+.oauth{display:grid;gap:10px;margin-top:18px;animation:cin var(--t3) var(--e1) backwards}
+.oauth .btn{width:100%;justify-content:center;gap:10px}
+.oauth svg{width:20px;height:20px;flex:none}
+.oauth .sep{color:var(--tx2);font-size:13px;text-align:center}
+.btn.ok{background:var(--ok)!important;color:#fff!important;animation:okp .42s var(--e2)}@keyframes okp{50%{transform:scale(1.04)}}
+.cool{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--wa,#f59e0b) 14%,transparent);font-size:13.5px;animation:cin var(--t3) var(--e1) backwards}
+.idw{position:fixed;inset-inline:12px;inset-block-end:16px;max-width:460px;margin-inline:auto;z-index:9999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--wa,#f59e0b);box-shadow:var(--sh3);animation:popin .4s var(--e2) backwards}
+.idw b{font-variant-numeric:tabular-nums;font-size:20px;color:var(--wa,#f59e0b)}
+.idw span{flex:1;min-width:150px}
+.a2{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
+.a2r{position:relative;width:76px;height:76px;grid-row:span 2}
+.a2r svg{width:76px;height:76px;transform:rotate(-90deg)}
+.a2r circle{fill:none;stroke-width:7;stroke-linecap:round}
+.a2r .t{stroke:var(--bd)}
+.a2r .v{stroke:var(--ac);transition:stroke-dasharray 1s var(--e1)}
+.a2r b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px}
+.a2l{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:8px}
+.a2l li{display:flex;align-items:center;gap:10px;font-size:14px;animation:cin var(--t3) var(--e1) backwards}
+.a2l li:nth-child(2){animation-delay:60ms}
+.a2l li:nth-child(3){animation-delay:120ms}
+.a2l .chip{margin-inline-start:auto;white-space:nowrap}
+.a2l i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:var(--er)}
+.a2l i.ok{background:var(--ok)}
+.a2q{display:grid;gap:10px;justify-items:center;text-align:center;margin-top:14px;animation:cin var(--t3) var(--e1) backwards}
+.a2q img{width:176px;height:176px;background:#fff;border-radius:12px;padding:6px}
+.a2q input{max-width:190px;text-align:center;letter-spacing:6px;font-size:20px}
+/* ---- embedded tools (/c/link, /c/chat): shimmer until the frame reports load ---- */
+iframe.emb{display:block;width:100%;height:70vh;border:0;border-radius:18px;background:var(--bg2) linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--ac) 9%,transparent) 50%,transparent 80%) 0 0/200% 100%;animation:ibkshim 1.3s linear infinite;transition:height var(--t3) var(--e1)}
+iframe.emb.ok{animation:none;background:transparent}
+@keyframes ibkshim{to{background-position:-200% 0}}
+/* sparkline draw-in (the stroke is the only thing that animates) */
+.spark .spl{stroke-dasharray:1;animation:ibkdraw .9s .3s var(--e1) both}
+@keyframes ibkdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* donut: ring + legend wrap instead of overflowing narrow cards */
+.donut{min-width:0}.donut .dnl>div{white-space:nowrap}
+
+/* ---- dashboard welcome banner: static gradient, no animated layers ---- */
+.banner{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:16px;padding:clamp(22px,4vw,38px) clamp(20px,4vw,36px);border-radius:28px;color:#fff;background:radial-gradient(70% 120% at 100% 0%,rgba(76,195,255,.55),transparent 62%),linear-gradient(130deg,#0a5cff,#06308f)}
+.banner>*{position:relative}
+.banner h1{color:#fff;font-size:clamp(24px,3vw,36px);letter-spacing:-.03em;line-height:1.25}
+.banner p{color:#fff;opacity:.9;margin:6px 0 18px}
+.banner .btn{background:#fff;color:var(--ac)}
+.banner .chip{background:#ffffff33;color:#fff}
+.banner svg.bl{flex:none;width:clamp(64px,9vw,104px);height:auto;opacity:.92}
+.banner svg.bl path{fill:#fff!important}
+.m-app .hub{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:20px 0 26px}
+
+/* quick actions under the welcome banner */
+.qk{display:flex;gap:10px;overflow-x:auto;margin:0 calc(var(--pad) * -1) 18px;padding:2px var(--pad) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.qk::-webkit-scrollbar{display:none}
+.qk-i{flex:none;display:inline-flex;align-items:center;gap:9px;padding:8px 16px 8px 10px;border-radius:99px;background:var(--card);border:1px solid var(--bd);font-weight:700;font-size:14px;color:var(--tx);box-shadow:var(--sh1);transition:transform var(--t2) var(--e2),border-color var(--t2),box-shadow var(--t2)}
+.qk-i span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--ac)}
+.qk-i .ics{width:17px;height:17px}
+.qk-i:active{transform:scale(.94)}
+@media(hover:hover){.qk-i:hover{border-color:var(--ac);box-shadow:var(--sh2);transform:translateY(-2px)}}
+@media(min-width:1024px){.qk{margin-inline:0;padding-inline:0;flex-wrap:wrap;overflow:visible}}
+
+/* ---- each stat tile gets its own colour (the local --ac also tints its icon and sparkline) ---- */
+.s4>.card:nth-child(1){--ac:#1d5bff;--tc2:#4cc3ff}
+.s4>.card:nth-child(2){--ac:#7c3aed;--tc2:#c084fc}
+.s4>.card:nth-child(3){--ac:#0d9488;--tc2:#2dd4bf}
+.s4>.card:nth-child(4){--ac:#ea580c;--tc2:#fbbf24}
+html.dark .s4>.card:nth-child(1){--ac:#5b8dff}
+html.dark .s4>.card:nth-child(2){--ac:#a78bfa}
+html.dark .s4>.card:nth-child(3){--ac:#2dd4bf}
+html.dark .s4>.card:nth-child(4){--ac:#fb923c}
+.s4 .statc .ico{background:linear-gradient(135deg,var(--ac),var(--tc2,var(--ac)));color:#fff;box-shadow:0 10px 20px -10px var(--ac)}
+.s4>.card{position:relative;overflow:hidden}
+.s4>.card::before{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 16%,transparent),transparent 70%);pointer-events:none}
+
+/* ---- ambient light behind the app (one fixed layer, painted once) ---- */
+.m-app::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 100% 0%,color-mix(in srgb,var(--ac) 10%,transparent),transparent 70%),radial-gradient(50% 35% at 0% 100%,color-mix(in srgb,var(--ac2) 9%,transparent),transparent 70%)}

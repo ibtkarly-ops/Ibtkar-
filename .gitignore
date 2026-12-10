@@ -1,2 +1,6 @@
 ibtikar-worker-upload.zip
 ibtikar-project.zip
+node_modules
+web/dist
+web/*.zip
+web/*.mp4

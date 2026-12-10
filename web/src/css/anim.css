@@ -1,0 +1,249 @@
+/* ==========================================================================================================
+   anim.css — the strong motion layer: entrance choreography, page push transition, spring buttons, ripples, loading
+   and feedback states. transform / opacity only (plus colour); nothing here runs on scroll or pointer-move.
+   The JS side is js/kernel/fx.js.
+   ========================================================================================================== */
+@keyframes rise{from{opacity:0;transform:translate3d(0,26px,0)}}
+@keyframes dropIn{from{opacity:0;transform:translate3d(0,-100%,0)}}
+@keyframes riseUp{from{opacity:0;transform:translate3d(0,140%,0) scale(.9)}}
+@keyframes sideIn{from{opacity:0;transform:translate3d(calc(var(--dx) * -70px),0,0)}}
+@keyframes drIn{from{opacity:0;transform:translate3d(calc(var(--dx) * 34px),0,0)}}
+@keyframes emIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.82)}}
+@keyframes artIn{from{opacity:0;transform:translate3d(calc(var(--dx) * -60px),24px,0) scale(.94) rotate(calc(var(--dx) * 2deg))}}
+@keyframes logoIn{from{opacity:0;transform:translate3d(calc(var(--dx) * -26px),0,0) scaleX(.2)}}
+@keyframes drift{to{transform:translate3d(calc(var(--dx) * 34px),22px,0) scale(1.08)}}
+@keyframes rpl{0%{transform:scale(0);opacity:.28}100%{transform:scale(1);opacity:0}}
+@keyframes popk{40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes navBounce{0%{transform:translateY(7px) scale(.7)}55%{transform:translateY(-5px) scale(1.22)}100%{transform:translateY(-1px) scale(1.1)}}
+@keyframes ldsweep{to{transform:translateX(calc(var(--dx) * 100%))}}
+@keyframes bdgPop{from{transform:scale(0)}60%{transform:scale(1.35)}}
+@keyframes gOutF{to{opacity:0;transform:translate3d(calc(var(--dx) * -72px),0,0) scale(.95)}}
+@keyframes gOutB{to{opacity:0;transform:translate3d(calc(var(--dx) * 72px),0,0) scale(.95)}}
+@keyframes gOutM{to{opacity:0;transform:translate3d(0,-26px,0) scale(1.08)}}
+@keyframes gOutT{to{opacity:0;transform:translate3d(0,-18px,0) scale(.97)}}
+@keyframes gOutD{to{opacity:0}}
+
+/* ---------- page push: the new page arrives with weight, the old one leaves the other way (ghost, see fx.js) ---------- */
+@keyframes pgF{from{opacity:0;transform:translate3d(calc(var(--dx) * 64px),0,0) scale(.97)}}
+@keyframes pgB{from{opacity:0;transform:translate3d(calc(var(--dx) * -64px),0,0) scale(.97)}}
+@keyframes pgT{from{opacity:0;transform:translate3d(0,26px,0) scale(.985)}}
+#v.pg-f{animation:pgF .5s var(--e1) both}
+#v.pg-b{animation:pgB .45s var(--e1) both}
+#v.pg-t{animation:pgT .45s var(--e1) both}
+.ghost{position:fixed;z-index:5;overflow:hidden;pointer-events:none;will-change:transform,opacity}
+.fx-gf{animation:gOutF .38s var(--e1) both}
+.fx-gb{animation:gOutB .38s var(--e1) both}
+.fx-gt{animation:gOutT .3s var(--e1) both}
+.fx-gm{animation:gOutM .5s var(--e1) both}
+/* the skeleton dissolving over the content that replaced it: fades out where it stood, nothing inside it moves */
+.fx-gd{animation:gOutD .36s var(--e1) both}
+.fx-gd *{animation:none!important}
+/* children of a freshly pushed page: staggered items (inline --i) have ONE rule, further down; only the page header rises here */
+#v.pg-f .ph,#v.pg-t .ph,#v.pg-f .banner,#v.pg-t .banner{animation:rise .6s var(--e1) both}
+
+/* ---------- first open + hero choreography ---------- */
+html.k-first .pt{animation:dropIn .8s var(--e1) both}
+html.k-first .pt .logo svg path,.k-enter .logo svg path{transform-box:fill-box;transform-origin:center;animation:logoIn .7s var(--e2) both}
+html.k-first .pt .logo svg path:nth-child(2),.k-enter .logo svg path:nth-child(2){animation-delay:.12s}
+html.k-first .pt .logo svg path:nth-child(3),.k-enter .logo svg path:nth-child(3){animation-delay:.24s}
+.hero-copy>*{animation:rise .85s var(--e1) both}
+.hero-copy>:nth-child(1){animation-delay:.05s}
+.hero-copy>:nth-child(2){animation-delay:.16s}
+.hero-copy>:nth-child(3){animation-delay:.3s}
+.hero-copy>:nth-child(4){animation-delay:.42s}
+.hero-copy>:nth-child(5){animation-delay:.54s}
+.hero-copy>:nth-child(n+6){animation-delay:.66s}
+.hero h1 em{display:inline-block;animation:emIn .9s var(--e2) .5s both}
+.hero-art{animation:artIn 1.1s var(--e1) .25s both}
+.hero-art .mock{animation:float 7s ease-in-out 1.4s infinite}
+.hero-bg .orb.a{will-change:transform;animation:drift 15s ease-in-out infinite alternate}
+.hero-bg .orb.b{will-change:transform;animation:drift 19s ease-in-out infinite alternate-reverse}
+.marq{animation:rise .9s var(--e1) .6s both}
+
+/* ---------- sign-in / sign-up screens ---------- */
+.authb .orb{will-change:transform;animation:drift 14s ease-in-out infinite alternate}
+.authb .orb.o2{animation-duration:18s;animation-direction:alternate-reverse}
+.authb>div{animation:rise .9s var(--e1) .15s both}
+.authw form>*{animation:rise .6s var(--e1) both}
+
+.authw form>:nth-child(1){animation-delay:.12s}
+.authw form>:nth-child(2){animation-delay:.2s}
+.authw form>:nth-child(3){animation-delay:.28s}
+.authw form>:nth-child(4){animation-delay:.36s}
+.authw form>:nth-child(5){animation-delay:.44s}
+.authw form>:nth-child(n+6){animation-delay:.52s}
+.authw h1,.authw .auth-h{animation:rise .7s var(--e1) both}
+
+/* ---------- after signing in or out: the chrome arrives piece by piece ---------- */
+.k-enter .pt,.k-enter .tb{animation:dropIn .65s var(--e1) both}
+.k-enter .bn{animation:riseUp .8s var(--e2) .25s both}
+/* (not when the content arrived over a skeleton, #v[data-soft]: it is simply there and the skeleton dissolves, see dissolveSkeleton) */
+.k-enter #v:where(:not([data-soft]))>*{animation:rise .75s var(--e1) both}
+.k-enter #v:where(:not([data-soft]))>:nth-child(2){animation-delay:.18s}
+.k-enter #v:where(:not([data-soft]))>:nth-child(3){animation-delay:.26s}
+.k-enter #v:where(:not([data-soft]))>:nth-child(4){animation-delay:.34s}
+.k-enter #v:where(:not([data-soft]))>:nth-child(n+5){animation-delay:.42s}
+@media(min-width:1024px){.k-enter .dr{animation:sideIn .8s var(--e1) both}.k-enter .dr-i{animation:drIn .6s var(--e1) both;animation-delay:calc(var(--n,0) * 40ms + 200ms)}}
+
+/* ---------- buttons: spring press, lift, shine, nudging icons ---------- */
+.btn{transition:transform .4s var(--e2),box-shadow .3s var(--e1),background-color .2s,border-color .2s,color .2s,opacity .2s}
+.btn:active:not([disabled]){transform:scale(.92);transition-duration:.09s}
+.btn.p{overflow:hidden}
+.btn.p::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 28%,rgba(255,255,255,.38) 50%,transparent 72%);transform:translateX(calc(var(--dx) * -130%));pointer-events:none}
+.btn .ics{transition:transform .4s var(--e2)}
+@media(hover:hover){
+  .btn:hover:not([disabled]){transform:translateY(-3px)}
+  .btn.p:hover:not([disabled]){box-shadow:0 18px 32px -12px var(--glow),inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn.p:hover:not([disabled])::after{transform:translateX(calc(var(--dx) * 130%));transition:transform .8s var(--e1)}
+  .btn:hover:not([disabled]) .ics,a.more:hover .ics,.hub-c:hover .hub-go .ics{transform:translateX(calc(var(--dx) * 4px))}
+  .card.h:hover,.scard:hover,.hub-c:hover,.qk-i:hover{transform:translateY(-6px);box-shadow:var(--sh3)}
+  .ib:hover{transform:scale(1.1)}
+}
+.card.h:active,.scard:active,.hub-c:active,.li[href]:active{transform:scale(.965)}
+.ib{transition:transform .35s var(--e2),background-color .2s,color .2s}
+.ib:active{transform:scale(.82)}
+.qk-i,.hub-c,.card.h,.scard{transition:transform .4s var(--e2),box-shadow .35s var(--e1),border-color .2s}
+/* loading: spinner + a light sweep across the button */
+.btn.ld{overflow:hidden}
+.btn.ld[disabled]::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.4) 50%,transparent 80%);transform:translateX(calc(var(--dx) * -100%));animation:ldsweep 1s linear infinite;pointer-events:none}
+/* press ripple + feedback states (fx.js) */
+.fx{position:relative;overflow:hidden}
+.fx-c{overflow:hidden}
+.rpl{position:absolute;z-index:0;border-radius:50%;background:currentColor;pointer-events:none;transform:scale(0);animation:rpl .7s var(--e1) forwards}
+.fx-shk{animation:shk .55s cubic-bezier(.36,.07,.19,.97) both}
+form.fx-shk{box-shadow:0 0 0 2px var(--er-t),0 0 28px -8px var(--er)}
+.fx-pop{animation:popk .6s var(--e2)}
+/* inputs */
+input,select,textarea{transition:border-color .2s,box-shadow .35s var(--e1),background-color .2s}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--tint2);border-color:var(--ac)}
+
+/* ---------- navigation chrome ---------- */
+.bn-i.on .ics{animation:navBounce .55s var(--e2) both}
+.bdg:not([hidden]){animation:bdgPop .55s var(--e2)}
+.dr-l{position:relative}
+.dr-pill{position:absolute;inset-inline:0;top:0;z-index:0;border-radius:14px;background:var(--tint2);opacity:0;pointer-events:none}
+.dr-pill.ready{transition:transform .5s var(--e2),height .3s var(--e1),opacity .2s}
+.dr-l .dr-i{position:relative;z-index:1}
+.dr-l.has-pill .dr-i.on{background:transparent}
+.dr-i{transition:transform .35s var(--e2),color .2s,background-color .2s}
+@media(hover:hover){.dr-i:hover{transform:translateX(calc(var(--dx) * -5px))}}
+.dr-i.on .ics{animation:popk .5s var(--e2)}
+.dr-l>:nth-child(1){--n:1}
+.dr-l>:nth-child(2){--n:2}
+.dr-l>:nth-child(3){--n:3}
+.dr-l>:nth-child(4){--n:4}
+.dr-l>:nth-child(5){--n:5}
+.dr-l>:nth-child(6){--n:6}
+.dr-l>:nth-child(7){--n:7}
+.dr-l>:nth-child(8){--n:8}
+.dr-l>:nth-child(9){--n:9}
+.dr-l>:nth-child(10){--n:10}
+.dr-l>:nth-child(11){--n:11}
+.dr-l>:nth-child(12){--n:12}
+.dr-l>:nth-child(13){--n:13}
+.dr-l>:nth-child(14){--n:14}
+.dr-l>:nth-child(15){--n:15}
+.dr-l>:nth-child(16){--n:16}
+.dr-l>:nth-child(17){--n:17}
+.dr-l>:nth-child(18){--n:18}
+.dr-l>:nth-child(19){--n:19}
+@media(max-width:1023px){
+  body.dr-open .dr-me,body.dr-open .dr-i,body.dr-open .dr-g{animation:drIn .55s var(--e1) both;animation-delay:calc(var(--n,0) * 32ms + 60ms)}
+}
+.dr-bg{transition:opacity .4s var(--e1)}
+
+/* ---------- reduced motion: shorter and calmer, never off (fades and press feedback stay) ---------- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.3s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.2s!important}
+  .ghost,.rpl{display:none}
+  #v.pg-f,#v.pg-b,#v.pg-t{animation-name:fadeIn!important}
+  .hero-art .mock,.hero-bg .orb,.authb .orb{animation:none!important}
+}
+
+/* ---------- opening splash + single reveal (boot-inline.js adds html.k-wait, boot.js ibkReady() removes it) ---------- */
+@keyframes splIn{from{opacity:0}to{opacity:1}}
+@keyframes spBar{from{opacity:0;transform:translate3d(-34px,0,0) scaleX(.3)}}
+@keyframes spWord{from{opacity:0;transform:translate3d(0,14px,0)}}
+@keyframes spLn{from{transform:translateX(calc(var(--dx) * -110%))}to{transform:translateX(calc(var(--dx) * 110%))}}
+@keyframes spGlow{50%{filter:drop-shadow(0 0 22px rgba(96,140,255,.75))}}
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#060915;color:#fff;opacity:0;pointer-events:none;
+  background-image:radial-gradient(60% 45% at 50% 42%,rgba(58,96,255,.28),transparent 70%)}
+/* a customer's site is being fetched (sub-domain or /<slug>; boot-inline.js adds html.ibk-site, the site's own document replaces this one):
+   nothing of the platform is painted in the meantime */
+html.ibk-site{background:Canvas;color-scheme:light dark}
+html.ibk-site body>*{display:none!important}
+html.k-wait{overflow:hidden}
+html.k-wait #splash{animation:splIn .3s ease .1s both}
+html.k-wait #app{visibility:hidden}
+html.k-wait #app,html.k-wait #app *,html.k-wait #app ::before,html.k-wait #app ::after{animation-play-state:paused!important}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:16px}
+#splash svg{overflow:visible;animation:spGlow 1.8s ease-in-out .9s infinite}
+#splash svg path{fill:#5b86ff;transform-box:fill-box;transform-origin:left center;animation:spBar .7s cubic-bezier(.34,1.45,.64,1) both}
+#splash svg path:nth-child(1){animation-delay:.12s}
+#splash svg path:nth-child(2){animation-delay:.22s;fill:#7c9bff}
+#splash svg path:nth-child(3){animation-delay:.32s;fill:#2dd4bf}
+#splash b{display:flex;flex-direction:column;align-items:center;font-size:26px;font-weight:700;letter-spacing:-.01em;animation:spWord .7s cubic-bezier(.22,1,.36,1) .35s both}
+#splash small{font-size:10px;letter-spacing:.5em;font-weight:600;color:rgba(255,255,255,.55);margin-top:4px}
+.sp-ln{position:relative;display:block;width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;animation:spWord .5s ease .5s both}
+.sp-ln::after{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,transparent,#5b86ff,#2dd4bf,transparent);animation:spLn 1.1s ease-in-out .6s infinite}
+@media (prefers-reduced-motion:reduce){#splash svg,#splash svg path,.sp-ln::after{animation-duration:.01s;animation-iteration-count:1}}
+
+
+/* ---------- inside the app: the page builds in block by block; the sidebar arrives once ---------- */
+@keyframes skLate{from{opacity:0}to{opacity:1}}
+.skp.late{opacity:0;animation:skLate .25s ease .3s forwards}
+#v.pg-in>*{animation:rise .62s var(--e1) both}
+#v.pg-in>:nth-child(2){animation-delay:.07s}
+#v.pg-in>:nth-child(3){animation-delay:.14s}
+#v.pg-in>:nth-child(4){animation-delay:.21s}
+#v.pg-in>:nth-child(5){animation-delay:.28s}
+#v.pg-in>:nth-child(6){animation-delay:.35s}
+#v.pg-in>:nth-child(n+7){animation-delay:.42s}
+.dr-l>:nth-child(n+9){--n:9}
+@media(min-width:1024px){.k-side .dr{animation:sideIn .7s var(--e1) both}.k-side .dr-i{animation:drIn .55s var(--e1) both;animation-delay:calc(var(--n,0) * 40ms + 120ms)}}
+/* phone drawer: when it opens its parts are drawn one under another, top to bottom: header, profile card, then every group title and section */
+@keyframes drUp{from{opacity:0;transform:translate3d(calc(var(--dx) * -16px),16px,0)}}
+@media(max-width:1023px){
+  body.dr-open .dr-top{animation:drUp .5s var(--e1) .1s both}
+  body.dr-open .dr-me{animation:drUp .55s var(--e1) .16s both}
+  body.dr-open .dr-g,body.dr-open .dr-i{animation:drUp .52s var(--e1) both;animation-delay:calc(.24s + min(var(--n,0),30) * 30ms)}
+  body.dr-open .dr-f{animation:drUp .55s var(--e1) both;animation-delay:calc(.3s + min(var(--n,0),30) * 30ms)}
+}
+@media(max-width:1023px) and (prefers-reduced-motion:reduce){body.dr-open .dr-top,body.dr-open .dr-me,body.dr-open .dr-g,body.dr-open .dr-i,body.dr-open .dr-f{animation-name:fadeIn;animation-duration:.2s;animation-delay:0s}}
+.dr-i .ics{transition:transform .4s var(--e2)}
+@media(hover:hover){.dr-i:hover .ics{transform:scale(1.18) rotate(-7deg)}}
+.dr-i:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.skp.late{animation-duration:.01s;animation-delay:.3s}}
+
+/* ---------- tabs of one site: the body swaps in from the side of the new tab, header + tab bar stay ---------- */
+@keyframes tabIn{from{opacity:0;transform:translate3d(calc(var(--dx) * var(--ts,1) * 36px),0,0)}}
+#v>.tab-in{animation:tabIn .46s var(--e1) both;animation-delay:calc(var(--k,0) * 45ms)}
+#v>.tabs~*{transition:opacity .2s}
+#v.tab-busy>.tabs~*{opacity:.45}
+@media(prefers-reduced-motion:reduce){#v>.tab-in{animation-name:fadeIn;animation-duration:.2s}}
+.dr-me .dr-n{animation:fadeIn .4s var(--e1) both}
+
+/* the highlight takes part in the entrance: it appears together with the section it sits behind */
+.dr-pill{animation:none}
+body.dr-open .dr-pill{animation:fadeIn .45s var(--e1) calc(.24s + min(var(--n,0),30) * 30ms) backwards}
+@media(min-width:1024px){.k-side .dr-pill{animation:fadeIn .5s var(--e1) calc(var(--n,0) * 40ms + 120ms) backwards}}
+/* public top bar: one highlight that glides between the links */
+.plinks{position:relative}
+.pl-pill{position:absolute;top:0;z-index:0;border-radius:99px;background:rgba(255,255,255,.1);opacity:0;pointer-events:none;left:0}
+.pl-pill.ready{transition:transform .5s var(--e2),width .35s var(--e1),height .3s var(--e1),opacity .2s}
+.plinks a{position:relative;z-index:1}
+.plinks.has-pill a.on,.plinks.has-pill a.on:hover{background:transparent}
+
+/* splash: a quiet note appears if the connection is slow, so the wait never looks like a freeze */
+.sp-sl{position:absolute;top:calc(100% + 18px);inset-inline:-60px;text-align:center;font-size:13px;color:rgba(255,255,255,.62);opacity:0;transform:translate3d(0,6px,0);transition:opacity .5s ease,transform .5s var(--e1);pointer-events:none}
+#splash.slow .sp-sl{opacity:1;transform:none}
+.sp-in{position:relative}
+
+/* ---------- staggered items arrive once ----------
+   Items with an inline --i got one animation from the old global rule, a different one from the page-push and build-in
+   classes while those were on #v, and the old one again the moment the class came off (about a second later). So every
+   card rose, then rose a second time. Now the rule is the same whatever classes #v carries: taking a class off changes
+   nothing. (Only #v content; sheets, menus and the shell keep their own rules.) */
+#v [style*="--i:"]{animation:rise .58s var(--e1) backwards;animation-delay:calc(min(var(--i,0),12) * 48ms + 90ms)}
+#v .tw tbody>tr[style*="--i:"]{animation:cin .38s var(--e1) backwards;animation-delay:calc(min(var(--i,0),14) * 32ms + 120ms)}
+@media(prefers-reduced-motion:reduce){#v [style*="--i:"],#v .tw tbody>tr[style*="--i:"]{animation-name:fadeIn}}

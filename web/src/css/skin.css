@@ -1,0 +1,393 @@
+/* ==========================================================================================================
+   skin.css — the visual identity ("stage + canvas"), loaded last.
+   Stage  = a deep ink surface with soft brand light (public top bar, landing hero, sign-in band, dashboard band,
+            bottom bar, footer, featured cards). It is the same in light and dark theme.
+   Canvas = the calm working surface underneath (follows the theme).
+   Everything is static gradients: no blur, no backdrop-filter, nothing animates except transform / opacity.
+   ========================================================================================================== */
+:root{
+  --bg:#f3f4f9; --bg2:#e9ebf3; --surf:#fff; --card:#fff;
+  --tx:#0a0f24; --tx2:#525b75; --mut:#878ea6;
+  --bd:#e4e6ef; --bd2:#d2d6e4;
+  --ac:#2f5bff; --ac2:#12b5a5; --ac3:#7c5cff;
+  --tint:rgba(47,91,255,.08); --tint2:rgba(47,91,255,.15); --soft:#eef1ff; --glow:rgba(47,91,255,.42);
+  --g:linear-gradient(118deg,#2f5bff 0%,#6b55ff 52%,#16b4d4 118%);
+  --gb:linear-gradient(135deg,#3a66ff 0%,#5a4dff 100%);
+  --r2:14px; --r3:22px; --r4:28px;
+  --sh2:0 1px 2px rgba(10,15,36,.04),0 14px 34px -20px rgba(10,15,36,.24);
+  --sh3:0 2px 8px rgba(10,15,36,.06),0 30px 60px -26px rgba(10,15,36,.34);
+  /* stage */
+  --st:#070b1c; --st-tx:#fff; --st-tx2:rgba(222,229,255,.7); --st-bd:rgba(255,255,255,.1); --st-c:rgba(255,255,255,.055);
+  --st-img:radial-gradient(85% 65% at 100% 0%,rgba(56,98,255,.46),transparent 62%),radial-gradient(70% 60% at 0% 100%,rgba(18,181,165,.24),transparent 66%),radial-gradient(55% 45% at 35% 25%,rgba(124,92,255,.2),transparent 72%);
+  --st-grid:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  --bnh:88px;
+}
+html.dark,body.dark{
+  --bg:#05070f; --bg2:#121830; --surf:#0c1124; --card:#0d1226;
+  --tx:#eef1fb; --tx2:#a3adc8; --mut:#7c87a6;
+  --bd:#1b2340; --bd2:#283257;
+  --ac:#5d86ff; --ac2:#2dd4bf; --ac3:#a78bfa;
+  --tint:rgba(93,134,255,.12); --tint2:rgba(93,134,255,.22); --soft:#141b38; --glow:rgba(93,134,255,.45);
+  --g:linear-gradient(118deg,#4069ff 0%,#7a62ff 52%,#1fc2dc 118%);
+  --gb:linear-gradient(135deg,#4a72ff 0%,#6b5cff 100%);
+  --st:#03050c;
+}
+
+/* ---------- canvas primitives ------------------------------------------------------------------------------------- */
+body{background:var(--bg)}
+h1,h2{font-weight:800;letter-spacing:-.03em}
+.card{border-radius:var(--r3)}
+.btn{border-radius:14px;font-weight:700}
+.btn.p{background:var(--gb);border:0;box-shadow:0 10px 24px -10px var(--glow),inset 0 1px 0 rgba(255,255,255,.22)}
+@media(hover:hover){.btn.p:hover{background:var(--gb);filter:brightness(1.08);box-shadow:0 14px 30px -10px var(--glow),inset 0 1px 0 rgba(255,255,255,.26)}}
+.btn.lg{min-height:54px;border-radius:16px}
+.btn.glow{background:var(--g);color:#fff;border:0;border-radius:99px;min-height:46px;padding:0 20px;box-shadow:0 12px 30px -8px rgba(84,110,255,.75),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn.glow .ics{width:18px;height:18px;stroke-width:2.4}
+:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=submit],[type=button],[type=image]),select,textarea){min-height:50px;border-radius:14px;background:var(--bg);border-color:transparent}
+:where(input,select,textarea):hover{border-color:var(--bd2)}
+:where(input,select,textarea):focus{background:var(--card);border-color:var(--ac);box-shadow:0 0 0 4px var(--tint2)}
+.card :where(input,select,textarea){background:var(--bg)}
+.card :where(input,select,textarea):focus{background:var(--card)}
+label{font-weight:600;color:var(--tx)}
+.chip{font-weight:700}
+.av{background:var(--g);box-shadow:0 0 0 2px var(--card),0 0 0 3.5px color-mix(in srgb,var(--ac) 40%,transparent)}
+
+/* ---------- stage surfaces (shared recipe) ------------------------------------------------------------------------- */
+.hello,.authb,.cta,.hub-c.main,.plan.pop,.banner,.foot{background:var(--st);color:var(--st-tx)}
+.hello::before,.authb::before,.cta::before,.hub-c.main::before,.plan.pop::before,.banner::before,.hero-bg::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--st-img);pointer-events:none;border-radius:inherit}
+.hello::after,.hero-bg::after,.authb::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--st-grid);background-size:30px 30px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 20%,transparent 75%)}
+.hello,.authb,.cta,.hub-c.main,.banner{position:relative;isolation:isolate;overflow:hidden}
+.plan.pop{position:relative;isolation:isolate}
+
+/* ---------- public top bar: always on the stage ------------------------------------------------------------------------ */
+.m-pub .pt{background:var(--st);border-bottom:1px solid rgba(255,255,255,.06)}
+body.scrolled .m-pub .pt{border-color:rgba(255,255,255,.1)}
+.pt .logo{color:#fff}
+.pt .logo small{color:rgba(255,255,255,.5)}
+.pt .logo svg path,.tb .logo svg path,.dr .logo svg path,.foot .logo svg path{fill:#5f86ff}
+.pt .logo svg path:nth-child(3),.tb .logo svg path:nth-child(3),.dr .logo svg path:nth-child(3),.foot .logo svg path:nth-child(3){fill:#22c8b4}
+.pt .ib{color:rgba(232,237,255,.86)}
+@media(hover:hover){.pt .ib:hover{background:rgba(255,255,255,.08)}}
+.plinks a{color:rgba(225,231,255,.7)}
+.plinks a.on{color:#fff;background:rgba(255,255,255,.1)}
+@media(hover:hover){.plinks a:hover{color:#fff;background:rgba(255,255,255,.08)}}
+.pauth .btn.s{background:transparent;color:#fff;border-color:rgba(255,255,255,.22)}
+.pauth .btn.p{background:var(--g)}
+
+/* ---------- landing hero ------------------------------------------------------------------------------------------------- */
+.hero{background:none;color:#fff;padding:30px 0 0;overflow:visible;isolation:isolate;margin-bottom:8px}
+.hero-bg,html[dir] .hero-bg{background:var(--st);border-radius:0 0 34px 34px;overflow:hidden;z-index:-1;bottom:56px}
+.hero-bg .orb{position:absolute;border-radius:50%;pointer-events:none}
+.hero-bg .orb.a{width:420px;height:420px;top:-160px;inset-inline-end:-140px;background:radial-gradient(circle,rgba(70,112,255,.55),transparent 66%)}
+.hero-bg .orb.b{width:360px;height:360px;bottom:-120px;inset-inline-start:-150px;background:radial-gradient(circle,rgba(22,190,190,.36),transparent 66%)}
+.hero h1{color:#fff;font-size:clamp(38px,10.5vw,70px);line-height:1.1;letter-spacing:-.04em}
+.hero h1 em{background:linear-gradient(95deg,#86a8ff 0%,#b39bff 45%,#55e3d3 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{color:var(--st-tx2);font-size:clamp(16px,4.2vw,19px)}
+.hero .kicker{background:rgba(255,255,255,.07);color:#cbd6ff;border:1px solid rgba(255,255,255,.13);padding:7px 15px}
+.hero .kicker .ics{color:#7fe8da}
+.hero-copy{gap:20px}
+.prompt{position:relative;isolation:isolate;overflow:hidden;background:rgba(255,255,255,.06);border:0;box-shadow:0 18px 44px -18px rgba(40,80,255,.6);padding:8px;border-radius:22px}
+.prompt::before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:200%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(from 0deg,transparent 0 62%,#5b86ff 74%,#a78bfa 82%,#4fe0d0 90%,transparent 100%);animation:spin 4.5s linear infinite}
+.prompt::after{content:"";position:absolute;z-index:-1;inset:1.5px;border-radius:20.5px;background:#0d1330}
+.prompt-t{color:rgba(225,231,255,.62)}
+.prompt-go{background:var(--g);min-height:48px;border-radius:15px;box-shadow:0 8px 22px -8px rgba(90,110,255,.8)}
+@media(hover:hover){.prompt:hover{transform:translateY(-2px);box-shadow:0 24px 50px -18px rgba(60,100,255,.75)}}
+.hero-cta .btn.s{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.16)}
+@media(hover:hover){.hero-cta .btn.s:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}}
+.trust{color:var(--st-tx2)}
+.trust .ics{color:#55e3d3}
+/* the product mock breaks out of the stage on phones */
+.hero-art{display:block;position:relative;z-index:1;margin-top:6px}
+.mock{background:#0d1330;border-color:rgba(255,255,255,.12);box-shadow:0 40px 80px -30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04)}
+.mock-top{background:#0a0f26;border-color:rgba(255,255,255,.08)}
+.mock-top i{background:rgba(255,255,255,.16)}
+.mock-top em{color:rgba(225,231,255,.5)}
+.m-chat{background:var(--g)}
+.m-site{background:#f6f7fc;border-color:rgba(255,255,255,.12)}
+html.dark .m-site{background:#111832}
+.m-hero{background:linear-gradient(135deg,#2f5bff,#7c5cff)}
+.m-hero b,.m-hero span{background:#fff}
+.m-cards i,.m-bar i{background:#e3e6f2}
+html.dark .m-cards i,html.dark .m-bar i{background:#1c2444}
+.marq{background:transparent;border:0;margin-top:22px}
+@media(max-width:899px){.hero-art .mock{max-width:420px}.hero-art .mock-bd{padding:14px;gap:10px}.hero-art .m-cards i{height:40px}}
+@media(min-width:900px){.hero{padding:64px 0 0}.hero-bg,html[dir] .hero-bg{bottom:0;border-radius:0 0 48px 48px}.hero-in{padding-bottom:72px}}
+
+/* ---------- landing sections --------------------------------------------------------------------------------------------- */
+.lp-sec{padding:64px 0}
+.lp-sec.alt{background:var(--card);border-color:var(--bd)}
+.sec-h h2{font-size:clamp(28px,6.6vw,46px);letter-spacing:-.04em}
+.sub{font-size:16.5px}
+.lp-card,.step,.hub-c{border-radius:26px}
+.lp-card .ico,.lp-types .ico{background:var(--gb);color:#fff;box-shadow:0 12px 24px -12px var(--glow)}
+.lp-grid>:nth-child(2) .ico,.lp-types>:nth-child(2) .ico{background:linear-gradient(135deg,#8b5cf6,#c084fc);box-shadow:0 12px 24px -12px rgba(139,92,246,.6)}
+.lp-grid>:nth-child(3) .ico,.lp-types>:nth-child(3) .ico{background:linear-gradient(135deg,#0d9488,#2dd4bf);box-shadow:0 12px 24px -12px rgba(13,148,136,.6)}
+.lp-types>:nth-child(4) .ico{background:linear-gradient(135deg,#ea580c,#fbbf24);box-shadow:0 12px 24px -12px rgba(234,88,12,.55)}
+.step-n{background:var(--g);box-shadow:0 10px 22px -10px var(--glow)}
+.hub-c.main{border:0;box-shadow:0 30px 60px -28px rgba(30,60,200,.55)}
+.hub-c.main .hub-i{background:var(--g);box-shadow:0 12px 26px -10px rgba(90,110,255,.8)}
+.hub-c.main .hub-b.ok{background:rgba(85,227,211,.14);color:#7fe8da}
+.hub-c.main p{color:var(--st-tx2);opacity:1}
+.hub-c.main .hub-go{color:#9db6ff}
+.cta{border-radius:34px;box-shadow:0 30px 70px -30px rgba(30,60,200,.5)}
+.cta p{color:var(--st-tx2);opacity:1}
+.cta .btn,.cta .btn:hover{background:var(--g);color:#fff;box-shadow:0 14px 30px -10px rgba(90,110,255,.8)}
+.plan.pop{border:0;box-shadow:0 30px 64px -28px rgba(30,60,200,.55),0 0 0 1px rgba(120,150,255,.35)}
+.plan.pop .btn{background:var(--g);color:#fff}
+.pill-pop{background:var(--g);color:#fff}
+.faq details{border-radius:18px}
+
+/* ---------- footer: the page ends on the stage ---------------------------------------------------------------------------- */
+.foot{border-top:0;margin-top:48px;color:var(--st-tx2);border-radius:34px 34px 0 0}
+.foot .logo{color:#fff}
+.fcols b{color:#fff}
+@media(hover:hover){.fcols a:hover{color:#fff}}
+.f-copy{border-color:rgba(255,255,255,.08);color:rgba(225,231,255,.45)}
+
+/* ---------- sign in / sign up: stage band, the form card overlaps it --------------------------------------------------------- */
+.authb{display:flex;border-radius:0 0 32px 32px;margin:0 calc(var(--pad) * -1) -64px;padding:30px var(--pad) 92px;gap:10px;text-align:start;background:var(--st)}
+.authb h2{font-size:clamp(24px,6.6vw,30px);letter-spacing:-.03em}
+.authb p{color:var(--st-tx2);opacity:1}
+.authb ul{display:none}
+.authb .orb{display:none}
+.authb svg{filter:drop-shadow(0 8px 22px rgba(90,130,255,.55))}
+.authb svg path{fill:#6f93ff!important}
+.authb svg path:nth-child(3){fill:#2dd4bf!important}
+.authw{margin-top:0;gap:0}
+.auth{position:relative;z-index:1;border-radius:28px;padding:26px 22px;box-shadow:var(--sh3);border-color:transparent}
+html.dark .auth{border-color:var(--bd)}
+.auth h2{font-size:26px}
+.auth .btn.p.lg{border-radius:16px}
+@media(min-width:900px){
+  .authw{margin-top:28px;gap:22px}
+  .authb{margin:0;border-radius:32px;padding:48px 40px;justify-content:center}
+  .authb ul{display:grid}
+  .authb li{color:#fff}
+  .authb li i{background:rgba(255,255,255,.1)}
+  .auth{padding:34px 30px}
+}
+
+/* ---------- app top bar: goes dark above the dashboard band ---------------------------------------------------------------- */
+.tb{transition:background-color .35s var(--e1),border-color var(--t2)}
+.tb .ib,.tb .back{transition:background-color .35s,color .35s,border-color .35s,transform var(--t1) var(--e1)}
+.tb .logo.mini span{display:none;font-size:17px}
+@media(max-width:1023px){
+  .tb .bell,.tb .menu-btn,.is-root .tb .menu-btn{display:none}
+  .is-root .tb .logo.mini span{display:inline}
+  .is-root .tb .logo.mini{gap:9px}
+  .m-app.on-stage .tb{background:var(--st);border-color:transparent}
+  .m-app.on-stage .tb .ib{color:rgba(232,237,255,.9)}
+  .m-app.on-stage .tb .logo{color:#fff}
+  .m-app.on-stage .tb .av{box-shadow:0 0 0 2px var(--st),0 0 0 3.5px rgba(120,150,255,.55)}
+}
+
+/* ---------- dashboard band ----------------------------------------------------------------------------------------------------- */
+.hello{margin:-18px calc(var(--pad) * -1) 0;padding:6px var(--pad) 58px;border-radius:0 0 34px 34px}
+.hl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.hl-t{min-width:0}
+.hl-k{display:inline-flex;align-items:center;gap:7px;color:var(--st-tx2);font-size:14px;font-weight:500}
+.hl-k .ics{width:16px;height:16px;color:#ffcf66}
+.hello h1{color:#fff;font-size:clamp(32px,9vw,46px);line-height:1.12;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl-head .btn.glow{flex:none}
+.hl-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{--ac:var(--kc);position:relative;display:flex;flex-direction:column;gap:1px;padding:14px 14px 12px;min-height:118px;border-radius:22px;background:var(--st-c);border:1px solid rgba(255,255,255,.08);overflow:hidden;color:#fff;
+  transition:transform var(--t2) var(--e2),background-color var(--t2),border-color var(--t2)}
+.kpi:active{transform:scale(.96)}
+@media(hover:hover){.kpi:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);transform:translateY(-3px)}}
+.kpi:nth-child(1){--kc:#4f7bff}.kpi:nth-child(2){--kc:#9b7bff}.kpi:nth-child(3){--kc:#22c8b4}.kpi:nth-child(4){--kc:#ffa53d}
+.kpi-i{position:relative;z-index:1;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--kc);color:#fff;margin-bottom:10px;box-shadow:0 8px 20px -6px var(--kc)}
+.kpi-i .ics{width:18px;height:18px}
+.kpi b{position:relative;z-index:1;font-size:30px;font-weight:800;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi small{position:relative;z-index:1;color:var(--st-tx2);font-size:12.5px;font-weight:500;line-height:1.35}
+.kpi .spark{position:absolute;inset-inline:0;bottom:0;width:100%;height:40px;opacity:.85}
+.hl-plan{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 16px;border-radius:18px;background:var(--st-c);border:1px solid rgba(255,255,255,.08);color:#fff;font-size:13.5px;font-weight:700;transition:background-color var(--t2),transform var(--t2) var(--e2)}
+.hl-plan:active{transform:scale(.98)}
+.hl-plan small{color:var(--st-tx2);font-weight:600}
+.hl-m{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.hl-m i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#5b86ff,#55e3d3)}
+.sk-hello .hl-t{display:grid;gap:10px;width:60%}
+.sk-hello .hl-t .sk{height:14px;width:50%}.sk-hello .hl-t .sk+.sk{height:34px;width:100%}
+.sk-hello .sk,.sk-hello .kpi.sk{background:rgba(255,255,255,.07)}
+.sk-hello .sk::after{background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.08) 50%,transparent 80%)}
+@media(min-width:720px){.hl-kpi{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1024px){.hello{margin:0;border-radius:32px;padding:30px 32px 58px}.hello h1{font-size:44px}}
+
+/* quick actions: a floating card that overlaps the band */
+.qk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0 0 18px;padding:14px 6px 12px;overflow:visible;background:var(--card);border:1px solid var(--bd);border-radius:26px;box-shadow:var(--sh3)}
+.hello+.qk{position:relative;z-index:2;margin-top:-36px}
+.qk-i{flex-direction:column;justify-content:flex-start;gap:7px;padding:2px;border:0;border-radius:16px;background:none;box-shadow:none;font-size:12px;font-weight:600;line-height:1.3;color:var(--tx2);text-align:center;min-width:0}
+.qk-i span{width:48px;height:48px;border-radius:17px;background:var(--tint);color:var(--ac);transition:transform var(--t2) var(--e2)}
+.qk-i .ics{width:21px;height:21px}
+.qk-i:nth-child(1) span{background:var(--gb);color:#fff;box-shadow:0 10px 20px -10px var(--glow)}
+.qk-i:nth-child(2) span{background:rgba(139,92,246,.12);color:#7c4dff}
+.qk-i:nth-child(3) span{background:rgba(18,181,165,.12);color:#0e9f90}
+.qk-i:nth-child(4) span{background:rgba(245,158,11,.14);color:#d97706}
+.qk-i:nth-child(5) span{background:rgba(236,72,153,.11);color:#db2777}
+html.dark .qk-i:nth-child(2) span{color:#b49bff}html.dark .qk-i:nth-child(3) span{color:#2dd4bf}html.dark .qk-i:nth-child(4) span{color:#fbbf24}html.dark .qk-i:nth-child(5) span{color:#f472b6}
+.qk-i:active{transform:none}
+.qk-i:active span{transform:scale(.86)}
+@media(hover:hover){.qk-i:hover{border:0;box-shadow:none;transform:none;color:var(--tx)}.qk-i:hover span{transform:translateY(-3px)}}
+@media(min-width:1024px){.qk{margin-inline:0;padding:18px 10px}.hello+.qk{margin:-36px 28px 20px}}
+
+/* dashboard widgets on the canvas */
+.m-app .card{border-color:var(--bd)}
+.onb{border-radius:24px}
+.li{border-radius:16px}
+.li .ico{background:var(--tint);color:var(--ac);border-radius:14px}
+.banner{border:0;box-shadow:0 26px 56px -30px rgba(20,40,160,.55)}
+.banner .btn{background:var(--g);color:#fff}
+.m-app::before{background:radial-gradient(60% 40% at 100% 0%,color-mix(in srgb,var(--ac) 7%,transparent),transparent 70%)}
+
+/* ---------- bottom bar: a dark island floating over the canvas --------------------------------------------------------------- */
+.bn{height:66px;border-radius:24px;padding:0 6px;background:#0a0f23;border:1px solid rgba(255,255,255,.08);box-shadow:0 22px 44px -14px rgba(6,10,30,.55),0 3px 10px rgba(6,10,30,.2)}
+html.dark .bn{background:#0f1531;border-color:rgba(255,255,255,.09)}
+.bn-i{color:rgba(222,229,255,.55);font-size:11px}
+.bn-i.on{color:#fff}
+.bn-pill{top:8px;bottom:8px;border-radius:18px;background:var(--g);box-shadow:0 10px 24px -8px rgba(90,110,255,.85)}
+.bn-i.fab{color:rgba(222,229,255,.55)}
+.fab-i{width:48px;height:48px;margin-top:0;border-radius:17px;background:#fff;color:#2f4dff;box-shadow:0 10px 24px -10px rgba(120,150,255,.8)}
+.fab-i .ics{stroke-width:2.5}
+.bn-i.fab>span:not(.fab-i){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bn-i .bdg{box-shadow:0 0 0 2px #0a0f23}
+
+/* ---------- drawer / sidebar --------------------------------------------------------------------------------------------------- */
+.dr-me{background:var(--bg);border-radius:18px}
+.dr-i{border-radius:14px}
+
+/* ---------- splash uses the stage colours ------------------------------------------------------------------------------------- */
+#splash{background-color:var(--st);background-image:var(--st-img)}
+html.k-wait,html.k-wait body{background:var(--st)}
+/* the legacy `.soon` page rule (padding 90px, centred) must not reach the "coming soon" service cards */
+.hub-c.soon{text-align:start;padding:22px;opacity:1;background:var(--card)}
+.hub-c.soon .hub-i{background:var(--bg2);color:var(--mut)}
+.hub-c.soon h3,.hub-c.soon p{opacity:.75}
+/* while the top bar drops in, what shows behind it is the stage, not a flash of the light canvas */
+#app.m-pub{background:linear-gradient(var(--st) 0 var(--tbh),transparent 0) no-repeat}
+@media(max-width:1023px){#app.m-app.on-stage{background:linear-gradient(var(--st) 0 calc(var(--tbh) + 40px),transparent 0) no-repeat}}
+
+/* ---------- site cards ---------------------------------------------------------------------------------------------------------- */
+.scard{padding:10px;border-radius:26px}
+.sthumb{border:0;border-radius:19px;background:linear-gradient(135deg,#e6ebff,#f1e9ff)}
+html.dark .sthumb{background:linear-gradient(135deg,#131a3a,#1c1540)}
+.noth{background:radial-gradient(70% 90% at 80% 0%,rgba(91,134,255,.35),transparent 70%)}
+.scard h3{font-size:17px}
+.scard .sdel{width:36px;min-height:36px;padding:0;border-radius:12px;font-size:0;gap:0}
+.scard .sdel .ics{width:17px;height:17px}
+
+/* ---------- QR tab ------------------------------------------------------------------------------------------------------------ */
+.qrx{display:grid;gap:18px;align-items:start}
+.qrx-c{display:grid;justify-items:center;gap:10px;padding:26px 20px;text-align:center}
+.qrx-box{width:min(280px,100%);padding:14px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--bd),var(--sh2)}
+.qrx-box svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+.qrx-l{font-weight:800;font-size:18px;margin-top:6px}
+.qrx-u{color:var(--tx2);font-size:13.5px;word-break:break-all}
+.qrx-s h3{margin-bottom:6px}
+.qrx-s .row2{margin-top:16px}
+@media(min-width:820px){.qrx{grid-template-columns:340px 1fr;gap:28px}.qrx-s{padding-top:12px}}
+
+/* ---------- domain & email ------------------------------------------------------------------------------------------------------ */
+.sv-g{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.sv-c{padding:20px}
+.sv-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+.sv-h>div{flex:1;min-width:0}
+.sv-h h3{font-size:18px}
+.sv-h p{font-size:13.5px;margin-top:2px}
+.sv-i{flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--gb);color:#fff;box-shadow:0 10px 22px -10px var(--glow)}
+.sv-i.s{width:40px;height:40px;border-radius:14px;box-shadow:none}
+.sv-c:nth-child(2) .sv-i{background:linear-gradient(135deg,#0d9488,#2dd4bf);box-shadow:0 10px 22px -10px rgba(13,148,136,.6)}
+.sv-p{flex:none;padding:4px 12px;border-radius:99px;background:var(--tint);color:var(--ac);font-size:14px;font-weight:800;white-space:nowrap}
+.sv-t{margin:26px 0 12px}
+.sv-l{display:grid;gap:10px}
+.sv-q{padding:14px 16px}
+.sv-r{display:flex;align-items:center;gap:12px}
+.sv-r>.chip{flex:none}
+.sv-who{margin-top:8px;font-size:13.5px;color:var(--tx2)}
+.sv-w{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--tint);color:var(--ac);font-size:13.5px;font-weight:600}
+.sv-w svg{flex:none;width:18px;height:18px}
+.sv-pay{margin:12px 0 0}
+.sv-due{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:12px 14px;border-radius:14px;background:var(--gb);color:#fff;box-shadow:0 12px 24px -14px var(--glow)}
+.sv-due span{font-size:13.5px;opacity:.85}
+.sv-due b{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.sv-q .btn.sm{min-height:36px}
+.sv-pay .pay-r b{font-size:clamp(10.5px,3vw,13.5px)!important;letter-spacing:0}
+.sv-pay .pay-r .btn{padding-inline:10px;min-width:40px}
+.sv-pay .pay-r .btn svg{width:18px;height:18px}
+.sv-q [data-sv-note]{width:100%}
+@media (max-width:520px){.sv-r{flex-wrap:wrap}.sv-r>.sv-m{flex-basis:calc(100% - 60px)}}
+.sv-m{flex:1;min-width:0;display:flex;flex-direction:column}
+.sv-m b{overflow:hidden;text-overflow:ellipsis;text-align:start}
+.sv-m small{color:var(--tx2)}
+.sv-n{margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--bg2);font-size:13.5px}
+.sv-pf label{display:block;margin:0;font-weight:600}
+.sv-pf input{margin-top:6px;width:130px}
+.sv-pf .row2{align-items:flex-end;gap:14px}
+/* a page title with a long sentence under it: the subtitle sits below the title instead of pulling up into it */
+.ph>div>p{width:auto;order:0;margin-top:6px}
+
+/* ---- site chat extras: attached pictures + dictation (js/views/chatx.js) ---- */
+.sitechat .ac-in{flex-wrap:wrap}
+.sitechat .ac-in textarea{flex:1 1 200px;min-width:0}
+.ac-tray{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap}
+.ac-tray[hidden],.chx-st[hidden]{display:none}
+.chx-t{position:relative;width:58px;height:58px;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:var(--bg2);flex:none}
+.chx-t img{width:100%;height:100%;object-fit:cover;display:block}
+.chx-t button{position:absolute;top:3px;inset-inline-end:3px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(10,14,28,.72);color:#fff;display:grid;place-items:center;cursor:pointer}
+.chx-t button .ics{width:12px;height:12px}
+.chx-ic{width:46px;height:46px;min-width:46px;padding:0;display:inline-grid;place-items:center;border-radius:14px;flex:none}
+.chx-ic .ics{width:20px;height:20px}
+.chx-ic:disabled{opacity:.45}
+.chx-ic.rec{background:#e5484d;border-color:#e5484d;color:#fff;animation:chxPulse 1.3s ease-in-out infinite}
+@keyframes chxPulse{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}50%{box-shadow:0 0 0 9px rgba(229,72,77,0)}}
+.chx-st{flex:1 1 100%;order:10;font-size:12.5px;color:var(--tx2)}
+.ac-b .chx-g{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ac-b .chx-g img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
+@media (max-width:560px){.sitechat .ac-in .btn.p{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.chx-ic.rec{animation:none}}
+
+/* ---- admin inbox (js/views/inbox.js) ---- */
+.ib-s{margin-top:16px}
+.ib-s h3{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.ib-l{display:grid;gap:8px}
+.ib-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 18px;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;color:inherit;text-decoration:none;background:var(--bg)}
+.ib-r:hover{border-color:var(--c, #2563eb)}
+.ib-r.hot{border-color:#d9770633;background:linear-gradient(0deg,rgba(217,119,6,.05),rgba(217,119,6,.05)),var(--bg)}
+.ib-r .ics{width:16px;height:16px;color:var(--tx2)}
+.ib-w{display:grid;gap:2px;min-width:0}
+.ib-w b,.ib-w small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib-a{font-weight:700;white-space:nowrap}
+.ib-t{color:var(--tx2);white-space:nowrap}
+.ib-e{color:var(--tx2);margin:0}
+.ib-warn{margin-top:14px;border-color:#d92d2055}
+@media (max-width:640px){.ib-r{grid-template-columns:auto minmax(0,1fr) 16px;grid-template-areas:"k w c" "a t t"}.ib-r .chip{grid-area:k}.ib-w{grid-area:w}.ib-r .ics{grid-area:c}.ib-a{grid-area:a}.ib-t{grid-area:t;text-align:end}}
+
+/* ---------- phone polish: compact page headers, chat screens that fit between the top bar and the bottom bar --------------- */
+@media(max-width:1023px){
+  .m-app .ph{gap:8px 10px;margin-bottom:12px}
+  .m-app .ph h1{font-size:clamp(22px,6.2vw,28px)}
+  .m-app .ph .btn{min-height:38px;padding:8px 14px;font-size:13.5px}
+  .m-app .ph>div>p{font-size:13px;margin-top:2px}
+  .m-app .tabs{margin-bottom:14px}
+  /* the new-site chat and the site's edit chat take exactly the visible height: messages scroll inside, the box stays above the bottom bar */
+  .nsw{height:calc(100dvh - var(--tbh) - var(--bnh) - var(--safe-b) - 150px);min-height:400px}
+  .nsw .ac-msgs{flex:1 1 auto;min-height:0;max-height:none}
+  /* --sc-top (set by ctlFit) is where the chat really starts: search box, banner and the add panel above it change that */
+  .sitechat .ac-chat{height:calc(100dvh - var(--bnh) - var(--safe-b) - var(--sc-top,calc(var(--tbh) + 250px)) - 10px);min-height:320px}
+  .sitechat .ac-msgs{flex:1 1 auto;min-height:0;max-height:none}
+  .ac-in{flex-shrink:0;padding:10px;gap:8px}
+  .ac-in textarea{font-size:15px;min-height:44px}
+  .ac-in textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nsw .ac-in{flex-wrap:nowrap;padding:10px !important;gap:8px}
+  .nsw .ac-in textarea{flex:1 1 auto;height:48px;min-height:48px;padding-block:12px;line-height:1.4;overflow:hidden;font-size:15px;transition:height .2s var(--e1)}
+  .nsw .ac-in textarea:focus{height:104px;overflow:auto;transition:height .25s var(--e1)}
+  .nsw .ac-in .btn.p{width:46px;height:46px;flex:none}
+  .nsw .ac-in .btn.p:after{font-size:17px}
+}
+
+/* ---------- site thumbnails (sites list) ----------
+   The preview is a real render of the site at 1280px wide, scaled so that it covers its box exactly. core.js mountFrame()
+   sets --s (box width / 1280) and --h (box height / --s) on .fr whenever the box is laid out or resized. */
+.sthumb .fr{position:absolute;inset:0;overflow:hidden;aspect-ratio:auto;background:var(--bg2)}
+.sthumb .fr iframe{position:absolute;top:0;left:0;width:1280px;height:var(--h,800px);max-width:none;max-height:none;border:0;transform-origin:0 0;transform:scale(var(--s,.25));pointer-events:none;transition:none}
+.sthumb .fr:not(:has(>iframe))::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 28%,rgba(255,255,255,.5) 50%,transparent 72%);transform:translate(-100%);animation:shx 1.4s ease-in-out infinite;pointer-events:none}
+body.dark .sthumb .fr:not(:has(>iframe))::after{background:linear-gradient(100deg,transparent 28%,rgba(255,255,255,.07) 50%,transparent 72%)}

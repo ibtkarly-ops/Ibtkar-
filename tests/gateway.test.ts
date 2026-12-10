@@ -503,7 +503,10 @@ Deno.test("a provider with no credit (429 insufficient_quota) is skipped after o
 // ---- design / edit: the AI returns small JSON, validated before use (no HTML, fits free providers) ----
 Deno.test("design: AI copy is validated; sample items generated without prices only when the site has none", async () => {
   reset();
-  const reply = { copy: { hero: { t: "عنوان", s: "وصف" }, why: [{ t: "أ", d: "ب" }], faq: [{ q: "س", a: "ج" }, { q: "", a: "x" }], sections: [{ type: "evil", body: "نص" }] }, items: [{ n: "أ", p: "99" }, { n: "ب" }, { n: "ج" }, { n: "" }] };
+  // the owner asked for a headline, questions and an extra section, and typed selling points; he did not ask for about / steps / closing band
+  T.websites[0].config.brief = { ...T.websites[0].config.brief, notes: "أريد عنواناً للواجهة وأسئلة شائعة وقسماً إضافياً", usp: "جودة عالية\nتوصيل سريع" };
+  const reply = { copy: { hero: { t: "عنوان", s: "وصف" }, why: [{ t: "أ", d: "ب" }], faq: [{ q: "س", a: "ج" }, { q: "", a: "x" }], sections: [{ type: "evil", body: "نص" }],
+    about: "نحن شركة رائدة", steps: [{ t: "خطوة", d: "شرح" }], band: { t: "اتصل", s: "الآن" }, highlights: ["أ", "ب", "ج"] }, items: [{ n: "أ", p: "99" }, { n: "ب" }, { n: "ج" }, { n: "" }] };
   let req: any = null;
   const base = anthropicFake({ text: JSON.stringify(reply) });
   providerBehavior = (r) => { if (r.url.includes("/v1/messages") && r.body.max_tokens > 16) req = r.body; return base(r); };
@@ -511,10 +514,27 @@ Deno.test("design: AI copy is validated; sample items generated without prices o
   const r = await call("cust", { action: "design", website_id: "site1" });
   assert(r.json.ok && r.json.copy.hero.t === "عنوان", "copy " + JSON.stringify(r.json));
   assert(r.json.copy.faq.length === 1, "empty faq dropped");
+  assert(!("about" in r.json.copy) && !("steps" in r.json.copy) && !("band" in r.json.copy) && !("highlights" in r.json.copy), "what the owner did not ask for is removed even when the AI wrote it: " + Object.keys(r.json.copy));
+  assert(r.json.copy.why.length === 1, "his own selling points are kept");
   assert(r.json.copy.sections[0].type === "text", "unknown section type falls back to text");
   assert(r.json.items.length === 3 && r.json.items.every((x: any) => x.p === ""), "3 items, prices stripped");
   assert(req.max_tokens <= 3000, "small output budget: " + req.max_tokens);
   assert(!T.websites[0].config.html, "design does not write HTML itself");
+});
+
+Deno.test("design: nothing asked for -> no copy at all (the platform shows the owner's banner or logo), sample items still come", async () => {
+  reset();
+  const reply = { copy: { hero: { t: "عنوان من الذكاء", s: "جملة" }, about: "نحن شركة رائدة", why: [{ t: "أ", d: "ب" }], steps: [{ t: "خطوة", d: "شرح" }], faq: [{ q: "س", a: "ج" }],
+    band: { t: "اتصل", s: "الآن" }, sections: [{ type: "text", title: "قسم", body: "نص" }], items_title: "منتجاتنا الرائعة", highlights: ["أ"] }, items: [{ n: "أ" }, { n: "ب" }, { n: "ج" }] };
+  let sent = "";
+  const base = anthropicFake({ text: JSON.stringify(reply) });
+  providerBehavior = (r) => { if (r.url.includes("/v1/messages") && r.body.max_tokens > 16) sent = JSON.stringify(r.body); return base(r); };
+  await call("admin", { action: "connect", kind: "anthropic", key: "sk-ant-good" });
+  const r = await call("cust", { action: "design", website_id: "site1" });
+  assert(r.json.ok === true, "no hero needed any more: " + JSON.stringify(r.json));
+  assert(Object.keys(r.json.copy).length === 0, "empty copy: " + JSON.stringify(r.json.copy));
+  assert(r.json.items.length === 3, "sample items unchanged");
+  assert(sent.includes("copy") && sent.includes("بانر الإعلان") && sent.includes("لا تضف"), "the structure rule is what the model is told");
 });
 
 Deno.test("design: a site that already has its own items gets no invented ones", async () => {
@@ -533,7 +553,7 @@ Deno.test("edit: patch merged and sanitised; a customer gets a priced PROPOSAL (
   providerBehavior = anthropicFake({ text: "```json\n" + JSON.stringify(patch) + "\n```" });
   await call("admin", { action: "connect", kind: "anthropic", key: "sk-ant-good" });
   const html0 = T.websites[0].config.html;
-  const r = await call("cust", { action: "edit", website_id: "site1", instruction: "غيّر اللون للأحمر" });
+  const r = await call("cust", { action: "edit", website_id: "site1", instruction: "غيّر اللون للأحمر وغيّر عنوان الواجهة وأضف بانر" });
   assert(r.json.ok && r.json.reply === "غيّرت اللون", "ok " + JSON.stringify(r.json));
   const b = r.json.brief;
   assert(b.color === "#ff0000" && b.phone === "0912345678" && !b.lang && b.name === "الملكي", "brief fields validated " + JSON.stringify(b));
@@ -555,6 +575,26 @@ Deno.test("edit: patch merged and sanitised; a customer gets a priced PROPOSAL (
   assert(r2.status === 429 && r2.json.error === "edits_limit", "customer capped (proposals count)");
   const r3 = await call("admin", { action: "edit", website_id: "site1", instruction: "تعديل الأدمن" });
   assert(r3.json.ok && !r3.json.proposal && T.modification_requests[1].status === "done" && T.modification_requests[1].final_price === 0, "staff not capped, applied free");
+});
+
+Deno.test("edit: a new hero text, about section or banner the owner did not ask for is dropped, and the reply says so", async () => {
+  reset();
+  T.websites[0].config.html = `<html>${SD(GOOD_ITEMS)}</html>`;
+  providerBehavior = anthropicFake({ text: JSON.stringify({ reply: "غيّرت اللون", patch: { brief: { color: "#00aa00" }, copy: { hero: { t: "عنوان" }, about: "نحن رواد", faq: [{ q: "س", a: "ج" }] }, banners: [{ t: "خصم 50%" }] } }) });
+  await call("admin", { action: "connect", kind: "anthropic", key: "sk-ant-good" });
+  const r = await call("admin", { action: "edit", website_id: "site1", instruction: "غيّر اللون للأخضر" });
+  assert(r.json.ok && r.json.brief.color === "#00aa00", "the colour is applied: " + JSON.stringify(r.json));
+  assert(!r.json.brief.copy && !r.json.brief.banners, "nothing else was added: " + JSON.stringify(r.json.brief));
+  assert(/لم أُضف/.test(r.json.reply) && /من نحن/.test(r.json.reply) && /بانر/.test(r.json.reply), "the owner is told what was left out: " + r.json.reply);
+  // the same words, asked for explicitly, are kept
+  const ok = await call("admin", { action: "edit", website_id: "site1", instruction: "أضف قسم من نحن وأسئلة شائعة وبانر إعلاني" });
+  assert(ok.json.brief.copy.about === "نحن رواد" && ok.json.brief.copy.faq.length === 1 && ok.json.brief.banners.length === 1 && !("hero" in ok.json.brief.copy), "asked for: kept " + JSON.stringify(ok.json));
+  assert(/عنوان الواجهة/.test(ok.json.reply) && !/من نحن|بانر|الأسئلة/.test(ok.json.reply), "only the hero text (not asked this time) is reported as left out: " + ok.json.reply);
+  // and what already exists can be reworded without naming it
+  T.websites[0].config.brief = { ...T.websites[0].config.brief, copy: { about: "قديم" } };
+  providerBehavior = anthropicFake({ text: JSON.stringify({ reply: "حسّنت النص", patch: { copy: { about: "نص محسّن" } } }) });
+  const w = await call("admin", { action: "edit", website_id: "site1", instruction: "حسّن الصياغة" });
+  assert(w.json.brief.copy.about === "نص محسّن", "an existing text can be edited: " + JSON.stringify(w.json.brief.copy));
 });
 
 Deno.test("edit: the Super Admin's unit prices and minimum are used; above the auto limit the price waits for the Super Admin", async () => {
