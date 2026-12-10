@@ -134,6 +134,13 @@ const watch = () => {
       await p.click('label[for=bzs-inv]');
       const xs = []; for (let i = 0; i < 8; i++) { await p.waitForTimeout(35); xs.push(await p.evaluate(() => { const r = document.querySelector('.bz-pill').getBoundingClientRect(); return Math.round(r.left + r.width / 2); })); }
       R.ok('business (phone): the highlight glides between sections instead of jumping', new Set(xs).size >= 3, xs.join(','));
+      // tapping a section while the page is scrolled must not throw it back to the top (the hidden radio used to take focus and the browser centred it)
+      await p.click('label[for=bzs-cp]'); await p.waitForTimeout(500);
+      await p.evaluate(() => scrollTo(0, 320)); await p.waitForTimeout(300);
+      const y0 = await p.evaluate(() => scrollY);
+      await p.click('label[for=bzs-inv]'); await p.waitForTimeout(500);
+      const y1 = await p.evaluate(() => scrollY), on1 = await p.evaluate(() => document.querySelector('input.bz-r:checked').value);
+      R.ok('business (phone): tapping a section while scrolled keeps the scroll position', y0 >= 300 && Math.abs(y1 - y0) <= 2 && on1 === 'inv', y0 + ' -> ' + y1 + ' (' + on1 + ')');
     }
     R.ok(`business (${name}): no console errors`, c.errors.length === 0, c.errors.slice(0, 2).join(' | '));
     await c.close();

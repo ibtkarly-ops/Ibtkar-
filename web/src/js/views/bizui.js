@@ -255,6 +255,15 @@ document.addEventListener('change', (ev) => {
     w && w.classList.add('bz-go');
   }
 });
+// a native label click focuses the hidden radio, which sits at the top of the tab, and the browser then scrolls to centre it:
+// tapping a pill while the page was scrolled threw it back to the top. The pill is activated by hand instead (no focus, no scroll).
+document.addEventListener('click', (ev) => {
+  const l = ev.target && ev.target.closest && ev.target.closest('.bz-nav label[for]');
+  const r = l && document.getElementById(l.getAttribute('for'));
+  if (!r || !r.classList.contains('bz-r')) return;
+  ev.preventDefault();
+  if (!r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+});
 document.addEventListener('input', (ev) => {
   const el = ev.target;
   if (!el || !el.closest) return;
