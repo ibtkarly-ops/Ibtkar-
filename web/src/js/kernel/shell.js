@@ -44,14 +44,15 @@ function navItems(kind) {
       op: tt('التشغيل', 'Operations'), ai: tt('الذكاء والنظام', 'AI & system'), se: tt('الأمان', 'Security')
     };
     const all = [
-      ['#/admin', t('dashT'), 'grid', g.ov], ['#/admin/inbox', tt('صندوق الإدارة', 'Admin inbox'), 'bell', g.ov], ['#/admin/analytics', t('navAnalytics'), 'chart', g.ov],
+      ['#/admin', t('dashT'), 'grid', g.ov], ['#/admin/inbox', tt('صندوق الإدارة', 'Admin inbox'), 'bell', g.ov],
+      ['#/admin/assistants', tt('المساعدات الذكية', 'Smart assistants'), 'bolt', g.ov], ['#/admin/analytics', t('navAnalytics'), 'chart', g.ov],
       ['#/admin/users', t('users'), 'users', g.pe], ['#/admin/sites', t('allsites'), 'globe', g.pe], ['#/admin/apps', t('apps'), 'phone', g.pe],
       ['#/admin/requests', t('requests'), 'list', g.pe], ['#/admin/services', tt('دومين وإيميل', 'Domain & email'), 'mail', g.pe], ['#/admin/tickets', t('tickets'), 'chat', g.pe],
       ['#/admin/invoices', t('invs'), 'receipt', g.mo], ['#/admin/contracts', t('contracts'), 'doc', g.mo], ['#/admin/payments', t('ct_pay_title'), 'wallet', g.mo],
       ['#/admin/subs', tt('الاشتراكات', 'Subscriptions'), 'card', g.mo], ['#/admin/plans', t('plans'), 'price', g.mo],
       ['#/admin/ops', t('ops_title'), 'server', g.op, 1], ['#/admin/monitor', t('monitor'), 'pulse', g.op], ['#/admin/wa', tt('رسائل واتساب', 'WhatsApp'), 'wa', g.op],
       ['#/admin/banners', t('banners'), 'flag', g.op],
-      ['#/admin/assistants', tt('المساعدات الذكية', 'Smart assistants'), 'bolt', g.ai], ['#/admin/engine', t('engine'), 'cpu', g.ai, 1], ['#/admin/prompts', t('prompts'), 'sparkle', g.ai, 1],
+      ['#/admin/engine', t('engine'), 'cpu', g.ai, 1], ['#/admin/prompts', t('prompts'), 'sparkle', g.ai, 1],
       ['#/admin/chat', tt('محادثة الموديلات', 'Model chat'), 'chat', g.ai, 1], ['#/admin/settings', t('settingsT'), 'gear', g.ai, 1],
       ['#/admin/security', t('sec_center'), 'shield', g.se, 1], ['#/admin/audit', t('audit'), 'list', g.se]
     ];
@@ -62,9 +63,9 @@ function navItems(kind) {
   const g = { m: '', b: tt('إدارة موقعك', 'Manage'), a: tt('حسابي', 'Account') };
   const list = [
     ['#/app', t('dashT'), 'home', g.m], ['#/app/sites', t('mysites'), 'globe', g.m], ['#/app/new', t('newsite'), 'plus', g.m],
+    ['#/app/assistants', tt('المساعدات الذكية', 'Smart assistants'), 'sparkle', g.m],
     ['#/app/link', tt('ربط موقعي', 'Link my site'), 'link', g.b], ['#/app/analytics', t('navAnalytics'), 'chart', g.b], ['#/app/requests', t('requests'), 'list', g.b],
-    ['#/app/apps', t('apps'), 'phone', g.b], ['#/app/services', tt('دومين وإيميل', 'Domain & email'), 'mail', g.b],
-    ['#/app/assistants', tt('المساعدات الذكية', 'Smart assistants'), 'sparkle', g.b]
+    ['#/app/apps', t('apps'), 'phone', g.b], ['#/app/services', tt('دومين وإيميل', 'Domain & email'), 'mail', g.b]
   ];
   if (!svcOpen('link')) list.splice(list.findIndex((x) => x[0] === '#/app/link'), 1);
   if (!svcOpen('assistants')) list.splice(list.findIndex((x) => x[0] === '#/app/assistants'), 1);

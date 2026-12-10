@@ -170,8 +170,8 @@ const CTN = {
     ["#/app", t("dashT")],
     ["#/app/sites", t("mysites")],
     ["#/app/new", t("newsite")],
-    ...(svcOpen("link") ? [["#/app/link", L === "ar" ? "ربط موقعي" : "Link my site"]] : []),
     ...(svcOpen("assistants") ? [["#/app/assistants", L === "ar" ? "المساعدات الذكية" : "Smart assistants"]] : []),
+    ...(svcOpen("link") ? [["#/app/link", L === "ar" ? "ربط موقعي" : "Link my site"]] : []),
     ["#/app/analytics", t("navAnalytics")],
     ["#/app/requests", t("requests")],
     ["#/app/support", L === "ar" ? "الدعم والشكاوى" : "Support & complaints"],
@@ -318,8 +318,8 @@ async function vCDash() {
     })}
   <nav class="qk" aria-label="${AQ("إجراءات سريعة", "Quick actions")}">${[
     ["#/app/new", "plus", AQ("موقع جديد", "New site")],
-    ...(svcOpen("link") ? [["#/app/link", "link", AQ("ربط موقعي", "Link site")]] : []),
     ...(svcOpen("assistants") ? [["#/app/assistants", "sparkle", AQ("المساعدات الذكية", "AI assistants")]] : []),
+    ...(svcOpen("link") ? [["#/app/link", "link", AQ("ربط موقعي", "Link site")]] : []),
     ["#/app/analytics", "chart", AQ("التحليلات", "Analytics")],
     ["#/app/requests", "list", AQ("التعديلات", "Edits")],
     ["#/app/support", "chat", AQ("الدعم", "Support")],

@@ -202,6 +202,8 @@ const sawText = (p, re) => p.evaluate((s) => new RegExp(s).test(document.body.in
   R.ok('admin: a customer name with markup is shown as text, nothing runs', ad.x === undefined && ad.imgs === 0 && /<img/.test(ad.rows[1]), String(ad.x));
   R.ok('admin: most-used tools come in order with the longest bar first', /ملخص المبيعات/.test(ad.bars[0]) && /@100%/.test(ad.bars[0]) && ad.bars.length === 5 && /@7%/.test(ad.bars[4]), ad.bars.join(' | '));
   R.ok('admin: open switch → "open to customers" and no lock notice; menu entry present; no sideways scroll', /مفتوحة للعملاء/.test(ad.chip) && !ad.gate && ad.nav && ad.over <= 1, ad.chip);
+  const adNav = await pa.evaluate(() => { const menu = document.querySelector('#drawer') || document.querySelector('.side'); const a = [...menu.querySelectorAll('a.dr-i[data-h]')]; const i = a.findIndex((x) => x.getAttribute('data-h') === '#/admin/assistants'); return { at: i, order: a.slice(0, 5).map((x) => x.getAttribute('data-h')), on: i >= 0 && a[i].classList.contains('on') && a[i].getAttribute('aria-current') === 'page', lastGroupHas: [...menu.querySelectorAll('.dr-g')].pop() ? /الذكاء|AI/.test([...menu.querySelectorAll('.dr-g')].pop().textContent) : null }; });
+  R.ok('admin menu: the entry is 3rd (after dashboard and the admin inbox), highlighted on its own page', adNav.at === 2 && adNav.order[1] === '#/admin/inbox' && adNav.order[3] === '#/admin/analytics' && adNav.on, JSON.stringify(adNav));
   pa.once('dialog', (d) => d.dismiss()); await pa.click('.as-lr:first-child [data-as-arev]'); await pa.waitForTimeout(300);
   R.ok('admin: unlink asks first', A.calls.length === 0);
   pa.once('dialog', (d) => d.accept()); await pa.click('.as-lr:first-child [data-as-arev]'); await pa.waitForTimeout(900);
@@ -220,7 +222,12 @@ const sawText = (p, re) => p.evaluate((s) => new RegExp(s).test(document.body.in
   const wire = async (sw, role) => {
     const c = await mk({ role, tables: { platform_settings: SW(sw) }, rpc: { assistant_status: STATUS('ok', []), assistant_activity: NOACT } });
     const p = await c.newPage(); await p.goto(env.base + '/#/app', { waitUntil: 'load' }); await p.waitForSelector('.qk, .hub, #v .card', { timeout: 9000 }); await p.waitForTimeout(900);
-    const dash = await p.evaluate(() => ({ nav: !!document.querySelector('#drawer a[href="#/app/assistants"], .side a[href="#/app/assistants"]'), qk: !!document.querySelector('.qk a[href="#/app/assistants"]') }));
+    const dash = await p.evaluate(() => {
+      const menu = document.querySelector('#drawer') || document.querySelector('.side');
+      const items = menu ? [...menu.querySelectorAll('a.dr-i[data-h]')].map((a) => a.getAttribute('data-h')) : [];
+      const qk = [...document.querySelectorAll('.qk a.qk-i')].map((a) => a.getAttribute('href'));
+      return { nav: !!document.querySelector('#drawer a[href="#/app/assistants"], .side a[href="#/app/assistants"]'), qk: !!document.querySelector('.qk a[href="#/app/assistants"]'), at: items.indexOf('#/app/assistants'), items: items.slice(0, 6), qat: qk.indexOf('#/app/assistants'), qks: qk.slice(0, 4) };
+    });
     await p.goto(env.base + '/#/', { waitUntil: 'load' }); await p.waitForSelector('.hub', { timeout: 9000 }); await p.waitForTimeout(500);
     const hub = await p.evaluate(() => { const h = [...document.querySelectorAll('.hub-c')].find((x) => /المساعدات الذكية/.test(x.textContent)); return h ? { soon: h.classList.contains('soon'), href: h.getAttribute('href') } : null; });
     await p.goto(env.base + '/#/app/settings', { waitUntil: 'load' }); await p.waitForSelector('#acctSec', { timeout: 9000 }); await p.waitForTimeout(600);
@@ -231,6 +238,9 @@ const sawText = (p, re) => p.evaluate((s) => new RegExp(s).test(document.body.in
   R.ok('switch open: menu entry, quick action, home card (a link) and the settings card are there', wo.dash.nav && wo.dash.qk && wo.hub && !wo.hub.soon && wo.hub.href === '#/app/assistants' && wo.set === '#/app/assistants', JSON.stringify(wo));
   R.ok('switch closed: a customer gets no menu entry, no quick action, no settings card; the home card says "soon"', !wc.dash.nav && !wc.dash.qk && wc.hub && wc.hub.soon && wc.set === null, JSON.stringify(wc));
   R.ok('switch closed: staff still see everything', wa.dash.nav && wa.dash.qk && wa.hub && !wa.hub.soon && wa.set === '#/app/assistants', JSON.stringify(wa));
+  R.ok('menu: the assistants entry is 4th, right after dashboard, my sites and new site (customer with the switch open, and staff with it closed)', wo.dash.at === 3 && wa.dash.at === 3 && JSON.stringify(wo.dash.items.slice(0, 3)) === JSON.stringify(['#/app', '#/app/sites', '#/app/new']), JSON.stringify([wo.dash.items, wa.dash.items]));
+  R.ok('quick actions: it is the 2nd one, right after "new site" (also when the link-your-site service is open for staff)', wo.dash.qat === 1 && wa.dash.qat === 1 && wo.dash.qks[0] === '#/app/new' && wa.dash.qks[0] === '#/app/new', JSON.stringify([wo.dash.qks, wa.dash.qks]));
+  R.ok('menu: for staff "link your site" stays below it, so the assistants never slide down behind the other service', wa.dash.items.indexOf('#/app/link') > wa.dash.at, JSON.stringify(wa.dash.items));
   const cs = await mk({ role: 'super_admin', viewport: { width: 1280, height: 900 }, tables: { platform_settings: SW('soon') } }); const ps = await cs.newPage();
   const sent = []; ps.on('request', (r) => { if (r.method() === 'POST' && /platform_settings/.test(r.url())) { try { sent.push(r.postDataJSON()); } catch (e) {} } });
   await ps.goto(env.base + '/#/admin/settings', { waitUntil: 'load' }); await ps.waitForSelector('select[data-svc="svc_assistants"]', { timeout: 9000 });
